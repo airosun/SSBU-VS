@@ -22,6 +22,7 @@ function makeRng(seed) {
 }
 
 function emit(g, text) { if (g.events) g.events.push(text); }
+function fxEv(g, kind, p) { if (g.events) (g.fx = g.fx || []).push({ kind, side: g.p.indexOf(p) }); }
 function announce(g, p, text) { if (!g.events) return; g.events.push('★ ' + text); (g.announce = g.announce || []).push({ side: g.p.indexOf(p), text }); }
 function who(g, p) { return nameOf(p); }
 const STATUS_TXT = { stagger: 'Staggered', paralyze: 'Paralyzed', lock: 'Locked', armor: 'Armor', egg: 'Turned into an Egg' };
@@ -194,6 +195,7 @@ function blockHit(g, sp, att, sh, what) {
   ustat(g, sp, 'Attacks shielded');
   if (lv >= sp.shield) {
     sp.shield = 0; sp.broken = true; sp.stunT = g.T + 1;
+    fxEv(g, 'break', sp);
     announce(g, sp, `${nameOf(sp)}'s SHIELD BREAKS! ${nameOf(att)} gets a free attack.`);
     if (st) st.shieldBreaks = (st.shieldBreaks || 0) + 1; ustat(g, att, 'Shields broken');
     return 'break';
@@ -202,6 +204,7 @@ function blockHit(g, sp, att, sh, what) {
   emit(g, `${nameOf(sp)} shields ${what || nameOf(att) + '\'s attack'}: Shield ${sp.shield}/${RULES.SHIELD_MAX}${lv ? ` (−${lv})` : ''}.`);
   if (g.rng() < RULES.PARRY) {
     sp.shield = RULES.SHIELD_MAX; att.stunT = g.T + 1;
+    fxEv(g, 'parry', sp);
     announce(g, sp, `PARRY! ${nameOf(sp)} refills their shield and gets a free attack.`);
     if (st) st.parries = (st.parries || 0) + 1; ustat(g, sp, 'Parries');
     return 'parry';

@@ -893,3 +893,54 @@ h1, h2, .cname, .card h3, #turn, #burst, .vs, .face.front .t, #actions button, .
 .shield.broken .pip { background: #3a2230; border-color: #e5534b; }
 .shnum { font-variant-numeric: tabular-nums; }
 #actions button.stun { grid-column: 1 / -1; }
+
+/* ---------- v2 visuals: action icons, card art, dizzy, parry impact ---------- */
+.aico { flex: none; vertical-align: -3px; filter: drop-shadow(0 1px 0 #0006); }
+.tag .aico { margin-right: 3px; vertical-align: -2px; }
+#actions button { display: flex; align-items: center; justify-content: center; gap: 10px; text-align: left; }
+#actions button .bl { line-height: 1.15; }
+#actions button .aico { width: 26px; height: 26px; }
+@media (max-width: 700px) { #actions button { flex-direction: column; gap: 3px; text-align: center; } #actions button .aico { width: 22px; height: 22px; } }
+.face.front.S { border-color: var(--S); box-shadow: inset 0 -40px 40px -30px var(--S); }
+.face.front.P { border-color: var(--P); box-shadow: inset 0 -40px 40px -30px var(--P); }
+.face.front.CG { border-color: var(--CG); box-shadow: inset 0 -40px 40px -30px var(--CG); }
+.face.front.R { border-color: var(--R); box-shadow: inset 0 -40px 40px -30px var(--R); }
+.face.front.B { border-color: var(--B); box-shadow: inset 0 -40px 40px -30px var(--B); }
+.face.front.N { border-color: var(--N); box-shadow: inset 0 -40px 40px -30px var(--N); filter: saturate(.6); }
+.face.front { position: relative; }
+.face.front .emblem { position: absolute; top: 7px; right: 7px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: #0b0d14cc; border: 2px solid currentColor; }
+.face.front .emblem .aico { width: 20px; height: 20px; }
+.face.front.A .emblem { color: var(--A); } .face.front.S .emblem { color: var(--S); } .face.front.G .emblem { color: var(--G); } .face.front.P .emblem { color: var(--P); } .face.front.CG .emblem { color: #3fcfa6; }
+.face.front.C .emblem { color: var(--C); } .face.front.R .emblem { color: var(--R); } .face.front.B .emblem { color: var(--B); } .face.front.N .emblem { color: #9aa3b5; } .face.front.FS .emblem { color: var(--FS); }
+
+/* dizzy: stars orbit the portrait while stunned / right after a break or parry */
+.pwrap.dizzy .portrait { animation: dizzyWob 1.2s ease-in-out infinite; filter: saturate(.75); }
+@keyframes dizzyWob { 0%, 100% { transform: rotate(-4deg) translateX(-2px); } 50% { transform: rotate(4deg) translateX(2px); } }
+.dizzyHalo { position: absolute; left: 0; right: 0; top: -9px; height: 20px; pointer-events: none; z-index: 4; }
+.dizzyHalo i { position: absolute; left: 50%; top: 4px; font-style: normal; font-size: 15px; color: #ffd23f; text-shadow: 0 0 6px #ffb800, 0 1px 0 #000; animation: orbit 1.3s linear infinite; }
+.dizzyHalo i:nth-child(2) { animation-delay: -.43s; } .dizzyHalo i:nth-child(3) { animation-delay: -.86s; }
+@keyframes orbit { 0% { transform: translateX(-50%) translateX(-30px) scale(.8); opacity: .6; } 25% { transform: translateX(-50%) translateY(5px) scale(1.1); opacity: 1; } 50% { transform: translateX(-50%) translateX(30px) scale(.8); opacity: .6; } 75% { transform: translateX(-50%) translateY(-5px) scale(.6); opacity: .35; } 100% { transform: translateX(-50%) translateX(-30px) scale(.8); opacity: .6; } }
+
+/* shield break */
+.shield.shatter .pip { animation: pipBreak .6s ease forwards; background: #3a2230; border-color: #e5534b; }
+.shield.shatter .pip:nth-child(odd) { --r: -14deg; } .shield.shatter .pip:nth-child(even) { --r: 12deg; }
+@keyframes pipBreak { 0% { transform: none; background: #8fe3ff; } 30% { transform: translateY(-5px) rotate(var(--r)); background: #fff; } 100% { transform: translateY(2px) rotate(0); } }
+.slot.shake { animation: shakeX .45s linear; }
+@keyframes shakeX { 10%, 50%, 90% { transform: translateX(-7px); } 30%, 70% { transform: translateX(7px); } }
+.shield.refill .pip { animation: pipRefill .7s ease; }
+@keyframes pipRefill { 0% { background: #fff; box-shadow: 0 0 14px #fff; } 100% { } }
+
+/* parry impact frame */
+.cards { position: relative; }
+#impact { position: absolute; inset: -40px -10px; z-index: 6; pointer-events: none; opacity: 0; overflow: hidden; border-radius: 16px; }
+#impact .rays { position: absolute; inset: -50%; background: repeating-conic-gradient(from 0deg at 50% 50%, #000 0 2.5deg, transparent 2.5deg 9deg); }
+#impact.go { animation: impactFlash .62s ease-out forwards; background: #fff; }
+#impact.go .rays { animation: raySpin .62s ease-out; }
+#impact.L .rays { transform-origin: 30% 50%; } #impact.R .rays { transform-origin: 70% 50%; }
+@keyframes impactFlash { 0% { opacity: 1; background: #fff; } 16% { opacity: 1; background: #000; } 32% { opacity: .9; background: #fff; } 100% { opacity: 0; background: #fff; } }
+@keyframes raySpin { from { transform: scale(.4) rotate(0); } to { transform: scale(1.5) rotate(18deg); } }
+.cards.freeze .slot { animation: none; filter: invert(1) contrast(1.4); }
+.slot.recoil { animation: recoil .8s ease-out; }
+@keyframes recoil { 0% { transform: translateX(0) rotate(0); } 15% { transform: translateX(var(--rx, 40px)) rotate(var(--rr, 10deg)) scale(.92); } 45% { transform: translateX(calc(var(--rx, 40px) * .5)) rotate(calc(var(--rr, 10deg) * -.5)); } 100% { transform: none; } }
+#meSlot.recoil { --rx: -46px; --rr: -10deg; } #oppSlot.recoil { --rx: 46px; --rr: 10deg; }
+@media (prefers-reduced-motion: reduce) { #impact.go { animation: none; opacity: 0; } .dizzyHalo i, .pwrap.dizzy .portrait { animation: none; } }

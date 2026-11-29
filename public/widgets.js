@@ -126,10 +126,10 @@
     : m === 'c4' ? `<div class="mark c4" title="C4 planted">${imgIcon('c4', true, 30)}</div>` : '';
   // status indicators drawn on the portrait
   const FX = { burn: ['flame', '#ff7a1a'], poison: ['bubbles', '#b05cff'], freeze: ['icecube', '#9fe3ff'], warioman: ['img:wario-man', null], weaken: ['arrowDown', '#c27bff'], stagger: ['spiral', '#ffd23f'], paralyze: ['bolt', '#ffe94d'],
-    lock: ['lock', '#cfd5e6'], charge: ['arrowUp', '#ffd36a'], armor: ['shield', '#6cc4ff'] };
+    lock: ['lock', '#cfd5e6'], charge: ['arrowUp', '#ffd36a'], armor: ['shield', '#6cc4ff'], stun: ['spiral', '#ffd23f'], egg: ['dot', '#fff3b0'], attach: ['bolt', '#ff8a3d'] };
   const LOCK_L = { A: 'A', C: 'C', G: 'G' };
   const fxBadges = list => !list || !list.length ? '' : `<div class="fxBadges">${list.map(e => {
-    const [ic, col] = FX[e.id]; const n = e.id === 'lock' ? LOCK_L[e.n] : e.n;
+    const [ic, col] = FX[e.id] || ['dot', '#cfd5e6']; const n = e.id === 'lock' ? LOCK_L[e.n] : e.n;
     return `<span class="fxb ${e.debuff ? 'bad' : 'good'} fx-${e.id}" title="${esc(e.tip)}" tabindex="0" onclick="this.classList.toggle('tip')">${icon(ic, col, true, 18)}${n !== undefined ? `<i>${n}</i>` : ''}<em>${esc(e.tip)}</em></span>`;
   }).join('')}</div>`;
   const fxClass = list => (list || []).filter(e => e.debuff).map(e => 'has-' + e.id).join(' ');

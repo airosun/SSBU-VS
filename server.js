@@ -89,7 +89,7 @@ function tryResolve(r) {
   const turn = g.T, names = r.seats.map(s => s.name);
   const before = { hp: g.p.map(p => Math.max(0, p.hp)), meter: g.p.map(p => p.meter) };
   const labels = acts.map((a, i) => actLabel(g.p[i], a));
-  g.events = []; g.announce = [];
+  g.events = []; g.announce = []; g.fx = [];
   labels.forEach((l, i) => g.events.push(`${who(g, names, i)} chose ${l.title}${l.sub && l.sub !== 'Basic' ? ` (${l.sub})` : ''}.`));
   const spent = acts.map((a, i) => a.kind === 'skill' ? E.skillCost(g, g.p[i], g.p[1 - i]) : a.kind === 'fs' ? g.p[i].meter : 0);
   const out = E.resolve(g, acts);
@@ -108,11 +108,11 @@ function tryResolve(r) {
     g.events.push(`${E.nameOf(p)}: ${Math.max(0, p.hp)}/${p.maxHp} HP (${dh >= 0 ? '+' : ''}${dh}), meter ${p.meter}/${E.RULES.METER_MAX} (${dm >= 0 ? '+' : ''}${dm}).`);
   }
   if (g.over) g.events.push(g.winner === -1 ? 'DRAW!' : `GAME! ${who(g, names, g.winner)} wins!`);
-  r.reveal = { turn, kind: out.kind, winner: out.winner, acts: labels, before, events: g.events, announce: g.announce };
+  r.reveal = { turn, kind: out.kind, winner: out.winner, acts: labels, before, events: g.events, announce: g.announce, fx: g.fx };
   r.log.push({ turn, lines: g.events });
-  g.events = null; g.announce = null;
+  g.events = null; g.announce = null; g.fx = null;
   r.pending = [null, null];
-  if (g.over) push(r); else prep(r);
+  push(r); if (!g.over) prep(r);
 }
 
 // Players are identified by a per-browser id (pid), not by socket, so tabbing out, a phone

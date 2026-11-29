@@ -159,6 +159,7 @@ function view(g, seat, pending, reveal) {
       acts: pick(reveal.acts),
       before: { hp: pick(reveal.before.hp), meter: pick(hideMeter(reveal.before.meter)) },
       events: reveal.events,
+      fx: (reveal.fx || []).map(a => ({ kind: a.kind, side: a.side === seat ? 'me' : 'opp' })),
       announce: (reveal.announce || []).map(a => ({ side: a.side === seat ? 'me' : 'opp', text: a.text })),
     };
   }

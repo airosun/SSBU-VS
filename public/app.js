@@ -7,6 +7,7 @@ const socket = io({ auth: { pid: PID }, reconnectionDelayMax: 3000 });
 const $ = s => document.querySelector(s);
 const TYPE = { A: 'Attack', S: 'Shield', G: 'Grab', P: 'Projectile', CG: 'Command Grab', C: 'Counter', R: 'Reflector', B: 'Buff', FS: 'Final Smash', N: 'Stunned' };
 const TYPECLS = t => ({ Attack: 'A', Shield: 'S', Grab: 'G', Projectile: 'P', 'Command Grab': 'CG', Counter: 'C', Reflector: 'R', Buff: 'B' })[t] || 'flex';
+const DIZZY = '<div class="dizzyHalo"><i>★</i><i>★</i><i>★</i></div>';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let KITS = [], BY = {}, SKINS = {}, myPick = null, mySkin = null, myStart = null;
 let shown = null, lastStats = null;          // the state currently drawn on screen
@@ -18,7 +19,8 @@ const nameVal = () => $('#name').value.trim() || 'Player';
 const initials = n => n.split(/[\s/&.-]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const img = (artId, name, cls = 'portrait') => `<div class="${cls}"><img src="images/${artId}.png" alt="" onerror="this.remove()"><span>${initials(name)}</span></div>`;
-const typeTag = t => `<span class="tag ${TYPECLS(t)}">${esc(t)}</span>`;
+const tagIcon = t => { const k = Object.keys(TYPE).find(x => TYPE[x] === t); return k ? ACT.icon(k, 12) : ''; };
+const typeTag = t => `<span class="tag ${TYPECLS(t)}">${tagIcon(t)}${esc(t)}</span>`;
 
 fetch('/api/kits').then(r => r.json()).then(d => {
   KITS = d.kits.slice().sort((a, b) => a.name.localeCompare(b.name));
@@ -178,7 +180,7 @@ function sideHTML(s, player, mine) {
   return `
     <div class="pname">${esc(player)}${mine ? ' (you)' : ''}</div>
     <div class="cname">${s.name}</div>
-    <div class="who"><div class="pwrap ${W.fxClass(s.effects)}">${img(s.art, s.name)}${s.fx.marks.map(W.mark).join('')}${W.fxBadges(s.effects)}</div>${s.fx.summon ? `<img class="summon ${s.fx.summonCls || ''}" src="images/${s.fx.summon}" alt="">` : ''}<div>
+    <div class="who"><div class="pwrap ${W.fxClass(s.effects)} ${s.stunned ? 'dizzy' : ''}">${img(s.art, s.name)}${s.stunned ? DIZZY : ''}${s.fx.marks.map(W.mark).join('')}${W.fxBadges(s.effects)}</div>${s.fx.summon ? `<img class="summon ${s.fx.summonCls || ''}" src="images/${s.fx.summon}" alt="">` : ''}<div>
       <div class="small hideSmall">${s.passive} · <span class="skl ${s.skill.copied ? 'copied' : ''} ${s.skill.protean ? 'protean' : ''}">${s.skill.copied ? 'Copied: ' : ''}${s.skill.name} ${typeTag(skillTypeText(s))}${s.skill.cost !== null ? ` ${s.skill.cost}` : ''}</span></div></div></div>
     ${kitHTML(s, mine ? 'me' : 'opp')}
     <div class="lbl"><span>HP</span><span class="hpnum">${s.hp} / ${s.maxHp}</span></div>
@@ -228,7 +230,7 @@ function cardBack(el, locked) { const b = el.querySelector('.back'); b.innerHTML
 function cardFront(el, act, side) {
   const f = el.querySelector('.front');
   f.className = `face front ${act.type}`;
-  f.innerHTML = `<img src="images/${side.art}.png" alt="" onerror="this.remove()"><div class="t">${esc(act.title)}</div><div class="s">${esc(act.sub)}</div>`;
+  f.innerHTML = `<div class="emblem">${ACT.icon(act.type, 40)}</div><img src="images/${side.art}.png" alt="" onerror="this.remove()"><div class="t">${esc(act.title)}</div><div class="s">${esc(act.sub)}</div>`;
 }
 function resetStage(st) {
   $('#resultBanner').classList.add('hidden'); document.querySelector('.cards').classList.remove('ended');
@@ -269,7 +271,8 @@ function drawControls(st) {
       : a.kind === 'fs' ? `FINAL SMASH<br><small>${esc(st.me.fs)}</small>`
       : a.kind === 'skill' ? `${esc(st.me.skill.name)}<br><small>${a.blocked ? esc(a.blocked) : `${skillTypeText(st.me)} · ${st.me.skill.cost} meter`}</small>`
       : a.blocked ? `${TYPE[a.type]}<br><small>🔒 ${esc(a.blocked)}</small>` : TYPE[a.type];
-    return `<button class="${a.kind === 'fs' ? 'FS' : a.type} ${a.kind} ${a.blocked ? 'blocked' : ''}" data-i="${i}" ${st.waiting || a.blocked || st.mustWait ? 'disabled' : ''}>${label}</button>`;
+    const ik = a.kind === 'fs' ? 'FS' : a.kind === 'skill' && st.me.skill.roll ? '?' : a.type;
+    return `<button class="${a.kind === 'fs' ? 'FS' : a.type} ${a.kind} ${a.blocked ? 'blocked' : ''}" data-i="${i}" ${st.waiting || a.blocked || st.mustWait ? 'disabled' : ''}>${ACT.icon(ik, 22)}<span class="bl">${label}</span></button>`;
   }).join('');
   document.querySelectorAll('#actions button').forEach(b => b.onclick = () => {
     const a = acts[+b.dataset.i];
@@ -316,6 +319,28 @@ function drawLog(st, upToTurn) {
 }
 
 // ---------- turn reveal ----------
+// Shield break: the shield shatters and the owner gets dizzy. Parry: impact frame, then the attacker is dizzied.
+const sideEl = k => $(k === 'me' ? '#meSide' : '#oppSide'), slotEl = k => $(k === 'me' ? '#meSlot' : '#oppSlot');
+const dizzyOn = k => { const w = sideEl(k).querySelector('.pwrap'); if (w && !w.querySelector('.dizzyHalo')) { w.classList.add('dizzy'); w.insertAdjacentHTML('beforeend', DIZZY); } };
+async function playFx(e, st, meB, oppB) {
+  const other = e.side === 'me' ? 'opp' : 'me';
+  if (e.kind === 'break') {
+    const sh = sideEl(e.side).querySelector('.shield'); if (sh) { sh.classList.add('shatter'); sh.querySelectorAll('.pip').forEach(p => p.classList.remove('on')); }
+    const sn = sideEl(e.side).querySelector('.shnum'); if (sn) sn.textContent = 'BROKEN';
+    slotEl(e.side).classList.add('shake'); burst('SHIELD BREAK!');
+    await wait(450); dizzyOn(e.side); await wait(700);
+    slotEl(e.side).classList.remove('shake');
+  } else if (e.kind === 'parry') {
+    const f = $('#impact'); f.className = ''; void f.offsetWidth; f.className = 'go ' + (e.side === 'me' ? 'L' : 'R');   // white flash + speed lines
+    document.querySelector('.cards').classList.add('freeze'); burst('PARRY!');
+    await wait(260); document.querySelector('.cards').classList.remove('freeze');
+    slotEl(other).classList.add('recoil');
+    const sh = sideEl(e.side).querySelector('.shield'); if (sh) { sh.querySelectorAll('.pip').forEach(p => p.classList.add('on')); sh.classList.add('refill'); }
+    const sn = sideEl(e.side).querySelector('.shnum'); if (sn) sn.textContent = '5 / 5';
+    await wait(300); dizzyOn(other); await wait(800);
+    slotEl(other).classList.remove('recoil'); f.className = '';
+  }
+}
 async function playReveal(st) {
   animating = true;
   const rv = st.reveal, prev = shown || st;
@@ -338,6 +363,7 @@ async function playReveal(st) {
   else if (rv.kind === 'whiff') burst('WHIFF');
   else if (rv.kind === 'fs') burst(rv.acts.find(a => a.type === 'FS').title.toUpperCase() + '!');
   await wait(1100);
+  for (const e of rv.fx || []) await playFx(e, st, meB, oppB);                               // parry flash / shield shatter
   for (const a of rv.announce || []) { callout(a); await wait(1300); }                       // unique effects
   animateBars($('#meSide'), meB, st.me); animateBars($('#oppSide'), oppB, st.opp);         // bars drop / charge
   await wait(1400);
