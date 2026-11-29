@@ -1,8 +1,8 @@
 // Action-type icons (one per type, drawn on a 24x24 grid in currentColor) shared by buttons, cards and tags.
 (function () {
   const P = {
-    // fist with an impact tick
-    A: '<rect x="5" y="10" width="13" height="9.5" rx="3.6"/><circle cx="7.6" cy="9.6" r="2.2"/><circle cx="11" cy="8.8" r="2.3"/><circle cx="14.4" cy="9.2" r="2.2"/><path d="M17.4 11.2c1.7.2 2.9 1.4 3 3.2l.1 1.4-3.1.1z"/><path d="M19 3.2l1.3 2.4M21.6 6.2l-2.5.6M16.2 2.4l.4 2.7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/>',
+    // sword, point up-right
+    A: '<g transform="rotate(45 12 12) translate(12 12) scale(1.12) translate(-12 -12)"><path d="M12 .8l2.5 4.1v10.1H9.5V4.9z"/><path d="M12 3.2v11" stroke="#fff" stroke-opacity=".45" stroke-width="1" stroke-linecap="round" fill="none"/><rect x="6" y="15" width="12" height="2.5" rx="1.25"/><rect x="10.7" y="17.4" width="2.6" height="3.4" rx=".8"/><circle cx="12" cy="21.8" r="1.7"/></g>',
     S: '<path d="M12 2l8 3v6c0 5.2-3.4 9.3-8 11-4.6-1.7-8-5.8-8-11V5z"/><path d="M12 5.4l4.9 1.8v3.9c0 3.3-2 5.9-4.9 7.2z" fill="#fff" opacity=".28"/>',
     // open hand
     G: '<rect x="6.5" y="11" width="11.5" height="9" rx="3.6"/><rect x="6.6" y="5.6" width="2.5" height="9" rx="1.25"/><rect x="9.6" y="3.4" width="2.5" height="10" rx="1.25"/><rect x="12.6" y="3.9" width="2.5" height="9.5" rx="1.25"/><rect x="15.6" y="6" width="2.4" height="8.5" rx="1.2"/><path d="M6.8 14.6L3.2 11.8a1.3 1.3 0 0 1 1.7-2l3.3 2.4z"/>',
