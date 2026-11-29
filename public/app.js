@@ -180,8 +180,9 @@ function sideHTML(s, player, mine) {
   return `
     <div class="pname">${esc(player)}${mine ? ' (you)' : ''}</div>
     <div class="cname">${s.name}</div>
-    <div class="who"><div class="pwrap ${W.fxClass(s.effects)} ${s.stunned ? 'dizzy' : ''}">${img(s.art, s.name)}${s.stunned ? DIZZY : ''}${s.fx.marks.map(W.mark).join('')}${W.fxBadges(s.effects)}</div>${s.fx.summon ? `<img class="summon ${s.fx.summonCls || ''}" src="images/${s.fx.summon}" alt="">` : ''}<div>
+    <div class="who"><div class="pwrap ${W.fxClass(s.effects)} ${s.stunned ? 'dizzy' : ''}">${img(s.art, s.name)}${s.stunned ? DIZZY : ''}${s.fx.marks.map(W.mark).join('')}</div>${s.fx.summon ? `<img class="summon ${s.fx.summonCls || ''}" src="images/${s.fx.summon}" alt="">` : ''}<div>
       <div class="small hideSmall">${s.passive} · <span class="skl ${s.skill.copied ? 'copied' : ''} ${s.skill.protean ? 'protean' : ''}">${s.skill.copied ? 'Copied: ' : ''}${s.skill.name} ${typeTag(skillTypeText(s))}${s.skill.cost !== null ? ` ${s.skill.cost}` : ''}</span></div></div></div>
+    ${W.fxBadges(s.effects)}
     ${W.incoming(s.returns)}
     ${kitHTML(s, mine ? 'me' : 'opp')}
     <div class="lbl"><span>HP</span><span class="hpnum">${s.hp} / ${s.maxHp}</span></div>

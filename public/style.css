@@ -983,3 +983,18 @@ h1, h2, .cname, .card h3, #turn, #burst, .vs, .face.front .t, #actions button, .
 .w-cond .ico.i-witchtime, .w-cond.on .ico.i-witchtime { filter: brightness(1.25) drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px #c58bff) drop-shadow(0 0 14px #9b5cff); }
 .w-cond:not(.on) .ico.i-witchtime { opacity: .9; filter: brightness(1.25) drop-shadow(0 0 2px #e6c8ff99) drop-shadow(0 0 8px #9b5cff88); }
 .w-cond .ico.i-witchtime.sil { filter: brightness(1.2) drop-shadow(0 0 2px #e6c8ffaa) drop-shadow(0 0 8px #9b5cff99); opacity: .9; }
+
+/* status badges live in their own row under the portrait: wrap, never overlap or run off the card */
+.fxBadges, #oppSide .fxBadges { position: static; left: auto; right: auto; top: auto; bottom: auto; width: auto; flex-wrap: wrap; gap: 5px; margin: 8px 0 4px; justify-content: flex-start; }
+#oppSide .fxBadges { justify-content: flex-end; }
+.pwrap:has(.fxBadges) { margin-bottom: 0; }
+.fxb { padding: 3px 7px 3px 4px; gap: 3px; background: #0c0e13; }
+.fxb i { font-size: 13px; }
+.fxb em { z-index: 30; max-width: min(220px, 60vw); font-size: 12px; white-space: normal; }
+.incoming { flex-wrap: wrap; }
+.inc { max-width: 100%; }
+@media (max-width: 700px) {
+  .fxb .ico { width: 18px !important; height: 18px !important; } .fxb i { font-size: 12px; }
+  .fxBadges { gap: 4px; margin: 6px 0 2px; }
+  .inc { padding: 1px 7px 1px 3px; gap: 3px; } .inc small { font-size: 10px; } .inc .ico { width: 22px; height: 22px; }
+}

@@ -175,10 +175,10 @@
   const LOCK_L = { A: 'A', C: 'C', G: 'G' };
   const fxBadges = list => !list || !list.length ? '' : `<div class="fxBadges">${list.map(e => {
     const [ic0, col] = FX[e.id] || ['dot', '#cfd5e6']; const ic = e.img ? 'img:' + e.img : ic0; const n = e.id === 'lock' ? LOCK_L[e.n] : e.n;
-    return `<span class="fxb ${e.debuff ? 'bad' : 'good'} fx-${e.id}" title="${esc(e.tip)}" tabindex="0" onclick="this.classList.toggle('tip')">${icon(ic, col, true, 18)}${n !== undefined ? `<i>${n}</i>` : ''}<em>${esc(e.tip)}</em></span>`;
+    return `<span class="fxb ${e.debuff ? 'bad' : 'good'} fx-${e.id}" title="${esc(e.tip)}" tabindex="0" onclick="this.classList.toggle('tip')">${icon(ic, col, true, 22)}${n !== undefined ? `<i>${n}</i>` : ''}<em>${esc(e.tip)}</em></span>`;
   }).join('')}</div>`;
   const fxClass = list => (list || []).filter(e => e.debuff).map(e => 'has-' + e.id).join(' ');
   const RETURN = { Boomerang: svg('<path d="M4 18c0-9 7-15 17-14-5 1-9 4-10 9l7 1c-3 3-8 6-14 4z" fill="#e8c35a" stroke="#7a5a12" stroke-width="1.2" stroke-linejoin="round"/>', 30), Cross: svg('<path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6z" fill="#f2e6c4" stroke="#7a5a12" stroke-width="1.2" stroke-linejoin="round"/>', 30) };
-  const incoming = list => !list || !list.length ? '' : `<div class="incoming">${list.map(x => `<span class="inc" title="${esc(x.name)} returns and hits this turn!">${RETURN[x.name] || ''}<small>${esc(x.name)} returns</small></span>`).join('')}</div>`;
+  const incoming = list => !list || !list.length ? '' : `<div class="incoming">${list.map(x => `<span class="inc" title="${esc(x.name)} returns and hits this turn!">${RETURN[x.name] || ''}<small>${esc(x.name)}</small></span>`).join('')}</div>`;
   window.W = { incoming, render, icon, fallback, mark, S, fxBadges, fxClass };
 })();

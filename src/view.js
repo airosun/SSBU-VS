@@ -71,7 +71,6 @@ function effects(p, o, g, viewerIsP, viewerIsO) {
   if (p.f.id === 'kazuya' && p.hp < 35) fx.hp = 'rage';
   if (p.f.id === 'daisy' && p.hp < 50) fx.hp = 'glow';
   if (o.f.id === 'wolf' && p.hp < 50) fx.marks.push('crosshair');          // Wolf's Predator targets this side
-  if (p.attach) fx.marks.push(p.attach.name === 'C4' ? 'c4' : 'mechakoopa');
   return fx;
 }
 
