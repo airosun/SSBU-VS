@@ -629,9 +629,9 @@ fsDef('minmin', 14, c => st1(c, 'lock', 1, 'S'));
 fsDef('steve', 14, c => { c.me.mem.tool = Math.min(2, (c.me.mem.tool || 0) + 1); if (c.me.mem.tool === 2) c.me.mem.dEnd = c.T + 3; });
 fsDef('seph', 13, c => {
   const opts = ['stagger', 'paralyze', 'lock', 'weaken'];
-  const LBL = { stagger: 'Stagger', paralyze: 'Paralyze', weaken: 'Weaken 5' }, TY = { A: 'Attack', C: 'Counter', G: 'Grab' }, got = [];
+  const LBL = { stagger: 'Stagger', paralyze: 'Paralyze', weaken: 'Weaken 5' }, TY = { A: 'Attack', S: 'Shield', G: 'Grab' }, got = [];
   for (let k = 0; k < 2; k++) { const e = opts.splice(Math.floor(c.g.rng() * opts.length), 1)[0];
-    if (e === 'lock') { const t = ['A', 'C', 'G'][Math.floor(c.g.rng() * 3)]; got.push(`Lock ${TY[t]}`); st1(c, 'lock', 1, t); }
+    if (e === 'lock') { const t = ['A', 'S', 'G'][Math.floor(c.g.rng() * 3)]; got.push(`Lock ${TY[t]}`); st1(c, 'lock', 1, t); }
     else { got.push(LBL[e]); if (e === 'weaken') weaken(c.opp, 5, c.g); else st1(c, e); } }
   E.announce(c.g, c.me, `Supernova: ${got.join(' + ')}!`);
 });
