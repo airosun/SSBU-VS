@@ -68,7 +68,7 @@ function prep(r) {
   if (r.hold) return push(r);   // let the clients finish playing the last reveal before the next turn resolves
   for (let i = 0; i < 2; i++) if (E.stunned(g.p[i], g.T) && !r.pending[i]) r.pending[i] = { kind: 'stun', type: 'N' };
   if (r.cpu && !r.pending[1]) {
-    const cpuWT = g.p[1].mem.wt === g.T;
+    const cpuWT = E.wtActive(g.p[1], g.T);
     if (!cpuWT) { r.pending[1] = AI.chooseActions(g)[1]; cpuExtras(g, r.pending[1]); }                      // CPU locks in now (a human with Witch Time can peek)
     else if (r.pending[0]) { r.pending[1] = AI.bestResponse(g, 1, r.pending[0]); cpuExtras(g, r.pending[1]); } // CPU Witch Time: human locked in first
   }
@@ -198,7 +198,7 @@ io.on('connection', sock => {
     const i = seatOf(room, sock.id); if (i < 0 || room.pending[i]) return;
     if (a.turn !== room.game.T) return; // stale click from a previous turn
     const gp = room.game.p[i];
-    if (gp.mem.wt === room.game.T && !room.pending[1 - i]) return sock.emit('err', 'Witch Time: waiting for your opponent to lock in first.');
+    if (E.wtActive(gp, room.game.T) && !room.pending[1 - i]) return sock.emit('err', 'Witch Time: waiting for your opponent to lock in first.');
     const legal = E.legalActions(room.game, i);
     if (!legal.some(l => l.kind === a.kind && l.type === a.type)) return sock.emit('err', 'You can’t do that this turn.');
     room.pending[i] = { kind: a.kind, type: a.type, art: ['buster', 'shield', 'speed'].includes(a.art) ? a.art : null, pulse: !!a.pulse, swap: !!a.swap };

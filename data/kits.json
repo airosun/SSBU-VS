@@ -1146,10 +1146,10 @@
    "name": "Witch Time",
    "type": "Counter",
    "cost": 2,
-   "text": "Bayonetta takes 2 damage and gains Charge 9 (next win +9). Witch Time: next turn you see the opponent's pick before choosing yours."
+   "text": "Bayonetta takes 2 damage and gains Charge 9 (next win +9). If it wins, Witch Time: for the next two turns you see the opponent's pick before choosing yours."
   },
   "finalSmash": "Infernal Climax",
-  "finalSmashText": "15 damage + Paralyze. Bayonetta gains Charge 6. Witch Time is active next turn. Can be blocked, costing the shield 4 levels."
+  "finalSmashText": "15 damage + Paralyze. Bayonetta gains Charge 6. Witch Time is active for the next two turns. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "inkling",

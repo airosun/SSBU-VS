@@ -54,8 +54,11 @@ const turn = (g, a, b) => E.resolve(g, [a, b]);
 { // Hero never crashes & Kamikaze rare
   let k = 0; for (let s = 1; s < 400; s++) { const g = mk('hero', 'mario', s); g.p[0].meter = 4; const a = act(g, 0, 'skill'); E.resolve(g, [a, act(g, 1, 'basic', 'S')]); if (g.events.some(e => /Kamikaze/.test(e))) k++; }
   ok(k > 5 && k < 40, 'Kamikaze about 5% (' + k + '/400)'); }
-{ // Witch Time: Bayonetta takes 2
-  const g = mk('bayo', 'mario'); g.p[0].meter = 4; turn(g, act(g, 0, 'skill'), act(g, 1, 'basic', 'S')); ok(g.p[0].hp === 98 && g.p[0].mem.wt === g.T, 'Witch Time costs 2 HP and arms wt'); }
+{ // Witch Time: costs 2 HP; the peek is only granted if the Counter wins, and lasts two turns
+  let g = mk('bayo', 'mario'); g.p[0].meter = 4; turn(g, act(g, 0, 'skill'), act(g, 1, 'basic', 'S'));
+  ok(g.p[0].hp === 98 && !E.wtActive(g.p[0], g.T), 'Witch Time that does not win grants no peek (still costs 2 HP)');
+  g = mk('bayo', 'mario'); g.p[0].meter = 4; const T0 = g.T; turn(g, act(g, 0, 'skill'), act(g, 1, 'basic', 'A'));
+  ok(g.p[0].hp === 98 && E.wtActive(g.p[0], T0 + 1) && E.wtActive(g.p[0], T0 + 2) && !E.wtActive(g.p[0], T0 + 3) && !E.wtActive(g.p[0], T0), 'winning Witch Time covers the next TWO turns'); }
 { // Shulk Monado cooldown
   const g = mk('shulk', 'mario'); g.p[0].meter = 8; g.p[0].mem.artPick = 'buster'; turn(g, act(g, 0, 'skill'), act(g, 1, 'basic', 'S'));
   ok(g.p[0].mem.art === 'buster', 'Monado Buster active'); g.p[0].mem.artPick = 'buster'; turn(g, act(g, 0, 'skill'), act(g, 1, 'basic', 'S')); ok(g.p[0].mem.art !== 'buster', 'used Art cannot be re-picked (' + g.p[0].mem.art + ')'); }

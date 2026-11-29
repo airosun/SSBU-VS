@@ -105,6 +105,8 @@ function last(p, k = 1) { return p.hist[p.hist.length - k]; }
 function wonLast(p) { const h = last(p); return !!(h && h.res === 'win'); }
 function lostLast(p) { const h = last(p); return !!(h && h.res === 'lose'); }
 const lockBlocks = (lock, type) => lock && (lock.v === type || (lock.v === 'G' && type === 'CG'));
+// Bayonetta's Witch Time covers a window of turns: the opponent locks in first and she sees their pick
+function wtActive(p, T) { const w = p.mem.wt; return !!w && T >= w && T <= (p.mem.wtEnd ?? w); }
 function stunned(p, T) { return p.stunT === T; }
 
 function legalActions(g, i) {
@@ -456,5 +458,5 @@ function runScheduled(g, acts) {
   g.sched = keep;
 }
 
-module.exports = { RULES, BEATS, NAME, makeRng, setStatus, active, gain, drain, heal, selfDmg, burn, charge, weaken,
+module.exports = { wtActive, RULES, BEATS, NAME, makeRng, setStatus, active, gain, drain, heal, selfDmg, burn, charge, weaken,
   newGame, cloneGame, emit, announce, withSrc, finalSmash, fsNameOf, nameOf, skillName, ustat, legalActions, resolve, skillOf, skillType, skillTypes, skillCost, last, wonLast, lostLast, isGrabT, hit, stunned, lockBlocks };

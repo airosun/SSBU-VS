@@ -392,7 +392,7 @@ def('corrin', 'Corrin', { winBonus: c => basic(c.act) && isG(c.act) ? 3 : 0, ski
 // 63 Bayonetta
 def('bayo', 'Bayonetta', {
   winBonus: c => { const h = last(c.me); return h && h.res === 'win' && h.type === 'C' ? 3 : 0; },
-  skill: SK('Witch Time', 'C', 2, 0, 0, { onUse: c => { selfDmg(c.me, 2, c.g, 'Witch Time'); charge(c.me, 9, c.g); c.me.mem.wt = c.T + 1; E.announce(c.g, c.me, 'Witch Time! Bayonetta sees the next move first.'); } }),
+  skill: SK('Witch Time', 'C', 2, 0, 0, { onUse: c => { selfDmg(c.me, 2, c.g, 'Witch Time'); charge(c.me, 9, c.g); }, own: c => { c.me.mem.wt = c.T + 1; c.me.mem.wtEnd = c.T + 2; E.announce(c.g, c.me, 'Witch Time! Bayonetta sees the next TWO moves first.'); } }),
 });
 // 64 Inkling
 def('inkling', 'Inkling', {
@@ -615,7 +615,7 @@ fsDef('ryu', 20);
 fsDef('ken', 14, c => { st1(c, 'stagger'); st1(c, 'paralyze'); });
 fsDef('cloud', 15, c => { c.me.mem.limit = 1; c.me.mem.acc = 0; });
 fsDef('corrin', 12, c => { st1(c, 'lock', 1, 'A'); weaken(c.opp, 3, c.g); });
-fsDef('bayo', 12, c => { st1(c, 'paralyze'); c.me.mem.wt = c.T + 1; });
+fsDef('bayo', 12, c => { st1(c, 'paralyze'); c.me.mem.wt = c.T + 1; c.me.mem.wtEnd = c.T + 2; });
 fsDef('inkling', 12, c => { c.me.mem.ink = 3; });
 fsDef('ridley', 14, c => drain(c.opp, 2, c.g));
 fsDef('simon', 10, c => { burn(c.g, c.opp, 2, 3); st1(c, 'stagger'); });

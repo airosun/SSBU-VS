@@ -47,7 +47,7 @@ function resources(p, o, g) {
       once('Second Chance', 'img:sora-icon', m.sc ? 'used' : 'ready'); break;
     case 'shulk': { const used = {}; for (const a of ['speed', 'shield', 'buster']) used[a] = Math.max(0, ((m.used || {})[a] || 0) - T + 1);
       R.push({ kind: 'art', art: m.artPick || null, active: m.art && (m.artEnd || 0) >= T && (m.artFrom || 0) <= T ? m.art : null, left: Math.max(0, (m.artEnd || 0) - T + 1), cooldown: used }); break; }
-    case 'bayo': cond('Witch Time', 'img:witchtime', m.wt === T, 'Opponent locks in first this turn'); break;
+    case 'bayo': cond('Witch Time', 'img:witchtime', E.wtActive(p, T), E.wtActive(p, T) ? `Opponent locks in first (${m.wtEnd - T + 1} turn${m.wtEnd - T ? 's' : ''} left)` : 'Won Witch Time: see their next two picks'); break;
     case 'ics': once('Nana', 'img:ice-climbers-icon', m.nanaLost ? 'used' : 'ready', { readyText: 'With you', usedText: 'Lost' }); break;
     case 'peach': countdown('Turnip Pull', 'img:stitch', 4, 'Stitchface'); break;
     case 'tlink': countdown('Bomb Bag', 'img:bomb', 3, 'Bomb'); break;
@@ -169,9 +169,9 @@ function view(g, seat, pending, reveal) {
     actions: g.over ? [] : E.legalActions(g, seat),
     skillBlocked: g.over ? null : skillBlock(g, seat),
     waiting: !!pending[seat], oppReady: !!pending[1 - seat],
-    slowed: g.p[1 - seat].mem.wt === T,                                        // opponent has Witch Time: I must lock in first
-    peek: me.mem.wt === T && pending[1 - seat] ? actLabel(g.p[1 - seat], pending[1 - seat]) : null,
-    mustWait: me.mem.wt === T && !pending[1 - seat],
+    slowed: E.wtActive(g.p[1 - seat], T),                                        // opponent has Witch Time: I must lock in first
+    peek: E.wtActive(me, T) && pending[1 - seat] ? actLabel(g.p[1 - seat], pending[1 - seat]) : null,
+    mustWait: E.wtActive(me, T) && !pending[1 - seat],
     swapable: ['pt', 'pyra'].includes(me.f.id), swapTo: me.f.id === 'pt' ? ['Squirtle', 'Ivysaur', 'Charizard'][((me.mem.poke || 0) + 1) % 3] : me.f.id === 'pyra' ? ((me.mem.form || 'P') === 'P' ? 'Mythra' : 'Pyra') : null, swapFrom: E.nameOf(me), shulk: me.f.id === 'shulk', pulse: g.p[seat].f.id === 'byleth' && !g.p[seat].mem.dp, reveal: rv,
   };
 }

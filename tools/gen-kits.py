@@ -39,7 +39,7 @@ OVR = {
  'steve': 'Upgrades your tools one tier: Stone (+0), Iron (+3), Diamond (+6 to wins). Diamond lasts 3 turns, then back to Stone.',
  'snake': 'Sticks a C4 on the enemy (Damage 2). It explodes for 24 after 3 turns (ignores shield), or at once if Snake lands another C4. If the carrier wins an exchange, the C4 passes back to the other player.',
  'bjr': 'Sticks a Mechakoopa on the enemy (Damage 2). It explodes for 16 after 3 turns (ignores shield). If the carrier wins an exchange, it passes back. One at a time.',
- 'bayo': 'Bayonetta takes 2 damage. Witch Time: next turn you see the opponent\'s pick before choosing yours.',
+ 'bayo': 'Bayonetta takes 2 damage. If it wins, Witch Time: for the next two turns you see the opponent\'s pick before choosing yours.',
  'marth': 'Damage 16 (1/8 tipper crit: 24). Charges like Eruption: each basic win adds a level (max 3), reset on use. Shield damage 1 / 2 / 3, and only at full charge does it break the shield outright.',
  'lucina': 'Damage 16. Charges like Eruption: each basic win adds a level (max 3), reset on use. Shield damage 1 / 2 / 3, and only at full charge does it break the shield outright.',
  'pichu': 'Damage 13, shield damage 1. 1/8 chance to Paralyze. Pichu takes Recoil 2.',
@@ -76,7 +76,7 @@ PASS = {
  'plant': 'Your Grab wins Poison 2 (2 turns).',
  'greninja': 'Protean: your basic wins deal +2 for each different basic action type you used in your last 2 turns (max +4).',
 }
-FSX = {'snake': ' Also sticks a C4 on the opponent.', 'bjr': ' Also latches a Mechakoopa onto the opponent.', 'marth': ' Fully charges Shield Breaker.', 'lucina': ' Fully charges Shield Breaker.', 'dk': ' Giant Punch is fully charged.', 'samus': ' Charge Shot is fully charged.', 'dsamus': ' Charge Shot is fully charged.', 'chrom': ' Flare Blade is fully charged.', 'bayo': ' Witch Time is active next turn.', 'robin': ' Heals 4.'}
+FSX = {'snake': ' Also sticks a C4 on the opponent.', 'bjr': ' Also latches a Mechakoopa onto the opponent.', 'marth': ' Fully charges Shield Breaker.', 'lucina': ' Fully charges Shield Breaker.', 'dk': ' Giant Punch is fully charged.', 'samus': ' Charge Shot is fully charged.', 'dsamus': ' Charge Shot is fully charged.', 'chrom': ' Flare Blade is fully charged.', 'bayo': ' Witch Time is active for the next two turns.', 'robin': ' Heals 4.'}
 for k in kits:
     rs = row_for(k)
     if not rs: print('NO ROW', k['id'], k['name']); continue
@@ -100,7 +100,7 @@ for k in kits:
     if k['id'] == 'pyra': t = t.replace('Flame Nova: Damage 16. Shield damage 1.', 'Flame Nova: Damage 24. Shield damage 2.').replace('Ray of Punishment: Damage 8 x 3 beams (24). Shield damage 1.', 'Ray of Punishment: Damage 8 x 3 beams (24). Shield damage 2.')
     if k['id'] == 'pt': t = t.replace('Flare Blitz: Damage 20. Shield damage 2.', 'Flare Blitz: Damage 24. Shield damage 2.')
     t = t.replace('End lag: cannot select an action next turn.', 'End lag only if it misses: you cannot select an action next turn.').replace('End lag.', 'End lag only if it misses: you cannot select an action next turn.')
-    if k['id'] == 'bayo': t = 'Bayonetta takes 2 damage and gains Charge 9 (next win +9). Witch Time: next turn you see the opponent\'s pick before choosing yours.'
+    if k['id'] == 'bayo': t = 'Bayonetta takes 2 damage and gains Charge 9 (next win +9). If it wins, Witch Time: for the next two turns you see the opponent\'s pick before choosing yours.'
     if k['id'] == 'diddy': t = t.replace('Damage 13.', 'Damage 16.')
     if k['id'] in ('richter', 'ness'): t = t.replace('Damage 12.', 'Damage 10.')
     k['skill']['text'] = t
