@@ -29,7 +29,6 @@ const turn = (g, a, b) => E.resolve(g, [a, b]);
   turn(g, act(g, 0, 'basic', 'G'), act(g, 1, 'basic', 'A')); ok(g.p[0].attach && !g.p[1].attach, 'C4 passed back after enemy wins'); }
 { // Falcon Punch KO + endlag
   const g = mk('falcon', 'mario'); g.p[0].meter = 4; g.p[1].hp = 40; turn(g, act(g, 0, 'skill'), act(g, 1, 'basic', 'G')); ok(g.p[1].hp <= 0, 'Falcon Punch KOs under 20 HP'); }
-{ const g = mk('falcon', 'mario'); g.p[0].meter = 4; turn(g, act(g, 0, 'skill'), act(g, 1, 'basic', 'G')); ok(E.legalActions(g, 0)[0].kind === 'stun', 'end lag stuns Falcon'); }
 { // Dedede Gordo sent back by Attack
   const g = mk('dedede', 'mario'); g.p[0].meter = 4; turn(g, act(g, 0, 'skill'), act(g, 1, 'basic', 'A')); ok(g.p[0].hp === 110 - 20 - 10, 'Gordo sent back (hp ' + g.p[0].hp + ')'); }
 { // Young Link boomerang returns 2 turns later
@@ -44,4 +43,17 @@ const turn = (g, a, b) => E.resolve(g, [a, b]);
 { // Shulk Monado cooldown
   const g = mk('shulk', 'mario'); g.p[0].meter = 8; g.p[0].mem.artPick = 'buster'; turn(g, act(g, 0, 'skill'), act(g, 1, 'basic', 'S'));
   ok(g.p[0].mem.art === 'buster', 'Monado Buster active'); g.p[0].mem.artPick = 'buster'; turn(g, act(g, 0, 'skill'), act(g, 1, 'basic', 'S')); ok(g.p[0].mem.art !== 'buster', 'used Art cannot be re-picked (' + g.p[0].mem.art + ')'); }
+{ // end lag only when the Special does not land
+  let g = mk('falcon', 'mario', 21); g.p[0].meter = 4; turn(g, act(g, 0, 'skill'), act(g, 1, 'basic', 'G')); ok(E.legalActions(g, 0)[0].kind !== 'stun', 'Falcon Punch that lands has no end lag');
+  g = mk('falcon', 'mario', 21); g.p[0].meter = 4; turn(g, act(g, 0, 'skill'), act(g, 1, 'basic', 'S')); ok(E.legalActions(g, 0)[0].kind === 'stun', 'Falcon Punch into a Shield leaves end lag'); }
+{ // Samus: firing a Charge Shot that loses drains the charge
+  const g = mk('samus', 'mario', 22); g.p[0].meter = 4; g.p[0].mem.cs = 3; turn(g, act(g, 0, 'skill'), act(g, 1, 'basic', 'S')); ok(g.p[0].mem.cs === 0 || g.p[0].mem.cs === 1, 'lost Charge Shot drains charge (' + g.p[0].mem.cs + ', passive +1 allowed next turn)');
+  const d = mk('dsamus', 'mario', 23); turn(d, act(d, 0, 'basic', 'S'), act(d, 1, 'basic', 'S')); ok(d.p[0].mem.cs === 1, 'Dark Samus charges passively on a non-fire turn'); }
+{ // Pyra swap optional
+  let g = mk('pyra', 'mario', 24); g.p[0].meter = 4; g.p[0].mem.swap = false; turn(g, act(g, 0, 'skill'), act(g, 1, 'basic', 'S')); ok(isFinite(g.p[0].hp) && (g.p[0].mem.form || 'P') === 'P', 'Pyra stays Pyra without the swap option');
+  g = mk('pyra', 'mario', 24); g.p[0].meter = 4; g.p[0].mem.swap = true; turn(g, act(g, 0, 'skill'), act(g, 1, 'basic', 'S')); ok(g.p[0].mem.form === 'M', 'Pyra swaps to Mythra when chosen'); }
+{ // Olimar loses the first Pikmin; Pichu recoil on every win; Byleth pulse spent on a win
+  const g = mk('olimar', 'mario', 25); g.p[0].mem.pc = ['red', 'blue', 'white']; turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'G')); ok(g.p[0].mem.pc.join() === 'blue,white', 'Olimar loses the first Pikmin (' + g.p[0].mem.pc + ')');
+  const p = mk('pichu', 'mario', 26); turn(p, act(p, 0, 'basic', 'G'), act(p, 1, 'basic', 'S')); ok(p.p[0].hp === 99, 'Pichu takes recoil on a Grab win (' + p.p[0].hp + ')');
+  const b = mk('byleth', 'mario', 27); b.p[0].mem.dpArmed = true; turn(b, act(b, 0, 'basic', 'A'), act(b, 1, 'basic', 'G')); ok(b.p[0].mem.dp === 1, 'Byleth Divine Pulse is spent even on a win'); }
 console.log(fails ? fails + ' FAILED' : 'all ok'); process.exit(fails ? 1 : 0);

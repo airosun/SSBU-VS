@@ -22,6 +22,9 @@ def compose(r):
     return ' '.join(out)
 # hand-edited for the changes you asked for after the proposal
 OVR = {
+ 'samus': 'Charge levels 0-3. Damage 9 / 13 / 17 / 22. Shield damage 1 / 1 / 2 / 2. Firing resets the charge to zero, win or lose.',
+ 'dsamus': 'Charge levels 0-3. Damage 9 / 13 / 17 / 22. Shield damage 1 / 1 / 2 / 2. Firing resets the charge to zero, win or lose.',
+ 'ryu': 'Damage 17. Shield damage 1. Wins Attack clashes outright.',
  'mario': 'Reflects Projectiles back at full damage and effects. Against an Attack it trades: Mario takes the hit and deals 6, and the opponent is Weakened 3 (next win -3).',
  'yoshi': 'Damage 3. The opponent becomes an Egg: they still pick normally next turn, but Yoshi\'s next action is guaranteed to land (if it would lose, both effects happen).',
  'fox': 'Reflects Projectiles back. Against an Attack it trades: Fox takes the hit and deals 6.',
@@ -34,7 +37,7 @@ OVR = {
  'wft': 'Heals 5. For the next 2 turns your wins deal +3.',
  'shulk': 'Pick an Art for 3 turns: Speed +1 meter per turn, wins -2. Shield: take 3 less, wins -2. Buster: wins +4, take +3. You may switch Arts early, but an Art you used can\'t be picked again until its 3 turns have passed and it refreshes.',
  'steve': 'Upgrades your tools one tier: Stone (+0), Iron (+3), Diamond (+6 to wins). Diamond lasts 3 turns, then back to Stone.',
- 'snake': 'Sticks a C4 on the enemy (Damage 2). It explodes for 20 after 4 turns (ignores shield), or at once if Snake lands another C4. If the carrier wins an exchange, the C4 passes back to the other player.',
+ 'snake': 'Sticks a C4 on the enemy (Damage 2). It explodes for 24 after 3 turns (ignores shield), or at once if Snake lands another C4. If the carrier wins an exchange, the C4 passes back to the other player.',
  'bjr': 'Sticks a Mechakoopa on the enemy (Damage 2). It explodes for 16 after 3 turns (ignores shield). If the carrier wins an exchange, it passes back. One at a time.',
  'bayo': 'Bayonetta takes 2 damage. Witch Time: next turn you see the opponent\'s pick before choosing yours.',
  'marth': 'Damage 16 (1/8 tipper crit: 24). Charges like Eruption: each basic win adds a level (max 3), reset on use. Shield damage 1 / 2 / 3, and only at full charge does it break the shield outright.',
@@ -44,9 +47,20 @@ OVR = {
  'hero': 'Rolled when you lock in; acts as the rolled command. All equal odds except Kamikaze (5%). Projectile spells can be reflected back at Hero with the same damage and effects. Sizz 11, Sizzle 11 + Burn, Bang 13, Kaboom 13 + small Burn, Snooze 2 (enemy can\'t act next turn), Flame Slash 13 + Burn, Kacrackle Slash 13 + Freeze, Metal Slash 3 (instant KO vs a metal Hero), Hatchet Man 28 + end lag, Whack 3 (1/6 instant KO under 20 HP), Thwack 3 (1/12), Magic Burst 3 per meter (all meter spent), Kamikaze 28 then Hero is KO\'d (both dead = draw), Psyche Up next win +10, Oomph wins +3 for 3 turns, Acceleratle +1 meter per turn for 3 turns, Kaclang metal: no damage, no action next turn, Bounce reflects Projectiles, Heal 10.',
 }
 PASS = {
+ 'byleth': 'Once per match, arm Divine Pulse before locking in: it is spent that turn. If you took damage, undo up to 10 of it, even if you won the exchange. A Final Smash refreshes it.',
+ 'luigi': 'Scaredy Cat: your wins deal +4 on the turn after you lose.',
+ 'marth': 'Tipper: your basic Attack wins have a 1/8 chance to crit for +5 (same odds as Shield Breaker). Each basic win also charges Shield Breaker one level (max 3).',
+ 'olimar': 'Each win adds a random Pikmin (max 3); each loss removes the first Pikmin in line (the one that has been with you longest). Pikmin Throw uses the first Pikmin.',
+ 'pikachu': 'When the opponent wins against you with a Grab action, they take 3 damage and have a 1/2 chance to be Paralyzed.',
+ 'pyra': 'Mythra\'s wins gain 1 meter. After using a Special you may choose to swap between Pyra and Mythra (it is optional). You choose who starts.',
+ 'samus': 'Charge Beam: gain a Charge Shot level each turn you don\'t fire it (max 3). Firing drains all the charge, win or lose, and you start again from zero.',
+ 'dsamus': 'Phazon Overload: while you have 4+ meter, your wins deal +1. You also gain a Charge Shot level each turn you don\'t fire it (max 3); firing drains all of it, win or lose.',
+ 'mac': 'You earn a KO Star (max 2) each turn you take damage. KO Uppercut needs 2 Stars and spends them. Your wins deal +2, and you take +2 damage from Grabs.',
+ 'villager': 'Your wins deal +4 when the opponent used a Special that turn.',
+ 'plant': 'Your Grab wins Poison 1 (2 turns).',
  'marth': 'Your wins deal +3 if you also won last turn. Each basic win charges Shield Breaker one level (max 3).',
  'lucina': 'Your wins deal +1. Each basic win charges Shield Breaker one level (max 3).',
- 'pichu': 'Your wins deal +3, but your basic Attack wins (not Grabs) cost you Recoil 1.',
+ 'pichu': 'Your wins deal +3, but every win costs Pichu Recoil 1.',
  'mac': 'You earn a KO Star (max 2) each turn you take damage. KO Uppercut needs 2 Stars and spends them. You take +2 damage from Grabs.',
  'villager': 'Your wins deal +2 when the opponent used a Special that turn.',
  'megaman': 'Winning against a Special earns a Weapon Get (+1 damage on your wins, max 3).',
@@ -82,8 +96,10 @@ for k in kits:
     t = k['skill']['text']
     if k['id'] == 'pyra': t = t.replace('Flame Nova: Damage 16. Shield damage 1.', 'Flame Nova: Damage 24. Shield damage 2.').replace('Ray of Punishment: Damage 8 x 3 beams (24). Shield damage 1.', 'Ray of Punishment: Damage 8 x 3 beams (24). Shield damage 2.')
     if k['id'] == 'pt': t = t.replace('Flare Blitz: Damage 20. Shield damage 2.', 'Flare Blitz: Damage 24. Shield damage 2.')
-    if k['id'] == 'samus': t = 'Charge levels 0-3, gained one per turn you don\'t fire; resets on use. ' + t
-    if k['id'] == 'dsamus': t = 'Charge levels 0-3, gained one per win; resets on use. ' + t
+    t = t.replace('End lag: cannot select an action next turn.', 'End lag only if it misses: you cannot select an action next turn.').replace('End lag.', 'End lag only if it misses: you cannot select an action next turn.')
+    if k['id'] == 'bayo': t = 'Bayonetta takes 2 damage and gains Charge 6 (next win +6). Witch Time: next turn you see the opponent\'s pick before choosing yours.'
+    if k['id'] == 'diddy': t = t.replace('Damage 13.', 'Damage 16.')
+    if k['id'] in ('richter', 'ness'): t = t.replace('Damage 12.', 'Damage 10.')
     k['skill']['text'] = t
 json.dump(kits, open('data/kits.json', 'w'), ensure_ascii=False, indent=1)
 print('kits written', len(kits))

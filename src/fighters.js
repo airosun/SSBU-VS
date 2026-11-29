@@ -52,7 +52,7 @@ def('samus', 'Samus', {
 // 4e Dark Samus
 def('dsamus', 'Dark Samus', {
   winBonus: c => c.me.meter >= 4 ? 1 : 0,
-  onWin: lvl('cs', 3),
+  onTurnEnd: c => { if (c.act.kind !== 'skill') c.me.mem.cs = Math.min(3, (c.me.mem.cs || 0) + 1); },
   skill: SKP('Charge Shot', 'P', 2, c => ({ dmg: CS[c.me.mem.cs || 0], sh: CSS[c.me.mem.cs || 0] }), { onUse: c => { c.me.mem.cs = 0; } }),
   potential: p => 1.6 * (p.mem.cs || 0),
 });
@@ -71,16 +71,16 @@ def('kirby', 'Kirby', {
 def('fox', 'Fox', { clashDealt: () => 2, skill: SK('Reflector', 'R', 2, 6, 0, {}, { trade: true }) });
 // 8 Pikachu
 def('pikachu', 'Pikachu', {
-  onLose: c => { if (E.isGrabT(c.oppAct.type)) { E.announce(c.g, c.me, 'Static! The grab shocks ' + E.nameOf(c.opp) + '.'); selfDmg(c.opp, 3, c.g); setStatus(c.g, c.opp, 'paralyze', 1); } },
+  onLose: c => { if (E.isGrabT(c.oppAct.type)) { E.announce(c.g, c.me, 'Static! The grab shocks ' + E.nameOf(c.opp) + '.'); selfDmg(c.opp, 3, c.g); if (c.g.rng() < 0.5) setStatus(c.g, c.opp, 'paralyze', 1); } },
   skill: SK('Thunder', 'P', 2, 20, 2, { fx: para8 }),
 });
 // 9 Luigi
 def('luigi', 'Luigi', {
-  winBonus: c => isA(c.act) && c.g.rng() < 0.2 ? (E.ustat(c.g, c.me, 'Misfires'), E.announce(c.g, c.me, 'Misfire! Luigi\'s attack rockets for +10!'), 10) : 0,
+  winBonus: c => lostLast(c.me) ? 4 : 0,   // Scaredy Cat: he fights back harder after a loss
   skill: SKP('Green Missile', 'A', 2, c => { if (c.g.rng() < 1 / 8) { E.announce(c.g, c.me, 'MISFIRE! The missile rockets!'); E.ustat(c.g, c.me, 'Misfires'); return { dmg: 22, sh: 2 }; } return { dmg: 13, sh: 1 }; }),
 });
 // 10 Ness
-def('ness', 'Ness', { onOppSkill: c => gain(c.g, c.me, 1), skill: SK('PK Fire', 'P', 2, 12, 1, { fx: dot(2, 2) }) });
+def('ness', 'Ness', { onOppSkill: c => gain(c.g, c.me, 1), skill: SK('PK Fire', 'P', 2, 10, 1, { fx: dot(2, 2) }) });
 // 11 Captain Falcon
 def('falcon', 'Captain Falcon', {
   winBonus: c => isA(c.act) ? Math.min(6, 2 * ((c.me.mem.st || 0) + 1)) : 0,
@@ -133,7 +133,7 @@ def('doc', 'Dr. Mario', {
 });
 // 19 Pichu
 def('pichu', 'Pichu', {
-  winBonus: () => 3, onWin: c => { if (!E.isGrabT(c.act.type) && c.act.kind !== 'skill') selfDmg(c.me, 1, c.g, 'Pichu recoil'); },
+  winBonus: () => 3, onWin: c => selfDmg(c.me, 1, c.g, 'Pichu recoil'),
   skill: SK('Thunder Jolt', 'P', 2, 13, 1, { fx: para8, own: c => selfDmg(c.me, 2, c.g, 'Thunder Jolt recoil') }),
 });
 // 20 Falco
@@ -145,7 +145,7 @@ def('falco', 'Falco', {
 const SBS = [1, 2, 3, 'B'];
 const sbPlan = crit => c => { const l = c.me.mem.sb || 0; let d = 16; if (crit && c.g.rng() < 1 / 8) { E.announce(c.g, c.me, 'Tipper! A critical hit!'); d = 24; } return { dmg: d, sh: SBS[l] }; };
 def('marth', 'Marth', {
-  winBonus: c => wonLast(c.me) ? 3 : 0, onWin: lvl('sb', 3),
+  winBonus: c => isA(c.act) && basic(c.act) && c.g.rng() < 1 / 8 ? (E.announce(c.g, c.me, 'Tipper! Marth\'s attack crits for +5!'), E.ustat(c.g, c.me, 'Tippers'), 5) : 0, onWin: lvl('sb', 3),
   skill: SKP('Shield Breaker', 'A', 2, sbPlan(true), { onUse: c => { c.me.mem.sb = 0; } }),
   potential: p => 2 * (p.mem.sb || 0),
 });
@@ -219,7 +219,7 @@ def('wario', 'Wario', {
 def('snake', 'Snake', {
   hiddenMeter: true,
   winBonus: c => isA(c.act) && c.opp.attach ? 2 : 0,
-  skill: SK('C4', 'P', 2, 2, 0, { attach: { name: 'C4', dmg: 20, left: 4 } }),
+  skill: SK('C4', 'P', 2, 2, 0, { attach: { name: 'C4', dmg: 24, left: 3 } }),
   potential: (p, g) => g && g.p.some(q => q !== p && q.attach && q.attach.name === 'C4') ? 6 : 0,
 });
 // 32 Ike
@@ -244,7 +244,7 @@ def('pt', 'Pokémon Trainer', {
 // 36 Diddy Kong
 def('diddy', 'Diddy Kong', {
   onLose: c => { const h = last(c.opp); if (basic(c.oppAct) && h && h.res === 'win' && h.kind === 'basic' && h.type === c.oppAct.type) { E.announce(c.g, c.me, E.nameOf(c.opp) + ' slipped on a Banana Peel!'); selfDmg(c.opp, 4, c.g); } },
-  skill: SK('Monkey Flip', 'CG', 2, 13, 0, { fx: c => setStatus(c.g, c.opp, 'stagger', 1) }),
+  skill: SK('Monkey Flip', 'CG', 2, 16, 0, { fx: c => setStatus(c.g, c.opp, 'stagger', 1) }),
 });
 // 37 Lucas
 def('lucas', 'Lucas', { costMod: p => lostLast(p) ? -1 : 0, skill: SK('PK Freeze', 'P', 2, 12, 1, { fx: dot(2, 2, 'freeze') }, { minCost: 1 }) });
@@ -260,7 +260,7 @@ const pikOf = p => (p.mem.pc && p.mem.pc[0]) || null;
 def('olimar', 'Olimar', {
   initMem: () => ({ pc: [PIKMIN[(Math.random() * 5) | 0], PIKMIN[(Math.random() * 5) | 0]] }),
   onTurnEnd: c => { const m = c.me.mem; m.pc = m.pc || [];
-    if (c.res === 'win' && m.pc.length < 3) m.pc.push(PIKMIN[(Math.random() * 5) | 0]); else if (c.res === 'lose' && m.pc.length > 0) m.pc.pop(); },
+    if (c.res === 'win' && m.pc.length < 3) m.pc.push(PIKMIN[(Math.random() * 5) | 0]); else if (c.res === 'lose' && m.pc.length > 0) m.pc.shift(); },
   skill: SKP('Pikmin Throw', 'P', 2, c => { const k = pikOf(c.me); const fx = c2 => { if (k === 'red') burn(c2.g, c2.opp, 2, 2); if (k === 'white') burn(c2.g, c2.opp, 2, 2, 'poison'); if (k === 'yellow') setStatus(c2.g, c2.opp, 'paralyze', 1); if (k === 'blue') burn(c2.g, c2.opp, 2, 2, 'freeze'); };
     return { dmg: k === 'purple' ? 22 : 11, sh: k === 'purple' ? 2 : 1, fx }; },
     { can: p => (p.mem.pc || []).length > 0, onUse: c => { const k = c.me.mem.pc.shift(); E.ustat(c.g, c.me, 'Pikmin thrown'); E.emit(c.g, `Olimar throws a ${k} Pikmin.`); } }),
@@ -286,7 +286,7 @@ def('tlink', 'Toon Link', {
 def('wolf', 'Wolf', { winBonus: c => c.opp.hp < 50 ? 3 : 0, skill: SK('Wolf Flash', 'A', 2, 16, 1, {}, { ignoreArmor: true }) });
 // 45 Villager
 def('villager', 'Villager', {
-  winBonus: c => opSkill(c) ? 2 : 0,
+  winBonus: c => opSkill(c) ? 4 : 0,
   skill: SKP('Pocket', 'R', 2, c => { const pk = c.me.mem.pocket;
     if (pk) return { types: ['P'], dmg: pk.dmg, sh: pk.sh, fx: pk.fx, onUse: () => { c.me.mem.pocket = null; } };
     return { types: ['R'], dmg: 0, sh: 0, negates: ['P'], absorb: true }; }),
@@ -318,7 +318,7 @@ def('rosa', 'Rosalina & Luma', {
 // 49 Little Mac
 def('mac', 'Little Mac', {
   onTurnEnd: c => { if (c.me.dmgTurn > 0 && (c.me.mem.ko || 0) < 2) { c.me.mem.ko = (c.me.mem.ko || 0) + 1; E.ustat(c.g, c.me, 'KO Stars earned'); } },
-  vuln: c => isG(c.oppAct) ? 2 : 0,
+  vuln: c => isG(c.oppAct) ? 2 : 0, winBonus: () => 2,
   skill: SK('KO Uppercut', 'A', 2, 28, 3, { ko20: true, endlag: true }, { can: p => (p.mem.ko || 0) >= 2, onUse: c => { c.me.mem.ko = 0; } }),
   potential: p => 3 * (p.mem.ko || 0),
 });
@@ -375,7 +375,7 @@ def('duckhunt', 'Duck Hunt', {
 // 60 Ryu
 def('ryu', 'Ryu', {
   reduce: (c, d) => c.win && isG(c.oppAct) ? d - 3 : d,
-  skill: SK('Shoryuken', 'A', 2, 20, 2, {}, { clashWin: true }),
+  skill: SK('Shoryuken', 'A', 2, 17, 1, {}, { clashWin: true }),
 });
 // 60e Ken
 def('ken', 'Ken', { winBonus: c => isA(c.act) && wonLast(c.me) ? 2 : 0, skill: SK('Tatsumaki Senpukyaku', 'A', 2, 20, 2) });
@@ -391,7 +391,7 @@ def('corrin', 'Corrin', { winBonus: c => basic(c.act) && isG(c.act) ? 3 : 0, ski
 // 63 Bayonetta
 def('bayo', 'Bayonetta', {
   winBonus: c => { const h = last(c.me); return h && h.res === 'win' && h.type === 'C' ? 3 : 0; },
-  skill: SK('Witch Time', 'C', 2, 0, 0, { onUse: c => { selfDmg(c.me, 2, c.g, 'Witch Time'); c.me.mem.wt = c.T + 1; E.announce(c.g, c.me, 'Witch Time! Bayonetta sees the next move first.'); } }),
+  skill: SK('Witch Time', 'C', 2, 0, 0, { onUse: c => { selfDmg(c.me, 2, c.g, 'Witch Time'); charge(c.me, 6, c.g); c.me.mem.wt = c.T + 1; E.announce(c.g, c.me, 'Witch Time! Bayonetta sees the next move first.'); } }),
 });
 // 64 Inkling
 def('inkling', 'Inkling', {
@@ -409,7 +409,7 @@ def('simon', 'Simon', { winBonus: c => basic(c.act) && isA(c.act) ? 2 : 0, skill
 def('richter', 'Richter', {
   winBonus: c => c.me.mem.hr === 1 ? (c.me.mem.hr = 2, 8) : 0,
   onTurnEnd: c => { if (c.me.hp > 0 && c.me.hp < 30 && !c.me.mem.hr) { c.me.mem.hr = 1; E.announce(c.g, c.me, 'Hunter\'s Resolve: Richter\'s next win deals +8.'); } },
-  skill: SK('Holy Water', 'P', 2, 12, 1, { fx: dot(2, 2) }),
+  skill: SK('Holy Water', 'P', 2, 10, 1, { fx: dot(2, 2) }),
 });
 // 67 King K. Rool
 def('krool', 'King K. Rool', {
@@ -430,7 +430,7 @@ def('incin', 'Incineroar', {
   skill: SK('Revenge', 'C', 2, 6, 0, { fx: c => charge(c.me, 8, c.g) }),
 });
 // 70 Piranha Plant
-def('plant', 'Piranha Plant', { onWin: c => { if (isG(c.act)) burn(c.g, c.opp, 2, 2, 'poison'); }, skill: SK('Poison Breath', 'P', 2, 12, 1, { fx: dot(2, 2, 'poison') }) });
+def('plant', 'Piranha Plant', { onWin: c => { if (isG(c.act)) burn(c.g, c.opp, 1, 2, 'poison'); }, skill: SK('Poison Breath', 'P', 2, 12, 1, { fx: dot(2, 2, 'poison') }) });
 // 71 Joker
 const arsene = (p, T) => (p.mem.ars || 0) >= T;
 const jGauge = (g, p, d) => { const m = p.mem; if (arsene(p, g.T + 1) || d <= 0) return; m.acc = (m.acc || 0) + d; if (m.acc >= 30) { m.acc = 0; m.ars = g.T + 4; E.announce(g, p, 'Joker summons Arsene for 4 turns!'); E.ustat(g, p, 'Arsene summons'); } };
@@ -485,9 +485,13 @@ def('terry', 'Terry', {
 // 75 Byleth
 def('byleth', 'Byleth', {
   onTurnEnd: c => {
-    const m = c.me.mem; if (m.dp || c.res !== 'lose' || c.me.dmgTurn <= 0) return;
-    const fire = m.dpArmed === undefined ? (c.me.dmgTurn >= 10 || c.me.hp <= 0) : m.dpArmed;
-    if (fire) { m.dp = 1; const u = Math.min(10, c.me.dmgTurn); c.me.hp += u; E.announce(c.g, c.me, `Divine Pulse! Byleth undoes ${u} damage.`); E.ustat(c.g, c.me, 'Damage undone by Divine Pulse', u); }
+    const m = c.me.mem; if (m.dp) return;
+    if (m.dpArmed === undefined) {   // CPU: fires on a lethal or 10+ damage turn
+      if (c.res !== 'lose' || c.me.dmgTurn <= 0 || !(c.me.dmgTurn >= 10 || c.me.hp <= 0)) return;
+    } else if (!m.dpArmed) return;
+    m.dp = 1;   // an armed Pulse is spent even if you won the turn
+    const u = Math.min(10, Math.max(0, c.me.dmgTurn)); if (u > 0) c.me.hp += u;
+    E.announce(c.g, c.me, u > 0 ? `Divine Pulse! Byleth undoes ${u} damage.` : 'Divine Pulse is spent with nothing to undo.'); E.ustat(c.g, c.me, 'Damage undone by Divine Pulse', u);
   },
   skill: SKP('Areadbhar', 'A', 2, c => { if (c.g.rng() < 1 / 6) { E.announce(c.g, c.me, 'Areadbhar strikes true! Critical hit!'); return { dmg: 24, sh: 2 }; } return { dmg: 16, sh: 1 }; }),
 });
@@ -519,7 +523,6 @@ const isP = p => (p.mem.form || 'P') === 'P';
 const NOVA = SK('Flame Nova', 'A', 2, 24, 2, { fx: dot(2, 2) });
 const RAY = SK('Ray of Punishment', 'P', 2, 24, 2);
 def('pyra', 'Pyra / Mythra', {
-  winBonus: c => isP(c.me) ? 2 : 0,
   onWin: c => { if (!isP(c.me)) gain(c.g, c.me, 1); },
   onTurnEnd: c => { if (c.act.kind === 'skill' && c.me.mem.swap) { c.me.mem.form = isP(c.me) ? 'M' : 'P'; E.announce(c.g, c.me, `Aegis Swap: ${isP(c.me) ? 'Pyra' : 'Mythra'} takes over.`); E.ustat(c.g, c.me, 'Aegis Swaps'); } c.me.mem.swap = false; },
   skill: p => isP(p) ? NOVA : RAY,

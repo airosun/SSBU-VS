@@ -285,7 +285,6 @@ function resolve(g, acts) {
       makePlan(g, p, o, a, i);
       if (s.onUse) withSrc(g, skillName(p), () => s.onUse({ g, me: p, opp: o, act: a, oppAct: acts[1 - i], T, plan: a.plan }), p);
       if (a.plan.onUse) withSrc(g, skillName(p), () => a.plan.onUse({ g, me: p, opp: o, act: a, T }), p);
-      if (a.plan.endlag) p.stunT = T + 1;
     } else if (a.kind === 'fs') { emit(g, `${nameOf(p)} unleashes a FINAL SMASH: ${fsNameOf(p)}!`); p.meter = 0; makePlan(g, p, o, a, i); }
     else makePlan(g, p, o, a, i);
     if (a.types.includes('S')) p.usedShield = true;
@@ -364,6 +363,8 @@ function resolve(g, acts) {
     const p = P[i];
     p.hist.push({ kind: acts[i].kind, type: acts[i].type, types: acts[i].types, res: res[i], T, oppSkill: acts[1 - i].kind === 'skill', fsk: kind });
     if (p.hist.length > 6) p.hist.shift();
+    // end lag only hits a Special that did not land (a successful big hit has no recovery)
+    if (acts[i].kind === 'skill' && acts[i].plan && acts[i].plan.endlag && res[i] !== 'win' && p.hp > 0) { p.stunT = T + 1; emit(g, `${nameOf(p)} is left open: end lag from ${skillName(p)}.`); }
     // a shield recharges one level every turn it isn't used; a broken shield refills fully once the stun is over
     if (p.broken && p.stunT === T + 1) { /* still stunned next turn */ }
     else if (p.broken) { p.broken = false; p.shield = RULES.SHIELD_MAX; emit(g, `${nameOf(p)}'s shield fully refills.`); }

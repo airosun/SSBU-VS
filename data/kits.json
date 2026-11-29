@@ -33,7 +33,7 @@
    "text": "Damage 12 / 16 / 20 / 25. Shield damage 1 / 1 / 2 / 3. Charge levels 0-3. Every win adds a level; using it resets to 0."
   },
   "finalSmash": "Jungle Rush",
-  "finalSmashText": "15 damage + Stagger + Paralyze. Donkey Kong gains Charge 3. Giant Punch is fully charged. Can be blocked, costing the shield 4 levels."
+  "finalSmashText": "15 damage + Stagger + Paralyze. Donkey Kong gains Charge 3. Giant Punch is fully charged. Giant Punch is fully charged. Giant Punch is fully charged. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "link",
@@ -60,16 +60,16 @@
   "series": "Metroid",
   "passive": {
    "name": "Charge Beam",
-   "text": "Gain 1 Charge Shot stack each turn you lose or tie (max 5). Stacks are kept if Charge Shot loses."
+   "text": "Charge Beam: gain a Charge Shot level each turn you don't fire it (max 3). Firing drains all the charge, win or lose, and you start again from zero."
   },
   "skill": {
    "name": "Charge Shot",
    "type": "Projectile",
    "cost": 2,
-   "text": "Charge levels 0-3, gained one per turn you don't fire; resets on use. Damage 9 / 13 / 17 / 22. Shield damage 1 / 1 / 2 / 2. Charge levels 0-3. Every win adds a level; resets on use."
+   "text": "Charge levels 0-3. Damage 9 / 13 / 17 / 22. Shield damage 1 / 1 / 2 / 2. Firing resets the charge to zero, win or lose."
   },
   "finalSmash": "Zero Laser",
-  "finalSmashText": "11 damage + Burn 3 (3 turns). Charge Shot is fully charged. Can be blocked, costing the shield 4 levels."
+  "finalSmashText": "11 damage + Burn 3 (3 turns). Charge Shot is fully charged. Charge Shot is fully charged. Charge Shot is fully charged. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "dsamus",
@@ -78,16 +78,16 @@
   "series": "Metroid",
   "passive": {
    "name": "Phazon Overload",
-   "text": "While you have 4+ meter, your wins deal +1."
+   "text": "Phazon Overload: while you have 4+ meter, your wins deal +1. You also gain a Charge Shot level each turn you don't fire it (max 3); firing drains all of it, win or lose."
   },
   "skill": {
    "name": "Charge Shot",
    "type": "Projectile",
    "cost": 2,
-   "text": "Charge levels 0-3, gained one per win; resets on use. Damage 9 / 13 / 17 / 22. Shield damage 1 / 1 / 2 / 2. Same as Samus."
+   "text": "Charge levels 0-3. Damage 9 / 13 / 17 / 22. Shield damage 1 / 1 / 2 / 2. Firing resets the charge to zero, win or lose."
   },
   "finalSmash": "Phazon Laser",
-  "finalSmashText": "14 damage + Burn 2 (2 turns) + Drain 2. Charge Shot is fully charged. Can be blocked, costing the shield 4 levels."
+  "finalSmashText": "14 damage + Burn 2 (2 turns) + Drain 2. Charge Shot is fully charged. Charge Shot is fully charged. Charge Shot is fully charged. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "yoshi",
@@ -150,7 +150,7 @@
   "series": "Pokémon",
   "passive": {
    "name": "Static",
-   "text": "When the opponent wins against you with a Grab action, they take 3 damage and are Paralyzed."
+   "text": "When the opponent wins against you with a Grab action, they take 3 damage and have a 1/2 chance to be Paralyzed."
   },
   "skill": {
    "name": "Thunder",
@@ -168,7 +168,7 @@
   "series": "Super Mario",
   "passive": {
    "name": "Misfire",
-   "text": "Your Attack wins have a 20% chance to deal +10."
+   "text": "Scaredy Cat: your wins deal +4 on the turn after you lose."
   },
   "skill": {
    "name": "Green Missile",
@@ -192,7 +192,7 @@
    "name": "PK Fire",
    "type": "Projectile",
    "cost": 2,
-   "text": "Damage 12. Shield damage 1. Burn: 2 per turn for 2 turns."
+   "text": "Damage 10. Shield damage 1. Burn: 2 per turn for 2 turns."
   },
   "finalSmash": "PK Starstorm",
   "finalSmashText": "12 damage + Burn 2 (5 turns): the stars keep falling. Can be blocked, costing the shield 4 levels."
@@ -210,7 +210,7 @@
    "name": "Falcon Punch",
    "type": "Attack",
    "cost": 3,
-   "text": "Damage 28. Shield damage 3. Instant KO if the hit would leave them under 20 HP. End lag: cannot select an action next turn."
+   "text": "Damage 28. Shield damage 3. Instant KO if the hit would leave them under 20 HP. End lag only if it misses: you cannot select an action next turn."
   },
   "finalSmash": "Blue Falcon",
   "finalSmashText": "20 damage. Show Me Your Moves! starts at its max (+6 on Falcon's next Attack win). Can be blocked, but breaks the shield outright."
@@ -228,7 +228,7 @@
    "name": "Rest",
    "type": "Attack",
    "cost": 3,
-   "text": "Damage 28. Shield damage 3. Instant KO if the hit would leave them under 20 HP. End lag: cannot select an action next turn."
+   "text": "Damage 28. Shield damage 3. Instant KO if the hit would leave them under 20 HP. End lag only if it misses: you cannot select an action next turn."
   },
   "finalSmash": "Puff Up",
   "finalSmashText": "20 damage + Lock Attack. Can be blocked, but breaks the shield outright."
@@ -366,7 +366,7 @@
   "series": "Pokémon",
   "passive": {
    "name": "Live Wire",
-   "text": "Your wins deal +3, but your basic Attack wins (not Grabs) cost you Recoil 1."
+   "text": "Your wins deal +3, but every win costs Pichu Recoil 1."
   },
   "skill": {
    "name": "Thunder Jolt",
@@ -411,7 +411,7 @@
    "text": "Damage 16 (1/8 tipper crit: 24). Charges like Eruption: each basic win adds a level (max 3), reset on use. Shield damage 1 / 2 / 3, and only at full charge does it break the shield outright."
   },
   "finalSmash": "Critical Hit",
-  "finalSmashText": "23 damage. If it leaves the opponent below 20 HP, they're KO'd. Fully charges Shield Breaker. Can be blocked, but breaks the shield outright."
+  "finalSmashText": "23 damage. If it leaves the opponent below 20 HP, they're KO'd. Fully charges Shield Breaker. Fully charges Shield Breaker. Fully charges Shield Breaker. Can be blocked, but breaks the shield outright."
  },
  {
   "id": "lucina",
@@ -429,7 +429,7 @@
    "text": "Damage 16. Charges like Eruption: each basic win adds a level (max 3), reset on use. Shield damage 1 / 2 / 3, and only at full charge does it break the shield outright."
   },
   "finalSmash": "Critical Hit",
-  "finalSmashText": "21 damage. If it leaves the opponent below 15 HP, they're KO'd. Fully charges Shield Breaker. Can be blocked, but breaks the shield outright."
+  "finalSmashText": "21 damage. If it leaves the opponent below 15 HP, they're KO'd. Fully charges Shield Breaker. Fully charges Shield Breaker. Fully charges Shield Breaker. Can be blocked, but breaks the shield outright."
  },
  {
   "id": "ylink",
@@ -462,7 +462,7 @@
    "name": "Warlock Punch",
    "type": "Attack",
    "cost": 3,
-   "text": "Damage 28. Shield damage 3. Instant KO under 20 HP. End lag. Takes full damage in an Attack clash (not half)."
+   "text": "Damage 28. Shield damage 3. Instant KO under 20 HP. End lag only if it misses: you cannot select an action next turn. Takes full damage in an Attack clash (not half)."
   },
   "finalSmash": "Ganon, The Demon King",
   "finalSmashText": "19 damage + Stagger. Ganondorf can't be Staggered or Locked next turn. Can be blocked, costing the shield 4 levels."
@@ -519,7 +519,7 @@
    "text": "Damage 11 / 15 / 19 / 24. Shield damage 1 / 1 / 2 / BREAK. Charge levels 0-3. Every win adds a level. Instantly breaks shield at full charge."
   },
   "finalSmash": "Awakening Aether",
-  "finalSmashText": "18 damage + Heal 4. Flare Blade is fully charged. Can be blocked, costing the shield 4 levels."
+  "finalSmashText": "18 damage + Heal 4. Flare Blade is fully charged. Flare Blade is fully charged. Flare Blade is fully charged. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "gnw",
@@ -642,10 +642,10 @@
    "name": "C4",
    "type": "Projectile",
    "cost": 2,
-   "text": "Sticks a C4 on the enemy (Damage 2). It explodes for 20 after 4 turns (ignores shield), or at once if Snake lands another C4. If the carrier wins an exchange, the C4 passes back to the other player."
+   "text": "Sticks a C4 on the enemy (Damage 2). It explodes for 24 after 3 turns (ignores shield), or at once if Snake lands another C4. If the carrier wins an exchange, the C4 passes back to the other player."
   },
   "finalSmash": "Covering Fire",
-  "finalSmashText": "10 damage + Burn 5 (2 turns): missiles keep landing. Snake's meter stays hidden. Also sticks a C4 on the opponent. Can be blocked, costing the shield 4 levels."
+  "finalSmashText": "10 damage + Burn 5 (2 turns): missiles keep landing. Snake's meter stays hidden. Also sticks a C4 on the opponent. Also sticks a C4 on the opponent. Also sticks a C4 on the opponent. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "ike",
@@ -696,7 +696,7 @@
    "name": "Monkey Flip",
    "type": "Command Grab",
    "cost": 2,
-   "text": "Damage 13. Then trips them: Staggered next turn."
+   "text": "Damage 16. Then trips them: Staggered next turn."
   },
   "finalSmash": "Hyper Rocketbarrel",
   "finalSmashText": "19 damage. Diddy Kong gains 1 meter. Can be blocked, costing the shield 4 levels."
@@ -930,7 +930,7 @@
    "name": "KO Uppercut",
    "type": "Attack",
    "cost": 2,
-   "text": "Damage 28. Shield damage 3. Instant KO under 20 HP. End lag. Only usable with full KO Stars (2), which are spent."
+   "text": "Damage 28. Shield damage 3. Instant KO under 20 HP. End lag only if it misses: you cannot select an action next turn. Only usable with full KO Stars (2), which are spent."
   },
   "finalSmash": "Giga Mac Rush",
   "finalSmashText": "20 damage. Little Mac gains 1 KO Star. Can be blocked, but breaks the shield outright."
@@ -1005,7 +1005,7 @@
    "text": "Damage 6. Drains 1 meter from the enemy. Heals Robin 5."
   },
   "finalSmash": "Pair Up",
-  "finalSmashText": "20 damage. Robin's next 2 wins deal +3 (Chrom backs him up). Heals 4. Can be blocked, costing the shield 4 levels."
+  "finalSmashText": "20 damage. Robin's next 2 wins deal +3 (Chrom backs him up). Heals 4. Heals 4. Heals 4. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "shulk",
@@ -1041,7 +1041,7 @@
    "text": "Sticks a Mechakoopa on the enemy (Damage 2). It explodes for 16 after 3 turns (ignores shield). If the carrier wins an exchange, it passes back. One at a time."
   },
   "finalSmash": "Shadow Mario Paint",
-  "finalSmashText": "13 damage + Weaken 4 + Lock Attack. Also latches a Mechakoopa onto the opponent. Can be blocked, costing the shield 4 levels."
+  "finalSmashText": "13 damage + Weaken 4 + Lock Attack. Also latches a Mechakoopa onto the opponent. Also latches a Mechakoopa onto the opponent. Also latches a Mechakoopa onto the opponent. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "duckhunt",
@@ -1074,7 +1074,7 @@
    "name": "Shoryuken",
    "type": "Attack",
    "cost": 2,
-   "text": "Damage 20. Shield damage 2."
+   "text": "Damage 17. Shield damage 1. Wins Attack clashes outright."
   },
   "finalSmash": "Shin Shoryuken",
   "finalSmashText": "21 damage. Can be blocked, but breaks the shield outright."
@@ -1146,10 +1146,10 @@
    "name": "Witch Time",
    "type": "Counter",
    "cost": 2,
-   "text": "Bayonetta takes 2 damage. Witch Time: next turn you see the opponent's pick before choosing yours."
+   "text": "Bayonetta takes 2 damage and gains Charge 6 (next win +6). Witch Time: next turn you see the opponent's pick before choosing yours."
   },
   "finalSmash": "Infernal Climax",
-  "finalSmashText": "15 damage + Paralyze. Bayonetta gains Charge 6. Witch Time is active next turn. Can be blocked, costing the shield 4 levels."
+  "finalSmashText": "15 damage + Paralyze. Bayonetta gains Charge 6. Witch Time is active next turn. Witch Time is active next turn. Witch Time is active next turn. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "inkling",
@@ -1218,7 +1218,7 @@
    "name": "Holy Water",
    "type": "Projectile",
    "cost": 2,
-   "text": "Damage 12. Shield damage 1. Burn: 2 per turn for 2 turns."
+   "text": "Damage 10. Shield damage 1. Burn: 2 per turn for 2 turns."
   },
   "finalSmash": "Grand Cross",
   "finalSmashText": "12 damage + Burn 4 (1 turn) + Heal 3. Can be blocked, costing the shield 4 levels."
@@ -1374,7 +1374,7 @@
   "series": "Fire Emblem",
   "passive": {
    "name": "Divine Pulse",
-   "text": "Once per match, arm Divine Pulse before locking in: if you lose that turn, undo up to 10 of the damage you took. If you don’t lose, it stays ready."
+   "text": "Once per match, arm Divine Pulse before locking in: it is spent that turn. If you took damage, undo up to 10 of it, even if you won the exchange. A Final Smash refreshes it."
   },
   "skill": {
    "name": "Areadbhar",
@@ -1446,7 +1446,7 @@
   "series": "Xenoblade Chronicles 2",
   "passive": {
    "name": "Aegis Swap",
-   "text": "Whenever you use your skill (even if it misses), swap between Pyra and Mythra. Pyra: wins deal +2. Mythra: Gain 1 extra on wins. You choose who starts."
+   "text": "Mythra's wins gain 1 meter. After using a Special you may choose to swap between Pyra and Mythra (it is optional). You choose who starts."
   },
   "skill": {
    "name": "Flame Nova / Ray of Punishment",
