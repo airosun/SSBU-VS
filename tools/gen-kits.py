@@ -91,7 +91,9 @@ for k in kits:
         text = OVR.get(k['id']) or compose(first)
         k['skill'] = {'name': first[2], 'type': typ, 'cost': int(first[4]) if first[4].isdigit() else 2, 'text': text}
     if PASS.get(k['id']): k['passive']['text'] = PASS[k['id']]
-    ft = re.sub(r' Can be blocked.*$', '', k['finalSmashText']).replace('Lock Counter', 'Lock Shield') + FSX.get(k['id'], '')
+    ft = k['finalSmashText']
+    for _x in FSX.values(): ft = ft.replace(_x, '')
+    ft = re.sub(r' Can be blocked.*$', '', ft).replace('Lock Counter', 'Lock Shield') + FSX.get(k['id'], '')
     k['finalSmashText'] = ft + (' Can be blocked, but breaks the shield outright.' if k['id'] in FS_BREAK else ' Can be blocked, costing the shield 4 levels.')
 for k in kits:
     t = k['skill']['text']

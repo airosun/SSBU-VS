@@ -8,6 +8,9 @@ const $ = s => document.querySelector(s);
 const TYPE = { A: 'Attack', S: 'Shield', G: 'Grab', P: 'Projectile', CG: 'Command Grab', C: 'Counter', R: 'Reflector', B: 'Buff', FS: 'Final Smash', N: 'Stunned' };
 const TYPECLS = t => ({ Attack: 'A', Shield: 'S', Grab: 'G', Projectile: 'P', 'Command Grab': 'CG', Counter: 'C', Reflector: 'R', Buff: 'B' })[t] || 'flex';
 const DIZZY = '<div class="dizzyHalo"><i>★</i><i>★</i><i>★</i></div>';
+// big screens: scale the whole game up (limited by height so the action buttons stay on screen)
+function fitScale() { const z = innerWidth >= 1400 ? Math.max(1, Math.min(2, innerWidth / 1500, innerHeight / 1100)) : 1; document.documentElement.style.zoom = z > 1.02 ? z.toFixed(2) : ''; }
+fitScale(); addEventListener('resize', fitScale); addEventListener('orientationchange', fitScale);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let KITS = [], BY = {}, SKINS = {}, myPick = null, mySkin = null, myStart = null;
 let shown = null, lastStats = null;          // the state currently drawn on screen
@@ -159,7 +162,7 @@ socket.on('lobby', l => {
 // ---------- side panels ----------
 // Kit text is open by default on wide screens, folded on phones; remembers your choice per side
 const kitOpen = { me: null, opp: null };
-const wide = () => window.matchMedia('(min-width: 701px) and (min-height: 601px)').matches;   // kit text folded on phones, portrait or landscape
+const wide = () => window.matchMedia('(min-width: 701px) and (min-height: 601px) and (min-aspect-ratio: 1/1), (min-width: 1100px) and (min-height: 601px)').matches;   // kit text folded on phones, portrait or landscape
 function kitToggle(el) { kitOpen[el.dataset.side] = el.open; }
 const skillTypeText = s => s.skill.roll ? 'Random command' : (s.skill.types || [s.skill.type]).map(t => TYPE[t] || t).join(' + ');
 function kitHTML(s, sideKey) {

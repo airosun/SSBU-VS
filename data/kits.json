@@ -33,7 +33,7 @@
    "text": "Damage 12 / 16 / 20 / 25. Shield damage 1 / 1 / 2 / 3. Charge levels 0-3. Every win adds a level; using it resets to 0."
   },
   "finalSmash": "Jungle Rush",
-  "finalSmashText": "15 damage + Stagger + Paralyze. Donkey Kong gains Charge 3. Giant Punch is fully charged. Giant Punch is fully charged. Giant Punch is fully charged. Giant Punch is fully charged. Giant Punch is fully charged. Can be blocked, costing the shield 4 levels."
+  "finalSmashText": "15 damage + Stagger + Paralyze. Donkey Kong gains Charge 3. Giant Punch is fully charged. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "link",
@@ -69,7 +69,7 @@
    "text": "Charge levels 0-3. Damage 9 / 13 / 17 / 22. Shield damage 1 / 1 / 2 / 2. Firing resets the charge to zero, win or lose."
   },
   "finalSmash": "Zero Laser",
-  "finalSmashText": "11 damage + Burn 3 (3 turns). Charge Shot is fully charged. Charge Shot is fully charged. Charge Shot is fully charged. Charge Shot is fully charged. Charge Shot is fully charged. Can be blocked, costing the shield 4 levels."
+  "finalSmashText": "11 damage + Burn 3 (3 turns). Charge Shot is fully charged. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "dsamus",
@@ -87,7 +87,7 @@
    "text": "Charge levels 0-3. Damage 9 / 13 / 17 / 22. Shield damage 1 / 1 / 2 / 2. Firing resets the charge to zero, win or lose."
   },
   "finalSmash": "Phazon Laser",
-  "finalSmashText": "14 damage + Burn 2 (2 turns) + Drain 2. Charge Shot is fully charged. Charge Shot is fully charged. Charge Shot is fully charged. Charge Shot is fully charged. Charge Shot is fully charged. Can be blocked, costing the shield 4 levels."
+  "finalSmashText": "14 damage + Burn 2 (2 turns) + Drain 2. Charge Shot is fully charged. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "yoshi",
@@ -411,7 +411,7 @@
    "text": "Damage 16 (1/8 tipper crit: 24). Charges like Eruption: each basic win adds a level (max 3), reset on use. Shield damage 1 / 2 / 3, and only at full charge does it break the shield outright."
   },
   "finalSmash": "Critical Hit",
-  "finalSmashText": "23 damage. If it leaves the opponent below 20 HP, they're KO'd. Fully charges Shield Breaker. Fully charges Shield Breaker. Fully charges Shield Breaker. Fully charges Shield Breaker. Fully charges Shield Breaker. Can be blocked, but breaks the shield outright."
+  "finalSmashText": "23 damage. If it leaves the opponent below 20 HP, they're KO'd. Fully charges Shield Breaker. Can be blocked, but breaks the shield outright."
  },
  {
   "id": "lucina",
@@ -429,7 +429,7 @@
    "text": "Damage 16. Charges like Eruption: each basic win adds a level (max 3), reset on use. Shield damage 1 / 2 / 3, and only at full charge does it break the shield outright."
   },
   "finalSmash": "Critical Hit",
-  "finalSmashText": "21 damage. If it leaves the opponent below 15 HP, they're KO'd. Fully charges Shield Breaker. Fully charges Shield Breaker. Fully charges Shield Breaker. Fully charges Shield Breaker. Fully charges Shield Breaker. Can be blocked, but breaks the shield outright."
+  "finalSmashText": "21 damage. If it leaves the opponent below 15 HP, they're KO'd. Fully charges Shield Breaker. Can be blocked, but breaks the shield outright."
  },
  {
   "id": "ylink",
@@ -519,7 +519,7 @@
    "text": "Damage 11 / 15 / 19 / 24. Shield damage 1 / 1 / 2 / BREAK. Charge levels 0-3. Every win adds a level. Instantly breaks shield at full charge."
   },
   "finalSmash": "Awakening Aether",
-  "finalSmashText": "18 damage + Heal 4. Flare Blade is fully charged. Flare Blade is fully charged. Flare Blade is fully charged. Flare Blade is fully charged. Flare Blade is fully charged. Can be blocked, costing the shield 4 levels."
+  "finalSmashText": "18 damage + Heal 4. Flare Blade is fully charged. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "gnw",
@@ -645,7 +645,7 @@
    "text": "Sticks a C4 on the enemy (Damage 2). It explodes for 24 after 3 turns (ignores shield), or at once if Snake lands another C4. If the carrier wins an exchange, the C4 passes back to the other player."
   },
   "finalSmash": "Covering Fire",
-  "finalSmashText": "10 damage + Burn 5 (2 turns): missiles keep landing. Snake's meter stays hidden. Also sticks a C4 on the opponent. Also sticks a C4 on the opponent. Also sticks a C4 on the opponent. Also sticks a C4 on the opponent. Also sticks a C4 on the opponent. Can be blocked, costing the shield 4 levels."
+  "finalSmashText": "10 damage + Burn 5 (2 turns): missiles keep landing. Snake's meter stays hidden. Also sticks a C4 on the opponent. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "ike",
@@ -1005,7 +1005,7 @@
    "text": "Damage 6. Drains 1 meter from the enemy. Heals Robin 5."
   },
   "finalSmash": "Pair Up",
-  "finalSmashText": "20 damage. Robin's next 2 wins deal +3 (Chrom backs him up). Heals 4. Heals 4. Heals 4. Heals 4. Heals 4. Can be blocked, costing the shield 4 levels."
+  "finalSmashText": "20 damage. Robin's next 2 wins deal +3 (Chrom backs him up). Heals 4. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "shulk",
@@ -1041,7 +1041,7 @@
    "text": "Sticks a Mechakoopa on the enemy (Damage 2). It explodes for 16 after 3 turns (ignores shield). If the carrier wins an exchange, it passes back. One at a time."
   },
   "finalSmash": "Shadow Mario Paint",
-  "finalSmashText": "13 damage + Weaken 4 + Lock Attack. Also latches a Mechakoopa onto the opponent. Also latches a Mechakoopa onto the opponent. Also latches a Mechakoopa onto the opponent. Also latches a Mechakoopa onto the opponent. Also latches a Mechakoopa onto the opponent. Can be blocked, costing the shield 4 levels."
+  "finalSmashText": "13 damage + Weaken 4 + Lock Attack. Also latches a Mechakoopa onto the opponent. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "duckhunt",
@@ -1149,7 +1149,7 @@
    "text": "Bayonetta takes 2 damage and gains Charge 9 (next win +9). Witch Time: next turn you see the opponent's pick before choosing yours."
   },
   "finalSmash": "Infernal Climax",
-  "finalSmashText": "15 damage + Paralyze. Bayonetta gains Charge 6. Witch Time is active next turn. Witch Time is active next turn. Witch Time is active next turn. Witch Time is active next turn. Witch Time is active next turn. Can be blocked, costing the shield 4 levels."
+  "finalSmashText": "15 damage + Paralyze. Bayonetta gains Charge 6. Witch Time is active next turn. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "inkling",

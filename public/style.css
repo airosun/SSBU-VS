@@ -998,3 +998,18 @@ h1, h2, .cname, .card h3, #turn, #burst, .vs, .face.front .t, #actions button, .
   .fxBadges { gap: 4px; margin: 6px 0 2px; }
   .inc { padding: 1px 7px 1px 3px; gap: 3px; } .inc small { font-size: 10px; } .inc .ico { width: 22px; height: 22px; }
 }
+
+/* ---------- any device, any orientation ---------- */
+/* tablet portrait: cards and actions first, fighter panels underneath; actions stay reachable */
+@media (orientation: portrait) and (min-width: 701px) and (max-width: 1100px) {
+  .arena { grid-template-columns: 1fr 1fr; }
+  .stage { order: -1; grid-column: 1 / -1; }
+  #actions { position: sticky; bottom: 0; z-index: 5; margin: 10px -8px 0; padding: 10px; background: linear-gradient(180deg, #12141b00, #12141b 30%); max-width: none; }
+  #actions button { flex: 1 1 140px; }
+}
+/* phone landscape and other short screens: never let the page grow past the viewport sideways, and respect notches */
+html, body { max-width: 100%; overflow-x: hidden; }
+body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+#actions { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+/* HP change numbers sit mid-bar so they never cover the HP label or the value */
+#meSide .floatNum, #oppSide .floatNum { left: 0; right: 0; text-align: center; }
