@@ -368,10 +368,11 @@ function resolve(g, acts) {
     if (p.hist.length > 6) p.hist.shift();
     // end lag only hits a Special that did not land (a successful big hit has no recovery)
     if (acts[i].kind === 'skill' && acts[i].plan && acts[i].plan.endlag && res[i] !== 'win' && p.hp > 0) { p.stunT = T + 1; emit(g, `${nameOf(p)} is left open: end lag from ${skillName(p)}.`); }
-    // raising a Shield always costs levels, hit or whiff: 1, then 2, then 3 on consecutive turns. Too much and it breaks itself.
+    // a Shield that whiffs (vs Shield, Counter, Reflector or Buff) costs levels: 1, then 2, then 3 on consecutive shield turns. Too much and it breaks itself.
     if (p.usedShield) {
       p.shStreak = (p.shStreak || 0) + 1;
-      if (!p.broken && p.parryT !== T && p.hp > 0) {
+      const whiffed = kind === 'whiff' && ['S', 'C', 'R', 'B'].includes(acts[1 - i].type);   // only a shield that met nothing to block pays
+      if (whiffed && !p.broken && p.parryT !== T && p.hp > 0) {
         const c = p.shStreak;
         if (c >= p.shield) {
           p.shield = 0; p.broken = true; p.stunT = T + 1; fxEv(g, 'break', p);
