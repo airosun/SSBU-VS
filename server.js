@@ -50,6 +50,7 @@ function push(r) {
 // fighters are called by name alone; only a mirror match adds the player's name to tell them apart
 const who = (g, names, i) => E.nameOf(g.p[0]) === E.nameOf(g.p[1]) ? `${names[i]}'s ${E.nameOf(g.p[i])}` : E.nameOf(g.p[i]);
 function start(r) {
+  r.hold = false; clearTimeout(r.holdT);
   r.random.forEach((rnd, i) => { if (rnd && r.game) { r.picks[i] = FIGHTERS[(Math.random() * FIGHTERS.length) | 0].id; r.skins[i] = randSkin(r.picks[i]); r.starts[i] = randStart(r.picks[i]); } }); // rematch re-rolls Random
   r.game = E.newGame(BY_ID[r.picks[0]], BY_ID[r.picks[1]], (Math.random() * 2 ** 31) | 0, [0, 1].map(i => skinOf(r.picks[i], r.skins[i])));
   r.game.p.forEach((p, i) => { const v = r.starts[i];
@@ -64,6 +65,7 @@ function start(r) {
 // Start-of-turn bookkeeping: stunned seats act automatically, the CPU locks in (first, if Witch Time slows it), and a slowed human waits for the Witch Time side.
 function prep(r) {
   const g = r.game; if (!g || g.over) return;
+  if (r.hold) return push(r);   // let the clients finish playing the last reveal before the next turn resolves
   for (let i = 0; i < 2; i++) if (E.stunned(g.p[i], g.T) && !r.pending[i]) r.pending[i] = { kind: 'stun', type: 'N' };
   if (r.cpu && !r.pending[1]) {
     const cpuWT = g.p[1].mem.wt === g.T;
@@ -79,6 +81,7 @@ function cpuExtras(g, a) {
 }
 function tryResolve(r) {
   const g = r.game;
+  if (r.hold) return push(r);
   if (!r.pending[0] || !r.pending[1]) return prep(r);
   const acts = r.pending.map(a => ({ kind: a.kind, type: a.type }));
   r.pending.forEach((a, i) => {
@@ -93,6 +96,8 @@ function tryResolve(r) {
   labels.forEach((l, i) => g.events.push(`${who(g, names, i)} chose ${l.title}${l.sub && l.sub !== 'Basic' ? ` (${l.sub})` : ''}.`));
   const spent = acts.map((a, i) => a.kind === 'skill' ? E.skillCost(g, g.p[i], g.p[1 - i]) : a.kind === 'fs' ? g.p[i].meter : 0);
   const out = E.resolve(g, acts);
+  // Hero's Command Selection: show the command that was rolled, not the generic card
+  out.acts.forEach((a, i) => { if (a.plan && a.plan.rolled) { labels[i] = { title: a.plan.rolled, sub: 'Command Selection', type: a.type }; g.events[i] = `${who(g, names, i)} chose Command Selection: ${a.plan.rolled}!`; } });
   acts.forEach((a, i) => {
     const st = g.stats[i];
     if (a.kind === 'basic') st.acts[a.type] = (st.acts[a.type] || 0) + 1;
@@ -112,7 +117,14 @@ function tryResolve(r) {
   r.log.push({ turn, lines: g.events });
   g.events = null; g.announce = null; g.fx = null;
   r.pending = [null, null];
-  push(r); if (!g.over) prep(r);
+  push(r);
+  if (g.over) return;
+  // a stunned seat auto-resolves the next turn at once: hold it back so this reveal (a parry, a break...) is not skipped
+  if ([0, 1].some(i => E.stunned(g.p[i], g.T))) {
+    const ms = 4500 + 1400 * r.reveal.announce.length + 1800 * r.reveal.fx.length;
+    r.hold = true; clearTimeout(r.holdT);
+    r.holdT = setTimeout(() => { r.hold = false; if (r.game === g) prep(r); }, ms);
+  } else prep(r);
 }
 
 // Players are identified by a per-browser id (pid), not by socket, so tabbing out, a phone

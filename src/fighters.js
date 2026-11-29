@@ -469,7 +469,7 @@ def('hero', 'Hero', {
     const [name, ty, dmg, sh, mk] = e;
     E.announce(c.g, c.me, `Command Selection: ${name}!`); E.ustat(c.g, c.me, `${name} cast`);
     const x = mk(c);
-    return { types: [ty], dmg: dmg == null ? 0 : dmg, sh, ...x };
+    return { types: [ty], dmg: dmg == null ? 0 : dmg, sh, rolled: name, ...x };
   }),
 });
 // 73 Banjo & Kazooie

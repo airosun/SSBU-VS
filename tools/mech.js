@@ -19,6 +19,9 @@ const turn = (g, a, b) => E.resolve(g, [a, b]);
   turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'S')); ok(g.p[0].shield === 4 && g.p[1].shield === 4, 'both shielding costs each side 1 (' + g.p[0].shield + '/' + g.p[1].shield + ')');
   turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'S')); ok(g.p[0].shield === 2 && g.p[1].shield === 2, 'second consecutive shield costs 2 (total 3 used)');
   turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'S')); ok(g.p[0].broken && g.p[1].broken, 'third consecutive shield breaks your own shield'); }
+{ // Hero's rolled command is exposed on the plan for the reveal card
+  const g = mk('hero', 'mario', 3); g.p[0].meter = 4; const a = act(g, 0, 'skill', 'B'); const b = act(g, 1, 'basic', 'G'); const out = turn(g, a, b); const ra = out.acts[0];
+  ok(ra.plan && typeof ra.plan.rolled === 'string', 'Hero plan records the rolled command (' + (ra.plan && ra.plan.rolled) + ')'); }
 { // block only pays the attack's value; being grabbed costs nothing; whiff vs Counter/Reflect/Buff pays
   let g = mk('mario', 'mario', 7); turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'A')); ok(g.p[0].shield === 4, 'blocking an attack costs only its shield damage (sh ' + g.p[0].shield + ')');
   g = mk('mario', 'mario', 8); turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'G')); ok(g.p[0].shield === 5, 'shield beaten by a Grab costs nothing (sh ' + g.p[0].shield + ')');

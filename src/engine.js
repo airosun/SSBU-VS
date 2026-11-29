@@ -391,7 +391,7 @@ function resolve(g, acts) {
   if (ko0 || ko1) { g.over = true; g.winner = ko0 && ko1 ? -1 : ko0 ? 1 : 0; }
   g.T++;
   if (!g.over && g.T > RULES.TURN_LIMIT) { g.over = true; g.winner = -1; emit(g, 'Turn limit reached: draw.'); }
-  return { winner, kind };
+  return { winner, kind, acts };
 }
 
 // The winner's action lands, by the type it won with
