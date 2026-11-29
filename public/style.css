@@ -978,3 +978,8 @@ h1, h2, .cname, .card h3, #turn, #burst, .vs, .face.front .t, #actions button, .
 .bc .bcSub { color: var(--bc); font-weight: 800; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; }
 @keyframes bigIn { 0% { opacity: 0; transform: scale(2.2); } 14% { opacity: 1; transform: scale(.94); } 22% { transform: scale(1.04); } 30% { transform: scale(1); } 82% { opacity: 1; } 100% { opacity: 0; transform: scale(1.06); } }
 @media (max-width: 700px) { .bc .bcTxt { font-size: 21px; } .bc { padding: 10px 16px; } }
+.ico.i-witchtime { filter: drop-shadow(0 0 3px #e6c8ff) drop-shadow(0 0 8px #b57bff); }
+.ico.i-witchtime.sil { opacity: .85; filter: drop-shadow(0 0 3px #c9a6ee88) drop-shadow(0 0 6px #8a5fc066) brightness(1.35); }
+.w-cond .ico.i-witchtime, .w-cond.on .ico.i-witchtime { filter: brightness(1.25) drop-shadow(0 0 2px #fff) drop-shadow(0 0 7px #c58bff) drop-shadow(0 0 14px #9b5cff); }
+.w-cond:not(.on) .ico.i-witchtime { opacity: .9; filter: brightness(1.25) drop-shadow(0 0 2px #e6c8ff99) drop-shadow(0 0 8px #9b5cff88); }
+.w-cond .ico.i-witchtime.sil { filter: brightness(1.2) drop-shadow(0 0 2px #e6c8ffaa) drop-shadow(0 0 8px #9b5cff99); opacity: .9; }

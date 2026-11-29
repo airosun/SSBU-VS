@@ -36,7 +36,7 @@
   const PILL_C = { blue: '#3d8bfd', white: '#f2f2f2', red: '#e5413a', yellow: '#ffd23f' };
   const pill = (colors, on) => svg(`<g transform="rotate(-40 12 12)"><rect x="3" y="8" width="9" height="8" rx="4" fill="${on ? PILL_C[colors[0]] : EMPTY}"/><rect x="11" y="8" width="10" height="8" rx="4" fill="${on ? PILL_C[colors[1]] : EMPTY}"/><rect x="11" y="8" width="3" height="8" fill="${on ? PILL_C[colors[1]] : EMPTY}"/></g>`);
   const imgIcon = (name, on = true, size = S, cls = '') =>
-    `<img class="ico img ${on ? '' : 'sil'} ${cls}" src="images/${name}.png" width="${size}" height="${size}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{innerHTML:W.fallback('${name}', ${on}, ${size})}))">`;
+    `<img class="ico img i-${name} ${on ? '' : 'sil'} ${cls}" src="images/${name}.png" width="${size}" height="${size}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('span'),{innerHTML:W.fallback('${name}', ${on}, ${size})}))">`;
   // icon by id: "img:<file>" uses an uploaded image, otherwise a generic shape
   function icon(id, color, on = true, size = S) {
     if (id.startsWith('img:')) return imgIcon(id.slice(4), on, size);
