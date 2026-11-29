@@ -219,7 +219,7 @@ function finalSmash(g, att, def, aAct, dAct) {
   if (dAct.kind !== 'stun' && dAct.types && dAct.types.includes('S') && def.shield > 0 && dAct.kind !== 'fs') {
     const sh = fs.sh ?? RULES.FS_SHIELD;
     const r = blockHit(g, def, att, sh, `${fsNameOf(att)}`);
-    if (r !== 'break') { announce(g, def, `${nameOf(def)} blocked ${fsNameOf(att)}!`); const st = stat(g, def); if (st) st.fsBlocked = (st.fsBlocked || 0) + 1; ustat(g, def, 'Final Smashes blocked'); }
+    if (r !== 'break') { fxEv(g, 'fsblock', def); announce(g, def, `${nameOf(def)} blocked ${fsNameOf(att)}!`); const st = stat(g, def); if (st) st.fsBlocked = (st.fsBlocked || 0) + 1; ustat(g, def, 'Final Smashes blocked'); }
     return;
   }
   const base = typeof fs.dmg === 'function' ? fs.dmg(c) : fs.dmg;
@@ -421,6 +421,7 @@ function landStrike(g, W, L, wa, la, cW, forced) {
 function reflectIn(g, R, owner, pa) {
   const pl = pa.plan;
   if (!(pl.dmg > 0 || pl.fx)) { emit(g, `${nameOf(R)} reflects nothing.`); return; }
+  fxEv(g, 'reflect', R);
   announce(g, R, `${nameOf(R)} reflects ${nameOf(owner)}'s ${pa.kind === 'skill' ? skillName(owner) : 'shot'} back!`); ustat(g, R, 'Projectiles reflected');
   const d = hit(g, R, owner, { base: pl.dmg, raw: true, aAct: { kind: 'skill', type: 'R' }, dAct: pa, what: 'reflected ' + (pa.kind === 'skill' ? skillName(owner) : 'shot') });
   if (pl.fx) withSrc(g, pa.kind === 'skill' ? skillName(owner) : 'reflected', () => pl.fx({ g, me: R, opp: owner, act: pa, oppAct: null, T: g.T }, d), R);
@@ -437,7 +438,7 @@ function runScheduled(g, acts) {
     const O = g.p[s.owner], V = g.p[1 - s.owner], va = acts[1 - s.owner];
     if (O.hp <= 0 || V.hp <= 0) continue;
     if (va.types && va.types.includes('S') && V.shield > 0) { blockHit(g, V, O, s.sh, `the returning ${s.name}`); continue; }
-    if (va.types && va.types.includes('R') && va.kind === 'skill') { withSrc(g, s.name, () => hit(g, V, O, { base: s.dmg, raw: true, aAct: va, dAct: { kind: 'skill' }, what: `reflected ${s.name}` })); continue; }
+    if (va.types && va.types.includes('R') && va.kind === 'skill') { fxEv(g, 'reflect', V); withSrc(g, s.name, () => hit(g, V, O, { base: s.dmg, raw: true, aAct: va, dAct: { kind: 'skill' }, what: `reflected ${s.name}` })); continue; }
     withSrc(g, s.name, () => hit(g, O, V, { base: s.dmg, win: false, aAct: { kind: 'skill', type: 'P' }, dAct: va, what: `returning ${s.name}` }), O);
   }
   g.sched = keep;

@@ -182,6 +182,7 @@ function sideHTML(s, player, mine) {
     <div class="cname">${s.name}</div>
     <div class="who"><div class="pwrap ${W.fxClass(s.effects)} ${s.stunned ? 'dizzy' : ''}">${img(s.art, s.name)}${s.stunned ? DIZZY : ''}${s.fx.marks.map(W.mark).join('')}${W.fxBadges(s.effects)}</div>${s.fx.summon ? `<img class="summon ${s.fx.summonCls || ''}" src="images/${s.fx.summon}" alt="">` : ''}<div>
       <div class="small hideSmall">${s.passive} · <span class="skl ${s.skill.copied ? 'copied' : ''} ${s.skill.protean ? 'protean' : ''}">${s.skill.copied ? 'Copied: ' : ''}${s.skill.name} ${typeTag(skillTypeText(s))}${s.skill.cost !== null ? ` ${s.skill.cost}` : ''}</span></div></div></div>
+    ${W.incoming(s.returns)}
     ${kitHTML(s, mine ? 'me' : 'opp')}
     <div class="lbl"><span>HP</span><span class="hpnum">${s.hp} / ${s.maxHp}</span></div>
     <div class="hp ${s.fx.hp ? 'fx-' + s.fx.hp : ''}"><div class="ghost" style="width:${pct}%"></div><div class="fill ${pct <= 30 ? 'low' : pct <= 60 ? 'mid' : ''}" style="width:${pct}%"></div></div>
@@ -250,8 +251,7 @@ function drawControls(st) {
   $('#turn').textContent = st.over ? 'GAME OVER' : `TURN ${st.turn}`;
   $('#artPick').classList.toggle('hidden', !st.shulk || st.over);
   $('#pulsePick').classList.toggle('hidden', !st.pulse || st.over);
-  $('#swapPick').classList.toggle('hidden', !st.swapable || st.over);
-  if (st.swapable) $('#swapTxt').textContent = st.me.id === 'pt' ? 'switch Pokémon after this Special' : 'swap Pyra / Mythra after this Special';
+  $('#swapAsk').classList.add('hidden');
   if (st.shulk) { const w = st.me.resources.find(r => r.kind === 'art') || {}, cd = w.cooldown || {}; let first = null;
     document.querySelectorAll('input[name=art]').forEach(r => { r.disabled = (cd[r.value] || 0) > 0; if (!r.disabled && !first) first = r; if (r.disabled && r.checked) r.checked = false; });
     if (first && !document.querySelector('input[name=art]:checked')) first.checked = true; }
@@ -266,6 +266,7 @@ function drawControls(st) {
     const fsAt = acts.findIndex(a => a.kind === 'fs');
     acts.splice(fsAt < 0 ? acts.length : fsAt, 0, { kind: 'skill', type: st.me.skill.type, blocked: st.skillBlocked || 'Unavailable' });
   }
+  $('#actions').classList.remove('hidden');
   $('#actions').innerHTML = acts.map((a, i) => {
     const label = a.kind === 'stun' ? 'STUNNED<br><small>You can\'t act this turn</small>'
       : a.kind === 'fs' ? `FINAL SMASH<br><small>${esc(st.me.fs)}</small>`
@@ -274,16 +275,26 @@ function drawControls(st) {
     const ik = a.kind === 'fs' ? 'FS' : a.kind === 'skill' && st.me.skill.roll ? '?' : a.type;
     return `<button class="${a.kind === 'fs' ? 'FS' : a.type} ${a.kind} ${a.blocked ? 'blocked' : ''}" data-i="${i}" ${st.waiting || a.blocked || st.mustWait ? 'disabled' : ''}>${ACT.icon(ik, 22)}<span class="bl">${label}</span></button>`;
   }).join('');
+  const send = (a, swap) => {
+    const art = st.shulk ? (document.querySelector('input[name=art]:checked') || {}).value : undefined;
+    const pulse = st.pulse && $('#pulseBox').checked;
+    socket.emit('act', { kind: a.kind, type: a.type, art, pulse, swap: !!swap, turn: st.turn });
+    $('#pulseBox').checked = false; $('#swapAsk').classList.add('hidden');
+    document.querySelectorAll('#actions button').forEach(x => (x.disabled = true));
+    cardBack($('#meCard'), true);
+  };
   document.querySelectorAll('#actions button').forEach(b => b.onclick = () => {
     const a = acts[+b.dataset.i];
     if (a.blocked) return;
-    const art = st.shulk ? (document.querySelector('input[name=art]:checked') || {}).value : undefined;
-    const pulse = st.pulse && $('#pulseBox').checked;
-    const swap = st.swapable && $('#swapBox').checked;
-    socket.emit('act', { kind: a.kind, type: a.type, art, pulse, swap, turn: st.turn });
-    $('#pulseBox').checked = false; $('#swapBox').checked = false;
-    document.querySelectorAll('#actions button').forEach(x => (x.disabled = true));
-    cardBack($('#meCard'), true);
+    if (a.kind === 'skill' && st.swapable) {          // the switch is offered only once the Special is chosen
+      $('#swapTxt').textContent = `${esc(st.me.skill.name)} — switch afterward?`;
+      $('#swapStay').textContent = `Stay as ${st.swapFrom}`; $('#swapGo').textContent = `Switch to ${st.swapTo}`;
+      $('#swapStay').onclick = () => send(a, false); $('#swapGo').onclick = () => send(a, true);
+      $('#swapBack').onclick = () => { $('#swapAsk').classList.add('hidden'); $('#actions').classList.remove('hidden'); };
+      $('#swapAsk').classList.remove('hidden'); $('#actions').classList.add('hidden');
+      return;
+    }
+    send(a, false);
   });
   $('#status').textContent = st.over
     ? (st.winner === -1 ? 'Draw!' : st.winner === st.seat ? 'You win!' : 'You lose!')
@@ -322,6 +333,10 @@ function drawLog(st, upToTurn) {
 // Shield break: the shield shatters and the owner gets dizzy. Parry: impact frame, then the attacker is dizzied.
 const sideEl = k => $(k === 'me' ? '#meSide' : '#oppSide'), slotEl = k => $(k === 'me' ? '#meSlot' : '#oppSlot');
 const dizzyOn = k => { const w = sideEl(k).querySelector('.pwrap'); if (w && !w.querySelector('.dizzyHalo')) { w.classList.add('dizzy'); w.insertAdjacentHTML('beforeend', DIZZY); } };
+function bigCall(kind, txt, icon, sub) {
+  const b = $('#bigCall'); b.className = ''; b.innerHTML = `<div class="bc ${kind}"><div class="bcIco">${icon}</div><div class="bcTxt">${txt}</div>${sub ? `<div class="bcSub">${sub}</div>` : ''}</div>`;
+  void b.offsetWidth; b.className = 'go';
+}
 async function playFx(e, st, meB, oppB) {
   const other = e.side === 'me' ? 'opp' : 'me';
   if (e.kind === 'break') {
@@ -330,6 +345,13 @@ async function playFx(e, st, meB, oppB) {
     slotEl(e.side).classList.add('shake'); burst('SHIELD BREAK!');
     await wait(450); dizzyOn(e.side); await wait(700);
     slotEl(e.side).classList.remove('shake');
+  } else if (e.kind === 'reflect') {
+    bigCall('reflect', 'REFLECTED!', ACT.icon('R', 64), 'Sent right back');
+    slotEl(e.side).classList.add('win'); await wait(1700); slotEl(e.side).classList.remove('win'); $('#bigCall').className = '';
+  } else if (e.kind === 'fsblock') {
+    bigCall('fsblock', 'FINAL SMASH BLOCKED!', ACT.icon('S', 64), 'The shield holds');
+    slotEl(e.side).classList.add('shake');
+    await wait(1900); slotEl(e.side).classList.remove('shake'); $('#bigCall').className = '';
   } else if (e.kind === 'parry') {
     const f = $('#impact'); f.className = ''; void f.offsetWidth; f.className = 'go ' + (e.side === 'me' ? 'L' : 'R');   // white flash + speed lines
     document.querySelector('.cards').classList.add('freeze'); burst('PARRY!');
@@ -348,7 +370,7 @@ async function playReveal(st) {
   const oppB = { ...prev.opp, hp: rv.before.hp[1], meter: rv.before.meter[1] };
   drawSides({ ...st, me: meB, opp: oppB });
   $('#turn').textContent = `TURN ${rv.turn}`;
-  $('#actions').innerHTML = ''; $('#swapPick').classList.add('hidden'); $('#artPick').classList.add('hidden'); $('#pulsePick').classList.add('hidden'); $('#after').classList.add('hidden');
+  $('#actions').innerHTML = ''; $('#swapAsk').classList.add('hidden'); $('#artPick').classList.add('hidden'); $('#pulsePick').classList.add('hidden'); $('#after').classList.add('hidden');
   $('#status').textContent = 'Reveal!';
   resetStage({ waiting: true, oppReady: true });
   cardFront($('#meCard'), rv.acts[0], prev.me); cardFront($('#oppCard'), rv.acts[1], prev.opp);

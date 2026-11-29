@@ -67,6 +67,50 @@
     const cells = Array.from({ length: r.max }, (_, i) => `<div class="cell ${i < r.value ? 'on' : ''}" style="--n:${r.max};--i:${i}"></div>`).join('');
     return `<div class="w-seg ${r.style} ${r.value >= r.max ? 'full' : ''}">${lbl(r.label, `${r.value} / ${r.max}`)}<div class="cells">${cells}</div></div>`;
   };
+
+  // Sword meters: Shield Breaker (plain blade fills), Flare Blade (red flames), Eruption (blue flames); 3 sections, glows when full
+  R.sword = r => {
+    const id = 'sw' + Math.random().toString(36).slice(2, 7), flames = r.flames, n = r.max;
+    const x0 = 56, x1 = 196, sw = (x1 - x0) / n;
+    const G = { plain: ['#ffffff', '#bfe8ff', '#6aa6e8'], red: ['#ffe066', '#ff8a1a', '#e5321a'], blue: ['#e6fbff', '#59d0ff', '#2a62ff'] }[r.tint];
+    const blade = `M${x0} 13 H182 L198 20 L182 27 H${x0} Z`;
+    const flamePath = (cx, w, h) => `M${cx} ${20 - h} C${cx + w * .2} ${20 - h * .55} ${cx + w} ${20 - h * .35} ${cx + w * .8} ${20 + h * .05} C${cx + w * .6} ${20 + h * .45} ${cx - w * .6} ${20 + h * .45} ${cx - w * .8} ${20 + h * .05} C${cx - w} ${20 - h * .35} ${cx - w * .2} ${20 - h * .45} ${cx} ${20 - h}Z`;
+    let fill = '', sil = '';
+    for (let i = 0; i < n; i++) {
+      const on = i < r.value, cx = x0 + sw * (i + .5);
+      if (flames) {
+        const F = 'M12 2c1 4 6 6.5 6 12a6 6 0 0 1-12 0c0-3 1.6-5 3-6.3.2 2 1 3.3 2.3 3.8C10.6 8 11 5 12 2z', tf = `translate(${cx - 20.4} -5) scale(1.7)`;
+        sil += `<g transform="${tf}"><path d="${F}" fill="#262c3d" stroke="#4a536c" stroke-width="1.3"/></g>`;
+        if (on) fill += `<g transform="${tf}"><path d="${F}" fill="url(#${id}f)" class="flm"/></g>`;
+      } else if (on) fill += `<rect x="${x0 + sw * i - (i ? .5 : 0)}" y="10" width="${sw + 1}" height="20" fill="url(#${id}f)"/>`;
+    }
+    const dividers = !flames ? Array.from({ length: n - 1 }, (_, i) => `<line x1="${x0 + sw * (i + 1)}" y1="13" x2="${x0 + sw * (i + 1)}" y2="27" stroke="#0c0e13" stroke-width="1.6"/>`).join('') : '';
+    const body = flames ? '#39415a' : '#262c3d';
+    return `<div class="w-seg sword ${r.tint} ${r.value >= r.max ? 'full' : ''}">${lbl(r.label, r.value >= r.max ? 'FULL' : `${r.value} / ${r.max}`)}
+      <svg viewBox="0 0 200 40" class="swordSvg"><defs><linearGradient id="${id}f" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${G[2]}"/><stop offset=".55" stop-color="${G[1]}"/><stop offset="1" stop-color="${G[0]}"/></linearGradient>
+        <clipPath id="${id}c"><path d="${blade}"/></clipPath></defs>
+        <rect x="8" y="17.5" width="30" height="5" rx="2.5" fill="#5b4631"/><circle cx="6" cy="20" r="4" fill="#8a6b3d"/><rect x="38" y="6" width="9" height="28" rx="3" fill="#8a6b3d"/><rect x="47" y="12" width="9" height="16" rx="2" fill="#6d5430"/>
+        <path d="${blade}" fill="${body}" stroke="#4a536c" stroke-width="1.5"/>
+        ${flames ? sil + fill : `<g clip-path="url(#${id}c)">${fill}</g>${dividers}`}
+        ${!flames ? `<path d="${blade}" fill="none" stroke="#6b7694" stroke-width="1.5"/>` : ''}</svg></div>`;
+  };
+  // Smoke cloud (Giant Punch): the Waft cloud filled with white smoke, flashing when ready
+  R.smoke = r => {
+    const w = 200, h = 40, id = 'sm' + Math.random().toString(36).slice(2, 7), segW = w / r.max;
+    const cloud = 'M18 34 C4 34 2 20 14 18 C12 6 30 2 36 12 C42 2 60 2 64 13 C70 4 90 4 94 14 C100 4 122 4 126 14 C132 4 152 4 156 14 C162 6 184 8 184 20 C198 20 198 34 184 34 Z';
+    let parts = '', puffs = '';
+    for (let i = 0; i < r.max; i++) parts += `<rect x="${i * segW}" y="0" width="${segW + .5}" height="${h}" fill="${i < r.value ? `url(#${id}g)` : EMPTY}"/>`;
+    for (let i = 0; i < r.value; i++) puffs += `<circle class="puff" cx="${i * segW + segW * .5}" cy="${22 + (i % 2) * 4}" r="9" fill="#fff" opacity=".5" style="animation-delay:${i * .35}s"/>`;
+    for (let i = 1; i < r.max; i++) parts += `<line x1="${i * segW}" y1="0" x2="${i * segW}" y2="${h}" stroke="#5c6680" stroke-width="2"/>`;
+    return `<div class="w-seg smoke ${r.value >= r.max ? 'full' : ''}">${lbl(r.label, r.value >= r.max ? 'READY!' : `${r.value} / ${r.max}`)}
+      <svg viewBox="0 0 ${w} ${h}" class="cloud"><defs><clipPath id="${id}"><path d="${cloud}"/></clipPath>
+      <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#cfd6e6"/></linearGradient></defs>
+      <g clip-path="url(#${id})">${parts}${puffs}</g><path d="${cloud}" fill="none" stroke="#8a93ab" stroke-width="2"/></svg></div>`;
+  };
+  // Leaf Shield: four leaves that vanish as they are destroyed
+  const LEAF = '<path d="M12 2C5 5 3 12 6 18c1.4 2.4 3.6 3.6 6 4 .5-3 .4-5 .2-7 2.4-1.2 4-3.4 4.6-6C17.4 6.6 15.4 3.6 12 2z" fill="#4cb944"/><path d="M12 5v15M12 10l-3-2M12 14l3-2" stroke="#1f6b24" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M12 2C7 4.6 5 9 6 13" stroke="#b6f08c" stroke-width="1.3" fill="none" opacity=".7"/>';
+  R.leaves = r => `<div class="w-leaves">${lbl(r.label, r.value ? `${r.value} / ${r.max}` : 'None')}<div class="row-ico">${
+    Array.from({ length: r.max }, (_, i) => `<span class="leafSlot ${i < r.value ? 'on' : ''}" style="--r:${(i - 1.5) * 18}deg">${i < r.value ? svg(LEAF, 34) : ''}</span>`).join('')}</div></div>`;
   R.bar = r => `<div class="w-bar ${r.style} ${r.text ? 'ready' : ''}">${lbl(r.label, r.text || `${r.value} / ${r.max}`)}
       <div class="track"><div style="width:${Math.min(100, 100 * r.value / r.max)}%"></div></div></div>`;
   R.luma = r => `<div class="w-luma ${r.hp > 0 ? '' : 'down'}">${imgIcon('luma', r.hp > 0, 52)}
@@ -104,9 +148,9 @@
   const SPELL = { firaga: ['flame', '#ff8a1f', 'Firaga'], blizzaga: ['snowflake', '#8fdcff', 'Blizzaga'], thundaga: ['bolt', '#ffd23f', 'Thundaga'] };
   R.spell = r => { const [i, c, n] = SPELL[r.spell]; return `<div class="w-state">${icon(i, c, true, 30)}<div><div class="rsub">Next spell</div><b>${n}</b></div></div>`; };
   const ART = { buster: ['斬', '#b06bff', 'Buster'], shield: ['盾', '#ffd23f', 'Shield'], speed: ['疾', '#3da2ff', 'Speed'] };
-  R.art = r => { const a = ART[r.active]; const cds = Object.entries(r.cooldown || {}).filter(([, v]) => v > 0).map(([k, v]) => `${ART[k][2]} ${v}t`).join(' · ');
-    return (a ? `<div class="w-art"><div class="kanji" style="color:${a[1]};text-shadow:0 0 10px ${a[1]}">${a[0]}</div><div class="rsub">${a[2]} · ${r.left} turn${r.left === 1 ? '' : 's'} left</div></div>`
-      : `<div class="w-art"><div class="kanji off">—</div><div class="rsub">No Art active</div></div>`) + (cds ? `<div class="rsub">Refreshing: ${cds}</div>` : ''); };
+  R.art = r => `<div class="w-monado">${lbl('Monado Arts', r.active ? `${ART[r.active][2]} active` : '')}<div class="monRow">${['speed', 'shield', 'buster'].map(k => {
+      const [ch, col, nm] = ART[k], act = r.active === k, cd = !act && (r.cooldown || {})[k] > 0;
+      return `<div class="monArt ${act ? 'active' : cd ? 'cool' : ''}" style="--c:${col}" title="${nm}${act ? `: ${r.left} turn${r.left === 1 ? '' : 's'} left` : cd ? `: back in ${r.cooldown[k]} turn${r.cooldown[k] === 1 ? '' : 's'}` : ''}"><div class="kanji">${ch}</div><div class="monN">${act ? r.left : cd ? r.cooldown[k] : ''}</div></div>`; }).join('')}</div></div>`;
   R.countdown = r => r.now
     ? `<div class="w-count now">${icon(r.icon, COLORS.rocket, true, 40)}<div><b>${r.what}!</b><div class="rsub">${r.label} · this turn</div></div></div>`
     : `<div class="w-count"><div class="countNum">${r.turns}</div><div><b>turn${r.turns === 1 ? '' : 's'}</b><div class="rsub">until ${r.what}</div></div></div>`;
@@ -123,15 +167,18 @@
 
   const render = r => (R[r.kind] ? R[r.kind](r) : '');
   const mark = (m) => m === 'crosshair' ? `<div class="mark crosshair">${icon('crosshair', '#ff4d4d', true, 56)}</div>`
-    : m === 'c4' ? `<div class="mark c4" title="C4 planted">${imgIcon('c4', true, 30)}</div>` : '';
+    : m === 'c4' ? `<div class="mark c4" title="C4 planted">${imgIcon('c4', true, 30)}</div>`
+    : m === 'mechakoopa' ? `<div class="mark c4" title="Mechakoopa attached">${imgIcon('mechakoopa', true, 34)}</div>` : '';
   // status indicators drawn on the portrait
   const FX = { burn: ['flame', '#ff7a1a'], poison: ['bubbles', '#b05cff'], freeze: ['icecube', '#9fe3ff'], warioman: ['img:wario-man', null], weaken: ['arrowDown', '#c27bff'], stagger: ['spiral', '#ffd23f'], paralyze: ['bolt', '#ffe94d'],
-    lock: ['lock', '#cfd5e6'], charge: ['arrowUp', '#ffd36a'], armor: ['shield', '#6cc4ff'], stun: ['spiral', '#ffd23f'], egg: ['dot', '#fff3b0'], attach: ['bolt', '#ff8a3d'] };
+    lock: ['lock', '#cfd5e6'], charge: ['arrowUp', '#ffd36a'], armor: ['shield', '#6cc4ff'], stun: ['spiral', '#ffd23f'], egg: ['img:egg', null], attach: ['img:c4', null] };
   const LOCK_L = { A: 'A', C: 'C', G: 'G' };
   const fxBadges = list => !list || !list.length ? '' : `<div class="fxBadges">${list.map(e => {
-    const [ic, col] = FX[e.id] || ['dot', '#cfd5e6']; const n = e.id === 'lock' ? LOCK_L[e.n] : e.n;
+    const [ic0, col] = FX[e.id] || ['dot', '#cfd5e6']; const ic = e.img ? 'img:' + e.img : ic0; const n = e.id === 'lock' ? LOCK_L[e.n] : e.n;
     return `<span class="fxb ${e.debuff ? 'bad' : 'good'} fx-${e.id}" title="${esc(e.tip)}" tabindex="0" onclick="this.classList.toggle('tip')">${icon(ic, col, true, 18)}${n !== undefined ? `<i>${n}</i>` : ''}<em>${esc(e.tip)}</em></span>`;
   }).join('')}</div>`;
   const fxClass = list => (list || []).filter(e => e.debuff).map(e => 'has-' + e.id).join(' ');
-  window.W = { render, icon, fallback, mark, S, fxBadges, fxClass };
+  const RETURN = { Boomerang: svg('<path d="M4 18c0-9 7-15 17-14-5 1-9 4-10 9l7 1c-3 3-8 6-14 4z" fill="#e8c35a" stroke="#7a5a12" stroke-width="1.2" stroke-linejoin="round"/>', 30), Cross: svg('<path d="M10 2h4v6h6v4h-6v10h-4V12H4V8h6z" fill="#f2e6c4" stroke="#7a5a12" stroke-width="1.2" stroke-linejoin="round"/>', 30) };
+  const incoming = list => !list || !list.length ? '' : `<div class="incoming">${list.map(x => `<span class="inc" title="${esc(x.name)} returns and hits this turn!">${RETURN[x.name] || ''}<small>${esc(x.name)} returns</small></span>`).join('')}</div>`;
+  window.W = { incoming, render, icon, fallback, mark, S, fxBadges, fxClass };
 })();

@@ -54,6 +54,7 @@
         <div class="cards">
           <div class="slot" id="meSlot"><div class="card3d" id="meCard"><div class="face back"></div><div class="face front"></div></div></div>
           <div id="burst"></div>
+          <div id="bigCall"></div>
           <div id="impact"><div class="rays"></div></div>
           <div id="resultBanner" class="hidden"><div class="rbRays"></div><div class="rbTop" data-t="GAME!">GAME!</div><div class="rbWho"></div></div>
           <div class="slot" id="oppSlot"><div class="card3d" id="oppCard"><div class="face back"></div><div class="face front"></div></div></div>
@@ -71,9 +72,7 @@
       <label><input type="radio" name="art" value="shield"> Shield</label>
       <label><input type="radio" name="art" value="speed" checked> Speed</label>
     </div>
-    <div id="swapPick" class="row center hidden">
-      <label class="pulseToggle"><input type="checkbox" id="swapBox"> <b>Switch afterward</b> <small id="swapTxt">swap to the next form after this Special</small></label>
-    </div>
+    <div id="swapAsk" class="row center hidden"><span id="swapTxt"></span><button id="swapStay" class="ghost"></button><button id="swapGo"></button><button id="swapBack" class="ghost">Back</button></div>
     <div id="actions"></div>
     <div id="after" class="row center hidden">
       <button id="statsBtn" class="statsBtn">📊 View stats</button>
