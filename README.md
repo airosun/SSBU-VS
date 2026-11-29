@@ -1,4 +1,4 @@
-# SSBU VS
+# SSBU VS!
 
 A 1v1 rock-paper-scissors battler using the Super Smash Bros. Ultimate cast. Each turn both players secretly pick **Attack**, **Counter** or **Grab**, their fighter's unique **skill**, or a **Final Smash**.
 
