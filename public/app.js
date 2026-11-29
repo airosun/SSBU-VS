@@ -1,4 +1,4 @@
-// SSBU-VS client
+// SSBU VS client
 // a stable per-browser id lets the server hand your seat back after tabbing out, sleeping or reloading
 const PID = (() => { let v = null; try { v = localStorage.getItem('ssbuvs-pid'); } catch {}
   if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)); try { localStorage.setItem('ssbuvs-pid', v); } catch {} }
@@ -17,7 +17,7 @@ let shown = null, lastStats = null;          // the state currently drawn on scr
 let animating = false, queued = null, lastAnimTurn = 0, logTurnsShown = 0;
 
 const screens = ['home', 'select', 'battle'];
-const show = id => { const was = $('#' + id).classList.contains('hidden'); screens.forEach(s => $('#' + s).classList.toggle('hidden', s !== id)); if (was) window.scrollTo(0, 0); };
+const show = id => { const lg = $('#leaveBtn'); if (lg) lg.classList.toggle('hidden', id !== 'battle' || !!(shown && shown.over)); const was = $('#' + id).classList.contains('hidden'); screens.forEach(s => $('#' + s).classList.toggle('hidden', s !== id)); if (was) window.scrollTo(0, 0); };
 const nameVal = () => $('#name').value.trim() || 'Player';
 const initials = n => n.split(/[\s/&.-]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -69,6 +69,8 @@ function setLogPopped(on) {
 $('#logPop').onclick = () => setLogPopped(!$('#logBox').classList.contains('popped'));
 $('#logShade').onclick = () => setLogPopped(false);
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#logBox').classList.contains('popped')) setLogPopped(false); });
+$('#leaveBtn').onclick = () => $('#leaveDlg').showModal();
+$('#leaveYes').onclick = () => { $('#leaveDlg').close(); socket.emit('leave'); myPick = null; resetBattle(); show('home'); };
 $('#homeBtn').onclick = () => { socket.emit('leave'); myPick = null; resetBattle(); show('home'); };
 
 function resetBattle() { shown = null; queued = null; animating = false; lastAnimTurn = 0; logTurnsShown = 0; $('#log').innerHTML = ''; }
@@ -395,7 +397,7 @@ async function playReveal(st) {
   await wait(1400);
   drawLog(st, rv.turn);                                                                       // turn log
   await wait(300);
-  shown = st; animating = false;
+  shown = st; animating = false; { const lb = $('#leaveBtn'); if (lb) lb.classList.toggle('hidden', !!st.over); }
   const next = queued; queued = null;
   if (next && next !== st) render(next); else settle(st);
 }
@@ -412,7 +414,7 @@ function render(st) {
   if (animating) { queued = st; return; }
   if (!shown && !lastAnimTurn && st.reveal) lastAnimTurn = st.reveal.turn; // resuming after a reload: don't replay the last reveal
   if (st.reveal && st.reveal.turn > lastAnimTurn) { lastAnimTurn = st.reveal.turn; playReveal(st); return; }
-  shown = st;
+  shown = st; { const lb = $('#leaveBtn'); if (lb) lb.classList.toggle('hidden', !!st.over); }
   settle(st);
 }
 socket.on('state', st => {

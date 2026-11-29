@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>SSBU-VS</title>
+<title>SSBU VS</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>SSBU<span>-VS</span></h1><button id="howBtn" class="ghost">How to play</button></header>
+<header><h1>SSBU <span>VS</span></h1><div class="hdrBtns"><button id="leaveBtn" class="ghost danger hidden">Leave game</button><button id="howBtn" class="ghost">How to play</button></div></header>
 
 <main>
   <!-- Home -->
@@ -94,6 +94,12 @@
 <dialog id="statsDlg" class="statsDlg">
   <div id="statsBody"></div>
   <div class="row center"><button onclick="this.closest('dialog').close()">Close</button></div>
+</dialog>
+
+<dialog id="leaveDlg" class="statsDlg">
+  <h2>Leave this game?</h2>
+  <p>You will forfeit the match in progress.</p>
+  <div class="row center"><button id="leaveYes" class="danger">Leave game</button><button class="ghost" onclick="this.closest('dialog').close()">Keep playing</button></div>
 </dialog>
 
 <dialog id="how">

@@ -1013,3 +1013,7 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 #actions { padding-bottom: max(8px, env(safe-area-inset-bottom)); }
 /* HP change numbers sit mid-bar so they never cover the HP label or the value */
 #meSide .floatNum, #oppSide .floatNum { left: 0; right: 0; text-align: center; }
+.hdrBtns { display: flex; gap: 8px; align-items: center; }
+.danger { border-color: #e5534b; color: #ff8d86; } button.danger:not(.ghost) { background: #e5534b; color: #fff; }
+#leaveBtn { padding: 8px 14px; } @media (max-width: 700px) { #leaveBtn { padding: 6px 10px; font-size: 12px; } }
+#leaveDlg { margin: auto; max-width: min(92vw, 420px); text-align: center; } #leaveDlg .row { gap: 10px; }
