@@ -48,7 +48,7 @@ OVR = {
 }
 PASS = {
  'byleth': 'Once per match, arm Divine Pulse before locking in: it is spent that turn. If you took damage, undo up to 10 of it, even if you won the exchange. A Final Smash refreshes it.',
- 'jiggly': 'Your wins deal +3. When the opponent wins against you with a Grab action, they are Staggered.',
+ 'jiggly': 'When the opponent wins against you with a Grab action, they are Staggered. Your wins deal +3 against a Staggered opponent.',
  'luigi': 'Scaredy Cat: your wins deal +4 on the turn after you lose.',
  'marth': 'Tipper: your basic Attack wins have a 1/8 chance to crit for +5 (same odds as Shield Breaker). Each basic win also charges Shield Breaker one level (max 3).',
  'olimar': 'Each win adds a random Pikmin (max 3); each loss removes the first Pikmin in line (the one that has been with you longest). Pikmin Throw uses the first Pikmin.',

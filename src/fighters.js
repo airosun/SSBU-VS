@@ -90,7 +90,7 @@ def('falcon', 'Captain Falcon', {
 });
 // 12 Jigglypuff
 def('jiggly', 'Jigglypuff', {
-  winBonus: () => 3,
+  winBonus: c => active(c.opp, 'stagger', c.T) ? 3 : 0,
   onLose: c => { if (isG(c.oppAct)) setStatus(c.g, c.opp, 'stagger', 1); },
   skill: SK('Rest', 'A', 3, 28, 3, { ko20: true, endlag: true }),
 });
