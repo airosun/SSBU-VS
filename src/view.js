@@ -180,6 +180,7 @@ function actLabel(p, a) {
   if (a.kind === 'fs') return { title: E.fsNameOf(p), sub: 'FINAL SMASH', type: 'FS' };
   if (a.kind === 'stun') return { title: 'Stunned', sub: "Can't act", type: 'N' };
   if (a.kind === 'skill') return { title: E.skillName(p), sub: p.f.id === 'hero' ? 'Random command' : `${TYPE[a.type]} special`, type: a.type };
+  if (a.type === 'S') { const c = (p.shStreak || 0) + 1; return { title: TYPE.S, sub: `Basic · costs ${c} shield`, type: 'S' }; }
   return { title: TYPE[a.type], sub: 'Basic', type: a.type };
 }
 

@@ -14,6 +14,15 @@ const turn = (g, a, b) => E.resolve(g, [a, b]);
   const l = E.legalActions(g, 1); ok(l.length === 1 && l[0].kind === 'stun', 'stunned player has no choice');
   turn(g, act(g, 0, 'basic', 'A'), l[0]); ok(g.p[1].hp < 100, 'free attack lands on stunned player');
   ok(g.p[1].shield === 5 && !g.p[1].broken, 'shield fully refills after the break'); }
+{ // a whiffed Shield still costs a level; consecutive Shields cost 1, 2, then break
+  const g = mk('mario', 'mario', 5);
+  turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'S')); ok(g.p[0].shield === 4 && g.p[1].shield === 4, 'both shielding costs each side 1 (' + g.p[0].shield + '/' + g.p[1].shield + ')');
+  turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'S')); ok(g.p[0].shield === 2 && g.p[1].shield === 2, 'second consecutive shield costs 2 (total 3 used)');
+  turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'S')); ok(g.p[0].broken && g.p[1].broken, 'third consecutive shield breaks your own shield'); }
+{ // skipping a turn resets the cost
+  const g = mk('mario', 'mario', 6);
+  turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'G')); turn(g, act(g, 0, 'basic', 'G'), act(g, 1, 'basic', 'G')); turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'G'));
+  ok(g.p[0].shield === 4 && g.p[0].shStreak === 1, 'cost resets after a turn without shield (sh ' + g.p[0].shield + ')'); }
 { // shield recharges 1 stage per turn unused
   const g = mk('mario', 'mario'); g.p[0].shield = 2; turn(g, act(g, 0, 'basic', 'G'), act(g, 1, 'basic', 'G')); ok(g.p[0].shield === 3, 'shield recharges one stage when unused'); }
 { // Final Smash blocked by shield, heavy shield damage

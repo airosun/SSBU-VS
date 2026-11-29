@@ -73,14 +73,14 @@ function makePlayer(f, skin) {
   const hp = typeof f.maxHp === 'function' ? f.maxHp() : (f.maxHp || RULES.HP);
   return { f, skin: skin || null, hp, maxHp: hp, meter: 0, st: {}, burns: [], charge: 0, weaken: 0,
     mem: f.initMem ? f.initMem() : {}, hist: [], dmgTurn: 0, copy: null, copyLoss: 0,
-    shield: RULES.SHIELD_MAX, broken: false, stunT: 0, attach: null };
+    shield: RULES.SHIELD_MAX, broken: false, stunT: 0, attach: null, shStreak: 0, parryT: -1 };
 }
 function clonePlayer(p) {
   const st = {};
   for (const k in p.st) st[k] = { ...p.st[k] };
   return { f: p.f, skin: p.skin, hp: p.hp, maxHp: p.maxHp, meter: p.meter, st, burns: p.burns.map(b => ({ ...b })), charge: p.charge,
     weaken: p.weaken, mem: { ...p.mem, pc: p.mem.pc ? p.mem.pc.slice() : undefined, used: p.mem.used ? { ...p.mem.used } : undefined }, hist: p.hist.slice(-4), dmgTurn: 0, copy: p.copy, copyLoss: p.copyLoss,
-    shield: p.shield, broken: p.broken, stunT: p.stunT, attach: p.attach ? { ...p.attach } : null };
+    shield: p.shield, broken: p.broken, stunT: p.stunT, attach: p.attach ? { ...p.attach } : null, shStreak: p.shStreak || 0, parryT: p.parryT };
 }
 function newGame(fA, fB, seed, skins = []) {
   const rng = makeRng(seed); for (let i = 0; i < 8; i++) rng();   // warm up: xorshift's first outputs are tiny for small seeds
@@ -203,7 +203,7 @@ function blockHit(g, sp, att, sh, what) {
   sp.shield -= lv;
   emit(g, `${nameOf(sp)} shields ${what || nameOf(att) + '\'s attack'}: Shield ${sp.shield}/${RULES.SHIELD_MAX}${lv ? ` (−${lv})` : ''}.`);
   if (g.rng() < RULES.PARRY) {
-    sp.shield = RULES.SHIELD_MAX; att.stunT = g.T + 1;
+    sp.shield = RULES.SHIELD_MAX; sp.parryT = g.T; att.stunT = g.T + 1;
     fxEv(g, 'parry', sp);
     announce(g, sp, `PARRY! ${nameOf(sp)} refills their shield and gets a free attack.`);
     if (st) st.parries = (st.parries || 0) + 1; ustat(g, sp, 'Parries');
@@ -368,6 +368,18 @@ function resolve(g, acts) {
     if (p.hist.length > 6) p.hist.shift();
     // end lag only hits a Special that did not land (a successful big hit has no recovery)
     if (acts[i].kind === 'skill' && acts[i].plan && acts[i].plan.endlag && res[i] !== 'win' && p.hp > 0) { p.stunT = T + 1; emit(g, `${nameOf(p)} is left open: end lag from ${skillName(p)}.`); }
+    // raising a Shield always costs levels, hit or whiff: 1, then 2, then 3 on consecutive turns. Too much and it breaks itself.
+    if (p.usedShield) {
+      p.shStreak = (p.shStreak || 0) + 1;
+      if (!p.broken && p.parryT !== T && p.hp > 0) {
+        const c = p.shStreak;
+        if (c >= p.shield) {
+          p.shield = 0; p.broken = true; p.stunT = T + 1; fxEv(g, 'break', p);
+          announce(g, p, `${nameOf(p)} holds their shield too long: it BREAKS!`);
+          const st = stat(g, p); if (st) st.shieldBreaks = (st.shieldBreaks || 0) + 1;
+        } else { p.shield -= c; emit(g, `${nameOf(p)}'s shield strains: −${c} (Shield ${p.shield}/${RULES.SHIELD_MAX}).`); }
+      }
+    } else p.shStreak = 0;
     // a shield recharges one level every turn it isn't used; a broken shield refills fully once the stun is over
     if (p.broken && p.stunT === T + 1) { /* still stunned next turn */ }
     else if (p.broken) { p.broken = false; p.shield = RULES.SHIELD_MAX; emit(g, `${nameOf(p)}'s shield fully refills.`); }
