@@ -37,11 +37,15 @@ OVR = {
  'snake': 'Sticks a C4 on the enemy (Damage 2). It explodes for 20 after 4 turns (ignores shield), or at once if Snake lands another C4. If the carrier wins an exchange, the C4 passes back to the other player.',
  'bjr': 'Sticks a Mechakoopa on the enemy (Damage 2). It explodes for 16 after 3 turns (ignores shield). If the carrier wins an exchange, it passes back. One at a time.',
  'bayo': 'Bayonetta takes 2 damage. Witch Time: next turn you see the opponent\'s pick before choosing yours.',
+ 'marth': 'Damage 16 (1/8 tipper crit: 24). Charges like Eruption: each basic win adds a level (max 3), reset on use. Shield damage 1 / 2 / 3, and only at full charge does it break the shield outright.',
+ 'lucina': 'Damage 16. Charges like Eruption: each basic win adds a level (max 3), reset on use. Shield damage 1 / 2 / 3, and only at full charge does it break the shield outright.',
  'pichu': 'Damage 13, shield damage 1. 1/8 chance to Paralyze. Pichu takes Recoil 2.',
  'lucario': 'Counter. Damage 13 to an Attacker. Aura boosts it like any win.',
  'hero': 'Rolled when you lock in; acts as the rolled command. All equal odds except Kamikaze (5%). Projectile spells can be reflected back at Hero with the same damage and effects. Sizz 11, Sizzle 11 + Burn, Bang 13, Kaboom 13 + small Burn, Snooze 2 (enemy can\'t act next turn), Flame Slash 13 + Burn, Kacrackle Slash 13 + Freeze, Metal Slash 3 (instant KO vs a metal Hero), Hatchet Man 28 + end lag, Whack 3 (1/6 instant KO under 20 HP), Thwack 3 (1/12), Magic Burst 3 per meter (all meter spent), Kamikaze 28 then Hero is KO\'d (both dead = draw), Psyche Up next win +10, Oomph wins +3 for 3 turns, Acceleratle +1 meter per turn for 3 turns, Kaclang metal: no damage, no action next turn, Bounce reflects Projectiles, Heal 10.',
 }
 PASS = {
+ 'marth': 'Your wins deal +3 if you also won last turn. Each basic win charges Shield Breaker one level (max 3).',
+ 'lucina': 'Your wins deal +1. Each basic win charges Shield Breaker one level (max 3).',
  'pichu': 'Your wins deal +3, but your basic Attack wins (not Grabs) cost you Recoil 1.',
  'mac': 'You earn a KO Star (max 2) each turn you take damage. KO Uppercut needs 2 Stars and spends them. You take +2 damage from Grabs.',
  'villager': 'Your wins deal +2 when the opponent used a Special that turn.',
@@ -53,9 +57,11 @@ PASS = {
  'olimar': 'Each win adds a random Pikmin (max 3); each loss removes the last. Pikmin Throw uses the first Pikmin.',
  'joker': 'Damage you take (including damage Rebel\'s Guard absorbs) fills the Rebellion gauge. At 30, Arsene appears for 4 turns: wins +3 and Specials cost 1 less.',
  'pt': 'Your wins with the current Pokémon\'s type deal +3 (Squirtle Attack, Ivysaur Projectile, Charizard Attack). After a Special you may switch Pokémon.',
- 'pyra': kits and None,
- 'kirby': None,
+ 'mk': 'Winning with your Special refunds 1 meter.',
+ 'plant': 'Your Grab wins Poison 2 (2 turns).',
+ 'greninja': 'Protean: your basic wins deal +2 for each different basic action type you used in your last 2 turns (max +4).',
 }
+FSX = {'snake': ' Also sticks a C4 on the opponent.', 'bjr': ' Also latches a Mechakoopa onto the opponent.', 'marth': ' Fully charges Shield Breaker.', 'lucina': ' Fully charges Shield Breaker.', 'dk': ' Giant Punch is fully charged.', 'samus': ' Charge Shot is fully charged.', 'dsamus': ' Charge Shot is fully charged.', 'chrom': ' Flare Blade is fully charged.', 'bayo': ' Witch Time is active next turn.', 'robin': ' Heals 4.'}
 for k in kits:
     rs = row_for(k)
     if not rs: print('NO ROW', k['id'], k['name']); continue
@@ -70,7 +76,7 @@ for k in kits:
         text = OVR.get(k['id']) or compose(first)
         k['skill'] = {'name': first[2], 'type': typ, 'cost': int(first[4]) if first[4].isdigit() else 2, 'text': text}
     if PASS.get(k['id']): k['passive']['text'] = PASS[k['id']]
-    ft = k['finalSmashText'].replace('Lock Counter', 'Lock Shield')
+    ft = re.sub(r' Can be blocked.*$', '', k['finalSmashText']).replace('Lock Counter', 'Lock Shield') + FSX.get(k['id'], '')
     k['finalSmashText'] = ft + (' Can be blocked, but breaks the shield outright.' if k['id'] in FS_BREAK else ' Can be blocked, costing the shield 4 levels.')
 for k in kits:
     t = k['skill']['text']

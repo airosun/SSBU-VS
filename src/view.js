@@ -19,6 +19,7 @@ function resources(p, o, g) {
     case 'samus': case 'dsamus': R.push({ kind: 'segbar', style: 'samus', label: 'Charge Shot', value: m.cs || 0, max: 3 }); break;
     case 'dk': R.push({ kind: 'segbar', style: 'waft', label: 'Giant Punch', value: m.gp || 0, max: 3 }); break;
     case 'chrom': R.push({ kind: 'segbar', style: 'waft', label: 'Flare Blade', value: m.fb || 0, max: 3 }); once('Exalted Prince', 'crown', m.ep ? 'used' : 'ready'); break;
+    case 'marth': case 'lucina': R.push({ kind: 'segbar', style: 'waft', label: 'Shield Breaker', value: m.sb || 0, max: 3 }); break;
     case 'ike': R.push({ kind: 'segbar', style: 'waft', label: 'Eruption', value: m.er || 0, max: 3 }); break;
     case 'link': R.push({ kind: 'segbar', style: 'waft', label: 'Arrow streak', value: m.arr || 0, max: 3 }); cond('Sword Beam', 'sword', p.hp >= 80, 'Active at 80+ HP'); break;
     case 'wario': R.push({ kind: 'segbar', style: 'waft', label: 'Waft', value: m.gas || 0, max: 5 }); break;

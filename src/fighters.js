@@ -141,13 +141,19 @@ def('falco', 'Falco', {
   onWin: c => { if (isA(c.act)) gain(c.g, c.me, 1); },
   skill: SK('Reflector', 'R', 2, 2, 0, {}, { trade: true }),
 });
-// 21 Marth
+// 21 Marth / 21e Lucina: Shield Breaker charges like Eruption (a level per basic win). Shield damage 1/2/3, and only a full charge breaks the shield outright.
+const SBS = [1, 2, 3, 'B'];
+const sbPlan = crit => c => { const l = c.me.mem.sb || 0; let d = 16; if (crit && c.g.rng() < 1 / 8) { E.announce(c.g, c.me, 'Tipper! A critical hit!'); d = 24; } return { dmg: d, sh: SBS[l] }; };
 def('marth', 'Marth', {
-  winBonus: c => wonLast(c.me) ? 3 : 0,
-  skill: SKP('Shield Breaker', 'A', 2, c => { if (c.g.rng() < 1 / 8) { E.announce(c.g, c.me, 'Tipper! A critical hit!'); return { dmg: 24, sh: 'B' }; } return { dmg: 16, sh: 'B' }; }),
+  winBonus: c => wonLast(c.me) ? 3 : 0, onWin: lvl('sb', 3),
+  skill: SKP('Shield Breaker', 'A', 2, sbPlan(true), { onUse: c => { c.me.mem.sb = 0; } }),
+  potential: p => 2 * (p.mem.sb || 0),
 });
-// 21e Lucina
-def('lucina', 'Lucina', { winBonus: () => 1, skill: SK('Shield Breaker', 'A', 2, 16, 'B') });
+def('lucina', 'Lucina', {
+  winBonus: () => 1, onWin: lvl('sb', 3),
+  skill: SKP('Shield Breaker', 'A', 2, sbPlan(false), { onUse: c => { c.me.mem.sb = 0; } }),
+  potential: p => 2 * (p.mem.sb || 0),
+});
 // 22 Young Link
 const sched = (name, dmg, sh, gap) => c => { c.g.sched.push({ T: c.g.T + gap, owner: c.g.p.indexOf(c.me), dmg, sh, name }); };
 def('ylink', 'Young Link', {
@@ -189,7 +195,7 @@ def('gnw', 'Mr. Game & Watch', {
   }),
 });
 // 27 Meta Knight
-def('mk', 'Meta Knight', { onWin: c => { if (isC(c.act)) gain(c.g, c.me, 1); }, skill: SK('Mach Tornado', 'A', 2, 16, 1) });
+def('mk', 'Meta Knight', { onWin: c => { if (c.act.kind === 'skill') gain(c.g, c.me, 1); }, skill: SK('Mach Tornado', 'A', 2, 16, 1) });
 // 28 Pit
 def('pit', 'Pit', {
   onTurnEnd: c => { if (c.res === 'win') heal(c.me, 1, c.g); },
@@ -317,7 +323,7 @@ def('mac', 'Little Mac', {
   potential: p => 3 * (p.mem.ko || 0),
 });
 // 50 Greninja
-def('greninja', 'Greninja', { onTurnEnd: c => { if (basic(c.act)) c.me.mem.lb = c.act.type; }, skill: SK('Substitute', 'C', 2, 13, 0) });
+def('greninja', 'Greninja', { winBonus: c => { if (!basic(c.act)) return 0; const t = new Set(c.me.hist.slice(-2).filter(h => h.kind === 'basic').map(h => h.type)); t.add(c.act.type); return 2 * (t.size - 1); }, skill: SK('Substitute', 'C', 2, 13, 0) });
 // 54 Palutena
 def('palutena', 'Palutena', {
   onWin: c => { if (opSkill(c)) heal(c.me, 2, c.g); },
@@ -424,7 +430,7 @@ def('incin', 'Incineroar', {
   skill: SK('Revenge', 'C', 2, 6, 0, { fx: c => charge(c.me, 8, c.g) }),
 });
 // 70 Piranha Plant
-def('plant', 'Piranha Plant', { onWin: c => { if (isC(c.act)) burn(c.g, c.opp, 2, 2, 'poison'); }, skill: SK('Poison Breath', 'P', 2, 12, 1, { fx: dot(2, 2, 'poison') }) });
+def('plant', 'Piranha Plant', { onWin: c => { if (isG(c.act)) burn(c.g, c.opp, 2, 2, 'poison'); }, skill: SK('Poison Breath', 'P', 2, 12, 1, { fx: dot(2, 2, 'poison') }) });
 // 71 Joker
 const arsene = (p, T) => (p.mem.ars || 0) >= T;
 const jGauge = (g, p, d) => { const m = p.mem; if (arsene(p, g.T + 1) || d <= 0) return; m.acc = (m.acc || 0) + d; if (m.acc >= 30) { m.acc = 0; m.ars = g.T + 4; E.announce(g, p, 'Joker summons Arsene for 4 turns!'); E.ustat(g, p, 'Arsene summons'); } };
@@ -564,8 +570,8 @@ fsDef('zelda', c => c.opp.hp < 40 ? 22 : 14);
 fsDef('doc', 14, c => heal(c.me, 5, c.g));
 fsDef('pichu', 19, c => { st1(c, 'paralyze'); selfDmg(c.me, 3, c.g, 'Volt Tackle recoil'); });
 fsDef('falco', 14, c => { st1(c, 'stagger'); st1(c, 'paralyze'); });
-fsDef('marth', 14, c => ko(c, 20));
-fsDef('lucina', 16, c => ko(c, 15));
+fsDef('marth', 14, c => { ko(c, 20); c.me.mem.sb = 3; });
+fsDef('lucina', 16, c => { ko(c, 15); c.me.mem.sb = 3; });
 fsDef('ylink', 16, c => st1(c, 'stagger'));
 fsDef('ganon', 16, c => { st1(c, 'stagger'); c.me.mem.unshakable = c.T + 2; });
 fsDef('mewtwo', 12, c => { st1(c, 'stagger', 2); st1(c, 'paralyze'); });
@@ -577,7 +583,7 @@ fsDef('pit', 15, c => weaken(c.opp, 5, c.g));
 fsDef('dpit', 19, null, { ignoreArmor: true });
 fsDef('zss', 12, c => { st1(c, 'paralyze'); st1(c, 'lock', 1, 'S'); });
 fsDef('wario', 13, c => { c.me.mem.wman = c.T + 2; E.announce(c.g, c.me, 'Wario transforms into Wario-Man!'); });
-fsDef('snake', 9, c => burn(c.g, c.opp, 5, 2));
+fsDef('snake', 9, c => { burn(c.g, c.opp, 5, 2); if (c.opp.hp > 0 && !c.opp.attach) { c.opp.attach = { name: 'C4', dmg: 20, left: 4, by: c.g.p.indexOf(c.me), fresh: true }; E.announce(c.g, c.me, 'C4 sticks to ' + E.nameOf(c.opp) + '!'); } });
 fsDef('ike', 14, c => { heal(c.me, 6, c.g); c.me.mem.er = Math.min(3, (c.me.mem.er || 0) + 2); });
 fsDef('pt', 18);
 fsDef('diddy', 15, c => gain(c.g, c.me, 1));
@@ -599,7 +605,7 @@ fsDef('palutena', 10, c => drain(c.opp, 3, c.g));
 fsDef('pacman', 14, c => { c.me.mem.lt = c.T - 7; });
 fsDef('robin', 12, c => { heal(c.me, 4, c.g); });
 fsDef('shulk', 16, c => { c.me.mem.used = {}; charge(c.me, 4, c.g); });
-fsDef('bjr', 10, c => { weaken(c.opp, 4, c.g); st1(c, 'lock', 1, 'A'); });
+fsDef('bjr', 10, c => { weaken(c.opp, 4, c.g); st1(c, 'lock', 1, 'A'); if (c.opp.hp > 0 && !c.opp.attach) { c.opp.attach = { name: 'Mechakoopa', dmg: 16, left: 3, by: c.g.p.indexOf(c.me), fresh: true }; E.announce(c.g, c.me, 'A Mechakoopa latches onto ' + E.nameOf(c.opp) + '!'); } });
 fsDef('duckhunt', 18, null, { armorMult: 3 });
 fsDef('ryu', 20);
 fsDef('ken', 14, c => { st1(c, 'stagger'); st1(c, 'paralyze'); });
