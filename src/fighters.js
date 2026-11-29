@@ -90,6 +90,7 @@ def('falcon', 'Captain Falcon', {
 });
 // 12 Jigglypuff
 def('jiggly', 'Jigglypuff', {
+  winBonus: () => 3,
   onLose: c => { if (isG(c.oppAct)) setStatus(c.g, c.opp, 'stagger', 1); },
   skill: SK('Rest', 'A', 3, 28, 3, { ko20: true, endlag: true }),
 });
@@ -391,7 +392,7 @@ def('corrin', 'Corrin', { winBonus: c => basic(c.act) && isG(c.act) ? 3 : 0, ski
 // 63 Bayonetta
 def('bayo', 'Bayonetta', {
   winBonus: c => { const h = last(c.me); return h && h.res === 'win' && h.type === 'C' ? 3 : 0; },
-  skill: SK('Witch Time', 'C', 2, 0, 0, { onUse: c => { selfDmg(c.me, 2, c.g, 'Witch Time'); charge(c.me, 6, c.g); c.me.mem.wt = c.T + 1; E.announce(c.g, c.me, 'Witch Time! Bayonetta sees the next move first.'); } }),
+  skill: SK('Witch Time', 'C', 2, 0, 0, { onUse: c => { selfDmg(c.me, 2, c.g, 'Witch Time'); charge(c.me, 9, c.g); c.me.mem.wt = c.T + 1; E.announce(c.g, c.me, 'Witch Time! Bayonetta sees the next move first.'); } }),
 });
 // 64 Inkling
 def('inkling', 'Inkling', {

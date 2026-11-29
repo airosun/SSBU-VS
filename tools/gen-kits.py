@@ -48,6 +48,7 @@ OVR = {
 }
 PASS = {
  'byleth': 'Once per match, arm Divine Pulse before locking in: it is spent that turn. If you took damage, undo up to 10 of it, even if you won the exchange. A Final Smash refreshes it.',
+ 'jiggly': 'Your wins deal +3. When the opponent wins against you with a Grab action, they are Staggered.',
  'luigi': 'Scaredy Cat: your wins deal +4 on the turn after you lose.',
  'marth': 'Tipper: your basic Attack wins have a 1/8 chance to crit for +5 (same odds as Shield Breaker). Each basic win also charges Shield Breaker one level (max 3).',
  'olimar': 'Each win adds a random Pikmin (max 3); each loss removes the first Pikmin in line (the one that has been with you longest). Pikmin Throw uses the first Pikmin.',
@@ -97,7 +98,7 @@ for k in kits:
     if k['id'] == 'pyra': t = t.replace('Flame Nova: Damage 16. Shield damage 1.', 'Flame Nova: Damage 24. Shield damage 2.').replace('Ray of Punishment: Damage 8 x 3 beams (24). Shield damage 1.', 'Ray of Punishment: Damage 8 x 3 beams (24). Shield damage 2.')
     if k['id'] == 'pt': t = t.replace('Flare Blitz: Damage 20. Shield damage 2.', 'Flare Blitz: Damage 24. Shield damage 2.')
     t = t.replace('End lag: cannot select an action next turn.', 'End lag only if it misses: you cannot select an action next turn.').replace('End lag.', 'End lag only if it misses: you cannot select an action next turn.')
-    if k['id'] == 'bayo': t = 'Bayonetta takes 2 damage and gains Charge 6 (next win +6). Witch Time: next turn you see the opponent\'s pick before choosing yours.'
+    if k['id'] == 'bayo': t = 'Bayonetta takes 2 damage and gains Charge 9 (next win +9). Witch Time: next turn you see the opponent\'s pick before choosing yours.'
     if k['id'] == 'diddy': t = t.replace('Damage 13.', 'Damage 16.')
     if k['id'] in ('richter', 'ness'): t = t.replace('Damage 12.', 'Damage 10.')
     k['skill']['text'] = t
