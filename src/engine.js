@@ -368,18 +368,17 @@ function resolve(g, acts) {
     if (p.hist.length > 6) p.hist.shift();
     // end lag only hits a Special that did not land (a successful big hit has no recovery)
     if (acts[i].kind === 'skill' && acts[i].plan && acts[i].plan.endlag && res[i] !== 'win' && p.hp > 0) { p.stunT = T + 1; emit(g, `${nameOf(p)} is left open: end lag from ${skillName(p)}.`); }
-    // a Shield that whiffs (vs Shield, Counter, Reflector or Buff) costs levels: 1, then 2, then 3 on consecutive shield turns. Too much and it breaks itself.
+    // a Shield that whiffs (vs Shield, Counter, Reflector or Buff) costs levels: 1, then 2, then 3 on consecutive whiffs. Too much and it breaks itself.
     if (p.usedShield) {
-      p.shStreak = (p.shStreak || 0) + 1;
       const whiffed = kind === 'whiff' && ['S', 'C', 'R', 'B'].includes(acts[1 - i].type);   // only a shield that met nothing to block pays
       if (whiffed && !p.broken && p.parryT !== T && p.hp > 0) {
-        const c = p.shStreak;
+        const c = p.shStreak = (p.shStreak || 0) + 1;
         if (c >= p.shield) {
           p.shield = 0; p.broken = true; p.stunT = T + 1; fxEv(g, 'break', p);
           announce(g, p, `${nameOf(p)} holds their shield too long: it BREAKS!`);
           const st = stat(g, p); if (st) st.shieldBreaks = (st.shieldBreaks || 0) + 1;
         } else { p.shield -= c; emit(g, `${nameOf(p)}'s shield strains: −${c} (Shield ${p.shield}/${RULES.SHIELD_MAX}).`); }
-      }
+      } else if (!whiffed || p.parryT === T) p.shStreak = 0;
     } else p.shStreak = 0;
     // a shield recharges one level every turn it isn't used; a broken shield refills fully once the stun is over
     if (p.broken && p.stunT === T + 1) { /* still stunned next turn */ }

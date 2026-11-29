@@ -22,7 +22,7 @@ const turn = (g, a, b) => E.resolve(g, [a, b]);
 { // block only pays the attack's value; being grabbed costs nothing; whiff vs Counter/Reflect/Buff pays
   let g = mk('mario', 'mario', 7); turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'A')); ok(g.p[0].shield === 4, 'blocking an attack costs only its shield damage (sh ' + g.p[0].shield + ')');
   g = mk('mario', 'mario', 8); turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'G')); ok(g.p[0].shield === 5, 'shield beaten by a Grab costs nothing (sh ' + g.p[0].shield + ')');
-  g = mk('mario', 'mario', 9); turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'G')); turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'S')); ok(g.p[0].shield === 3, 'whiff after a grabbed turn costs the second-turn rate (sh ' + g.p[0].shield + ')'); }
+  g = mk('mario', 'mario', 9); turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'G')); turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'S')); ok(g.p[0].shield === 4, 'a whiff after a grabbed turn costs only 1 (sh ' + g.p[0].shield + ')'); }
 { // skipping a turn resets the cost
   const g = mk('mario', 'mario', 6);
   turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'S')); turn(g, act(g, 0, 'basic', 'G'), act(g, 1, 'basic', 'G')); turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'S'));
