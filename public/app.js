@@ -5,7 +5,8 @@ const PID = (() => { let v = null; try { v = localStorage.getItem('ssbuvs-pid');
   return v; })();
 const socket = io({ auth: { pid: PID }, reconnectionDelayMax: 3000 });
 const $ = s => document.querySelector(s);
-const TYPE = { A: 'Attack', C: 'Counter', G: 'Grab', FS: 'Final Smash' };
+const TYPE = { A: 'Attack', S: 'Shield', G: 'Grab', P: 'Projectile', CG: 'Command Grab', C: 'Counter', R: 'Reflector', B: 'Buff', FS: 'Final Smash', N: 'Stunned' };
+const TYPECLS = t => ({ Attack: 'A', Shield: 'S', Grab: 'G', Projectile: 'P', 'Command Grab': 'CG', Counter: 'C', Reflector: 'R', Buff: 'B' })[t] || 'flex';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let KITS = [], BY = {}, SKINS = {}, myPick = null, mySkin = null, myStart = null;
 let shown = null, lastStats = null;          // the state currently drawn on screen
@@ -17,7 +18,7 @@ const nameVal = () => $('#name').value.trim() || 'Player';
 const initials = n => n.split(/[\s/&.-]+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const img = (artId, name, cls = 'portrait') => `<div class="${cls}"><img src="images/${artId}.png" alt="" onerror="this.remove()"><span>${initials(name)}</span></div>`;
-const typeTag = t => ['Attack', 'Counter', 'Grab'].includes(t) ? `<span class="tag ${t}">${t}</span>` : `<span class="tag flex">${t}</span>`;
+const typeTag = t => `<span class="tag ${TYPECLS(t)}">${esc(t)}</span>`;
 
 fetch('/api/kits').then(r => r.json()).then(d => {
   KITS = d.kits.slice().sort((a, b) => a.name.localeCompare(b.name));
@@ -73,7 +74,7 @@ function renderGrid() {
   const q = $('#search').value.toLowerCase(), t = $('#typeFilter').value;
   $('#grid').innerHTML = KITS.filter(k =>
     (!q || (k.name + ' ' + k.series).toLowerCase().includes(q)) &&
-    (!t || (t === 'flex' ? !['Attack', 'Counter', 'Grab'].includes(k.skill.type) : k.skill.type === t))
+    (!t || (t === 'flex' ? /[+/]|Random/.test(k.skill.type) : k.skill.type === t))
   ).map(k => `
     <div class="card ${myPick === k.id ? 'picked' : ''}" data-id="${k.id}">
       ${img(myPick === k.id && skinById(k.id, mySkin) ? skinById(k.id, mySkin).art : k.id, k.name)}
@@ -158,14 +159,15 @@ socket.on('lobby', l => {
 const kitOpen = { me: null, opp: null };
 const wide = () => window.matchMedia('(min-width: 701px) and (min-height: 601px)').matches;   // kit text folded on phones, portrait or landscape
 function kitToggle(el) { kitOpen[el.dataset.side] = el.open; }
+const skillTypeText = s => s.skill.roll ? 'Random command' : (s.skill.types || [s.skill.type]).map(t => TYPE[t] || t).join(' + ');
 function kitHTML(s, sideKey) {
   const k = BY[s.id]; if (!k) return '';
   const src = s.skill.copiedFrom && BY[s.skill.copiedFrom] ? BY[s.skill.copiedFrom].skill : k.skill;
-  const type = TYPE[s.skill.type] || s.skill.type;
+  const type = skillTypeText(s);
   const open = kitOpen[sideKey] ?? wide();
   return `<details class="kitBox" data-side="${sideKey}" ${open ? 'open' : ''} ontoggle="kitToggle(this)"><summary>Kit · ${esc(k.passive.name)} · ${esc(s.skill.name)}</summary>
     <div><b>${esc(k.passive.name)}</b> <span class="kt">Passive</span><div>${esc(k.passive.text)}</div></div>
-    <div class="${s.skill.copied ? 'copiedKit' : ''}"><b>${esc(s.skill.copied ? 'Copied: ' + src.name : s.skill.name)}</b> <span class="tag ${type}">${type}</span>${s.skill.cost !== null ? ` <span class="kt">${s.skill.cost} meter</span>` : ''}<div>${esc(src.text)}</div></div>
+    <div class="${s.skill.copied ? 'copiedKit' : ''}"><b>${esc(s.skill.copied ? 'Copied: ' + src.name : s.skill.name)}</b> ${typeTag(type)}${s.skill.cost !== null ? ` <span class="kt">${s.skill.cost} meter</span>` : ''}<div>${esc(src.text)}</div></div>
     <div><b>${esc(s.fs)}</b> <span class="tag FS">Final Smash</span> <span class="kt">8 meter</span><div>${esc((k.finalSmashText || '').replace(/^Pyra – .*?Mythra – /, m => m))}</div></div>
   </details>`;
 }
@@ -177,10 +179,12 @@ function sideHTML(s, player, mine) {
     <div class="pname">${esc(player)}${mine ? ' (you)' : ''}</div>
     <div class="cname">${s.name}</div>
     <div class="who"><div class="pwrap ${W.fxClass(s.effects)}">${img(s.art, s.name)}${s.fx.marks.map(W.mark).join('')}${W.fxBadges(s.effects)}</div>${s.fx.summon ? `<img class="summon ${s.fx.summonCls || ''}" src="images/${s.fx.summon}" alt="">` : ''}<div>
-      <div class="small hideSmall">${s.passive} · <span class="skl ${s.skill.copied ? 'copied' : ''} ${s.skill.protean ? 'protean' : ''}">${s.skill.copied ? 'Copied: ' : ''}${s.skill.name} <span class="tag ${TYPE[s.skill.type] || 'flex'}">${TYPE[s.skill.type] || s.skill.type}</span>${s.skill.cost !== null ? ` ${s.skill.cost}` : ''}</span></div></div></div>
+      <div class="small hideSmall">${s.passive} · <span class="skl ${s.skill.copied ? 'copied' : ''} ${s.skill.protean ? 'protean' : ''}">${s.skill.copied ? 'Copied: ' : ''}${s.skill.name} ${typeTag(skillTypeText(s))}${s.skill.cost !== null ? ` ${s.skill.cost}` : ''}</span></div></div></div>
     ${kitHTML(s, mine ? 'me' : 'opp')}
     <div class="lbl"><span>HP</span><span class="hpnum">${s.hp} / ${s.maxHp}</span></div>
     <div class="hp ${s.fx.hp ? 'fx-' + s.fx.hp : ''}"><div class="ghost" style="width:${pct}%"></div><div class="fill ${pct <= 30 ? 'low' : pct <= 60 ? 'mid' : ''}" style="width:${pct}%"></div></div>
+    <div class="lbl"><span>Shield</span><span class="shnum">${s.broken ? 'BROKEN' : `${s.shield} / ${s.shieldMax}`}</span></div>
+    <div class="shield ${s.broken ? 'broken' : ''}">${Array.from({ length: s.shieldMax }, (_, i) => `<div class="pip ${i < s.shield ? 'on' : ''}"></div>`).join('')}</div>
     <div class="lbl"><span>Smash Meter</span><span class="mnum">${s.meter === null ? '?' : `${s.meter} / ${s.meterMax}`}</span></div>
     ${meter}
     ${s.resources.length ? `<div class="res">${s.resources.map(W.render).join('')}</div>` : ''}
@@ -244,36 +248,47 @@ function drawControls(st) {
   $('#turn').textContent = st.over ? 'GAME OVER' : `TURN ${st.turn}`;
   $('#artPick').classList.toggle('hidden', !st.shulk || st.over);
   $('#pulsePick').classList.toggle('hidden', !st.pulse || st.over);
+  $('#swapPick').classList.toggle('hidden', !st.swapable || st.over);
+  if (st.swapable) $('#swapTxt').textContent = st.me.id === 'pt' ? 'switch Pokémon after this Special' : 'swap Pyra / Mythra after this Special';
+  if (st.shulk) { const w = st.me.resources.find(r => r.kind === 'art') || {}, cd = w.cooldown || {}; let first = null;
+    document.querySelectorAll('input[name=art]').forEach(r => { r.disabled = (cd[r.value] || 0) > 0; if (!r.disabled && !first) first = r; if (r.disabled && r.checked) r.checked = false; });
+    if (first && !document.querySelector('input[name=art]:checked')) first.checked = true; }
   // the skill button is always shown; greyed out with the reason when it can't be used
   const acts = st.over ? [] : st.actions.slice();
   // locked basic actions stay visible too, greyed out
-  if (!st.over) ['A', 'C', 'G'].forEach((t, i) => {
-    if (!acts.some(a => a.kind === 'basic' && a.type === t)) acts.splice(i, 0, { kind: 'basic', type: t, blocked: 'Locked' });
+  const stunnedNow = acts.length === 1 && acts[0].kind === 'stun';
+  if (!st.over && !stunnedNow) ['A', 'S', 'G'].forEach((t, i) => {
+    if (!acts.some(a => a.kind === 'basic' && a.type === t)) acts.splice(i, 0, { kind: 'basic', type: t, blocked: t === 'S' && st.me.shield <= 0 ? 'Broken' : 'Locked' });
   });
-  if (!st.over && !acts.some(a => a.kind === 'skill')) {
+  if (!st.over && !stunnedNow && !acts.some(a => a.kind === 'skill')) {
     const fsAt = acts.findIndex(a => a.kind === 'fs');
     acts.splice(fsAt < 0 ? acts.length : fsAt, 0, { kind: 'skill', type: st.me.skill.type, blocked: st.skillBlocked || 'Unavailable' });
   }
   $('#actions').innerHTML = acts.map((a, i) => {
-    const label = a.kind === 'dodge' ? 'DODGE<br><small>Avoids Final Smashes</small>'
+    const label = a.kind === 'stun' ? 'STUNNED<br><small>You can\'t act this turn</small>'
       : a.kind === 'fs' ? `FINAL SMASH<br><small>${esc(st.me.fs)}</small>`
-      : a.kind === 'skill' ? `${esc(st.me.skill.name)}<br><small>${a.blocked ? esc(a.blocked) : `${TYPE[a.type]} skill · ${st.me.skill.cost} meter`}</small>`
+      : a.kind === 'skill' ? `${esc(st.me.skill.name)}<br><small>${a.blocked ? esc(a.blocked) : `${skillTypeText(st.me)} · ${st.me.skill.cost} meter`}</small>`
       : a.blocked ? `${TYPE[a.type]}<br><small>🔒 ${esc(a.blocked)}</small>` : TYPE[a.type];
-    return `<button class="${a.kind === 'fs' ? 'FS' : a.kind === 'dodge' ? 'D' : a.type} ${a.kind} ${a.blocked ? 'blocked' : ''}" data-i="${i}" ${st.waiting || a.blocked ? 'disabled' : ''}>${label}</button>`;
+    return `<button class="${a.kind === 'fs' ? 'FS' : a.type} ${a.kind} ${a.blocked ? 'blocked' : ''}" data-i="${i}" ${st.waiting || a.blocked || st.mustWait ? 'disabled' : ''}>${label}</button>`;
   }).join('');
   document.querySelectorAll('#actions button').forEach(b => b.onclick = () => {
     const a = acts[+b.dataset.i];
     if (a.blocked) return;
     const art = st.shulk ? (document.querySelector('input[name=art]:checked') || {}).value : undefined;
     const pulse = st.pulse && $('#pulseBox').checked;
-    socket.emit('act', { ...a, art, pulse, turn: st.turn });
-    $('#pulseBox').checked = false;
+    const swap = st.swapable && $('#swapBox').checked;
+    socket.emit('act', { kind: a.kind, type: a.type, art, pulse, swap, turn: st.turn });
+    $('#pulseBox').checked = false; $('#swapBox').checked = false;
     document.querySelectorAll('#actions button').forEach(x => (x.disabled = true));
     cardBack($('#meCard'), true);
   });
   $('#status').textContent = st.over
     ? (st.winner === -1 ? 'Draw!' : st.winner === st.seat ? 'You win!' : 'You lose!')
     : st.away && st.away[1 - st.seat] ? `${st.names[1 - st.seat]} disconnected — holding their spot for a few minutes…`
+    : st.mustWait ? 'Witch Time! Waiting for your opponent to lock in first…'
+    : st.peek ? `Witch Time: your opponent chose ${st.peek.title} (${st.peek.sub}). Choose your action.`
+    : st.slowed && !st.waiting ? 'Witch Time slows you: you lock in first.'
+    : stunnedNow ? 'You are stunned this turn.'
     : st.waiting ? 'Locked in — waiting for your opponent…' : st.oppReady ? 'Your opponent has locked in.' : 'Choose your action.';
   $('#after').classList.toggle('hidden', !st.over);
   // end-of-game banner sits above the (enlarged) cards so it is always readable
@@ -286,8 +301,8 @@ function drawControls(st) {
   }
   $('#rematchBtn').textContent = st.rematch && st.rematch[st.seat] ? 'Waiting for rematch…' : 'Rematch';
 }
-const SKILL_LINE = /spends \d+ meter on |chose .+ skill\)|FINAL SMASH/;
-const HL = /wins the exchange|CLASH|FINAL SMASH|GAME!|DRAW|Priority|outright|was read/;
+const SKILL_LINE = /spends \d+ meter on |chose .+ special\)|FINAL SMASH/;
+const HL = /wins the exchange|CLASH|FINAL SMASH|GAME!|DRAW|Priority|outright|was read|shield|Shield|PARRY|Parry/;
 function drawLog(st, upToTurn) {
   const entries = st.log.filter(e => e.turn <= upToTurn);
   if (entries.length === logTurnsShown) return;
@@ -308,7 +323,7 @@ async function playReveal(st) {
   const oppB = { ...prev.opp, hp: rv.before.hp[1], meter: rv.before.meter[1] };
   drawSides({ ...st, me: meB, opp: oppB });
   $('#turn').textContent = `TURN ${rv.turn}`;
-  $('#actions').innerHTML = ''; $('#artPick').classList.add('hidden'); $('#pulsePick').classList.add('hidden'); $('#after').classList.add('hidden');
+  $('#actions').innerHTML = ''; $('#swapPick').classList.add('hidden'); $('#artPick').classList.add('hidden'); $('#pulsePick').classList.add('hidden'); $('#after').classList.add('hidden');
   $('#status').textContent = 'Reveal!';
   resetStage({ waiting: true, oppReady: true });
   cardFront($('#meCard'), rv.acts[0], prev.me); cardFront($('#oppCard'), rv.acts[1], prev.opp);
@@ -321,7 +336,7 @@ async function playReveal(st) {
     burst(rv.winner === 'me' ? 'YOU WIN THE READ!' : 'READ!');
   } else if (rv.kind === 'clash') { $('#meSlot').classList.add('clash'); $('#oppSlot').classList.add('clash'); burst('CLASH!'); }
   else if (rv.kind === 'whiff') burst('WHIFF');
-  else if (rv.kind === 'fs') burst(rv.acts.some(a => a.type === 'D') ? 'DODGED!' : rv.acts.find(a => a.type === 'FS').title.toUpperCase() + '!');
+  else if (rv.kind === 'fs') burst(rv.acts.find(a => a.type === 'FS').title.toUpperCase() + '!');
   await wait(1100);
   for (const a of rv.announce || []) { callout(a); await wait(1300); }                       // unique effects
   animateBars($('#meSide'), meB, st.me); animateBars($('#oppSide'), oppB, st.opp);         // bars drop / charge
@@ -380,7 +395,7 @@ function renderStats(st) {
     ['Biggest hit', p => p.biggest, p => p.biggest ? `${p.biggestWith}, turn ${p.biggestTurn}` : ''],
     ['Exchanges won', p => p.wins, p => `${pct(p.wins, exch(p))} of turns`],
     ['Longest win streak', p => p.bestStreak],
-    ['Skill uses', p => p.skillUses, p => p.skillUses ? `${p.skillWins} landed (${pct(p.skillWins, p.skillUses)})` : ''],
+    ['Special uses', p => p.skillUses, p => p.skillUses ? `${p.skillWins} landed (${pct(p.skillWins, p.skillUses)})` : ''],
     ['Final Smashes', p => p.fsUses, p => p.fsDamage ? `${p.fsDamage} damage` : ''],
     ['Meter gained', p => p.meterGained],
     ['Meter spent', p => p.meterSpent],
@@ -392,10 +407,10 @@ function renderStats(st) {
     return `<div class="srow">${cell(a, P[me], 'l')}<div class="slabel">${label}</div>${cell(b, P[op], 'r')}</div>`;
   }).join('');
   // action mix
-  const mix = p => { const t = p.acts.A + p.acts.C + p.acts.G + p.skillUses + p.fsUses || 1;
+  const mix = p => { const t = p.acts.A + p.acts.S + p.acts.G + p.skillUses + p.fsUses || 1;
     const seg = (n, c, l) => n ? `<div class="mseg ${c}" style="flex:${n}" title="${l}: ${n}">${Math.round(100 * n / t) >= 12 ? l[0] : ''}</div>` : '';
-    return `<div class="mix">${seg(p.acts.A, 'A', 'Attack')}${seg(p.acts.C, 'C', 'Counter')}${seg(p.acts.G, 'G', 'Grab')}${seg(p.skillUses, 'SK', 'Skill')}${seg(p.fsUses, 'FS', 'Final Smash')}</div>
-      <div class="mixLegend">A ${p.acts.A} · C ${p.acts.C} · G ${p.acts.G} · Skill ${p.skillUses} · FS ${p.fsUses}</div>`; };
+    return `<div class="mix">${seg(p.acts.A, 'A', 'Attack')}${seg(p.acts.S, 'S', 'Shield')}${seg(p.acts.G, 'G', 'Grab')}${seg(p.skillUses, 'SK', 'Special')}${seg(p.fsUses, 'FS', 'Final Smash')}</div>
+      <div class="mixLegend">A ${p.acts.A} · S ${p.acts.S} · G ${p.acts.G} · Special ${p.skillUses} · FS ${p.fsUses}</div>`; };
   // HP timeline chart
   const T = S.timeline, W = 640, H = 200, pad = 30, maxHp = Math.max(sides[0].maxHp, sides[1].maxHp);
   const x = i => pad + (W - pad - 10) * i / Math.max(1, T.length - 1), y = v => 10 + (H - 40) * (1 - v / maxHp);

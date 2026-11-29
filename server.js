@@ -24,7 +24,7 @@ app.get('/api/kits', (_, res) => res.json({ kits: KITS, skins: SKINS, rules: E.R
 
 const rooms = new Map(); // code -> room
 const newStats = () => ({ dealt: 0, hitTaken: 0, otherTaken: 0, healed: 0, biggest: 0, biggestWith: '', biggestTurn: 0, fsDamage: 0,
-  wins: 0, losses: 0, clashes: 0, whiffs: 0, acts: { A: 0, C: 0, G: 0 }, skillUses: 0, skillWins: 0, fsUses: 0,
+  wins: 0, losses: 0, clashes: 0, whiffs: 0, acts: { A: 0, S: 0, G: 0 }, skillUses: 0, skillWins: 0, fsUses: 0,
   meterGained: 0, meterSpent: 0, streak: 0, bestStreak: 0 });
 const code = () => { let c; do c = Math.random().toString(36).slice(2, 6).toUpperCase(); while (rooms.has(c)); return c; };
 
@@ -59,14 +59,30 @@ function start(r) {
   r.game.stats = [newStats(), newStats()];
   r.timeline = [{ turn: 0, hp: r.game.p.map(p => p.hp), meter: [0, 0] }];
   r.log = [{ turn: 0, lines: [`Battle start: ${who(r.game, r.seats.map(x => x.name), 0)} vs ${who(r.game, r.seats.map(x => x.name), 1)}`] }];
-  push(r);
+  prep(r);
+}
+// Start-of-turn bookkeeping: stunned seats act automatically, the CPU locks in (first, if Witch Time slows it), and a slowed human waits for the Witch Time side.
+function prep(r) {
+  const g = r.game; if (!g || g.over) return;
+  for (let i = 0; i < 2; i++) if (E.stunned(g.p[i], g.T) && !r.pending[i]) r.pending[i] = { kind: 'stun', type: 'N' };
+  if (r.cpu && !r.pending[1]) {
+    const cpuWT = g.p[1].mem.wt === g.T;
+    if (!cpuWT) { r.pending[1] = AI.chooseActions(g)[1]; cpuExtras(g, r.pending[1]); }                      // CPU locks in now (a human with Witch Time can peek)
+    else if (r.pending[0]) { r.pending[1] = AI.bestResponse(g, 1, r.pending[0]); cpuExtras(g, r.pending[1]); } // CPU Witch Time: human locked in first
+  }
+  if (r.pending[0] && r.pending[1]) tryResolve(r); else push(r);
+}
+function cpuExtras(g, a) {
+  const p = g.p[1];
+  if (a.kind === 'skill' && ['pt', 'pyra'].includes(p.f.id)) a.swap = Math.random() < 0.5;
+  if (a.kind === 'skill' && p.f.id === 'shulk') a.art = null;   // auto-picked by the Art heuristic
 }
 function tryResolve(r) {
   const g = r.game;
-  if (r.cpu && !r.pending[1]) r.pending[1] = AI.chooseActions(g)[1];
-  if (!r.pending[0] || !r.pending[1]) return push(r);
+  if (!r.pending[0] || !r.pending[1]) return prep(r);
   const acts = r.pending.map(a => ({ kind: a.kind, type: a.type }));
   r.pending.forEach((a, i) => {
+    g.p[i].mem.swap = !!a.swap && a.kind === 'skill';
     g.p[i].mem.artPick = a.art || null;
     if (g.p[i].f.id === 'byleth' && !r.seats[i].cpu) g.p[i].mem.dpArmed = !!a.pulse;   // human Byleth chooses
   });
@@ -79,10 +95,9 @@ function tryResolve(r) {
   const out = E.resolve(g, acts);
   acts.forEach((a, i) => {
     const st = g.stats[i];
-    if (a.kind === 'basic') st.acts[a.type]++;
+    if (a.kind === 'basic') st.acts[a.type] = (st.acts[a.type] || 0) + 1;
     if (a.kind === 'skill') { st.skillUses++; if (out.winner === i) st.skillWins++; }
     if (a.kind === 'fs') st.fsUses++;
-    if (a.kind === 'dodge') st.dodges = (st.dodges || 0) + 1;
     if (out.kind === 'win') { if (out.winner === i) { st.wins++; st.streak++; st.bestStreak = Math.max(st.bestStreak, st.streak); } else { st.losses++; st.streak = 0; } }
     else { st.streak = 0; if (out.kind === 'clash') st.clashes++; if (out.kind === 'whiff') st.whiffs++; }
     st.meterSpent += spent[i]; st.meterGained += g.p[i].meter - before.meter[i] + spent[i];
@@ -97,7 +112,7 @@ function tryResolve(r) {
   r.log.push({ turn, lines: g.events });
   g.events = null; g.announce = null;
   r.pending = [null, null];
-  push(r);
+  if (g.over) push(r); else prep(r);
 }
 
 // Players are identified by a per-browser id (pid), not by socket, so tabbing out, a phone
@@ -170,10 +185,12 @@ io.on('connection', sock => {
     if (!room || !room.game || room.game.over) return;
     const i = seatOf(room, sock.id); if (i < 0 || room.pending[i]) return;
     if (a.turn !== room.game.T) return; // stale click from a previous turn
+    const gp = room.game.p[i];
+    if (gp.mem.wt === room.game.T && !room.pending[1 - i]) return sock.emit('err', 'Witch Time: waiting for your opponent to lock in first.');
     const legal = E.legalActions(room.game, i);
     if (!legal.some(l => l.kind === a.kind && l.type === a.type)) return sock.emit('err', 'You can’t do that this turn.');
-    room.pending[i] = { kind: a.kind, type: a.type, art: ['buster', 'shield', 'speed'].includes(a.art) ? a.art : null, pulse: !!a.pulse };
-    tryResolve(room);
+    room.pending[i] = { kind: a.kind, type: a.type, art: ['buster', 'shield', 'speed'].includes(a.art) ? a.art : null, pulse: !!a.pulse, swap: !!a.swap };
+    prep(room);
   });
   sock.on('rematch', () => {
     if (!room || !room.game || !room.game.over) return;

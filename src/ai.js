@@ -11,6 +11,8 @@ function score(p, o, g) {
   if (E.active(p, 'paralyze', T)) s -= 2;
   if (E.active(p, 'lock', T)) s -= 4;
   const ar = E.active(p, 'armor', T); if (ar) s += 0.8 * ar.v * (ar.until - T + 1);
+  s += 1.6 * p.shield; if (p.broken || p.stunT === T) s -= 6;
+  if (p.attach) s -= 0.6 * p.attach.dmg;
   if (p.f.potential) s += p.f.potential(p, g);
   return s;
 }
@@ -40,4 +42,10 @@ function chooseActions(g) {
   const [p0, p1] = solve(M);
   return [A0[sample(p0, g.rng)], A1[sample(p1, g.rng)]];
 }
-module.exports = { chooseActions, evaluate, solve };
+// Best reply for `seat` against an already-known opposing action (Witch Time: the slowed side locks in first)
+function bestResponse(g, seat, oppAct) {
+  const L = E.legalActions(g, seat); let best = L[0], bv = -Infinity;
+  for (const a of L) { const c = E.cloneGame(g); E.resolve(c, seat === 0 ? [a, oppAct] : [oppAct, a]); const v = (seat === 0 ? 1 : -1) * evaluate(c); if (v > bv) { bv = v; best = a; } }
+  return best;
+}
+module.exports = { chooseActions, bestResponse, evaluate, solve };

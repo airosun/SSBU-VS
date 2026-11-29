@@ -91,10 +91,9 @@
   };
   R.pikmin = r => `<div class="w-icons">${lbl(r.label, `${r.colors.length} / ${r.max}`)}<div class="row-ico">${
     Array.from({ length: r.max }, (_, i) => r.colors[i] ? imgIcon('pikmin-' + r.colors[i], true, S + 4) : `<span class="slot-empty"></span>`).join('')}</div></div>`;
-  R.villager = r => `<div class="w-icons">${lbl('Timber growth', `${r.saplings} / ${r.max}`)}<div class="row-ico">${
-    Array.from({ length: r.max }, (_, i) => imgIcon('sapling', i < r.saplings)).join('')}
+  R.villager = r => `<div class="w-icons">${lbl('Pocket', r.pocket ? `${r.pocket} dmg stored` : 'empty')}<div class="row-ico">
       <span class="pocket ${r.pocket ? 'on' : ''}" title="${r.pocket ? esc(`Pocket: +${r.pocket} damage${r.from ? ` (from ${r.from})` : ''}`) : 'Pocket: empty'}">${icon('dot', '#e5413a', !!r.pocket, 20)}<small>Pocket</small></span></div></div>`;
-  R.tier = r => `<div class="w-tier">${imgIcon(['wood', 'stone', 'iron', 'diamond'][r.tier], true, 34)}<div><b>${r.names[r.tier]}</b> tools<div class="rsub">${r.tier ? `Wins +${r.tier}` : 'No bonus yet'}${r.next ? ` · upgrade on turn ${r.next}` : ' · max tier'}</div></div></div>`;
+  R.tier = r => `<div class="w-tier">${imgIcon(['stone', 'iron', 'diamond'][r.tier], true, 34)}<div><b>${r.names[r.tier]}</b> tools<div class="rsub">${r.tier ? `Wins +${r.tier * 3}` : 'No bonus yet'}${r.left ? ` · breaks in ${r.left} turn${r.left === 1 ? '' : 's'}` : ''}</div></div></div>`;
   R.hero = r => `<div class="w-hero"><div class="lvNum">${r.level}</div><div class="xp"><small>(Lv.${r.level})</small> XP
       <div class="xpbar">${Array.from({ length: r.xpMax }, (_, i) => `<i class="${i < r.xp ? 'on' : ''}"></i>`).join('')}</div>
       ${r.level >= 3 ? '<span class="rsub">MAX</span>' : ''}</div>${r.levelUp ? '<div class="lvup">▲ LEVEL UP</div>' : ''}</div>`;
@@ -105,8 +104,9 @@
   const SPELL = { firaga: ['flame', '#ff8a1f', 'Firaga'], blizzaga: ['snowflake', '#8fdcff', 'Blizzaga'], thundaga: ['bolt', '#ffd23f', 'Thundaga'] };
   R.spell = r => { const [i, c, n] = SPELL[r.spell]; return `<div class="w-state">${icon(i, c, true, 30)}<div><div class="rsub">Next spell</div><b>${n}</b></div></div>`; };
   const ART = { buster: ['斬', '#b06bff', 'Buster'], shield: ['盾', '#ffd23f', 'Shield'], speed: ['疾', '#3da2ff', 'Speed'] };
-  R.art = r => { const a = ART[r.art]; return a ? `<div class="w-art"><div class="kanji" style="color:${a[1]};text-shadow:0 0 10px ${a[1]}">${a[0]}</div><div class="rsub">${a[2]}</div></div>`
-      : `<div class="w-art"><div class="kanji off">—</div><div class="rsub">No Art yet</div></div>`; };
+  R.art = r => { const a = ART[r.active]; const cds = Object.entries(r.cooldown || {}).filter(([, v]) => v > 0).map(([k, v]) => `${ART[k][2]} ${v}t`).join(' · ');
+    return (a ? `<div class="w-art"><div class="kanji" style="color:${a[1]};text-shadow:0 0 10px ${a[1]}">${a[0]}</div><div class="rsub">${a[2]} · ${r.left} turn${r.left === 1 ? '' : 's'} left</div></div>`
+      : `<div class="w-art"><div class="kanji off">—</div><div class="rsub">No Art active</div></div>`) + (cds ? `<div class="rsub">Refreshing: ${cds}</div>` : ''); };
   R.countdown = r => r.now
     ? `<div class="w-count now">${icon(r.icon, COLORS.rocket, true, 40)}<div><b>${r.what}!</b><div class="rsub">${r.label} · this turn</div></div></div>`
     : `<div class="w-count"><div class="countNum">${r.turns}</div><div><b>turn${r.turns === 1 ? '' : 's'}</b><div class="rsub">until ${r.what}</div></div></div>`;

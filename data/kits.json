@@ -10,12 +10,12 @@
   },
   "skill": {
    "name": "Cape",
-   "type": "Counter",
+   "type": "Reflector",
    "cost": 2,
-   "text": "+7 damage and Gain 1 (coins)."
+   "text": "Reflects Projectiles back at full damage and effects. Against an Attack it trades: Mario takes the hit and deals 6, and the opponent is Weakened 3 (next win -3)."
   },
   "finalSmash": "Mario Finale",
-  "finalSmashText": "15 damage + Burn 3 (2 turns)."
+  "finalSmashText": "15 damage + Burn 3 (2 turns). Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "dk",
@@ -30,10 +30,10 @@
    "name": "Giant Punch",
    "type": "Attack",
    "cost": 3,
-   "text": "+9 damage."
+   "text": "Damage 12 / 16 / 20 / 25. Shield damage 1 / 1 / 2 / 3. Charge levels 0-3. Every win adds a level; using it resets to 0."
   },
   "finalSmash": "Jungle Rush",
-  "finalSmashText": "15 damage + Stagger + Paralyze. Donkey Kong gains Charge 3."
+  "finalSmashText": "15 damage + Stagger + Paralyze. Donkey Kong gains Charge 3. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "link",
@@ -45,13 +45,13 @@
    "text": "While you have 80+ HP, your Attack wins deal +3."
   },
   "skill": {
-   "name": "Remote Bomb",
-   "type": "Attack",
+   "name": "Bow and Arrows",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+2 damage and Burn 6 (1 turn)."
+   "text": "Damage 13 / 16 / 19 / 22. Shield damage 1. +3 per consecutive Arrow landed (max 3 stacks). A missed or non-Arrow turn does not reset; a missed Arrow does."
   },
   "finalSmash": "Ancient Bow & Arrow",
-  "finalSmashText": "21 damage that ignores Armor, Weaken and all damage reduction."
+  "finalSmashText": "21 damage that ignores Armor, Weaken and all damage reduction. Can be blocked, but breaks the shield outright. Can be blocked, but breaks the shield outright."
  },
  {
   "id": "samus",
@@ -64,12 +64,12 @@
   },
   "skill": {
    "name": "Charge Shot",
-   "type": "Attack",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+5 damage, plus +2 per stack, then clear all stacks."
+   "text": "Charge levels 0-3, gained one per turn you don't fire; resets on use. Damage 9 / 13 / 17 / 22. Shield damage 1 / 1 / 2 / 2. Charge levels 0-3. Every win adds a level; resets on use."
   },
   "finalSmash": "Zero Laser",
-  "finalSmashText": "11 damage + Burn 3 (3 turns)."
+  "finalSmashText": "11 damage + Burn 3 (3 turns). Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "dsamus",
@@ -81,13 +81,13 @@
    "text": "While you have 4+ meter, your wins deal +1."
   },
   "skill": {
-   "name": "Grapple Beam",
-   "type": "Grab",
+   "name": "Charge Shot",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+2 damage and Burn 2 (2 turns) (Phazon)."
+   "text": "Charge levels 0-3, gained one per win; resets on use. Damage 9 / 13 / 17 / 22. Shield damage 1 / 1 / 2 / 2. Same as Samus."
   },
   "finalSmash": "Phazon Laser",
-  "finalSmashText": "14 damage + Burn 2 (2 turns) + Drain 2."
+  "finalSmashText": "14 damage + Burn 2 (2 turns) + Drain 2. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "yoshi",
@@ -100,12 +100,12 @@
   },
   "skill": {
    "name": "Egg Lay",
-   "type": "Grab",
+   "type": "Command Grab",
    "cost": 2,
-   "text": "+2 damage and Lock Attack."
+   "text": "Damage 3. The opponent becomes an Egg: they still pick normally next turn, but Yoshi's next action is guaranteed to land (if it would lose, both effects happen)."
   },
   "finalSmash": "Stampede!",
-  "finalSmashText": "19 damage. Yoshi gains Armor 4 next turn."
+  "finalSmashText": "19 damage. Yoshi gains Armor 4 next turn. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "kirby",
@@ -118,12 +118,12 @@
   },
   "skill": {
    "name": "Inhale",
-   "type": "Grab",
+   "type": "Command Grab",
    "cost": 2,
-   "text": "+7 damage and Copy: Inhale becomes the opponent's skill (same type, cost and effect) until it loses, then reverts to Inhale."
+   "text": "Damage 6. Copies the opponent's Special. Lost after 2 losses."
   },
   "finalSmash": "Ultra Sword",
-  "finalSmashText": "16 damage + Heal 5."
+  "finalSmashText": "16 damage + Heal 5. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "fox",
@@ -136,12 +136,12 @@
   },
   "skill": {
    "name": "Reflector",
-   "type": "Counter",
+   "type": "Reflector",
    "cost": 2,
-   "text": "+9 damage. If the opponent used their skill, also deal its listed bonus damage back to them (max +8)."
+   "text": "Reflects Projectiles back. Against an Attack it trades: Fox takes the hit and deals 6."
   },
   "finalSmash": "Team Star Fox",
-  "finalSmashText": "17 damage + Lock Counter. Fox gains Charge 3."
+  "finalSmashText": "17 damage + Lock Shield. Fox gains Charge 3. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "pikachu",
@@ -154,12 +154,12 @@
   },
   "skill": {
    "name": "Thunder",
-   "type": "Attack",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+6 damage."
+   "text": "Damage 20. Shield damage 2. 1/8 chance to Paralyze."
   },
   "finalSmash": "Volt Tackle",
-  "finalSmashText": "18 damage + Paralyze (2 turns)."
+  "finalSmashText": "18 damage + Paralyze (2 turns). Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "luigi",
@@ -171,13 +171,13 @@
    "text": "Your Attack wins have a 20% chance to deal +10."
   },
   "skill": {
-   "name": "Poltergust G-00.0",
-   "type": "Grab",
+   "name": "Green Missile",
+   "type": "Attack",
    "cost": 2,
-   "text": "+6 damage, Drain 1 and Gain 1."
+   "text": "Damage 13. Shield damage 1 / 2. 1/8 chance to Misfire: 22 instead."
   },
   "finalSmash": "Poltergust G-00",
-  "finalSmashText": "14 damage + Drain 2, and Luigi gains the meter he drained."
+  "finalSmashText": "14 damage + Drain 2, and Luigi gains the meter he drained. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "ness",
@@ -190,12 +190,12 @@
   },
   "skill": {
    "name": "PK Fire",
-   "type": "Attack",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+3 damage and Burn 2 (2 turns)."
+   "text": "Damage 12. Shield damage 1. Burn: 2 per turn for 2 turns."
   },
   "finalSmash": "PK Starstorm",
-  "finalSmashText": "12 damage + Burn 2 (5 turns): the stars keep falling."
+  "finalSmashText": "12 damage + Burn 2 (5 turns): the stars keep falling. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "falcon",
@@ -210,10 +210,10 @@
    "name": "Falcon Punch",
    "type": "Attack",
    "cost": 3,
-   "text": "+16 damage. Endlag: if Falcon Punch loses, the opponent's hit deals +5 to you."
+   "text": "Damage 28. Shield damage 3. Instant KO if the hit would leave them under 20 HP. End lag: cannot select an action next turn."
   },
   "finalSmash": "Blue Falcon",
-  "finalSmashText": "20 damage. Show Me Your Moves! starts at its max (+6 on Falcon's next Attack win)."
+  "finalSmashText": "20 damage. Show Me Your Moves! starts at its max (+6 on Falcon's next Attack win). Can be blocked, but breaks the shield outright. Can be blocked, but breaks the shield outright."
  },
  {
   "id": "jiggly",
@@ -226,12 +226,12 @@
   },
   "skill": {
    "name": "Rest",
-   "type": "Grab",
+   "type": "Attack",
    "cost": 3,
-   "text": "+21 damage. You become Drowsy: next turn you are Staggered and Paralyzed."
+   "text": "Damage 28. Shield damage 3. Instant KO if the hit would leave them under 20 HP. End lag: cannot select an action next turn."
   },
   "finalSmash": "Puff Up",
-  "finalSmashText": "20 damage + Lock Attack."
+  "finalSmashText": "20 damage + Lock Attack. Can be blocked, but breaks the shield outright. Can be blocked, but breaks the shield outright."
  },
  {
   "id": "peach",
@@ -246,10 +246,10 @@
    "name": "Toad",
    "type": "Counter",
    "cost": 2,
-   "text": "+4 damage and Paralyze."
+   "text": "Damage 13. Deals 13 to an Attacker."
   },
   "finalSmash": "Peach Blossom",
-  "finalSmashText": "12 damage; the opponent falls asleep (Staggered and Paralyzed next turn). Peach Heals 5."
+  "finalSmashText": "12 damage; the opponent falls asleep (Staggered and Paralyzed next turn). Peach Heals 5. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "daisy",
@@ -261,13 +261,13 @@
    "text": "While below 50 HP, all your wins deal +2."
   },
   "skill": {
-   "name": "Daisy Bomber",
-   "type": "Attack",
+   "name": "Vegetable",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+5 damage and Heal 3."
+   "text": "Damage 11 / 13 / 17 / 22 / 5 / 28. Shield damage 1 / 1 / 2 / 2 / BREAK / BREAK. Random item: Turnip 50% = 11, Winky Face 20% = 13, Dot Eyes 10% = 17, Stitch Face 10% = 22, Mr. Saturn 5% = 5 + instant shield break, Bob-omb 5% = 28 + instant shield break."
   },
   "finalSmash": "Daisy Blossom",
-  "finalSmashText": "11 damage + Heal 9."
+  "finalSmashText": "11 damage + Heal 9. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "bowser",
@@ -280,12 +280,12 @@
   },
   "skill": {
    "name": "Flying Slam",
-   "type": "Grab",
-   "cost": 2,
-   "text": "+4 damage; +3 more if you have less HP than the opponent."
+   "type": "Command Grab",
+   "cost": 3,
+   "text": "Damage 20."
   },
   "finalSmash": "Giga Bowser Punch",
-  "finalSmashText": "20 damage."
+  "finalSmashText": "20 damage. Can be blocked, but breaks the shield outright. Can be blocked, but breaks the shield outright."
  },
  {
   "id": "ics",
@@ -297,13 +297,13 @@
    "text": "Your wins deal +2 while Nana is with you. Nana is lost the first time you drop below 40 HP."
   },
   "skill": {
-   "name": "Chain Grab",
-   "type": "Grab",
+   "name": "Blizzard",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+5 damage. If you also win with Grab next turn (basic or skill), that win deals +6."
+   "text": "Damage 13. Shield damage 1. Freeze: 2 per turn for 2 turns."
   },
   "finalSmash": "Iceberg",
-  "finalSmashText": "12 damage + Frozen 3 (3 turns) from frostbite."
+  "finalSmashText": "12 damage + Frozen 3 (3 turns) from frostbite. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "sheik",
@@ -315,13 +315,13 @@
    "text": "When both players choose Counter or both choose Grab (a whiff), the opponent takes 3 damage."
   },
   "skill": {
-   "name": "Vanish",
-   "type": "Counter",
+   "name": "Bouncing Fish",
+   "type": "Attack",
    "cost": 2,
-   "text": "+4 damage and Weaken 5."
+   "text": "Damage 16. Shield damage 1."
   },
   "finalSmash": "Sheikah Dance",
-  "finalSmashText": "16 damage + Weaken 6."
+  "finalSmashText": "16 damage + Weaken 6. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "zelda",
@@ -334,12 +334,12 @@
   },
   "skill": {
    "name": "Nayru's Love",
-   "type": "Counter",
+   "type": "Reflector",
    "cost": 2,
-   "text": "+4 damage and Heal 2."
+   "text": "Reflects Projectiles. Against an Attack it trades: Zelda takes the hit and deals 11."
   },
   "finalSmash": "Triforce of Wisdom",
-  "finalSmashText": "15 damage, or 23 if the opponent is below 40 HP."
+  "finalSmashText": "15 damage, or 23 if the opponent is below 40 HP. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "doc",
@@ -351,13 +351,13 @@
    "text": "Once per match, when you drop to 40 HP or less, Heal 10."
   },
   "skill": {
-   "name": "Super Sheet",
-   "type": "Counter",
+   "name": "Megavitamins",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+3 damage and Stagger."
+   "text": "Damage 13. Shield damage 1."
   },
   "finalSmash": "Doctor Finale",
-  "finalSmashText": "15 damage + Heal 5."
+  "finalSmashText": "15 damage + Heal 5. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "pichu",
@@ -366,16 +366,16 @@
   "series": "Pokémon",
   "passive": {
    "name": "Live Wire",
-   "text": "Your wins deal +3, but you take Recoil 1 each time you win."
+   "text": "Your wins deal +3, but your basic Attack wins (not Grabs) cost you Recoil 1."
   },
   "skill": {
-   "name": "Skull Bash",
-   "type": "Attack",
+   "name": "Thunder Jolt",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+6 damage and Recoil 2."
+   "text": "Damage 13, shield damage 1. 1/8 chance to Paralyze. Pichu takes Recoil 2."
   },
   "finalSmash": "Volt Tackle",
-  "finalSmashText": "22 damage + Paralyze. Pichu takes Recoil 3."
+  "finalSmashText": "22 damage + Paralyze. Pichu takes Recoil 3. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "falco",
@@ -388,12 +388,12 @@
   },
   "skill": {
    "name": "Reflector",
-   "type": "Counter",
+   "type": "Reflector",
    "cost": 2,
-   "text": "+8 damage and Stagger."
+   "text": "Reflects Projectiles back. Against an Attack it trades: Falco takes the hit and deals 2."
   },
   "finalSmash": "Team Star Fox",
-  "finalSmashText": "18 damage + Stagger + Paralyze."
+  "finalSmashText": "18 damage + Stagger + Paralyze. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "marth",
@@ -405,13 +405,13 @@
    "text": "If you won the previous turn, this win deals +3."
   },
   "skill": {
-   "name": "Counter",
-   "type": "Counter",
+   "name": "Shield Breaker",
+   "type": "Attack",
    "cost": 2,
-   "text": "+7 damage; +5 more if the opponent used their skill."
+   "text": "Damage 16. Shield damage BREAK. Breaks shield in one hit. 1/8 crit (tipper): 24 instead."
   },
   "finalSmash": "Critical Hit",
-  "finalSmashText": "23 damage. If it leaves the opponent below 20 HP, they're KO'd."
+  "finalSmashText": "23 damage. If it leaves the opponent below 20 HP, they're KO'd. Can be blocked, but breaks the shield outright. Can be blocked, but breaks the shield outright."
  },
  {
   "id": "lucina",
@@ -426,10 +426,10 @@
    "name": "Shield Breaker",
    "type": "Attack",
    "cost": 2,
-   "text": "+2 damage and Lock Counter."
+   "text": "Damage 16. Shield damage BREAK. Breaks shield in one hit. No crit."
   },
   "finalSmash": "Critical Hit",
-  "finalSmashText": "21 damage. If it leaves the opponent below 15 HP, they're KO'd."
+  "finalSmashText": "21 damage. If it leaves the opponent below 15 HP, they're KO'd. Can be blocked, but breaks the shield outright. Can be blocked, but breaks the shield outright."
  },
  {
   "id": "ylink",
@@ -441,13 +441,13 @@
    "text": "Your Attack wins Burn 1 (2 turns)."
   },
   "skill": {
-   "name": "Hookshot",
-   "type": "Grab",
+   "name": "Boomerang",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+6 damage and Lock Counter."
+   "text": "Damage 11 + 11. Shield damage 1 per hit. Hits going out this turn, and again coming back a turn after the next."
   },
   "finalSmash": "Triforce Slash",
-  "finalSmashText": "20 damage + Stagger."
+  "finalSmashText": "20 damage + Stagger. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "ganon",
@@ -459,13 +459,13 @@
    "text": "Your wins deal +2, but you take +2 damage when you lose to a Grab action."
   },
   "skill": {
-   "name": "Flame Choke",
-   "type": "Grab",
-   "cost": 2,
-   "text": "+3 damage and Stagger."
+   "name": "Warlock Punch",
+   "type": "Attack",
+   "cost": 3,
+   "text": "Damage 28. Shield damage 3. Instant KO under 20 HP. End lag. Takes full damage in an Attack clash (not half)."
   },
   "finalSmash": "Ganon, The Demon King",
-  "finalSmashText": "19 damage + Stagger. Ganondorf can't be Staggered or Locked next turn."
+  "finalSmashText": "19 damage + Stagger. Ganondorf can't be Staggered or Locked next turn. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "mewtwo",
@@ -477,13 +477,13 @@
    "text": "The opponent's skill costs +1 meter."
   },
   "skill": {
-   "name": "Disable",
-   "type": "Counter",
+   "name": "Confusion",
+   "type": "Reflector",
    "cost": 2,
-   "text": "+6 damage. The opponent can't use their skill for 2 turns."
+   "text": "Reflects Projectiles back. Against an Attack it trades: deals 3 and the attacker is Staggered next turn."
   },
   "finalSmash": "Psystrike",
-  "finalSmashText": "20 damage + Stagger (2 turns) + Paralyze."
+  "finalSmashText": "20 damage + Stagger (2 turns) + Paralyze. Can be blocked, but breaks the shield outright. Can be blocked, but breaks the shield outright."
  },
  {
   "id": "roy",
@@ -495,13 +495,13 @@
    "text": "On the turn after you win with Grab, your win deals +2."
   },
   "skill": {
-   "name": "Flare Blade",
-   "type": "Attack",
-   "cost": 3,
-   "text": "+11 damage; +3 more if you have less HP than the opponent."
+   "name": "Counter",
+   "type": "Counter",
+   "cost": 2,
+   "text": "Damage 16. Deals 16 to an Attacker plus a small Burn (1 per turn for 2 turns)."
   },
   "finalSmash": "Critical Hit",
-  "finalSmashText": "18 damage + Burn 4 (1 turn)."
+  "finalSmashText": "18 damage + Burn 4 (1 turn). Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "chrom",
@@ -513,13 +513,13 @@
    "text": "Once per match, when you drop below 50 HP, Gain 2."
   },
   "skill": {
-   "name": "Soaring Slash",
-   "type": "Grab",
-   "cost": 2,
-   "text": "+8 damage and Paralyze."
+   "name": "Flare Blade",
+   "type": "Attack",
+   "cost": 3,
+   "text": "Damage 11 / 15 / 19 / 24. Shield damage 1 / 1 / 2 / BREAK. Charge levels 0-3. Every win adds a level. Instantly breaks shield at full charge."
   },
   "finalSmash": "Awakening Aether",
-  "finalSmashText": "18 damage + Heal 4."
+  "finalSmashText": "18 damage + Heal 4. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "gnw",
@@ -534,10 +534,10 @@
    "name": "Judge",
    "type": "Attack",
    "cost": 2,
-   "text": "Roll 1–9 and deal +(roll + 4) damage. On a 9, deal +19 instead. On a 1, you also take Recoil 3."
+   "text": "Damage 1: 3 | 2: 6 | 3: 9 | 4: 11 | 5-8: 16 | 9: 28. Shield damage 1 (9: 3). Roll 1-9. 1: min damage + 4 recoil. 5: 25% chance to Shock. 6: Burn. 7: heals 6. 8: Freeze. 9: instant KO under 20 HP."
   },
   "finalSmash": "Octopus",
-  "finalSmashText": "15 damage + Lock Grab + Drain 1."
+  "finalSmashText": "15 damage + Lock Grab + Drain 1. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "mk",
@@ -549,13 +549,13 @@
    "text": "When you win with Counter, Gain 1 extra."
   },
   "skill": {
-   "name": "Dimensional Cape",
-   "type": "Counter",
+   "name": "Mach Tornado",
+   "type": "Attack",
    "cost": 2,
-   "text": "+5 damage and Charge 5."
+   "text": "Damage 16. Shield damage 1."
   },
   "finalSmash": "Darkness Illusion",
-  "finalSmashText": "20 damage that ignores Armor. Meta Knight gains 1 meter."
+  "finalSmashText": "20 damage that ignores Armor. Meta Knight gains 1 meter. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "pit",
@@ -568,12 +568,12 @@
   },
   "skill": {
    "name": "Guardian Orbitars",
-   "type": "Counter",
+   "type": "Reflector + Shield",
    "cost": 2,
-   "text": "+5 damage and Armor 5."
+   "text": "Counts as a Reflector and a Shield: reflects Projectiles and blocks Attacks. Uses Pit's own shield levels, so it can break."
   },
   "finalSmash": "Lightning Chariot",
-  "finalSmashText": "18 damage + Weaken 5."
+  "finalSmashText": "18 damage + Weaken 5. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "dpit",
@@ -586,12 +586,12 @@
   },
   "skill": {
    "name": "Electroshock Arm",
-   "type": "Attack",
+   "type": "Reflector + Attack",
    "cost": 2,
-   "text": "+8 damage. Ignores Armor and Weaken."
+   "text": "Damage 16. Shield damage 1. Reflects Projectiles and also acts as an Attack."
   },
   "finalSmash": "Dark Pit Staff",
-  "finalSmashText": "21 damage that ignores Armor and Weaken."
+  "finalSmashText": "21 damage that ignores Armor and Weaken. Can be blocked, but breaks the shield outright. Can be blocked, but breaks the shield outright."
  },
  {
   "id": "zss",
@@ -603,13 +603,13 @@
    "text": "When you win with Grab, Gain 1 extra."
   },
   "skill": {
-   "name": "Paralyzer",
-   "type": "Attack",
-   "cost": 2,
-   "text": "+6 damage, Paralyze and Stagger."
+   "name": "Plasma Whip",
+   "type": "Command Grab",
+   "cost": 3,
+   "text": "Damage 20."
   },
   "finalSmash": "Zero Laser",
-  "finalSmashText": "15 damage + Paralyze + Lock Counter."
+  "finalSmashText": "15 damage + Paralyze + Lock Shield. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "wario",
@@ -622,12 +622,12 @@
   },
   "skill": {
    "name": "Chomp",
-   "type": "Grab",
+   "type": "Command Grab",
    "cost": 2,
-   "text": "+3 damage and Heal 4."
+   "text": "Damage 13. Heals Wario 5."
   },
   "finalSmash": "Wario-Man",
-  "finalSmashText": "20 damage. Wario becomes Wario-Man for 2 turns: his wins deal +3."
+  "finalSmashText": "20 damage. Wario becomes Wario-Man for 2 turns: his wins deal +3. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "snake",
@@ -636,16 +636,16 @@
   "series": "Metal Gear",
   "passive": {
    "name": "Cardboard Box",
-   "text": "Your meter is hidden from the opponent."
+   "text": "Your meter is hidden from the opponent. Your Attack wins deal +2 to an enemy carrying a C4."
   },
   "skill": {
    "name": "C4",
-   "type": "Attack",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+3 damage and plant C4: the next time the opponent wins against you, it detonates and deals 8 damage to them."
+   "text": "Sticks a C4 on the enemy (Damage 2). It explodes for 20 after 4 turns (ignores shield), or at once if Snake lands another C4. If the carrier wins an exchange, the C4 passes back to the other player."
   },
   "finalSmash": "Covering Fire",
-  "finalSmashText": "10 damage + Burn 5 (2 turns): missiles keep landing. Snake's meter stays hidden."
+  "finalSmashText": "10 damage + Burn 5 (2 turns): missiles keep landing. Snake's meter stays hidden. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "ike",
@@ -657,13 +657,13 @@
    "text": "Your Attack wins deal +3, but you take +2 in Attack clashes."
   },
   "skill": {
-   "name": "Counter",
-   "type": "Counter",
+   "name": "Eruption",
+   "type": "Attack",
    "cost": 3,
-   "text": "+12 damage."
+   "text": "Damage 12 / 17 / 22 / 27. Shield damage 1 / 1 / 2 / 3. Charge levels 0-3. Recoil to Ike: 2 / 4 / 6 / 8."
   },
   "finalSmash": "Great Aether",
-  "finalSmashText": "16 damage + Heal 6."
+  "finalSmashText": "16 damage + Heal 6. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "pt",
@@ -672,16 +672,16 @@
   "series": "Pokémon",
   "passive": {
    "name": "Triple Team",
-   "text": "Your active Pokémon's specialty wins deal +3: Squirtle – Counter, Ivysaur – Grab, Charizard – Attack. You choose which Pokémon starts."
+   "text": "Your wins with the current Pokémon's type deal +3 (Squirtle Attack, Ivysaur Projectile, Charizard Attack). After a Special you may switch Pokémon."
   },
   "skill": {
-   "name": "Pokémon Change",
-   "type": "Counter",
-   "cost": 1,
-   "text": "+5 damage. Whether it lands or not, switch to the next Pokémon (Squirtle → Ivysaur → Charizard → Squirtle)."
+   "name": "Withdraw / Bullet Seed / Flare Blitz",
+   "type": "Attack / Projectile",
+   "cost": 2,
+   "text": "Withdraw: Damage 16. Shield damage 1. Option to switch to Ivysaur afterward. | Bullet Seed: Damage 4 per hit, 2-5 hits (8-20). Shield damage 1. Random number of hits. Option to switch to Charizard afterward. | Flare Blitz: Damage 24. Shield damage 2. Recoil 5 to Charizard. Option to switch to Squirtle afterward. After using a Special you may switch Pokémon."
   },
   "finalSmash": "Triple Finish",
-  "finalSmashText": "21 damage (all three Pokémon attack). The active Pokémon doesn't change."
+  "finalSmashText": "21 damage (all three Pokémon attack). The active Pokémon doesn't change. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "diddy",
@@ -694,12 +694,12 @@
   },
   "skill": {
    "name": "Monkey Flip",
-   "type": "Grab",
+   "type": "Command Grab",
    "cost": 2,
-   "text": "+7 damage and Gain 1."
+   "text": "Damage 13. Then trips them: Staggered next turn."
   },
   "finalSmash": "Hyper Rocketbarrel",
-  "finalSmashText": "19 damage. Diddy Kong gains 1 meter."
+  "finalSmashText": "19 damage. Diddy Kong gains 1 meter. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "lucas",
@@ -712,12 +712,12 @@
   },
   "skill": {
    "name": "PK Freeze",
-   "type": "Attack",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+6 damage. Lock the basic action the opponent chose this turn."
+   "text": "Damage 12. Shield damage 1. Freeze: 2 per turn for 2 turns."
   },
   "finalSmash": "PK Starstorm",
-  "finalSmashText": "12 damage + Burn 3 (2 turns) + Heal 3."
+  "finalSmashText": "12 damage + Burn 3 (2 turns) + Heal 3. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "sonic",
@@ -732,10 +732,10 @@
    "name": "Spin Dash",
    "type": "Attack",
    "cost": 2,
-   "text": "+7 damage; +3 more if you won last turn."
+   "text": "Damage 16. Shield damage 1. Always wins Attack clashes. Beats Projectiles."
   },
   "finalSmash": "Super Sonic",
-  "finalSmashText": "13 damage. Sonic gains Armor 4 for 2 turns."
+  "finalSmashText": "13 damage. Sonic gains Armor 4 for 2 turns. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "dedede",
@@ -747,13 +747,13 @@
    "text": "Dedede has 110 Max HP."
   },
   "skill": {
-   "name": "Inhale",
-   "type": "Grab",
+   "name": "Gordo Throw",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+5 damage and Stagger (spit out as a star)."
+   "text": "Damage 20. Shield damage 2. Loses to Attack: the Gordo is sent back and Dedede takes 20."
   },
   "finalSmash": "Dede-rush",
-  "finalSmashText": "19 damage + Stagger (trapped in the Gordo cage)."
+  "finalSmashText": "19 damage + Stagger (trapped in the Gordo cage). Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "olimar",
@@ -762,16 +762,16 @@
   "series": "Pikmin",
   "passive": {
    "name": "Pikmin Pluck",
-   "text": "Gain 1 Pikmin each turn you win (max 3); lose 1 each turn you lose."
+   "text": "Each win adds a random Pikmin (max 3); each loss removes the last. Pikmin Throw uses the first Pikmin."
   },
   "skill": {
    "name": "Pikmin Throw",
-   "type": "Grab",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+10 damage, +2 per Pikmin. Uses up all Pikmin."
+   "text": "Damage 11 (Purple: 22). Shield damage 1. Throws the first Pikmin in the list. Red: Burn. White: Poison. Yellow: Shock. Blue: Freeze. Purple: no status, double damage."
   },
   "finalSmash": "End of Day",
-  "finalSmashText": "20 damage. Olimar gains 3 Pikmin."
+  "finalSmashText": "20 damage. Olimar gains 3 Pikmin. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "lucario",
@@ -786,10 +786,10 @@
    "name": "Double Team",
    "type": "Counter",
    "cost": 2,
-   "text": "+6 damage."
+   "text": "Counter. Damage 13 to an Attacker. Aura boosts it like any win."
   },
   "finalSmash": "Aura Storm",
-  "finalSmashText": "16 damage, +1 for every 10 HP Lucario is missing (max +10)."
+  "finalSmashText": "16 damage, +1 for every 10 HP Lucario is missing (max +10). Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "rob",
@@ -802,12 +802,12 @@
   },
   "skill": {
    "name": "Robo Beam",
-   "type": "Attack",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+9 damage."
+   "text": "Damage 6 / 11 / 16 / 22. Shield damage 1 / 1 / 1 / 2. Full power (22) the first time. After firing it needs 3 turns to recharge; lower charges still fire."
   },
   "finalSmash": "Guided Robo Beam",
-  "finalSmashText": "21 damage that ignores Armor."
+  "finalSmashText": "21 damage that ignores Armor. Can be blocked, but breaks the shield outright. Can be blocked, but breaks the shield outright."
  },
  {
   "id": "tlink",
@@ -820,12 +820,12 @@
   },
   "skill": {
    "name": "Spin Attack",
-   "type": "Counter",
+   "type": "Attack",
    "cost": 2,
-   "text": "+6 damage and Heal 2."
+   "text": "Damage 16. Shield damage 1."
   },
   "finalSmash": "Triforce Slash",
-  "finalSmashText": "18 damage + Lock Counter."
+  "finalSmashText": "18 damage + Lock Shield. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "wolf",
@@ -840,10 +840,10 @@
    "name": "Wolf Flash",
    "type": "Attack",
    "cost": 2,
-   "text": "+7 damage. Ignores Armor and Weaken."
+   "text": "Damage 16. Shield damage 1."
   },
   "finalSmash": "Team Star Wolf",
-  "finalSmashText": "14 damage + Weaken 4 + Stagger."
+  "finalSmashText": "14 damage + Weaken 4 + Stagger. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "villager",
@@ -852,16 +852,16 @@
   "series": "Animal Crossing",
   "passive": {
    "name": "Pocket",
-   "text": "When you beat the opponent's skill, Pocket its listed bonus damage (max 8); your next win also deals it."
+   "text": "Your wins deal +2 when the opponent used a Special that turn."
   },
   "skill": {
-   "name": "Timber",
-   "type": "Attack",
+   "name": "Pocket",
+   "type": "Reflector",
    "cost": 2,
-   "text": "+2 damage. Each later use deals +3 more than the last (max +13)."
+   "text": "Empty: absorbs a Projectile (it does no damage) and stores it. Holding one: Pocket throws it back as a Projectile for that attack's damage and effects. Holds one at a time."
   },
   "finalSmash": "Dream Home",
-  "finalSmashText": "18 damage. Villager gains Armor 6 next turn (safe inside the new house)."
+  "finalSmashText": "18 damage. Villager gains Armor 6 next turn (safe inside the new house). Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "megaman",
@@ -870,16 +870,16 @@
   "series": "Mega Man",
   "passive": {
    "name": "Weapon Get",
-   "text": "Each time you beat the opponent's skill, permanently gain +1 damage on all wins (max +3)."
+   "text": "Winning against a Special earns a Weapon Get (+1 damage on your wins, max 3)."
   },
   "skill": {
    "name": "Leaf Shield",
-   "type": "Counter",
+   "type": "Buff",
    "cost": 2,
-   "text": "+4 damage and Armor 4 (2 turns)."
+   "text": "Surround Mega Man with 4 leaves. Each leaf gives Armor 1 and +1 damage; each loss pops one leaf."
   },
   "finalSmash": "Mega Legends",
-  "finalSmashText": "19 damage + Weaken 4."
+  "finalSmashText": "19 damage + Weaken 4. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "wft",
@@ -892,12 +892,12 @@
   },
   "skill": {
    "name": "Deep Breathing",
-   "type": "Counter",
+   "type": "Buff",
    "cost": 2,
-   "text": "+2 damage, Heal 5 and Charge 3."
+   "text": "Heals 5. For the next 2 turns your wins deal +3."
   },
   "finalSmash": "Wii Fit",
-  "finalSmashText": "15 damage. Wii Fit Trainer Heals 4 and gains Charge 4."
+  "finalSmashText": "15 damage. Wii Fit Trainer Heals 4 and gains Charge 4. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "rosa",
@@ -909,13 +909,13 @@
    "text": "Luma absorbs the first 10 damage you take. Luma returns 10 turns after being knocked out."
   },
   "skill": {
-   "name": "Gravitational Pull",
-   "type": "Counter",
+   "name": "Luma Shot",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+2 damage and Drain 1."
+   "text": "Damage 8 + Luma HP (up to 18). Shield damage 1 / 2. Cannot be used if Luma is KO'ed."
   },
   "finalSmash": "Grand Star",
-  "finalSmashText": "10 damage. Luma is fully restored (and returns if it was knocked out)."
+  "finalSmashText": "10 damage. Luma is fully restored (and returns if it was knocked out). Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "mac",
@@ -924,16 +924,16 @@
   "series": "Punch-Out!!",
   "passive": {
    "name": "KO Meter & Glass Jaw",
-   "text": "Counter wins give a KO Star (max 2); each Star cuts KO Uppercut's cost by 1 and is spent on use. You take +2 damage when you lose to a Grab action."
+   "text": "You earn a KO Star (max 2) each turn you take damage. KO Uppercut needs 2 Stars and spends them. You take +2 damage from Grabs."
   },
   "skill": {
    "name": "KO Uppercut",
    "type": "Attack",
-   "cost": 3,
-   "text": "+15 damage."
+   "cost": 2,
+   "text": "Damage 28. Shield damage 3. Instant KO under 20 HP. End lag. Only usable with full KO Stars (2), which are spent."
   },
   "finalSmash": "Giga Mac Rush",
-  "finalSmashText": "20 damage. Little Mac gains 1 KO Star."
+  "finalSmashText": "20 damage. Little Mac gains 1 KO Star. Can be blocked, but breaks the shield outright. Can be blocked, but breaks the shield outright."
  },
  {
   "id": "greninja",
@@ -945,13 +945,13 @@
    "text": "Your skill's type becomes the basic action you chose last turn (starts as Attack). The opponent can see it."
   },
   "skill": {
-   "name": "Water Shuriken",
-   "type": "Protean",
+   "name": "Substitute",
+   "type": "Counter",
    "cost": 2,
-   "text": "+11 damage."
+   "text": "Damage 13. Deals 13 to an Attacker."
   },
   "finalSmash": "Secret Ninja Attack",
-  "finalSmashText": "20 damage + Stagger."
+  "finalSmashText": "20 damage + Stagger. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "palutena",
@@ -963,13 +963,13 @@
    "text": "Heal 2 whenever the opponent loses with their skill."
   },
   "skill": {
-   "name": "Reflect Barrier",
-   "type": "Counter",
+   "name": "Counter/Reflect Barrier",
+   "type": "Counter + Reflector",
    "cost": 2,
-   "text": "+6 damage and Weaken 4."
+   "text": "Damage 13. Deals 13 to an Attacker and reflects Projectiles."
   },
   "finalSmash": "Black Hole Laser",
-  "finalSmashText": "17 damage + Drain 3."
+  "finalSmashText": "17 damage + Drain 3. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "pacman",
@@ -982,12 +982,12 @@
   },
   "skill": {
    "name": "Bonus Fruit",
-   "type": "Attack",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+5 damage, plus +1 for each turn since you last threw it (Cherry +1 … Key +8, max +8)."
+   "text": "Damage 8 / 10 / 12 / 14 / 16 / 18 / 20 / 24. Shield damage 1 (20+: 2). Cherry through Key. The fruit advances one step each turn since it was last thrown; throwing resets it to Cherry."
   },
   "finalSmash": "Super PAC-MAN",
-  "finalSmashText": "18 damage. Bonus Fruit jumps straight to Key (+8)."
+  "finalSmashText": "18 damage. Bonus Fruit jumps straight to Key (+8). Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "robin",
@@ -1000,12 +1000,12 @@
   },
   "skill": {
    "name": "Nosferatu",
-   "type": "Grab",
+   "type": "Command Grab",
    "cost": 2,
-   "text": "+3 damage and Heal 5."
+   "text": "Damage 6. Drains 1 meter from the enemy. Heals Robin 5."
   },
   "finalSmash": "Pair Up",
-  "finalSmashText": "20 damage. Robin's next 2 wins deal +3 (Chrom backs him up)."
+  "finalSmashText": "20 damage. Robin's next 2 wins deal +3 (Chrom backs him up). Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "shulk",
@@ -1014,16 +1014,16 @@
   "series": "Xenoblade Chronicles",
   "passive": {
    "name": "Monado Arts",
-   "text": "Each turn, choose an Art: Buster (wins +3, take +2), Shield (take −3, wins −2) or Speed (Gain 1 extra, wins −1)."
+   "text": "While a Monado Art is active, its bonuses and drawbacks apply (see Monado Arts)."
   },
   "skill": {
-   "name": "Vision",
-   "type": "Counter",
+   "name": "Monado Arts",
+   "type": "Buff",
    "cost": 2,
-   "text": "+5 damage and Charge 4."
+   "text": "Pick an Art for 3 turns: Speed +1 meter per turn, wins -2. Shield: take 3 less, wins -2. Buster: wins +4, take +3. You may switch Arts early, but an Art you used can't be picked again until its 3 turns have passed and it refreshes."
   },
   "finalSmash": "Chain Attack",
-  "finalSmashText": "16 damage + Charge 4 (Shulk's next win deals +4)."
+  "finalSmashText": "16 damage + Charge 4 (Shulk's next win deals +4). Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "bjr",
@@ -1036,12 +1036,12 @@
   },
   "skill": {
    "name": "Mechakoopa",
-   "type": "Grab",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+4 damage and Burn 5 (1 turn)."
+   "text": "Sticks a Mechakoopa on the enemy (Damage 2). It explodes for 16 after 3 turns (ignores shield). If the carrier wins an exchange, it passes back. One at a time."
   },
   "finalSmash": "Shadow Mario Paint",
-  "finalSmashText": "13 damage + Weaken 4 + Lock Attack."
+  "finalSmashText": "13 damage + Weaken 4 + Lock Attack. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "duckhunt",
@@ -1053,13 +1053,13 @@
    "text": "When the opponent loses with their skill, they take +2 extra damage."
   },
   "skill": {
-   "name": "Trick Shot",
-   "type": "Attack",
+   "name": "Wild Gunman",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+2 damage and Burn 2 (3 turns)."
+   "text": "Damage Red Scarf 11 | Lanky 20 | Black Coat 7 x 2-3. Shield damage 1 / 2 / 1. Random Gunman, equal odds. Red Scarf: Burn."
   },
   "finalSmash": "NES Zapper Posse",
-  "finalSmashText": "21 damage in three shots of 7 (Armor reduces each shot)."
+  "finalSmashText": "21 damage in three shots of 7 (Armor reduces each shot). Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "ryu",
@@ -1074,10 +1074,10 @@
    "name": "Shoryuken",
    "type": "Attack",
    "cost": 2,
-   "text": "+6 damage. Shoryuken wins Attack clashes outright, even against Attack skills."
+   "text": "Damage 20. Shield damage 2."
   },
   "finalSmash": "Shin Shoryuken",
-  "finalSmashText": "21 damage."
+  "finalSmashText": "21 damage. Can be blocked, but breaks the shield outright. Can be blocked, but breaks the shield outright."
  },
  {
   "id": "ken",
@@ -1092,10 +1092,10 @@
    "name": "Tatsumaki Senpukyaku",
    "type": "Attack",
    "cost": 2,
-   "text": "+7 damage and Charge 3."
+   "text": "Damage 20. Shield damage 2."
   },
   "finalSmash": "Shinryuken",
-  "finalSmashText": "17 damage + Stagger + Paralyze."
+  "finalSmashText": "17 damage + Stagger + Paralyze. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "cloud",
@@ -1110,10 +1110,10 @@
    "name": "Cross Slash",
    "type": "Attack",
    "cost": 2,
-   "text": "+7 damage."
+   "text": "Damage 13 (Limit: 26). Shield damage 1 / 2. With Limit full it becomes Limit Cross Slash and costs 0."
   },
   "finalSmash": "Omnislash",
-  "finalSmashText": "18 damage. Cloud's Limit is refilled."
+  "finalSmashText": "18 damage. Cloud's Limit is refilled. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "corrin",
@@ -1128,10 +1128,10 @@
    "name": "Counter Surge",
    "type": "Counter",
    "cost": 2,
-   "text": "+6 damage and Lock Attack."
+   "text": "Damage 16. Deals 16 to an Attacker."
   },
   "finalSmash": "Torrential Roar",
-  "finalSmashText": "17 damage + Lock Attack + Weaken 3."
+  "finalSmashText": "17 damage + Lock Attack + Weaken 3. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "bayo",
@@ -1146,10 +1146,10 @@
    "name": "Witch Time",
    "type": "Counter",
    "cost": 2,
-   "text": "+4 damage and Charge 6."
+   "text": "Bayonetta takes 2 damage. Witch Time: next turn you see the opponent's pick before choosing yours."
   },
   "finalSmash": "Infernal Climax",
-  "finalSmashText": "15 damage + Paralyze. Bayonetta gains Charge 6."
+  "finalSmashText": "15 damage + Paralyze. Bayonetta gains Charge 6. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "inkling",
@@ -1161,13 +1161,13 @@
    "text": "Your wins apply 1 Ink (max 3; fades 1 per turn you don't win). The opponent takes +1 damage from your hits per Ink."
   },
   "skill": {
-   "name": "Splat Roller",
-   "type": "Grab",
+   "name": "Splat Bomb",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+5 damage and apply 2 extra Ink."
+   "text": "Damage 16. Shield damage 1. Covers the enemy in Ink: 3 stacks, each adds +1 to your hits."
   },
   "finalSmash": "Killer Wail",
-  "finalSmashText": "20 damage and covers the opponent in 3 Ink."
+  "finalSmashText": "20 damage and covers the opponent in 3 Ink. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "ridley",
@@ -1180,12 +1180,12 @@
   },
   "skill": {
    "name": "Space Pirate Rush",
-   "type": "Grab",
+   "type": "Command Grab",
    "cost": 2,
-   "text": "+11 damage."
+   "text": "Damage 16."
   },
   "finalSmash": "Plasma Scream",
-  "finalSmashText": "20 damage. The opponent loses 2 meter."
+  "finalSmashText": "20 damage. The opponent loses 2 meter. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "simon",
@@ -1197,13 +1197,13 @@
    "text": "Your basic Attack wins deal +2."
   },
   "skill": {
-   "name": "Holy Water",
-   "type": "Attack",
+   "name": "Cross",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+4 damage and Burn 3 (2 turns)."
+   "text": "Damage 11 + 11. Shield damage 1 per hit. Hits going out, and again a turn after the next."
   },
   "finalSmash": "Grand Cross",
-  "finalSmashText": "13 damage + Burn 2 (3 turns) + Stagger."
+  "finalSmashText": "13 damage + Burn 2 (3 turns) + Stagger. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "richter",
@@ -1215,13 +1215,13 @@
    "text": "Once per match, after you drop below 30 HP, your next win deals +8."
   },
   "skill": {
-   "name": "Cross",
-   "type": "Attack",
+   "name": "Holy Water",
+   "type": "Projectile",
    "cost": 2,
-   "text": "+3 damage and Burn 4 (1 turn)."
+   "text": "Damage 12. Shield damage 1. Burn: 2 per turn for 2 turns."
   },
   "finalSmash": "Grand Cross",
-  "finalSmashText": "12 damage + Burn 4 (1 turn) + Heal 3."
+  "finalSmashText": "12 damage + Burn 4 (1 turn) + Heal 3. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "krool",
@@ -1234,12 +1234,12 @@
   },
   "skill": {
    "name": "Gut Check",
-   "type": "Counter",
+   "type": "Counter + Reflector",
    "cost": 2,
-   "text": "+5 damage and fully restore Belly Armor."
+   "text": "Damage 13. Deals 13 to an Attacker, reflects Projectiles, refreshes Belly Armor."
   },
   "finalSmash": "Blast-o-Matic",
-  "finalSmashText": "23 damage. K. Rool takes Recoil 3."
+  "finalSmashText": "23 damage. K. Rool takes Recoil 3. Can be blocked, but breaks the shield outright. Can be blocked, but breaks the shield outright."
  },
  {
   "id": "isabelle",
@@ -1252,12 +1252,12 @@
   },
   "skill": {
    "name": "Fishing Rod",
-   "type": "Grab",
+   "type": "Command Grab",
    "cost": 2,
-   "text": "+5 damage and Drain 1."
+   "text": "Damage 16. Also absorbs Projectiles (they do no damage)."
   },
   "finalSmash": "Dream Town Hall",
-  "finalSmashText": "15 damage + Heal 5."
+  "finalSmashText": "15 damage + Heal 5. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "incin",
@@ -1266,16 +1266,16 @@
   "series": "Pokémon",
   "passive": {
    "name": "Revenge",
-   "text": "When the opponent wins against you, Charge 3 (doesn't stack)."
+   "text": "When you lose, gain Charge 3 (next win +3). Losing to a Grab cancels any Charge instead."
   },
   "skill": {
-   "name": "Alolan Whip",
-   "type": "Grab",
+   "name": "Revenge",
+   "type": "Counter",
    "cost": 2,
-   "text": "+5 damage."
+   "text": "Damage 6. Deals 6 to an Attacker. Next win is powered up (+8). A successful Grab cancels the boost."
   },
   "finalSmash": "Max Malicious Moonsault",
-  "finalSmashText": "17 damage, or 23 if Incineroar has less HP than the opponent (Revenge)."
+  "finalSmashText": "17 damage, or 23 if Incineroar has less HP than the opponent (Revenge). Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "plant",
@@ -1287,13 +1287,13 @@
    "text": "Your Counter wins Poison 2 (2 turns)."
   },
   "skill": {
-   "name": "Chewing",
-   "type": "Grab",
-   "cost": 3,
-   "text": "+9 damage."
+   "name": "Poison Breath",
+   "type": "Projectile",
+   "cost": 2,
+   "text": "Damage 12. Shield damage 1. Poison: 2 per turn for 2 turns."
   },
   "finalSmash": "Petey Piranha",
-  "finalSmashText": "15 damage + Lock Grab + Stagger."
+  "finalSmashText": "15 damage + Lock Grab + Stagger. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "joker",
@@ -1302,16 +1302,16 @@
   "series": "Persona",
   "passive": {
    "name": "Arsene",
-   "text": "After you take 30 total damage, summon Arsene for 4 turns: your wins deal +4 and your skill costs 1 less."
+   "text": "Damage you take (including damage Rebel's Guard absorbs) fills the Rebellion gauge. At 30, Arsene appears for 4 turns: wins +3 and Specials cost 1 less."
   },
   "skill": {
    "name": "Rebel's Guard",
    "type": "Counter",
    "cost": 2,
-   "text": "+3 damage; +6 more while Arsene is out."
+   "text": "Damage 0 (Arsene: 20). Absorbs all damage from the hit it faces, even if it loses, and adds it to the Arsene gauge (30 = Arsene). With Arsene out it becomes Tetrakarn: 20 to an Attacker."
   },
   "finalSmash": "All-Out Attack",
-  "finalSmashText": "16 damage, or 22 while Arsene is out, and Arsene stays 2 more turns."
+  "finalSmashText": "16 damage, or 22 while Arsene is out, and Arsene stays 2 more turns. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "hero",
@@ -1324,12 +1324,12 @@
   },
   "skill": {
    "name": "Command Selection",
-   "type": "Attack",
+   "type": "Random command",
    "cost": 2,
-   "text": "Random spell: Kaboom (+8), Sizz (+3, Burn 2 for 2 turns), Psyche Up (+1, Charge 8) or Thwack (+1; instant KO if the opponent is below 25 HP)."
+   "text": "Rolled when you lock in; acts as the rolled command. All equal odds except Kamikaze (5%). Projectile spells can be reflected back at Hero with the same damage and effects. Sizz 11, Sizzle 11 + Burn, Bang 13, Kaboom 13 + small Burn, Snooze 2 (enemy can't act next turn), Flame Slash 13 + Burn, Kacrackle Slash 13 + Freeze, Metal Slash 3 (instant KO vs a metal Hero), Hatchet Man 28 + end lag, Whack 3 (1/6 instant KO under 20 HP), Thwack 3 (1/12), Magic Burst 3 per meter (all meter spent), Kamikaze 28 then Hero is KO'd (both dead = draw), Psyche Up next win +10, Oomph wins +3 for 3 turns, Acceleratle +1 meter per turn for 3 turns, Kaclang metal: no damage, no action next turn, Bounce reflects Projectiles, Heal 10."
   },
   "finalSmash": "Gigaslash",
-  "finalSmashText": "21 damage."
+  "finalSmashText": "21 damage. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "banjo",
@@ -1344,10 +1344,10 @@
    "name": "Wonderwing",
    "type": "Attack",
    "cost": 2,
-   "text": "+4 damage. Wins Attack clashes outright. Only 5 uses per match (Golden Feathers)."
+   "text": "Damage 20. Shield damage 2. 5 uses per fight."
   },
   "finalSmash": "The Mighty Jinjonator",
-  "finalSmashText": "22 damage. Banjo & Kazooie regain 1 Golden Feather."
+  "finalSmashText": "22 damage. Banjo & Kazooie regain 1 Golden Feather. Can be blocked, but breaks the shield outright. Can be blocked, but breaks the shield outright."
  },
  {
   "id": "terry",
@@ -1360,12 +1360,12 @@
   },
   "skill": {
    "name": "Power Dunk",
-   "type": "Grab",
+   "type": "Attack",
    "cost": 2,
-   "text": "+16 damage."
+   "text": "Damage 20 (GO!: 28). Shield damage 2 / 3. With GO! active it becomes Buster Wolf."
   },
   "finalSmash": "Triple Wolf",
-  "finalSmashText": "18 damage, or 24 while Terry is below 40 HP (GO!)."
+  "finalSmashText": "18 damage, or 24 while Terry is below 40 HP (GO!). Can be blocked, but breaks the shield outright. Can be blocked, but breaks the shield outright."
  },
  {
   "id": "byleth",
@@ -1377,13 +1377,13 @@
    "text": "Once per match, arm Divine Pulse before locking in: if you lose that turn, undo up to 10 of the damage you took. If you don’t lose, it stays ready."
   },
   "skill": {
-   "name": "Sword of the Creator",
-   "type": "Grab",
+   "name": "Areadbhar",
+   "type": "Attack",
    "cost": 2,
-   "text": "+2 damage and Lock Counter."
+   "text": "Damage 16. Shield damage 1. 1/6 chance to crit (tipper): 24 instead."
   },
   "finalSmash": "Progenitor God Ruptured Heaven",
-  "finalSmashText": "18 damage. Divine Pulse is restored if it was used."
+  "finalSmashText": "18 damage. Divine Pulse is restored if it was used. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "minmin",
@@ -1395,13 +1395,13 @@
    "text": "If you win with the same basic action you chose last turn, +3 damage."
   },
   "skill": {
-   "name": "Megawatt Punch",
+   "name": "Punch",
    "type": "Attack",
    "cost": 2,
-   "text": "+6 damage and Weaken 3."
+   "text": "Damage Dragon 16 | Ram-Ram 11 + 11 | Megawatt 28. Shield damage 1 / 1 per hit / 3. Cycles Dragon (Burn) -> Ram-Ram -> Megawatt (recoil 8 to Min Min) -> back."
   },
   "finalSmash": "ARMS Rush",
-  "finalSmashText": "17 damage + Lock Counter."
+  "finalSmashText": "17 damage + Lock Shield. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "steve",
@@ -1410,16 +1410,16 @@
   "series": "Minecraft",
   "passive": {
    "name": "Crafting",
-   "text": "Every 4 turns, upgrade your tools: wins +1 / +2 / +3 (Stone, Iron, Diamond). Drop back one tier whenever you lose with your skill."
+   "text": "Your wins gain the damage bonus of your current tool tier (see Mine)."
   },
   "skill": {
-   "name": "Minecart",
-   "type": "Grab",
+   "name": "Mine",
+   "type": "Buff",
    "cost": 2,
-   "text": "+7 damage."
+   "text": "Upgrades your tools one tier: Stone (+0), Iron (+3), Diamond (+6 to wins). Diamond lasts 3 turns, then back to Stone."
   },
   "finalSmash": "House of Boom",
-  "finalSmashText": "17 damage. Steve's tools upgrade one tier."
+  "finalSmashText": "17 damage. Steve's tools upgrade one tier. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "seph",
@@ -1434,10 +1434,10 @@
    "name": "Scintilla",
    "type": "Counter",
    "cost": 2,
-   "text": "+11 damage; if the opponent used their skill, Drain 2."
+   "text": "Damage 20. Deals 20 to an Attacker. Stops Projectiles (no damage, not reflected)."
   },
   "finalSmash": "Supernova",
-  "finalSmashText": "16 damage + 2 random effects from: Stagger, Paralyze, Lock (random action), Weaken 5."
+  "finalSmashText": "16 damage + 2 random effects from: Stagger, Paralyze, Lock (random action), Weaken 5. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "pyra",
@@ -1449,13 +1449,13 @@
    "text": "Whenever you use your skill (even if it misses), swap between Pyra and Mythra. Pyra: wins deal +2. Mythra: Gain 1 extra on wins. You choose who starts."
   },
   "skill": {
-   "name": "Prominence Revolt (Pyra) / Foresight (Mythra)",
-   "type": "Pyra: Attack / Mythra: Counter",
+   "name": "Flame Nova / Ray of Punishment",
+   "type": "Attack / Projectile",
    "cost": 2,
-   "text": "Pyra – Prominence Revolt: +6 damage. Mythra – Foresight: +3 damage and Charge 4."
+   "text": "Flame Nova: Damage 24. Shield damage 2. Burn: 2 per turn for 2 turns. Option to switch to Mythra afterward. | Ray of Punishment: Damage 8 x 3 beams (24). Shield damage 2. Option to switch to Pyra afterward. After using a Special you may swap to the other form."
   },
   "finalSmash": "Burning Sword / Sacred Arrow",
-  "finalSmashText": "Pyra – Burning Sword: 14 damage + Burn 3 (2 turns). Mythra – Sacred Arrow: 12 damage + Stagger + Gain 2."
+  "finalSmashText": "Pyra – Burning Sword: 14 damage + Burn 3 (2 turns). Mythra – Sacred Arrow: 12 damage + Stagger + Gain 2. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "kazuya",
@@ -1468,12 +1468,12 @@
   },
   "skill": {
    "name": "Heaven's Door",
-   "type": "Grab",
-   "cost": 2,
-   "text": "+6 damage."
+   "type": "Command Grab",
+   "cost": 3,
+   "text": "Damage 20 (Rage Drive: 28)."
   },
   "finalSmash": "Final Blaster",
-  "finalSmashText": "15 damage. Kazuya Heals 4."
+  "finalSmashText": "15 damage. Kazuya Heals 4. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "sora",
@@ -1485,12 +1485,12 @@
    "text": "Once per match, if you had 20+ HP at the start of the turn, survive a hit that would KO you with 1 HP."
   },
   "skill": {
-   "name": "Magic Cycle",
-   "type": "Attack",
+   "name": "Magic",
+   "type": "Projectile",
    "cost": 2,
-   "text": "Cycles each use: Firaga (+7, Burn 2 for 2 turns) → Blizzaga (+7, Lock the basic action the opponent chose) → Thundaga (+10)."
+   "text": "Damage 13. Shield damage 1. Firaga: Burn. Thundaga: Shock. Blizzaga: Freeze. Cycles to the next after a win."
   },
   "finalSmash": "Sealing the Keyhole",
-  "finalSmashText": "17 damage + Drain 2."
+  "finalSmashText": "17 damage + Drain 2. Can be blocked, costing the shield 4 levels. Can be blocked, costing the shield 4 levels."
  }
 ]

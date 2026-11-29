@@ -13,9 +13,9 @@
   <!-- Home -->
   <section id="home" class="screen">
     <div class="hero">
-      <div class="rps"><span class="A">Attack</span><i>beats</i><span class="G">Grab</span><i>beats</i><span class="C">Counter</span><i>beats</i><span class="A">Attack</span></div>
+      <div class="rps"><span class="A">Attack</span><i>beats</i><span class="G">Grab</span><i>beats</i><span class="S">Shield</span><i>beats</i><span class="A">Attack</span></div>
       <h2>Read your opponent. Win the exchange.</h2>
-      <p>83 fighters, each with a passive and a signature skill. Both players lock in at once, then the cards flip.</p>
+      <p>83 fighters, each with a passive and a signature special. Both players lock in at once, then the cards flip.</p>
     </div>
     <div class="homeCard">
       <label class="nameField"><span>Your name</span><input id="name" maxlength="16" placeholder="Player"></label>
@@ -39,7 +39,7 @@
       <button id="randomBtn" class="randomBtn">🎲 Random</button>
       <input id="search" placeholder="Search fighters…">
       <select id="typeFilter">
-        <option value="">All skill types</option><option>Attack</option><option>Counter</option><option>Grab</option><option value="flex">Flexible</option>
+        <option value="">All special types</option><option>Attack</option><option>Projectile</option><option>Grab</option><option>Command Grab</option><option>Counter</option><option>Reflector</option><option>Buff</option><option value="flex">Hybrid / random</option>
       </select>
     </div>
     <div id="grid"></div>
@@ -65,10 +65,13 @@
       <label class="pulseToggle"><input type="checkbox" id="pulseBox"> <b>Arm Divine Pulse</b> <small>if you lose this turn, undo up to 10 damage (once per match)</small></label>
     </div>
     <div id="artPick" class="row center hidden">
-      <span>Monado Art:</span>
+      <span>Monado Art (3 turns):</span>
       <label><input type="radio" name="art" value="buster"> Buster</label>
       <label><input type="radio" name="art" value="shield"> Shield</label>
       <label><input type="radio" name="art" value="speed" checked> Speed</label>
+    </div>
+    <div id="swapPick" class="row center hidden">
+      <label class="pulseToggle"><input type="checkbox" id="swapBox"> <b>Switch afterward</b> <small id="swapTxt">swap to the next form after this Special</small></label>
     </div>
     <div id="actions"></div>
     <div id="after" class="row center hidden">
@@ -95,9 +98,10 @@
 
 <dialog id="how">
   <h2>How to play</h2>
-  <p>Each turn, both players secretly pick an action. <b>Attack</b> beats <b>Grab</b>, <b>Grab</b> beats <b>Counter</b>, <b>Counter</b> beats <b>Attack</b>. A win deals 10 damage. Attack vs Attack is a clash (5 each); Counter vs Counter or Grab vs Grab whiffs.</p>
-  <p>Basic actions and taking hits build <b>Smash Meter</b> (max 8). Spend it on your fighter's <b>skill</b> — it wins and loses like its type, beats a basic action of the same type, and adds its bonus on a win — or save all 8 for your fighter's unique <b>Final Smash</b>. When your opponent's meter is full you can <b>Dodge</b>: it loses to everything else, but completely avoids a Final Smash.</p>
-  <p>Your opponent can see your meter and your skill's type, so mix it up.</p>
+  <p>Each turn, both players secretly pick an action. Actions come in types, and each type beats some and loses to others:</p>
+  <p><b>Attack</b> beats Grab, Command Grab, Reflector and Buff. <b>Projectile</b> beats Attack, Grab, Command Grab, Counter and Buff. <b>Shield</b> beats Attack and Projectile. <b>Grab</b> and <b>Command Grab</b> beat Shield, Counter, Reflector and Buff. <b>Counter</b> beats Attack. <b>Reflector</b> beats Projectile and sends it back. Buffs beat nothing. Attack vs Attack is a clash at half damage; Grab vs Command Grab and Shield, Counter, Reflector or Buff against each other whiff.</p>
+  <p>Each fighter has a <b>Special</b> (it costs Smash Meter, which you build with basic actions and by taking hits) and a <b>Final Smash</b> at 8 meter.</p>
+  <p><b>Shield</b> has 5 levels. Every attack that hits it costs levels, and at 0 it <b>breaks</b>: you are stunned next turn, your opponent gets a free attack, then the shield fully refills. An unused shield recovers one level per turn. Each successful shield has a 1 in 8 chance of a <b>Parry</b>: your shield refills fully and your opponent is stunned. Final Smashes can be shielded but do heavy shield damage, and a few break the shield outright. Shield and Grabs do no shield damage.</p>
   <button onclick="this.closest('dialog').close()">Got it</button>
 </dialog>
 
