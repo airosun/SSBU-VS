@@ -64,6 +64,16 @@
         <linearGradient id="${id}g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9f5b0"/><stop offset="1" stop-color="#8fd16a"/></linearGradient></defs>
         <g clip-path="url(#${id})">${parts}</g><path d="${cloud}" fill="none" stroke="#5c6680" stroke-width="2"/></svg></div>`;
     }
+    if (r.style === 'robo') {
+      // one light-purple -> deep-red gradient spans the whole bar; each charged stage reveals its slice of it
+      const w = 200, h = 22, id = 'rb' + Math.random().toString(36).slice(2, 7), segW = w / r.max, dmg = [6, 11, 16, 22][Math.max(0, r.value - 1)];
+      let parts = '';
+      for (let i = 0; i < r.max; i++) parts += `<rect x="${i * segW}" y="0" width="${segW + .5}" height="${h}" fill="${i < r.value ? `url(#${id})` : EMPTY}"/>`;
+      for (let i = 1; i < r.max; i++) parts += `<line x1="${i * segW}" y1="0" x2="${i * segW}" y2="${h}" stroke="#0c0e13" stroke-width="2.4"/>`;
+      return `<div class="w-seg robo ${r.value >= r.max ? 'full' : ''}">${lbl(r.label, r.value ? `Stage ${r.value} / ${r.max} · ${dmg} dmg` : 'Empty')}
+        <svg viewBox="0 0 ${w} ${h}" class="roboBar"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${w}" y2="0"><stop offset="0" stop-color="#d8b9ff"/><stop offset=".5" stop-color="#c0399a"/><stop offset="1" stop-color="#8a0f1e"/></linearGradient>
+        <clipPath id="${id}c"><rect width="${w}" height="${h}" rx="6"/></clipPath></defs><g clip-path="url(#${id}c)">${parts}</g><rect width="${w}" height="${h}" rx="6" fill="none" stroke="#6b7694" stroke-width="1.6"/></svg></div>`;
+    }
     const cells = Array.from({ length: r.max }, (_, i) => `<div class="cell ${i < r.value ? 'on' : ''}" style="--n:${r.max};--i:${i}"></div>`).join('');
     return `<div class="w-seg ${r.style} ${r.value >= r.max ? 'full' : ''}">${lbl(r.label, `${r.value} / ${r.max}`)}<div class="cells">${cells}</div></div>`;
   };

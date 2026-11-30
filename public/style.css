@@ -1017,3 +1017,5 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 .danger { border-color: #e5534b; color: #ff8d86; } button.danger:not(.ghost) { background: #e5534b; color: #fff; }
 #leaveBtn { padding: 8px 14px; } @media (max-width: 700px) { #leaveBtn { padding: 6px 10px; font-size: 12px; } }
 #leaveDlg { margin: auto; max-width: min(92vw, 420px); text-align: center; } #leaveDlg .row { gap: 10px; }
+.roboBar { width: 100%; max-width: 250px; height: auto; aspect-ratio: 200 / 22; display: block; margin-top: 3px; } #oppSide .roboBar { margin-left: auto; }
+.w-seg.robo.full .roboBar { animation: roboGlow 1.4s ease-in-out infinite; } @keyframes roboGlow { 0%, 100% { filter: drop-shadow(0 0 2px #d8b9ff); } 50% { filter: drop-shadow(0 0 9px #c0399a); } }

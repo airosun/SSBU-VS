@@ -798,13 +798,13 @@
   "series": "R.O.B.",
   "passive": {
    "name": "Robotic",
-   "text": "You are immune to Stagger and Paralyze."
+   "text": "Immune to Stagger and Paralyze. Robo Beam charge: the beam starts at full charge (4 stages). Each turn it recharges 1 stage, up to full."
   },
   "skill": {
    "name": "Robo Beam",
    "type": "Projectile",
    "cost": 2,
-   "text": "Damage 6 / 11 / 16 / 22. Shield damage 1 / 1 / 1 / 2. Full power (22) the first time. After firing it needs 3 turns to recharge; lower charges still fire."
+   "text": "Damage 6 / 11 / 16 / 22 by charge stage (1 / 2 / 3 / 4). Shield damage 1 / 1 / 1 / 2. Firing drains the whole charge: it recharges 1 stage per turn from the next turn (passive)."
   },
   "finalSmash": "Guided Robo Beam",
   "finalSmashText": "21 damage that ignores Armor. Can be blocked, but breaks the shield outright."
@@ -1473,7 +1473,7 @@
    "text": "Damage 20 (Rage Drive: 28)."
   },
   "finalSmash": "Final Blaster",
-  "finalSmashText": "15 damage. Kazuya Heals 4. Can be blocked, costing the shield 4 levels."
+  "finalSmashText": "15 damage. Kazuya Can be blocked, costing the shield 4 levels."
  },
  {
   "id": "sora",

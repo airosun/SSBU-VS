@@ -33,6 +33,7 @@ function resources(p, o, g) {
     case 'pacman': { const n = Math.max(1, Math.min(8, T - (m.lt || 0))); R.push({ kind: 'fruit', idx: n - 1, name: FRUITS[n - 1], bonus: n });
       once('Power Pellet', 'pellet', m.ppu ? 'used' : 'ready'); break; }
     case 'banjo': R.push({ kind: 'icons', label: 'Golden Feathers', icon: 'img:golden_feather', value: m.feathers ?? 5, max: 5, mode: 'remove' }); break;
+    case 'rob': R.push({ kind: 'segbar', style: 'robo', label: 'Robo Beam', value: m.rc == null ? 4 : m.rc, max: 4 }); break;
     case 'mac': R.push({ kind: 'icons', label: 'KO Stars', icon: 'star', value: m.ko || 0, max: 2, color: '#e5413a' }); break;
     case 'megaman': R.push({ kind: 'icons', label: 'Weapon Get', icon: 'dot', value: m.wg || 0, max: 3, color: '#ffd23f' }); R.push({ kind: 'leaves', label: 'Leaf Shield', value: m.leaves || 0, max: 4 }); break;
     case 'lucario': R.push({ kind: 'icons', label: 'Aura', icon: 'flame', value: Math.min(4, Math.floor((p.maxHp - p.hp) / 20)), max: 4, color: '#3d8bfd' }); break;
