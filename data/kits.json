@@ -798,13 +798,13 @@
   "series": "R.O.B.",
   "passive": {
    "name": "Robotic",
-   "text": "Immune to Stagger and Paralyze. Robo Beam charge: the beam starts at full charge (4 stages). Each turn it recharges 1 stage, up to full."
+   "text": "Immune to Stagger and Paralyze. Robo Beam charge: the beam starts at full charge (stage 3). Each turn it recharges 1 stage (stages 0-3); it cannot fire at stage 0."
   },
   "skill": {
    "name": "Robo Beam",
    "type": "Projectile",
    "cost": 2,
-   "text": "Damage 6 / 11 / 16 / 22 by charge stage (1 / 2 / 3 / 4). Shield damage 1 / 1 / 1 / 2. Firing drains the whole charge: it recharges 1 stage per turn from the next turn (passive)."
+   "text": "Damage 11 / 16 / 22 at charge stage 1 / 2 / 3 (shield damage 1 / 1 / 2). Cannot be fired at stage 0. Firing drains the whole charge to stage 0; it recharges 1 stage per turn from the next turn (passive)."
   },
   "finalSmash": "Guided Robo Beam",
   "finalSmashText": "21 damage that ignores Armor. Can be blocked, but breaks the shield outright."

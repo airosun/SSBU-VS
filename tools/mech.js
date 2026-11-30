@@ -59,12 +59,15 @@ const turn = (g, a, b) => E.resolve(g, [a, b]);
   ok(g.p[0].hp === 98 && !E.wtActive(g.p[0], g.T), 'Witch Time that does not win grants no peek (still costs 2 HP)');
   g = mk('bayo', 'mario'); g.p[0].meter = 4; const T0 = g.T; turn(g, act(g, 0, 'skill'), act(g, 1, 'basic', 'A'));
   ok(g.p[0].hp === 98 && E.wtActive(g.p[0], T0 + 1) && E.wtActive(g.p[0], T0 + 2) && !E.wtActive(g.p[0], T0 + 3) && !E.wtActive(g.p[0], T0), 'winning Witch Time covers the next TWO turns'); }
-{ // R.O.B.: Robo Beam charge is a passive: starts full, firing drains it, +1 stage per turn
-  const g = mk('rob', 'mario', 4); g.p[0].meter = 8; ok((g.p[0].mem.rc == null ? 4 : g.p[0].mem.rc) === 4, 'R.O.B. starts fully charged');
+{ // R.O.B.: Robo Beam charge is a passive, stages 0-3: starts full, firing drains to 0, +1 stage per turn, can't fire at 0
+  const g = mk('rob', 'mario', 4); g.p[0].meter = 8; ok((g.p[0].mem.rc == null ? 3 : g.p[0].mem.rc) === 3, 'R.O.B. starts at stage 3');
+  const can = () => E.legalActions(g, 0).some(a => a.kind === 'skill');
   const dmgOf = () => { const a = act(g, 0, 'skill'); const hp = g.p[1].hp; turn(g, a, act(g, 1, 'basic', 'G')); return hp - g.p[1].hp; };
-  const d1 = dmgOf(); ok(d1 === 22 && g.p[0].mem.rc === 1, 'first Robo Beam deals 22 and leaves stage 1 (' + d1 + '/' + g.p[0].mem.rc + ')');
-  const d2 = dmgOf(); ok(d2 === 6 && g.p[0].mem.rc === 1, 'firing again at stage 1 deals 6 (' + d2 + ')');
-  turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'S')); ok(g.p[0].mem.rc === 2, 'recharges 1 stage per turn (' + g.p[0].mem.rc + ')'); }
+  const d1 = dmgOf(); ok(d1 === 22 && g.p[0].mem.rc === 0, 'first Robo Beam deals 22 and drains to stage 0 (' + d1 + '/' + g.p[0].mem.rc + ')');
+  ok(!can(), 'cannot fire at stage 0');
+  turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'S')); ok(g.p[0].mem.rc === 1 && can(), 'stage 1 can fire');
+  const d2 = dmgOf(); ok(d2 === 11, 'stage 1 deals 11 (' + d2 + ')');
+  turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'S')); turn(g, act(g, 0, 'basic', 'S'), act(g, 1, 'basic', 'S')); ok(g.p[0].mem.rc === 2, 'recharges 1 stage per turn (' + g.p[0].mem.rc + ')'); }
 { // Shulk Monado cooldown
   const g = mk('shulk', 'mario'); g.p[0].meter = 8; g.p[0].mem.artPick = 'buster'; turn(g, act(g, 0, 'skill'), act(g, 1, 'basic', 'S'));
   ok(g.p[0].mem.art === 'buster', 'Monado Buster active'); g.p[0].mem.artPick = 'buster'; turn(g, act(g, 0, 'skill'), act(g, 1, 'basic', 'S')); ok(g.p[0].mem.art !== 'buster', 'used Art cannot be re-picked (' + g.p[0].mem.art + ')'); }

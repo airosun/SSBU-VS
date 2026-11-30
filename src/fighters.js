@@ -273,12 +273,13 @@ def('lucario', 'Lucario', {
   skill: SK('Double Team', 'C', 2, 13, 0),
 });
 // 42 R.O.B.
-const RB = [6, 11, 16, 22], RBS = [1, 1, 1, 2];
+const RB = [0, 11, 16, 22], RBS = [0, 1, 1, 2];   // damage / shield damage by charge stage (stage 0 can't fire)
+const rcOf = m => m.rc == null ? 3 : m.rc;
 def('rob', 'R.O.B.', {
   immune: true,
-  // passive: the beam starts fully charged (stage 4) and recharges 1 stage at the end of every turn
-  onTurnEnd: c => { c.me.mem.rc = Math.min(4, (c.me.mem.rc == null ? 4 : c.me.mem.rc) + 1); },
-  skill: SKP('Robo Beam', 'P', 2, c => { const i = Math.max(1, Math.min(4, c.me.mem.rc == null ? 4 : c.me.mem.rc)) - 1; return { dmg: RB[i], sh: RBS[i] }; }, { onUse: c => { c.me.mem.rc = 0; } }),
+  // passive: the beam starts fully charged (stage 3) and recharges 1 stage per turn; firing drains it to 0 (no recharge that turn)
+  onTurnEnd: c => { if (c.act.kind !== 'skill') c.me.mem.rc = Math.min(3, rcOf(c.me.mem) + 1); },
+  skill: SKP('Robo Beam', 'P', 2, c => { const i = Math.max(1, Math.min(3, rcOf(c.me.mem))); return { dmg: RB[i], sh: RBS[i] }; }, { can: p => rcOf(p.mem) > 0, onUse: c => { c.me.mem.rc = 0; } }),
 });
 // 43 Toon Link
 def('tlink', 'Toon Link', {
@@ -598,7 +599,7 @@ fsDef('sonic', 12, c => setStatus(c.g, c.me, 'armor', 2, 4));
 fsDef('dedede', 16, c => st1(c, 'stagger'));
 fsDef('olimar', 12, c => { c.me.mem.pc = [0, 1, 2].map(() => PIKMIN[(Math.random() * 5) | 0]); });
 fsDef('lucario', c => 10 + Math.min(10, Math.floor((c.me.maxHp - c.me.hp) / 10)));
-fsDef('rob', 18, c => { c.me.mem.rc = 4; }, { ignoreArmor: true });
+fsDef('rob', 18, c => { c.me.mem.rc = 3; }, { ignoreArmor: true });
 fsDef('tlink', 14, c => st1(c, 'lock', 1, 'S'));
 fsDef('wolf', 13, c => { weaken(c.opp, 4, c.g); st1(c, 'stagger'); });
 fsDef('villager', 13, c => setStatus(c.g, c.me, 'armor', 1, 6));

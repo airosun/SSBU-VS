@@ -22,7 +22,7 @@ def compose(r):
     return ' '.join(out)
 # hand-edited for the changes you asked for after the proposal
 OVR = {
- 'rob': 'Damage 6 / 11 / 16 / 22 by charge stage (1 / 2 / 3 / 4). Shield damage 1 / 1 / 1 / 2. Firing drains the whole charge: it recharges 1 stage per turn from the next turn (passive).',
+ 'rob': 'Damage 11 / 16 / 22 at charge stage 1 / 2 / 3 (shield damage 1 / 1 / 2). Cannot be fired at stage 0. Firing drains the whole charge to stage 0; it recharges 1 stage per turn from the next turn (passive).',
  'samus': 'Charge levels 0-3. Damage 9 / 13 / 17 / 22. Shield damage 1 / 1 / 2 / 2. Firing resets the charge to zero, win or lose.',
  'dsamus': 'Charge levels 0-3. Damage 9 / 13 / 17 / 22. Shield damage 1 / 1 / 2 / 2. Firing resets the charge to zero, win or lose.',
  'ryu': 'Damage 17. Shield damage 1. Wins Attack clashes outright.',
@@ -48,7 +48,7 @@ OVR = {
  'hero': 'Rolled when you lock in; acts as the rolled command. All equal odds except Kamikaze (5%). Projectile spells can be reflected back at Hero with the same damage and effects. Sizz 11, Sizzle 11 + Burn, Bang 13, Kaboom 13 + small Burn, Snooze 2 (enemy can\'t act next turn), Flame Slash 13 + Burn, Kacrackle Slash 13 + Freeze, Metal Slash 3 (instant KO vs a metal Hero), Hatchet Man 28 + end lag, Whack 3 (1/6 instant KO under 20 HP), Thwack 3 (1/12), Magic Burst 3 per meter (all meter spent), Kamikaze 28 then Hero is KO\'d (both dead = draw), Psyche Up next win +10, Oomph wins +3 for 3 turns, Acceleratle +1 meter per turn for 3 turns, Kaclang metal: no damage, no action next turn, Bounce reflects Projectiles, Heal 10.',
 }
 PASS = {
- 'rob': 'Immune to Stagger and Paralyze. Robo Beam charge: the beam starts at full charge (4 stages). Each turn it recharges 1 stage, up to full.',
+ 'rob': 'Immune to Stagger and Paralyze. Robo Beam charge: the beam starts at full charge (stage 3). Each turn it recharges 1 stage (stages 0-3); it cannot fire at stage 0.',
  'byleth': 'Once per match, arm Divine Pulse before locking in: it is spent that turn. If you took damage, undo up to 10 of it, even if you won the exchange. A Final Smash refreshes it.',
  'jiggly': 'When the opponent wins against you with a Grab action, they are Staggered. Your wins deal +3 against a Staggered opponent.',
  'luigi': 'Scaredy Cat: your wins deal +4 on the turn after you lose.',
