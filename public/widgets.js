@@ -176,9 +176,9 @@
   };
   R.bucket = r => {
     const id = 'bk' + Math.random().toString(36).slice(2, 7), f = Math.max(0, Math.min(1, r.value / r.max)), y = 46 - 36 * f;
-    return `<div class="w-bucket ${f >= 1 ? 'full' : ''}"><div class="bkChip"><svg viewBox="0 0 48 52" width="46" height="50"><defs><clipPath id="${id}"><path d="M8 10h32l-4 34a3 3 0 0 1-3 2.6H15a3 3 0 0 1-3-2.6z"/></clipPath></defs>
+    return `<div class="w-bucket ${f >= 1 ? 'full' : ''}"><div class="bkChip"><svg viewBox="0 6 48 44" width="46" height="42"><defs><clipPath id="${id}"><path d="M8 10h32l-4 34a3 3 0 0 1-3 2.6H15a3 3 0 0 1-3-2.6z"/></clipPath></defs>
       <rect x="0" y="${y}" width="48" height="52" fill="#000" clip-path="url(#${id})"/>
-      <path d="M8 10h32l-4 34a3 3 0 0 1-3 2.6H15a3 3 0 0 1-3-2.6z" fill="none" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/><path d="M10 10c0-9 28-9 28 0" fill="none" stroke="#000" stroke-width="2.2"/></svg></div>
+      <path d="M8 10h32l-4 34a3 3 0 0 1-3 2.6H15a3 3 0 0 1-3-2.6z" fill="none" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/></svg></div>
       <div>${lbl('Oil', r.value >= r.max ? 'FULL' : `${r.value} / ${r.max}`)}</div></div>`;
   };
   R.arm = r => `<div class="w-arm ${r.glow ? 'glow' : ''}">${lbl('Arm', r.glow ? 'POWERED UP' : '')}<b style="color:${r.color}">${r.name}</b></div>`;
