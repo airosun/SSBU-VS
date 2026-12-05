@@ -76,9 +76,11 @@ const ENTRIES = [
   { id: 'spell', label: 'Next Magic', status: 'v2', fighters: ['sora'], note: 'Icon for the next spell in the cycle.',
     build: p => ({ kind: 'spell', spell: ['firaga', 'thundaga', 'blizzaga'][p.mem.spn || 0] }),
     samples: [0, 1, 2].map(n => ({ label: ['Firaga', 'Thundaga', 'Blizzaga'][n], set: p => { p.mem.spn = n; } })) },
-  { id: 'monado', label: 'Monado Arts', status: 'v2', fighters: ['shulk'], note: 'Three kanji tiles; the active one lights up with turns left.',
-    build: (p, o, g) => ({ kind: 'art', art: null, active: p.mem.art && (p.mem.artEnd || 0) >= g.T ? p.mem.art : null, left: Math.max(0, (p.mem.artEnd || 0) - g.T + 1), cooldown: {} }),
-    samples: [{ label: 'none', set: () => {} }, { label: 'Buster active', set: (p, o, g) => { p.mem.art = 'buster'; p.mem.artFrom = 1; p.mem.artEnd = g.T + 1; } }] },
+  { id: 'monado', label: 'Monado Arts', status: 'v2', fighters: ['shulk'], note: 'Three kanji tiles; the active one lights up with turns left, used ones show their cooldown.',
+    build: (p, o, g) => { const cd = {}; for (const a of ['speed', 'shield', 'buster']) cd[a] = Math.max(0, ((p.mem.used || {})[a] || 0) - g.T + 1);
+      const act = p.mem.art && (p.mem.artEnd || 0) >= g.T && (p.mem.artFrom || 0) <= g.T ? p.mem.art : null;
+      return { kind: 'art', art: null, active: act, left: Math.max(0, (p.mem.artEnd || 0) - g.T + 1), cooldown: cd }; },
+    samples: [{ label: 'none used', set: () => {} }, { label: 'Buster active', set: (p, o, g) => { p.mem.art = 'buster'; p.mem.artFrom = 1; p.mem.artEnd = g.T + 1; p.mem.used = { buster: g.T + 1 }; } }, { label: 'Buster on cooldown', set: (p, o, g) => { p.mem.art = 'buster'; p.mem.artFrom = 1; p.mem.artEnd = g.T - 1; p.mem.used = { buster: g.T + 1 }; } }] },
   { id: 'nana', label: 'Nana', status: 'v2', fighters: ['ics'], note: 'Partner icon; greys out when Nana is lost.',
     build: p => ({ kind: 'once', label: 'Nana', icon: 'img:ice-climbers-icon', state: p.mem.nana ? 'ready' : 'used', readyText: 'With you', usedText: 'Lost' }),
     samples: [{ label: 'with you', set: p => { p.mem.nana = 1; } }, { label: 'lost', set: p => { p.mem.nana = 0; } }] },

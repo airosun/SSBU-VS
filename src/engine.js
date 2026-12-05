@@ -110,6 +110,11 @@ function swapForm(g, p, key) {
   const pct = p.hp > 0 ? p.hp / p.maxHp : 0, nf = p.f.forms[key];
   p.form = key; p.maxHp = nf.hp; p.hp = p.hp > 0 ? Math.min(nf.hp, Math.max(1, Math.round(pct * nf.hp))) : 0;
 }
+// Pokémon Trainer / Pyra-Mythra: choose the starting form before turn 1 (full HP)
+function setStartForm(p, key) {
+  const nf = p.f.forms && p.f.forms[key]; if (!nf) return;
+  p.form = key; p.maxHp = nf.hp; p.hp = nf.hp;
+}
 function skillCost(g, p, o, slot) {
   const s = skillOf(p, slot);
   let c = typeof s.cost === 'function' ? s.cost(p, o, g) : s.cost;
@@ -522,4 +527,4 @@ function runScheduled(g, acts) {
 }
 
 module.exports = { wtActive, RULES, BEATS, NAME, makeRng, setStatus, active, gain, drain, heal, selfDmg, burn, charge, weaken,
-  newGame, cloneGame, emit, announce, withSrc, finalSmash, fsNameOf, nameOf, skillName, ustat, legalActions, resolve, prepTurn, speedOf, skillOf, skillsOf, formOf, grabTypeOf, swapForm, skillType, skillTypes, skillCost, last, wonLast, lostLast, isGrabT, hit, stunned, lockBlocks };
+  newGame, cloneGame, emit, announce, withSrc, finalSmash, fsNameOf, nameOf, skillName, ustat, legalActions, resolve, prepTurn, speedOf, skillOf, skillsOf, formOf, grabTypeOf, swapForm, setStartForm, skillType, skillTypes, skillCost, last, wonLast, lostLast, isGrabT, hit, stunned, lockBlocks };

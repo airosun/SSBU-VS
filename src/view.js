@@ -127,7 +127,7 @@ function view(g, seat, pending, reveal) {
     slowed: E.wtActive(g.p[1 - seat], T),                                        // opponent has Witch Time: I must lock in first
     peek: E.wtActive(me, T) && pending[1 - seat] ? actLabel(g.p[1 - seat], pending[1 - seat]) : null,
     mustWait: E.wtActive(me, T) && !pending[1 - seat],
-    shulk: me.f.id === 'shulk', pulse: g.p[seat].f.id === 'byleth' && !g.p[seat].mem.dp, reveal: rv,
+    shulk: me.f.id === 'shulk', pulse: false, reveal: rv,
   };
 }
 
