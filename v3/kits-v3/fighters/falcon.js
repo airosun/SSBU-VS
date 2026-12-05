@@ -6,6 +6,7 @@ module.exports = {
   name: 'Captain Falcon',
   w: 104,
   grab: 'Regular',
+  speed: 5,
   smash: 17,
   thr: 9,
   s1: {

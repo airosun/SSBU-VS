@@ -6,6 +6,7 @@ module.exports = {
   name: 'Diddy Kong',
   w: 90,
   grab: 'Regular',
+  speed: 4,
   smash: 14,
   thr: 9,
   s1: {

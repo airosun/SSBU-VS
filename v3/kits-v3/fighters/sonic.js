@@ -6,6 +6,7 @@ module.exports = {
   name: 'Sonic',
   w: 86,
   grab: 'Regular',
+  speed: 5,
   smash: 15,
   thr: 8,
   s1: {

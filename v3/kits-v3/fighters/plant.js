@@ -6,6 +6,7 @@ module.exports = {
   name: 'Piranha Plant',
   w: 112,
   grab: 'Regular',
+  speed: 3,
   smash: 17,
   thr: 10,
   s1: { name: 'Ptooie', type: 'P', cost: 2, dmg: 14, sh: 1, text: 'Spits a spiked ball.' },

@@ -6,6 +6,7 @@ module.exports = {
   name: 'Duck Hunt',
   w: 86,
   grab: 'Regular',
+  speed: 2,
   smash: 14,
   thr: 8,
   s1: {

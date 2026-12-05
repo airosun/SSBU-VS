@@ -6,6 +6,7 @@ module.exports = {
   name: 'Pikachu',
   w: 79,
   grab: 'Regular',
+  speed: 5,
   smash: 13,
   thr: 8,
   s1: { name: 'Thunder Jolt', type: 'P', cost: 2, dmg: 12, sh: 1, text: '1/8 chance to Paralyze.' },

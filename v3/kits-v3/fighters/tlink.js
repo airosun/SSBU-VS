@@ -6,6 +6,7 @@ module.exports = {
   name: 'Toon Link',
   w: 91,
   grab: 'Tether',
+  speed: 3,
   smash: 14,
   thr: 8,
   s1: { name: "Hero's Bow", type: 'P', cost: 2, dmg: 13, sh: 1, text: 'Fast arrow.' },

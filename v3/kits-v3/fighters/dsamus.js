@@ -6,6 +6,7 @@ module.exports = {
   name: 'Dark Samus',
   w: 108,
   grab: 'Tether',
+  speed: 3,
   smash: 15,
   thr: 9,
   s1: {

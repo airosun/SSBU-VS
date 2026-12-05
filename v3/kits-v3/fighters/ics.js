@@ -6,6 +6,7 @@ module.exports = {
   name: 'Ice Climbers',
   w: 92,
   grab: 'Regular',
+  speed: 2,
   smash: 13,
   thr: 10,
   s1: {

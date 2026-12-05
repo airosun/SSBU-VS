@@ -543,10 +543,10 @@ for (const d of KM.FIGHTERS) {
   if (d.forms) {
     f.forms = {};
     for (const k in d.forms) { const fd = d.forms[k], st = der.forms[k]; const fo = (ov.forms && ov.forms[k]) || {};
-      f.forms[k] = { name: fd.name, hp: st.hp, attack: st.attack, grabDmg: st.grabDmg, grab: fd.grab, skills: buildSkills(fd, fo) }; }
+      f.forms[k] = { name: fd.name, hp: st.hp, speed: st.speed, attack: st.attack, grabDmg: st.grabDmg, grab: fd.grab, skills: buildSkills(fd, fo) }; }
     f.skills = p => p.f.forms[p.form].skills;
   } else {
-    f.hp = der.hp; f.attack = der.attack; f.grabDmg = der.grabDmg; f.grab = d.grab;
+    f.hp = der.hp; f.speed = der.speed; f.attack = der.attack; f.grabDmg = der.grabDmg; f.grab = d.grab;
     f.maxHp = () => der.hp;
     f.skills = buildSkills(d, ov);
     if (ov.extraSkills && d.id === 'terry') {

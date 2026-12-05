@@ -6,6 +6,7 @@ module.exports = {
   name: 'Jigglypuff',
   w: 68,
   grab: 'Regular',
+  speed: 1,
   smash: 13,
   thr: 7,
   s1: {

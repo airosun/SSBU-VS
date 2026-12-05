@@ -6,6 +6,7 @@ module.exports = {
   name: 'Lucas',
   w: 94,
   grab: 'Tether',
+  speed: 4,
   smash: 15,
   thr: 8,
   s1: { name: 'PK Freeze', type: 'P', cost: 2, dmg: 12, sh: 1, text: 'Freeze: 2 per turn for 2 turns.' },

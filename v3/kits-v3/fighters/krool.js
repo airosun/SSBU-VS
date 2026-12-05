@@ -6,6 +6,7 @@ module.exports = {
   name: 'King K. Rool',
   w: 133,
   grab: 'Regular',
+  speed: 1,
   smash: 20,
   thr: 13,
   s1: {

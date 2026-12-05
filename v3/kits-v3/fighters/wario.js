@@ -6,6 +6,7 @@ module.exports = {
   name: 'Wario',
   w: 107,
   grab: 'Regular',
+  speed: 4,
   smash: 16,
   thr: 10,
   s1: { name: 'Chomp', type: 'CG', cost: 2, dmg: 13, sh: 0, text: 'Command grab. Heals Wario 5.' },

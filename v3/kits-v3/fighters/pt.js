@@ -7,6 +7,7 @@ module.exports = {
   forms: {
     squirtle: {
       name: 'Squirtle',
+      speed: 4,
       w: 75,
       grab: 'Regular',
       smash: 12,
@@ -30,6 +31,7 @@ module.exports = {
     },
     ivysaur: {
       name: 'Ivysaur',
+      speed: 2,
       w: 96,
       grab: 'Tether',
       smash: 14,
@@ -46,6 +48,7 @@ module.exports = {
     },
     charizard: {
       name: 'Charizard',
+      speed: 2,
       w: 116,
       grab: 'Regular',
       smash: 16,

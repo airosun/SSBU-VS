@@ -7,6 +7,7 @@ module.exports = {
   forms: {
     pyra: {
       name: 'Pyra',
+      speed: 3,
       w: 98,
       grab: 'Regular',
       smash: 15,
@@ -30,6 +31,7 @@ module.exports = {
     },
     mythra: {
       name: 'Mythra',
+      speed: 4,
       w: 98,
       grab: 'Regular',
       smash: 12,

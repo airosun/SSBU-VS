@@ -6,6 +6,7 @@ module.exports = {
   name: 'Mewtwo',
   w: 79,
   grab: 'Regular',
+  speed: 3,
   smash: 13,
   thr: 9,
   s1: {

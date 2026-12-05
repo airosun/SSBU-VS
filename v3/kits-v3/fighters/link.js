@@ -6,6 +6,7 @@ module.exports = {
   name: 'Link',
   w: 104,
   grab: 'Regular',
+  speed: 3,
   smash: 15,
   thr: 10,
   s1: {

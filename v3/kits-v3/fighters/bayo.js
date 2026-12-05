@@ -6,6 +6,7 @@ module.exports = {
   name: 'Bayonetta',
   w: 81,
   grab: 'Regular',
+  speed: 3,
   smash: 15,
   thr: 9,
   s1: {

@@ -21,12 +21,13 @@ function side(s) {
   const pct = 100 * s.hp / s.maxHp;
   return `<div class="side">
     <div class="cname">${s.name}</div><div class="who"><div class="pwrap ${W.fxClass(s.effects)}">${img(s.art, s.name)}${s.fx.marks.map(W.mark).join('')}${W.fxBadges(s.effects)}</div>${s.fx.summon ? `<img class="summon" src="images/${s.fx.summon}.webp" alt="">` : ''}<div>
-    <div class="small"><span class="skl ${s.skill.copied ? 'copied' : ''} ${s.skill.protean ? 'protean' : ''}">${s.skill.copied ? 'Copied: ' : ''}${s.skill.name} <span class="tag ${TYPE[s.skill.type] || 'flex'}">${TYPE[s.skill.type] || s.skill.type}</span> ${s.skill.cost}</span></div></div></div>
+    <div class="small">${s.skills.slice(0, 2).map(x => `<span class="skl">${x.name}</span>`).join(' · ')}</div></div></div>
     <div class="lbl"><span>HP</span><span>${s.hp} / ${s.maxHp}</span></div>
     <div class="hp ${s.fx.hp ? 'fx-' + s.fx.hp : ''}"><div class="ghost" style="width:${pct}%"></div><div class="fill ${pct <= 30 ? 'low' : pct <= 60 ? 'mid' : ''}" style="width:${pct}%"></div></div>
     ${s.resources.length ? `<div class="res">${s.resources.map(W.render).join('')}</div>` : ''}</div>`;
 }
 fetch('preview-data.json').then(r => r.json()).then(list => {
+  window.LIST = list;
   document.getElementById('out').innerHTML = list.map(f => `<div class="f"><h2>${f.name}</h2><div class="states">${
     f.states.map(s => `<div class="st"><h3>${s.label}</h3>${side(s.side === 'opp' ? s.state.opp : s.state.me)}</div>`).join('')}</div></div>`).join('');
 });

@@ -6,6 +6,7 @@ module.exports = {
   name: 'Ken',
   w: 103,
   grab: 'Regular',
+  speed: 4,
   smash: 15,
   thr: 9,
   s1: { name: 'Tatsumaki Senpukyaku', type: 'A', cost: 2, dmg: 20, sh: 2, text: 'Spinning kick.' },

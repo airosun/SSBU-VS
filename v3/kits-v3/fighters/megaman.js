@@ -6,6 +6,7 @@ module.exports = {
   name: 'Mega Man',
   w: 102,
   grab: 'Regular',
+  speed: 3,
   smash: 14,
   thr: 9,
   s1: {

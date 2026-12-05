@@ -6,6 +6,7 @@ module.exports = {
   name: 'Meta Knight',
   w: 80,
   grab: 'Regular',
+  speed: 4,
   smash: 14,
   thr: 8,
   s1: { name: 'Mach Tornado', type: 'A', cost: 2, dmg: 16, sh: 1, text: 'Spinning multi-hit.' },

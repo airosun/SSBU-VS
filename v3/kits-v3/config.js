@@ -17,6 +17,12 @@ const CONFIG = {
   },
   PARRY: { chance: 1 / 8, effect: 'A successful block has a 1/8 chance to be a Perfect Parry: shield fully refills and you get a free attack next turn.' },
   // NEW in v3 -------------------------------------------------------------------------------
+  // Speed rating 1-5 per fighter (from Smash run speed). Faster fighters take less in Attack clashes and gain bonus meter.
+  SPEED: {
+    clashReducePerPoint: 1,        // in an Attack clash, the hit you take is reduced by this much per Speed point you have over the attacker...
+    clashReduceCap: 3,             // ...up to this many points of difference
+    meterEvery: { 5: 3, 4: 4 },    // Speed 5 gains +1 meter every 3rd turn, Speed 4 every 4th (others get none)
+  },
   SHIELD_POKE: {
     maxShieldLevel: 2,          // only possible when the defender has 2 or fewer shield levels left
     chance: 1 / 8,              // chance per blocked hit

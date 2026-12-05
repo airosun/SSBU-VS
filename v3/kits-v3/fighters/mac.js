@@ -6,6 +6,7 @@ module.exports = {
   name: 'Little Mac',
   w: 87,
   grab: 'Regular',
+  speed: 4,
   smash: 18,
   thr: 9,
   s1: {

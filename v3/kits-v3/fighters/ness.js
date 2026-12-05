@@ -6,6 +6,7 @@ module.exports = {
   name: 'Ness',
   w: 94,
   grab: 'Tether',
+  speed: 4,
   smash: 13,
   thr: 9,
   s1: { name: 'PK Fire', type: 'P', cost: 2, dmg: 10, sh: 1, text: 'Burn: 2 per turn for 2 turns.' },

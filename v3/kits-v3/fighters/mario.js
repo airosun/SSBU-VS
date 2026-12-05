@@ -6,6 +6,7 @@ module.exports = {
   name: 'Mario',
   w: 98,
   grab: 'Regular',
+  speed: 4,
   smash: 14,
   thr: 9,
   s1: { name: 'Fireball', type: 'P', cost: 2, dmg: 9, sh: 1, text: 'Bouncing fireball.' },

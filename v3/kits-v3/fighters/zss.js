@@ -6,6 +6,7 @@ module.exports = {
   name: 'Zero Suit Samus',
   w: 80,
   grab: 'Tether',
+  speed: 4,
   smash: 12,
   thr: 7,
   s1: { name: 'Paralyzer', type: 'P', cost: 2, dmg: 6, sh: 0, text: 'Paralyze: no meter next turn.' },

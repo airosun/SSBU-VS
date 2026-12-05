@@ -19,5 +19,7 @@ if (k.ATTACK_SCALE != null) set(/(ATTACK_SCALE: )[\d.]+/, k.ATTACK_SCALE);
 if (k.GRAB_SCALE != null) set(/(GRAB_SCALE: )[\d.]+/, k.GRAB_SCALE);
 if (k.POKE_MAX_SHIELD != null) set(/(maxShieldLevel: )\d+/, k.POKE_MAX_SHIELD);
 if (k.POKE_CHANCE_DENOM != null) set(/(SHIELD_POKE: \{[\s\S]*?chance: )1 \/ \d+/, '1 / ' + k.POKE_CHANCE_DENOM);
+if (k.CLASH_SPEED_PER != null) set(/(clashReducePerPoint: )[\d.]+/, k.CLASH_SPEED_PER);
+if (k.CLASH_SPEED_CAP != null) set(/(clashReduceCap: )[\d.]+/, k.CLASH_SPEED_CAP);
 fs.writeFileSync(cp, c);
 console.log(`updated ${changed} fighter file(s) + config. Run: node tools/check-kits-v3.js && node tools/build-kits-page.js`);

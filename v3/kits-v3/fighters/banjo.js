@@ -6,6 +6,7 @@ module.exports = {
   name: 'Banjo & Kazooie',
   w: 106,
   grab: 'Regular',
+  speed: 3,
   smash: 16,
   thr: 9,
   s1: {

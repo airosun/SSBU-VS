@@ -6,6 +6,7 @@ module.exports = {
   name: 'Dark Pit',
   w: 96,
   grab: 'Regular',
+  speed: 4,
   smash: 13,
   thr: 7,
   s1: {

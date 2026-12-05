@@ -6,6 +6,7 @@ module.exports = {
   name: 'Palutena',
   w: 91,
   grab: 'Regular',
+  speed: 3,
   smash: 16,
   thr: 8,
   s1: {

@@ -179,10 +179,11 @@ function kitHTML(s, sideKey) {
     const src = (i === 0 && copiedKit) || base[i] || { text: x.slot > 2 ? 'Only available in GO!.' : '' };
     return `<div class="${x.copied ? 'copiedKit' : ''}"><b>${esc(x.copied ? 'Copied: ' + src.name : x.name)}</b> ${typeTag(skillTypeText(x))}${x.cost !== null ? ` <span class="kt">${x.cost} meter</span>` : ''}<div>${esc(src.text)}</div></div>`;
   }).join('');
+  const speedLine = `<div class="kt">Speed ${s.speed}/5: ${s.speed >= 4 ? 'takes less damage in Attack clashes against slower fighters and gains bonus meter' : 'takes less damage in Attack clashes against slower fighters'}.</div>`;
   const forms = s.forms ? `<div class="kt">Max HP: ${s.forms.map(f => `${esc(f.name)} ${f.max}`).join(' · ')}. Swapping keeps your HP percentage.</div>` : '';
   return `<details class="kitBox" data-side="${sideKey}" ${open ? 'open' : ''} ontoggle="kitToggle(this)"><summary>Kit · ${esc(k.passive ? k.passive.name : 'No passive')} · ${s.skills.slice(0, 2).map(x => esc(x.name)).join(' / ')}</summary>
     ${k.passive ? `<div><b>${esc(k.passive.name)}</b> <span class="kt">Passive</span><div>${esc(k.passive.text)}</div></div>` : ''}
-    ${rows}${forms}
+    ${rows}${forms}${speedLine}
     <div><b>${esc(s.fs)}</b> <span class="tag FS">Final Smash</span> <span class="kt">8 meter</span><div>${esc(k.finalSmashText || '')}</div></div>
   </details>`;
 }

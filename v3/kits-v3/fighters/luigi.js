@@ -6,6 +6,7 @@ module.exports = {
   name: 'Luigi',
   w: 97,
   grab: 'Tether',
+  speed: 3,
   smash: 14,
   thr: 8,
   s1: { name: 'Fireball', type: 'P', cost: 2, dmg: 8, sh: 1, text: 'Bouncing fireball.' },

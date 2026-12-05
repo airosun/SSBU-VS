@@ -6,6 +6,7 @@ module.exports = {
   name: 'Lucario',
   w: 92,
   grab: 'Regular',
+  speed: 3,
   smash: 15,
   thr: 9,
   s1: { name: 'Aura Sphere', type: 'P', cost: 2, dmg: 13, sh: 1, text: 'Aura boosts it like any win.' },

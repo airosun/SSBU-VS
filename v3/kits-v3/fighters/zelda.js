@@ -6,6 +6,7 @@ module.exports = {
   name: 'Zelda',
   w: 85,
   grab: 'Regular',
+  speed: 2,
   smash: 13,
   thr: 8,
   s1: {

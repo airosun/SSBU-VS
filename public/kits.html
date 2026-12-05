@@ -102,7 +102,7 @@ function updateStat() {
 
 function renderCfg() {
   const c = DATA.config;
-  const items = [['ATTACK_SCALE', 'Attack = F-smash × ', 0.05], ['GRAB_SCALE', 'Grab = throw × ', 0.05], ['POKE_MAX_SHIELD', 'Shield Poke at ≤ shield', 1], ['POKE_CHANCE_DENOM', 'Poke chance 1 in', 1]];
+  const items = [['ATTACK_SCALE', 'Attack = F-smash × ', 0.05], ['GRAB_SCALE', 'Grab = throw × ', 0.05], ['POKE_MAX_SHIELD', 'Shield Poke at ≤ shield', 1], ['POKE_CHANCE_DENOM', 'Poke chance 1 in', 1], ['CLASH_SPEED_PER', 'Clash: damage cut per Speed point', 1], ['CLASH_SPEED_CAP', 'Clash: max Speed difference counted', 1]];
   $('#cfg').innerHTML = items.map(([k, l, st]) => `<div><label>${l}</label><input type="number" step="${st}" data-cfg="${k}" value="${c[k]}"></div>`).join('') +
     `<div style="width:auto;color:var(--dim);font-size:12px;align-self:center">HP = Smash Ultimate weight (change in <code>config.js</code>).</div>`;
   $('#cfg').oninput = e => { const k = e.target.dataset.cfg; if (!k) return; const v = parseFloat(e.target.value); if (!isNaN(v)) { c[k] = v; persist(); renderEd(true); } };
@@ -146,8 +146,9 @@ function renderEd(keepFocus) {
       <div><label>Grab type</label><select data-k="grab"><option ${x.grab === 'Regular' ? 'selected' : ''}>Regular</option><option ${x.grab === 'Tether' ? 'selected' : ''}>Tether</option></select></div>
       <div><label>F-smash %</label>${num(x, 'smash')}</div>
       <div><label>Throw %</label>${num(x, 'thr')}</div>
+      <div><label>Speed (1–5)</label>${num(x, 'speed')}</div>
     </div>
-    <div class="derived" style="margin-top:10px"><span>HP <b>${hp}</b></span><span>Attack <b>${atk}</b></span><span>Grab <b>${gr}</b></span><span>Shield <b>5</b> levels</span></div>
+    <div class="derived" style="margin-top:10px"><span>HP <b>${hp}</b></span><span>Attack <b>${atk}</b></span><span>Grab <b>${gr}</b></span><span>Speed <b>${x.speed ?? 3}</b>/5</span><span>Shield <b>5</b> levels</span></div>
     <div class="hint">Attack and Grab are calculated from F-smash and throw using the scales at the top.</div></div>`;
   h += spCard(x, 's1', 'Special 1') + spCard(x, 's2', 'Special 2');
   const p = f.passive;

@@ -6,6 +6,7 @@ module.exports = {
   name: 'King Dedede',
   w: 127,
   grab: 'Regular',
+  speed: 1,
   smash: 20,
   thr: 12,
   s1: {

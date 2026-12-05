@@ -6,6 +6,7 @@ module.exports = {
   name: 'Inkling',
   w: 94,
   grab: 'Regular',
+  speed: 3,
   smash: 15,
   thr: 9,
   s1: {

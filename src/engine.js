@@ -2,9 +2,11 @@
 // Actions: basic Attack / Shield / Grab, a Special (8 types), or a Final Smash. No Dodge.
 'use strict';
 
+function KM_SPEED() { return require('../v3/kits-v3').CONFIG.SPEED; }
 const RULES = {
   HP: 100, BASE: 10, CLASH: 5, FS_COST: 8, METER_MAX: 8, TURN_LIMIT: 40, HIT_METER: 1,
   SHIELD_MAX: 5, PARRY: 1 / 8, FS_SHIELD: 4,
+  CLASH_SPEED_PER: KM_SPEED().clashReducePerPoint, CLASH_SPEED_CAP: KM_SPEED().clashReduceCap, SPEED_METER: KM_SPEED().meterEvery,
   POKE_MAX_SHIELD: 2, POKE: 1 / 8,   // Shield Poke: at 2 shield or lower an Attack/Projectile has a 1/8 chance to go through
   SKILL_TURN_HIT_METER: false,
   ENDLAG: 0,
@@ -99,6 +101,7 @@ function skillTypes(p, g, slot) { const s = skillOf(p, slot); return typeof s.ty
 function skillType(p, g, slot) { return skillTypes(p, g, slot)[0]; }
 function skillName(p, slot) { const s = skillOf(p, slot); return typeof s.name === 'function' ? s.name(p) : s.name; }
 // the form (Pokémon / Aegis) a multi-form fighter is currently in
+const speedOf = p => (p.f.forms ? p.f.forms[p.form] : p.f).speed ?? 3;
 const formOf = p => p.f.forms ? p.f.forms[p.form] : p.f;
 const grabTypeOf = p => formOf(p).grab === 'Tether' ? 'TG' : 'G';
 // HP percentage carries over when swapping forms; each form has its own max HP
@@ -334,6 +337,7 @@ function resolve(g, acts) {
   for (let i = 0; i < 2; i++) {
     const p = P[i], o = P[1 - i];
     if (acts[i].kind === 'basic' && !acts[i].taunt) gain(g, p, 1, true);
+    { const ev = RULES.SPEED_METER[speedOf(p)]; if (ev && T % ev === 0 && acts[i].kind !== 'stun') { withSrc(g, 'Speed', () => gain(g, p, 1)); } }
     if (p.f.turnMeter) S(p, () => gain(g, p, p.f.turnMeter({ g, me: p, opp: o, T, act: acts[i] })));
     if (acts[1 - i].kind === 'skill' && p.f.onOppSkill) S(p, () => p.f.onOppSkill({ g, me: p, opp: o, T }));
   }
@@ -378,7 +382,10 @@ function resolve(g, acts) {
     emit(g, 'Attack vs Attack: CLASH!');
     for (const i of [0, 1]) {
       const a = acts[i], d0 = acts[1 - i], full = (d0.kind === 'skill' && d0.sk.fullClash) || !!P[i].f.clashFull;
-      const base = a.kind === 'skill' ? (full ? a.plan.dmg : Math.max(1, Math.round(a.plan.dmg / 2))) : (full ? a.plan.dmg : Math.max(1, Math.round(a.plan.dmg / 2)));
+      let base = full ? a.plan.dmg : Math.max(1, Math.round(a.plan.dmg / 2));
+      // Speed: the faster fighter takes less from a clash
+      const slow = Math.min(RULES.CLASH_SPEED_CAP, Math.max(0, speedOf(P[1 - i]) - speedOf(P[i]))) * RULES.CLASH_SPEED_PER;
+      if (slow) base = Math.max(1, base - slow);
       hit(g, P[i], P[1 - i], { base, clash: true, aAct: a, dAct: d0 });
     }
   } else if (kind === 'whiff') emit(g, `${NAME[a0.type] || 'Nothing'} vs ${NAME[a1.type] || 'Nothing'}: whiff, nothing happens.`);
@@ -512,4 +519,4 @@ function runScheduled(g, acts) {
 }
 
 module.exports = { wtActive, RULES, BEATS, NAME, makeRng, setStatus, active, gain, drain, heal, selfDmg, burn, charge, weaken,
-  newGame, cloneGame, emit, announce, withSrc, finalSmash, fsNameOf, nameOf, skillName, ustat, legalActions, resolve, prepTurn, skillOf, skillsOf, formOf, grabTypeOf, swapForm, skillType, skillTypes, skillCost, last, wonLast, lostLast, isGrabT, hit, stunned, lockBlocks };
+  newGame, cloneGame, emit, announce, withSrc, finalSmash, fsNameOf, nameOf, skillName, ustat, legalActions, resolve, prepTurn, speedOf, skillOf, skillsOf, formOf, grabTypeOf, swapForm, skillType, skillTypes, skillCost, last, wonLast, lostLast, isGrabT, hit, stunned, lockBlocks };

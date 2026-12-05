@@ -6,6 +6,7 @@ module.exports = {
   name: 'Isabelle',
   w: 88,
   grab: 'Regular',
+  speed: 4,
   smash: 14,
   thr: 8,
   s1: {

@@ -6,6 +6,7 @@ module.exports = {
   name: 'Young Link',
   w: 88,
   grab: 'Tether',
+  speed: 4,
   smash: 14,
   thr: 8,
   s1: { name: 'Fire Arrow', type: 'P', cost: 2, dmg: 13, sh: 1, text: 'Burn: 1 per turn for 2 turns.' },

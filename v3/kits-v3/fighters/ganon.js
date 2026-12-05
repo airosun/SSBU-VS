@@ -6,6 +6,7 @@ module.exports = {
   name: 'Ganondorf',
   w: 118,
   grab: 'Regular',
+  speed: 1,
   smash: 21,
   thr: 14,
   s1: {

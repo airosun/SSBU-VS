@@ -25,7 +25,7 @@ const FIGHTERS = ROSTER.map(id => require('./fighters/' + id));
 const BY_ID = Object.fromEntries(FIGHTERS.map(f => [f.id, f]));
 
 const maxHp = x => x.hp ?? CONFIG.hpFromWeight(x.w);                    // per form / per fighter; override with `hp` on the fighter or form
-const statsOf = x => ({ hp: maxHp(x), grab: x.grab, attack: x.atk ?? Math.round(x.smash * CONFIG.ATTACK_SCALE), grabDmg: x.grabDmg ?? Math.round(x.thr * CONFIG.GRAB_SCALE) });
+const statsOf = x => ({ hp: maxHp(x), grab: x.grab, attack: x.atk ?? Math.round(x.smash * CONFIG.ATTACK_SCALE), grabDmg: x.grabDmg ?? Math.round(x.thr * CONFIG.GRAB_SCALE), speed: x.speed ?? 3 });
 // Derived numbers for a fighter: { hp, attack, grabDmg, grab } or, for multi-form fighters, { forms: { key: {...} } }.
 function derive(f) {
   if (!f.forms) return statsOf(f);

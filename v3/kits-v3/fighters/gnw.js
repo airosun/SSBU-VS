@@ -6,6 +6,7 @@ module.exports = {
   name: 'Mr. Game & Watch',
   w: 75,
   grab: 'Regular',
+  speed: 2,
   smash: 14,
   thr: 9,
   s1: {

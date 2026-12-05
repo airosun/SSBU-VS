@@ -6,6 +6,7 @@ module.exports = {
   name: 'Richter',
   w: 107,
   grab: 'Regular',
+  speed: 3,
   smash: 15,
   thr: 9,
   s1: { name: 'Axe', type: 'P', cost: 2, dmg: 14, sh: 2, text: 'Thrown in an arc.' },

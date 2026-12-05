@@ -6,6 +6,7 @@ module.exports = {
   name: 'Sephiroth',
   w: 79,
   grab: 'Regular',
+  speed: 2,
   smash: 17,
   thr: 11,
   s1: {

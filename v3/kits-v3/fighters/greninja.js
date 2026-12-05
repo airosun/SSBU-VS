@@ -6,6 +6,7 @@ module.exports = {
   name: 'Greninja',
   w: 88,
   grab: 'Regular',
+  speed: 5,
   smash: 12,
   thr: 8,
   s1: {

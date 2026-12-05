@@ -6,6 +6,7 @@ module.exports = {
   name: 'Peach',
   w: 89,
   grab: 'Regular',
+  speed: 4,
   smash: 14,
   thr: 9,
   s1: { name: 'Toad', type: 'C', cost: 2, dmg: 13, sh: 0, text: 'Deals 13 to an Attacker.' },

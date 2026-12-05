@@ -6,6 +6,7 @@ module.exports = {
   name: 'Incineroar',
   w: 116,
   grab: 'Regular',
+  speed: 1,
   smash: 18,
   thr: 13,
   s1: {

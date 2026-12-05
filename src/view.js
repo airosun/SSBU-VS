@@ -98,7 +98,7 @@ function side(g, i, self) {
   const skills = slotsOf(p).map(sl => skillInfo(g, p, o, sl, hidden));
   return {
     id: p.f.id, art: art(p, g), name: E.nameOf(p), baseArt: (p.skin && p.skin.art) || p.f.id, baseName: (p.skin && p.skin.display) || p.f.name, fs: E.fsNameOf(p), passive: p.f.passiveName, hp: Math.max(0, p.hp), maxHp: p.maxHp,
-    form: p.form, forms: p.f.forms ? Object.entries(p.f.forms).map(([k, f]) => ({ key: k, name: f.name, hp: k === p.form ? Math.max(0, p.hp) : null, max: f.hp })) : null,
+    speed: E.speedOf(p), form: p.form, forms: p.f.forms ? Object.entries(p.f.forms).map(([k, f]) => ({ key: k, name: f.name, hp: k === p.form ? Math.max(0, p.hp) : null, max: f.hp })) : null,
     meter: hidden ? null : p.meter, meterMax: E.RULES.METER_MAX,
     shield: p.shield, shieldMax: E.RULES.SHIELD_MAX, broken: !!p.broken, stunned: p.stunT === g.T, attach: p.attach ? { name: p.attach.name, left: p.attach.left, dmg: p.attach.dmg } : null,
     skill: skills[0], skills,
