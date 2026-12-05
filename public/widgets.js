@@ -8,6 +8,10 @@
 
   // ---- generic icon shapes ----
   const SHAPES = {
+    arrow: c => svg(`<path d="M2 12h15M12 6l7 6-7 6" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12l-0.5-3.5M2 12l-0.5 3.5" stroke="${c}" stroke-width="2" stroke-linecap="round"/>`),
+    shuriken: c => svg(`<path d="M12 1l2.6 7.4L22 6.5l-4.4 5.5 4.4 5.5-7.4-1.9L12 23l-2.6-7.4L2 17.5 6.4 12 2 6.5l7.4 1.9z" fill="${c}" stroke="#0c2a55" stroke-width="1" stroke-linejoin="round"/><circle cx="12" cy="12" r="2.2" fill="#0c0e13"/>`),
+    thought: (c, on) => svg(`<path d="M7 16c-3.3 0-5-2.2-5-4.4C2 9.5 3.7 8 5.6 8c.6-2.4 2.6-4 5-4 2 0 3.6 1 4.4 2.7 .5-.2 1-.3 1.6-.3 2.4 0 4.4 1.9 4.4 4.3 0 2.5-2 4.3-4.4 4.3z" fill="${c}"/><circle cx="6" cy="19.2" r="1.7" fill="${c}"/><circle cx="3.2" cy="22" r="1.1" fill="${c}"/>`),
+    xmark: c => svg(`<path d="M5 5l14 14M19 5L5 19" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/>`),
     star: c => svg(`<path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.5 1.3 6.6L12 17.2 6.1 20.5l1.3-6.6L2.5 9.4l6.6-.8z" fill="${c}"/>`),
     dot: c => svg(`<circle cx="12" cy="12" r="8" fill="${c}"/>`),
     flame: c => svg(`<path d="M12 2c1 4 6 6.5 6 12a6 6 0 0 1-12 0c0-3 1.6-5 3-6.3.2 2 1 3.3 2.3 3.8C10.6 8 11 5 12 2z" fill="${c}"/>`),
@@ -141,15 +145,43 @@
   R.icons = r => {
     const n = r.mode === 'remove' ? r.value : r.max;
     const items = Array.from({ length: n }, (_, i) => icon(r.icon, r.color, i < r.value)).join('');
-    return `<div class="w-icons">${lbl(r.label, `${r.value} / ${r.max}`)}<div class="row-ico ${r.icon === 'tally' ? 'tallies' : ''}">${items || '<span class="rsub">All used</span>'}</div></div>`;
+    return `<div class="w-icons ${r.flash && r.value >= r.max ? 'flash' : ''}">${lbl(r.label, `${r.value} / ${r.max}`)}<div class="row-ico ${r.icon === 'tally' ? 'tallies' : ''}">${items || '<span class="rsub">All used</span>'}</div></div>`;
   };
   R.pikmin = r => `<div class="w-icons">${lbl(r.label, `${r.colors.length} / ${r.max}`)}<div class="row-ico">${
     Array.from({ length: r.max }, (_, i) => r.colors[i] ? imgIcon('pikmin-' + r.colors[i], true, S + 4) : `<span class="slot-empty"></span>`).join('')}</div></div>`;
   R.villager = r => `<div class="w-icons">${lbl('Pocket', r.pocket ? `${r.pocket} dmg stored` : 'empty')}<div class="row-ico">
-      <span class="pocket ${r.pocket ? 'on' : ''}" title="${r.pocket ? esc(`Pocket: +${r.pocket} damage${r.from ? ` (from ${r.from})` : ''}`) : 'Pocket: empty'}">${icon('dot', '#e5413a', !!r.pocket, 20)}<small>Pocket</small></span></div></div>`;
+      <span class="pocket ${r.pocket ? 'on' : ''}" title="${r.pocket ? esc(`Pocket: +${r.pocket} damage${r.from ? ` (from ${r.from})` : ''}`) : 'Pocket: empty'}">${icon('thought', '#4fd06a', !!r.pocket, 30)}<small>Pocket</small></span></div></div>`;
   R.tier = r => r.tier < 0
-    ? `<div class="w-tier">${icon('dot', '#9aa1b5', false, 34)}<div><b>${r.base}</b> tools<div class="rsub">${r.base === 'Fists' ? 'No tool yet' : 'Wood'}${r.left ? ` · breaks in ${r.left} turn${r.left === 1 ? '' : 's'}` : ''}</div></div></div>`
+    ? `<div class="w-tier">${r.base === 'Fists' ? icon('xmark', '#e5413a', true, 34) : imgIcon('wood', true, 34)}<div><b>${r.base}</b> tools<div class="rsub">${r.base === 'Fists' ? 'No tool yet' : 'Wood'}${r.left ? ` · breaks in ${r.left} turn${r.left === 1 ? '' : 's'}` : ''}</div></div></div>`
     : `<div class="w-tier">${imgIcon(['stone', 'iron', 'diamond'][r.tier], true, 34)}<div><b>${r.names[r.tier]}</b> tools<div class="rsub">${r.tier ? `Wins +${r.tier * 3}` : 'No bonus yet'}${r.left ? ` · breaks in ${r.left} turn${r.left === 1 ? '' : 's'}` : ''}</div></div></div>`;
+  // one gradient spread across the whole bar; each filled segment reveals its slice
+  R.gradbar = r => {
+    const w = 200, h = 22, id = 'gb' + Math.random().toString(36).slice(2, 7), segW = w / r.max;
+    let parts = '';
+    for (let i = 0; i < r.max; i++) parts += `<rect x="${i * segW}" y="0" width="${segW + .5}" height="${h}" fill="${i < r.value ? `url(#${id})` : EMPTY}"/>`;
+    for (let i = 1; i < r.max; i++) parts += `<line x1="${i * segW}" y1="0" x2="${i * segW}" y2="${h}" stroke="#0c0e13" stroke-width="2.4"/>`;
+    return `<div class="w-seg grad ${r.value >= r.max ? 'full' : ''}">${lbl(r.label, `${r.value} / ${r.max}`)}
+      <svg viewBox="0 0 ${w} ${h}" class="roboBar"><defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${w}" y2="0">${r.stops.map((c, i) => `<stop offset="${i / (r.stops.length - 1)}" stop-color="${c}"/>`).join('')}</linearGradient>
+      <clipPath id="${id}c"><rect width="${w}" height="${h}" rx="6"/></clipPath></defs><g clip-path="url(#${id}c)">${parts}</g><rect width="${w}" height="${h}" rx="6" fill="none" stroke="#6b7694" stroke-width="1.6"/></svg></div>`;
+  };
+  // icons that appear one by one as the resource grows
+  R.stack = r => `<div class="w-icons ${r.value >= r.max ? 'flash' : ''}">${lbl(r.label, `${r.value} / ${r.max}`)}<div class="row-ico">${
+    Array.from({ length: r.value }, () => icon(r.icon, r.color, true, r.size || 26)).join('') || `<span class="rsub">${r.empty || 'none'}</span>`}</div></div>`;
+  // an image per growth stage (index = value)
+  R.stage = r => `<div class="w-icons">${lbl(r.label, r.value ? r.names[r.value - 1] : 'none')}<div class="row-ico">${r.value ? imgIcon(r.imgs[r.value - 1], true, 44) : `<span class="rsub">${r.empty || 'none'}</span>`}</div></div>`;
+  R.sun = r => {
+    const cols = ['#e8590c', '#ff8a2b', '#ffc27a'], radii = [10, 20, 30];
+    const rings = [2, 1, 0].map(i => `<circle cx="32" cy="32" r="${radii[i]}" fill="${i < r.value ? cols[i] : '#0c0e13'}" stroke="#5c6680" stroke-width="1.6"/>`).join('');
+    return `<div class="w-sun ${r.value >= r.max ? 'full' : ''}"><svg viewBox="0 0 64 64" width="64" height="64">${rings}</svg><div>${lbl('Sun Salutation', `${r.value} / ${r.max}`)}</div></div>`;
+  };
+  R.bucket = r => {
+    const id = 'bk' + Math.random().toString(36).slice(2, 7), f = Math.max(0, Math.min(1, r.value / r.max)), y = 46 - 36 * f;
+    return `<div class="w-bucket ${f >= 1 ? 'full' : ''}"><div class="bkChip"><svg viewBox="0 0 48 52" width="46" height="50"><defs><clipPath id="${id}"><path d="M8 10h32l-4 34a3 3 0 0 1-3 2.6H15a3 3 0 0 1-3-2.6z"/></clipPath></defs>
+      <rect x="0" y="${y}" width="48" height="52" fill="#000" clip-path="url(#${id})"/>
+      <path d="M8 10h32l-4 34a3 3 0 0 1-3 2.6H15a3 3 0 0 1-3-2.6z" fill="none" stroke="#000" stroke-width="2.6" stroke-linejoin="round"/><path d="M10 10c0-9 28-9 28 0" fill="none" stroke="#000" stroke-width="2.2"/></svg></div>
+      <div>${lbl('Oil', r.value >= r.max ? 'FULL' : `${r.value} / ${r.max}`)}</div></div>`;
+  };
+  R.arm = r => `<div class="w-arm ${r.glow ? 'glow' : ''}">${lbl('Arm', r.glow ? 'POWERED UP' : '')}<b style="color:${r.color}">${r.name}</b></div>`;
   R.forms = r => `<div class="w-forms">${lbl('Form', r.active)}<div class="row-ico">${r.forms.map(k => `<span class="fm ${k === r.active ? 'on' : ''}">${imgIcon(r.pre + '-' + k, k === r.active, 40)}</span>`).join('')}</div></div>`;
   R.hero = r => `<div class="w-hero"><div class="lvNum">${r.level}</div><div class="xp"><small>(Lv.${r.level})</small> XP
       <div class="xpbar">${Array.from({ length: r.xpMax }, (_, i) => `<i class="${i < r.xp ? 'on' : ''}"></i>`).join('')}</div>

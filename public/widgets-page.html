@@ -45,7 +45,7 @@
 <div class="wcards" id="wgrid"></div>
 <script src="widgets.js"></script>
 <script>
-const KEY = 'ssbuWidgetWants', LABEL = { all: 'All', v2: 'From v2', new: 'New drafts', retired: 'Retired', noted: 'With my notes' };
+const KEY = 'ssbuWidgetWants', LABEL = { all: 'All', v2: 'From v2', new: 'New drafts', noted: 'With my notes' };
 let LIST = [], filter = 'all', q = '', wants = {};
 try { wants = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { wants = {}; }
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(wants)); } catch {} };
