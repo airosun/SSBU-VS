@@ -122,7 +122,7 @@ function view(g, seat, pending, reveal) {
     actions: g.over ? [] : E.legalActions(g, seat),
     skillBlocked: g.over ? null : skillBlock(g, seat, 1),
     skillBlocks: g.over ? [] : slotsOf(me).map(sl => skillBlock(g, seat, sl)),
-    offer: me.f.id === 'hero' ? (me.mem.offer || null) : null, taunt: !!me.f.taunt, grabType: E.grabTypeOf(me),
+    offer: me.f.id === 'hero' && me.mem.offer ? me.mem.offer.map(n => me.f.offerInfo(n, me)) : null, taunt: !!me.f.taunt, grabType: E.grabTypeOf(me),
     waiting: !!pending[seat], oppReady: !!pending[1 - seat],
     slowed: E.wtActive(g.p[1 - seat], T),                                        // opponent has Witch Time: I must lock in first
     peek: E.wtActive(me, T) && pending[1 - seat] ? actLabel(g.p[1 - seat], pending[1 - seat]) : null,

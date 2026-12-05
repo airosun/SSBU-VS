@@ -5,7 +5,7 @@
 function KM_SPEED() { return require('../v3/kits-v3').CONFIG.SPEED; }
 const RULES = {
   HP: 100, BASE: 10, CLASH: 5, FS_COST: 8, METER_MAX: 8, TURN_LIMIT: 40, HIT_METER: 1,
-  SHIELD_MAX: 5, PARRY: 1 / 8, FS_SHIELD: 4,
+  SHIELD_MAX: 5, PROJ_OVERPOWER: 5, PARRY: 1 / 8, FS_SHIELD: 4,
   CLASH_SPEED_PER: KM_SPEED().clashReducePerPoint, CLASH_SPEED_CAP: KM_SPEED().clashReduceCap, SPEED_METER: KM_SPEED().meterEvery,
   POKE_MAX_SHIELD: 2, POKE: 1 / 8,   // Shield Poke: at 2 shield or lower an Attack/Projectile has a 1/8 chance to go through
   SKILL_TURN_HIT_METER: false,
@@ -17,6 +17,18 @@ const BEATS = {
   G: ['C', 'R', 'B', 'S'], CG: ['C', 'R', 'B', 'S'], TG: ['P', 'C', 'R', 'B', 'S'], B: [], N: [],
 };
 const NAME = { A: 'Attack', S: 'Shield', G: 'Grab', TG: 'Tether Grab', P: 'Projectile', CG: 'Command Grab', C: 'Counter', R: 'Reflector', B: 'Buff', FS: 'Final Smash', N: 'Stunned' };
+// the separate hits of a Projectile (a single hit is just [dmg])
+const hitsOf = pl => pl.parts || (pl.hits > 1 ? (() => { const n = pl.hits, e = Math.round(pl.dmg / n), a = []; for (let k = 0; k < n; k++) a.push(k === 0 ? pl.dmg - e * (n - 1) : e); return a; })() : [pl.dmg]);
+// Projectile vs Projectile: hits clash one-to-one; a hit 5+ stronger overpowers the other and goes through at full damage;
+// otherwise both cancel. Hits with nothing to clash against (a multi-hit vs a single hit) land unimpeded.
+function projClash(g, P, acts) {
+  const h = [hitsOf(acts[0].plan), hitsOf(acts[1].plan)], land = [[], []], n = Math.min(h[0].length, h[1].length), msgs = [];
+  for (let k = 0; k < n; k++) for (const i of [0, 1]) if (h[i][k] - h[1 - i][k] >= RULES.PROJ_OVERPOWER) { land[i].push(k); msgs.push(`${nameOf(P[i])}'s ${skillName(P[i])} (${h[i][k]}) overpowers ${nameOf(P[1 - i])}'s ${skillName(P[1 - i])} (${h[1 - i][k]}) and goes through!`); }
+  for (const i of [0, 1]) for (let k = n; k < h[i].length; k++) land[i].push(k);
+  if (!msgs.length && !land[0].length && !land[1].length) msgs.push('Projectile vs Projectile: they cancel out.');
+  else if (!msgs.length) msgs.push('Projectile vs Projectile: the first hits cancel, the rest get through.');
+  return { land, msgs, any: land[0].length + land[1].length > 0 };
+}
 const isGrabT = t => t === 'G' || t === 'CG' || t === 'TG';
 
 function makeRng(seed) {
@@ -349,7 +361,7 @@ function resolve(g, acts) {
   }
   runScheduled(g, acts);   // boomerangs coming back land before the exchange
   const [a0, a1] = acts;
-  let winner = -1, kind = 'none', priority = false, outright = false, modes = [null, null];
+  let winner = -1, kind = 'none', priority = false, outright = false, modes = [null, null], pc = null;
   if (a0.kind === 'fs' || a1.kind === 'fs') {
     kind = 'fs';
     for (const i of [0, 1]) if (acts[i].kind === 'fs') finalSmash(g, P[i], P[1 - i], acts[i], acts[1 - i]);
@@ -364,6 +376,7 @@ function resolve(g, acts) {
         if (w0 && !w1) { winner = 0; outright = true; } else if (w1 && !w0) { winner = 1; outright = true; } else kind = 'clash';
       } else if (r0.mode === 'P' && r1.mode === 'P' && ((a0.sk && a0.sk.projWin && a0.sk.projWin(a1.plan)) || (a1.sk && a1.sk.projWin && a1.sk.projWin(a0.plan)))) {
         winner = a0.sk && a0.sk.projWin && a0.sk.projWin(a1.plan) ? 0 : 1; outright = true;
+      } else if (r0.mode === 'P' && r1.mode === 'P' && a0.plan && a1.plan && (pc = projClash(g, P, acts)).any) { kind = 'pclash';
       } else if (isGrabT(r0.mode) && isGrabT(r1.mode) && speedOf(P[0]) !== speedOf(P[1])) {
         // Grab clash: the faster fighter (higher Speed rating) wins outright; same Speed rating whiffs
         winner = speedOf(P[0]) > speedOf(P[1]) ? 0 : 1; outright = true;
@@ -397,6 +410,10 @@ function resolve(g, acts) {
       if (slow) base = Math.max(1, base - slow);
       hit(g, P[i], P[1 - i], { base, clash: true, aAct: a, dAct: d0 });
     }
+  } else if (kind === 'pclash') {
+    for (const m of pc.msgs) emit(g, m);
+    for (const i of [0, 1]) if (pc.land[i].length) { res[i] = 'win'; landStrike(g, P[i], P[1 - i], acts[i], acts[1 - i], { g, me: P[i], opp: P[1 - i], act: acts[i], oppAct: acts[1 - i], T }, false, pc.land[i]); }
+    for (const i of [0, 1]) if (!pc.land[i].length && pc.land[1 - i].length) res[i] = 'lose';
   } else if (kind === 'whiff') emit(g, `${NAME[a0.type] || 'Nothing'} vs ${NAME[a1.type] || 'Nothing'}: whiff, nothing happens.`);
   if (kind === 'clash' || kind === 'whiff') for (let i = 0; i < 2; i++) {
     const p = P[i]; if (p.f.onTie) S(p, () => p.f.onTie({ g, me: p, opp: P[1 - i], act: acts[i], oppAct: acts[1 - i], T, kind }));
@@ -478,8 +495,8 @@ function landWin(g, W, L, wa, la, wm, cW, cL) {
   if (wm === 'B' || (wa.kind === 'basic' && wa.type === 'S')) return;
   landStrike(g, W, L, wa, la, cW, false);
 }
-function landStrike(g, W, L, wa, la, cW, forced) {
-  const s = wa.sk, pl = wa.plan;
+function landStrike(g, W, L, wa, la, cW, forced, only) {
+  const s = wa.sk, pl = wa.plan, lands = k => !only || only.includes(k);   // `only`: which hits of a multi-hit Projectile get through a clash
   const base = pl.dmg;
   if (wa.kind === 'basic' && wa.type === 'S') return;
   let d = 0;
@@ -487,10 +504,10 @@ function landStrike(g, W, L, wa, la, cW, forced) {
   if (pl.ko20 && L.hp - base < 20 && L.hp > 0) { announce(g, W, `${skillName(W)} is a KO blow!`); L.hp = 0; }
   else if (pl.parts || pl.hits > 1) {   // several separate hits (Armor reduces each one)
     const parts = pl.parts || (() => { const n = pl.hits, e = Math.round(base / n), a = []; for (let k = 0; k < n; k++) a.push(k === 0 ? base - e * (n - 1) : e); return a; })();
-    parts.forEach((b, k) => { if (L.hp > 0) d += hit(g, W, L, { ...o, base: b, win: o.win && k === 0, what: k === 0 ? undefined : 'extra hit' }); });
+    parts.forEach((b, k) => { if (L.hp > 0 && lands(k)) d += hit(g, W, L, { ...o, base: b, win: o.win && k === 0, what: k === 0 ? undefined : 'extra hit' }); });
   }
-  else if (base > 0 || pl.forceHit) d = hit(g, W, L, o);
-  if (wa.kind === 'skill') {
+  else if ((base > 0 || pl.forceHit) && lands(0)) d = hit(g, W, L, o);
+  if (wa.kind === 'skill' && (!only || only.length)) {
     if (pl.fx) withSrc(g, skillName(W), () => pl.fx(cW, d), W);
     if (pl.own) withSrc(g, skillName(W), () => pl.own(cW, d), W);
     if (pl.attach && L.hp > 0) attachTo(g, W, L, pl.attach);

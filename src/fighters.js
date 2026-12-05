@@ -494,7 +494,7 @@ const SPELLS = {   // name: [type, dmg, shield, builder]
   'Magic Burst': ['P', 0, 1, c => { const mp = c.me.mem.mp ?? 10; return { dmg: mp * 2, sh: mp >= 6 ? 2 : 1, onUse: c2 => { c2.me.mem.mp = 0; } }; }],
   'Flame Slash': ['A', 16, 1, () => ({ fx: dot(2, 2) })], 'Kacrackle Slash': ['A', 16, 1, () => ({ fx: dot(2, 2, 'freeze') })],
   'Metal Slash': ['A', 3, 1, () => ({ fx: c => { const o = c.opp; if (o.f.id === 'hero' && o.mem.mf && o.mem.mf <= c.g.T && o.mem.mt >= c.g.T) { o.hp = 0; E.announce(c.g, c.me, 'Metal Slash! A critical hit on the metal Hero!'); } } })],
-  'Hatchet Man': ['A', 28, 3, () => ({ endlag: true })],
+  'Hatchet Man': ['A', 28, 'B', () => ({ endlag: true })],
   'Thwack': ['A', 3, 1, () => ({ fx: c => { if (c.opp.hp > 0 && c.opp.hp < 20 && c.g.rng() < 1 / 12) { c.opp.hp = 0; E.announce(c.g, c.me, 'Thwack! Instant KO!'); } } })],
   'Kamikaze': ['A', 40, 3, () => ({ own: c => { E.announce(c.g, c.me, 'Kamikaze! Hero is KO\'d too.'); c.me.hp = 0; } })],
   'Psyche Up': ['B', 0, 0, () => ({ onUse: c => charge(c.me, 10, c.g) })], 'Oomph': ['B', 0, 0, () => ({ onUse: c => { c.me.mem.oomph = c.T + 3; } })],
@@ -503,6 +503,13 @@ const SPELLS = {   // name: [type, dmg, shield, builder]
   'Heal': ['B', 0, 0, () => ({ onUse: c => heal(c.me, 14, c.g) })], 'Bounce': ['R', 2, 0, () => ({})],
 };
 const SPELL_NAMES = Object.keys(SPELLS);
+// what the Command Selection dialog shows for each choice: type, effect, cost
+const SPELL_TXT = { 'Sizz': '11 damage', 'Sizzle': '11 damage + Burn', 'Bang': '13 damage', 'Kaboom': '13 damage + small Burn', 'Snooze': 'Staggers the opponent', 'Whack': '3 damage, 1/6 KO under 20 HP',
+  'Flame Slash': '16 damage + Burn', 'Kacrackle Slash': '16 damage + Freeze', 'Metal Slash': '3 damage, KOs a Metal Hero', 'Hatchet Man': '28 damage, instantly breaks a shield, end lag if it misses', 'Thwack': '3 damage, 1/12 KO under 20 HP', 'Kamikaze': '40 damage, KOs Hero too',
+  'Psyche Up': 'Next win +10', 'Oomph': '+3 damage on wins for 3 turns', 'Accelerate': '+1 meter each turn for 3 turns', 'Kaclang': 'Metal: no damage next turn, but you can\'t act', 'Heal': '+14 HP', 'Bounce': 'Reflects Projectiles',
+  'Hocus Pocus': 'A random spell from the whole list' };
+const HERO_INFO = (name, p) => name === 'Hocus Pocus' ? { name, type: '?', text: SPELL_TXT[name], cost: 'Random' }
+  : { name, type: SPELLS[name][0], text: name === 'Magic Burst' ? `${(p.mem.mp ?? 10) * 2} damage (MP x 2)` : SPELL_TXT[name], cost: name === 'Magic Burst' ? `All MP (${p.mem.mp ?? 10})` : 'Free' };
 const heroOffer = (g) => { const pool = SPELL_NAMES.slice(); const o = []; for (let i = 0; i < 3; i++) o.push(pool.splice(Math.floor(g.rng() * pool.length), 1)[0]); o.push('Hocus Pocus'); return o; };
 const FRIZZ = [['Kafrizz', 8, 22, 2, true], ['Frizzle', 4, 15, 1, true], ['Frizz', 2, 10, 1, false]];
 const frizzOf = mp => FRIZZ.find(f => mp >= f[1]);
@@ -510,6 +517,9 @@ T_('hero', {
   initMem: () => ({ mp: 10 }),
   prepTurn: (p, g) => { p.mem.offer = heroOffer(g); },
   winBonus: c => (c.me.mem.oomph || 0) >= c.T ? 3 : 0,
+  // 1/8 chance for any basic Attack that hits to be a critical hit (+50% of his Attack)
+  hitBonus: c => { if (c.act && c.act.kind === 'basic' && c.act.type === 'A' && c.g.rng() < 1 / 8) { E.announce(c.g, c.me, 'Critical hit!'); return Math.round(E.formOf(c.me).attack / 2); } return 0; },
+  offerInfo: (name, p) => HERO_INFO(name, p),
   turnMeter: c => (c.me.mem.accel || 0) >= c.T ? 1 : 0,
   onTurnEnd: c => { const m = c.me.mem; m.mp = Math.min(10, (m.mp ?? 10) + 1 + ((c.act.types || [c.act.type]).includes('A') ? 2 : 0)); },
   s1: { can: p => (p.mem.mp ?? 10) >= 2, name: p => (frizzOf(p.mem.mp ?? 10) || FRIZZ[2])[0],

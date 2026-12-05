@@ -82,4 +82,18 @@ ok(g.p[0].hp === h0[0] && g.p[1].hp === h0[1], 'same Speed rating: Grab clash wh
 // Joker: no gauge while Arsene is out
 { let g = mk('joker', 'mario'); g.p[0].mem.ars = g.T + 3; g.p[0].mem.acc = 0; turn(g, basic('S'), basic('G'));
   ok(g.p[0].mem.acc === 0, 'no Rebellion gauge while Arsene is out'); }
+// Projectile clashes: 5+ stronger overpowers and goes through at full damage; equal-ish cancel; multi-hit: only the first hit clashes
+{ const skill = (slot) => ({ kind: 'skill', slot });
+  let g = mk('mario', 'mario'); g.p[0].meter = 5; g.p[1].meter = 5; turn(g, skill(1), skill(1));
+  ok(g.p[0].hp === B.mario.maxHp() && g.p[1].hp === B.mario.maxHp(), 'equal Projectiles cancel');
+  g = mk('hero', 'mario'); g.p[0].meter = 5; g.p[1].meter = 5; g.p[0].mem.mp = 10; turn(g, skill(1), skill(1));
+  ok(g.p[1].hp < B.mario.maxHp() && g.p[0].hp === B.hero.maxHp(), 'Kafrizz (22) overpowers Fireball (9) and lands in full');
+  const orig = B.mario.skills[0].plan;
+  B.mario.skills[0].plan = () => ({ dmg: 12, hits: 3, sh: 1 });
+  g = mk('mario', 'luigi'); g.p[0].meter = 5; g.p[1].meter = 5; turn(g, skill(1), skill(1));
+  const took = B.luigi.maxHp() - g.p[1].hp; ok(took === 8, `multi-hit vs single: first hit clashes, the other two land (${took})`);
+  B.mario.skills[0].plan = orig; }
+// Hero: Hatchet Man breaks a shield outright
+{ const g = mk('hero', 'mario'); g.p[0].meter = 5; g.p[0].mem.offer = ['Hatchet Man', 'Sizz', 'Bang', 'Hocus Pocus']; turn(g, { kind: 'skill', slot: 2, pick: 0 }, basic('S'));
+  ok(g.p[1].shield === 0 && g.p[1].broken, 'Hatchet Man instantly breaks the shield'); }
 console.log(fail ? `${fail} FAILED` : 'all passed'); process.exit(fail ? 1 : 0);

@@ -1036,3 +1036,12 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 .stats i { font-style: normal; opacity: .7; margin-right: 4px; } .stats b { color: var(--text); }
 .fmStat { grid-column: 1 / -1; } .fmStat u { font-size: 11px; color: var(--dim); text-decoration: none; margin-right: 4px; }
 .card .kit .tag { transform: scale(.92); transform-origin: left; }
+#cmdDlg { position: fixed; inset: 0; z-index: 60; background: #000a; display: flex; align-items: center; justify-content: center; padding: 14px; }
+#cmdDlg.hidden { display: none; }
+.cmdBox { background: var(--panel, #1c1f2a); border: 1px solid #ffffff22; border-radius: 16px; padding: 18px; width: min(560px, 100%); display: flex; flex-direction: column; gap: 8px; box-shadow: 0 20px 60px #000c; }
+.cmdBox h2 { margin: 0; } .cmdSub { color: var(--dim); font-size: 13px; margin-bottom: 4px; }
+.cmdRow { display: grid; grid-template-columns: minmax(130px, 1.1fr) 2fr auto; gap: 10px; align-items: center; text-align: left; background: #ffffff0a; border: 1px solid #ffffff1a; border-radius: 10px; padding: 10px 12px; color: var(--text); cursor: pointer; font: inherit; }
+.cmdRow:hover { background: #f2b23322; border-color: var(--accent, #f2b233); }
+.cmdName { font-weight: 800; display: flex; flex-direction: column; gap: 3px; align-items: flex-start; } .cmdText { color: var(--dim); font-size: 13px; } .cmdCost { font-weight: 800; color: #7cc4ff; white-space: nowrap; }
+.cmdRow.hocus .cmdName { color: #c8a2ff; }
+@media (max-width: 560px) { .cmdRow { grid-template-columns: 1fr auto; } .cmdText { grid-column: 1 / -1; order: 3; } }

@@ -260,6 +260,20 @@ function resetStage(st) {
   cardBack($('#meCard'), !!st.waiting); cardBack($('#oppCard'), !!st.oppReady);
   $('#burst').className = ''; $('#burst').textContent = '';
 }
+// Hero: Command Selection dialog, one choice per line with its type, effect and cost
+function cmdDialog(offer, pick) {
+  let m = $('#cmdDlg'); if (!m) { m = document.createElement('div'); m.id = 'cmdDlg'; document.body.appendChild(m); }
+  const close = () => m.classList.add('hidden');
+  m.classList.remove('hidden');
+  m.innerHTML = `<div class="cmdBox"><h2>Command Selection</h2><div class="cmdSub">Choose one</div>
+    ${offer.map((o, k) => `<button class="cmdRow ${o.name === 'Hocus Pocus' ? 'hocus' : ''}" data-k="${k}">
+      <span class="cmdName">${esc(o.name)}${o.type !== '?' ? ' ' + typeTag(TYPE_NAME[o.type] || o.type) : ''}</span><span class="cmdText">${esc(o.text)}</span><span class="cmdCost">${esc(o.cost)}</span></button>`).join('')}
+    <button class="ghost cmdBack">Back</button></div>`;
+  m.querySelectorAll('.cmdRow').forEach(b => b.onclick = () => { close(); pick(+b.dataset.k); });
+  m.querySelector('.cmdBack').onclick = close;
+  m.onclick = e => { if (e.target === m) close(); };
+}
+const TYPE_NAME = { A: 'Attack', P: 'Projectile', B: 'Buff', R: 'Reflector', C: 'Counter', G: 'Grab', S: 'Shield' };
 function callout(a) {
   const side = a.side === 'me' ? '#meSide' : '#oppSide';
   const c = document.createElement('div'); c.className = 'callout ' + a.side; c.textContent = a.text;
@@ -312,10 +326,7 @@ function drawControls(st) {
     const a = acts[+b.dataset.i];
     if (a.blocked) return;
     if (a.kind === 'skill' && st.me.skills[a.slot - 1].roll && st.offer) {          // Hero: choose one of three random commands or Hocus Pocus
-      $('#swapAsk').innerHTML = `<span>Command Selection — choose one:</span>${st.offer.map((n, k) => `<button data-pick="${k}" class="${k === 3 ? '' : 'ghost'}">${esc(n)}</button>`).join('')}<button id="swapBack" class="ghost">Back</button>`;
-      $('#swapAsk').querySelectorAll('button[data-pick]').forEach(x => x.onclick = () => send(a, +x.dataset.pick));
-      $('#swapBack').onclick = () => { $('#swapAsk').classList.add('hidden'); $('#actions').classList.remove('hidden'); };
-      $('#swapAsk').classList.remove('hidden'); $('#actions').classList.add('hidden');
+      cmdDialog(st.offer, n => send(a, n));
       return;
     }
     send(a);
