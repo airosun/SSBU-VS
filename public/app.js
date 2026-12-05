@@ -263,6 +263,7 @@ function resetStage(st) {
 function callout(a) {
   const side = a.side === 'me' ? '#meSide' : '#oppSide';
   const c = document.createElement('div'); c.className = 'callout ' + a.side; c.textContent = a.text;
+  c.style.setProperty('--i', $(side).querySelectorAll('.callout').length % 4);   // stack up top, clear of the HP / shield bars
   $(side).appendChild(c); setTimeout(() => c.remove(), 2600);
 }
 function burst(txt) { const b = $('#burst'); b.textContent = txt; b.className = ''; void b.offsetWidth; b.className = 'go'; }

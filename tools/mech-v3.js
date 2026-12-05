@@ -74,4 +74,12 @@ ok(g.p[0].hp === h0[0] && g.p[1].hp === h0[1], 'same Speed rating: Grab clash wh
   ok(g.p[0].mem.acc > 1, `a lost exchange gives half the damage (got ${g.p[0].mem.acc})`);
   g = mk('joker', 'mario'); turn(g, basic('S'), basic('S'));
   ok(g.p[0].mem.acc === 1, 'quiet turn: +1 only'); }
+// Parry: only against a Close Range Attack, never a Projectile
+{ let g = mk('mario', 'luigi'); g.rng = () => 0; g.p[0].meter = 5; turn(g, { kind: 'skill', slot: 1 }, basic('S'));
+  ok(g.p[1].parryT !== g.T && g.p[1].parryT !== 1, 'no Parry when shielding a Projectile');
+  g = mk('mario', 'luigi'); g.rng = () => 0; turn(g, basic('A'), basic('S'));
+  ok(g.p[1].parryT === 1, 'Parry still works against a basic Attack'); }
+// Joker: no gauge while Arsene is out
+{ let g = mk('joker', 'mario'); g.p[0].mem.ars = g.T + 3; g.p[0].mem.acc = 0; turn(g, basic('S'), basic('G'));
+  ok(g.p[0].mem.acc === 0, 'no Rebellion gauge while Arsene is out'); }
 console.log(fail ? `${fail} FAILED` : 'all passed'); process.exit(fail ? 1 : 0);

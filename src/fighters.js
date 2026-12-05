@@ -198,6 +198,7 @@ T_('joker', {
   onHit: (c, d) => { c.me.mem.tk = (c.me.mem.tk || 0) + d; },
   absorb: (c, d) => { if (c.me.mem.rg === c.T && d > 0) { E.emit(c.g, `Rebel's Guard absorbs ${d} damage.`); c.me.mem.ab = (c.me.mem.ab || 0) + d; return 0; } return d; },
   onTurnEnd: c => { const m = c.me.mem, lost = c.res === 'lose'; let gain = 1;
+    if (arsene(c.me, c.T) || arsene(c.me, c.T + 1)) { m.ab = 0; m.tk = 0; return; }      // no gauge while Arsene is out
     if (!m.ab && c.res === 'win' && m.rg === c.T) {             // Guard won: the hit never lands, so charge what it would have dealt
       const oa = c.oppAct, of = E.formOf(c.opp); m.ab = oa.kind === 'skill' ? (oa.plan ? oa.plan.dmg || 0 : 0) : oa.type === 'A' ? of.attack : isGr(oa) ? of.grabDmg : 0; }
     if (m.ab) { const v = lost ? Math.floor(m.ab / 2) : m.ab; gain += v; E.announce(c.g, c.me, `Rebel's Guard: +${v} Rebellion`); }

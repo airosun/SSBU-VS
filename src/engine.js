@@ -230,7 +230,8 @@ function blockHit(g, sp, att, sh, what, act) {
   }
   sp.shield -= lv;
   emit(g, `${nameOf(sp)} shields ${what || nameOf(att) + '\'s attack'}: Shield ${sp.shield}/${RULES.SHIELD_MAX}${lv ? ` (−${lv})` : ''}.`);
-  if (g.rng() < RULES.PARRY) {
+  // Parry only happens when shielding a Close Range Attack (an A-type move), never a Projectile, Final Smash or returning projectile
+  if (act && act.types && act.types[0] === 'A' && g.rng() < RULES.PARRY) {
     sp.shield = RULES.SHIELD_MAX; sp.parryT = g.T; att.stunT = g.T + 1;
     fxEv(g, 'parry', sp);
     announce(g, sp, `PARRY! ${nameOf(sp)} refills their shield and gets a free attack.`);

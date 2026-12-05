@@ -481,7 +481,7 @@ img, svg { max-width: 100%; }
 
 /* ---------- effect callouts, floating HP numbers, log emphasis ---------- */
 .side { position: relative; }
-.callout { position: absolute; left: 50%; top: 38%; transform: translate(-50%, 0); z-index: 20; width: max-content; max-width: 92%;
+.callout { position: absolute; left: 50%; top: calc(70px + var(--i, 0) * 46px); transform: translate(-50%, 0); z-index: 20; width: max-content; max-width: 92%;
   padding: 10px 16px; border-radius: 12px; font-weight: 800; font-size: 15px; text-align: center; color: #1a1300;
   background: linear-gradient(135deg, #ffd36a, #f2a51a); box-shadow: 0 10px 30px #000a, 0 0 0 2px #fff3 inset;
   animation: callout 2.6s cubic-bezier(.2, 1.4, .4, 1) forwards; pointer-events: none; }
