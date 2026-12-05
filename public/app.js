@@ -5,8 +5,8 @@ const PID = (() => { let v = null; try { v = localStorage.getItem('ssbuvs-pid');
   return v; })();
 const socket = io({ auth: { pid: PID }, reconnectionDelayMax: 3000 });
 const $ = s => document.querySelector(s);
-const TYPE = { A: 'Attack', S: 'Shield', G: 'Grab', P: 'Projectile', CG: 'Command Grab', C: 'Counter', R: 'Reflector', B: 'Buff', FS: 'Final Smash', N: 'Stunned' };
-const TYPECLS = t => ({ Attack: 'A', Shield: 'S', Grab: 'G', Projectile: 'P', 'Command Grab': 'CG', Counter: 'C', Reflector: 'R', Buff: 'B' })[t] || 'flex';
+const TYPE = { A: 'Attack', S: 'Shield', G: 'Grab', TG: 'Tether Grab', P: 'Projectile', CG: 'Command Grab', C: 'Counter', R: 'Reflector', B: 'Buff', FS: 'Final Smash', N: 'Stunned' };
+const TYPECLS = t => ({ Attack: 'A', Shield: 'S', Grab: 'G', 'Tether Grab': 'G', Projectile: 'P', 'Command Grab': 'CG', Counter: 'C', Reflector: 'R', Buff: 'B' })[t] || 'flex';
 const DIZZY = '<div class="dizzyHalo"><i>★</i><i>★</i><i>★</i></div>';
 // big screens: scale the whole game up (limited by height so the action buttons stay on screen)
 function fitScale() { const z = innerWidth >= 1400 ? Math.max(1, Math.min(2, innerWidth / 1500, innerHeight / 1100)) : 1; document.documentElement.style.zoom = z > 1.02 ? z.toFixed(2) : ''; }
@@ -23,6 +23,10 @@ const initials = n => n.split(/[\s/&.-]+/).filter(Boolean).slice(0, 2).map(w => 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const img = (artId, name, cls = 'portrait') => `<div class="${cls}"><img src="images/${artId}.png" alt="" onerror="this.remove()"><span>${initials(name)}</span></div>`;
 const tagIcon = t => { const k = Object.keys(TYPE).find(x => TYPE[x] === t); return k ? ACT.icon(k, 12) : ''; };
+// passive + both Specials (every Pokémon / Aegis form listed) for the fighter grid and picker
+const skillLine = x => `<b>${esc(x.name)}</b> ${typeTag(x.type)} · ${x.cost} meter — ${esc(x.text)}`;
+const kitLines = k => (k.passive ? `<b>${esc(k.passive.name)}</b> — ${esc(k.passive.text)}<br>` : '<i>No passive</i><br>')
+  + (k.forms ? k.forms.map(f => `<u>${esc(f.form)}</u><br>${f.skills.map(skillLine).join('<br>')}`).join('<br>') : k.skills.map(skillLine).join('<br>'));
 const typeTag = t => `<span class="tag ${TYPECLS(t)}">${tagIcon(t)}${esc(t)}</span>`;
 
 fetch('/api/kits').then(r => r.json()).then(d => {
@@ -81,21 +85,20 @@ function renderGrid() {
   const q = $('#search').value.toLowerCase(), t = $('#typeFilter').value;
   $('#grid').innerHTML = KITS.filter(k =>
     (!q || (k.name + ' ' + k.series).toLowerCase().includes(q)) &&
-    (!t || (t === 'flex' ? /[+/]|Random/.test(k.skill.type) : k.skill.type === t))
+    (!t || (t === 'flex' ? k.skills.some(x => /[+/]/.test(x.type)) : k.skills.some(x => x.type === t)))
   ).map(k => `
     <div class="card ${myPick === k.id ? 'picked' : ''}" data-id="${k.id}">
       ${img(myPick === k.id && skinById(k.id, mySkin) ? skinById(k.id, mySkin).art : k.id, k.name)}
       <div><h3>${myPick === k.id && skinById(k.id, mySkin) ? esc(skinById(k.id, mySkin).display || k.name) : k.name}</h3><div class="series">${k.series}${SKINS[k.id] ? ` · <span class="costumes">${SKINS[k.id].length + 1} costumes</span>` : ''}</div></div>
-      <div class="kit"><b>${k.passive.name}</b> — ${k.passive.text}<br>
-        <b>${k.skill.name}</b> ${typeTag(k.skill.type)} · ${k.skill.cost} meter — ${k.skill.text}</div>
+      <div class="kit">${kitLines(k)}</div>
     </div>`).join('');
   document.querySelectorAll('#grid .card').forEach(c => c.onclick = () => costumePicker(c.dataset.id));
 }
 const skinById = (id, sid) => sid ? (SKINS[id] || []).find(x => x.id === sid) || null : null;
 // fighters that let you choose who begins the battle
 const STARTS = {
-  pt: { label: 'Starting Pokémon', opts: [{ v: 0, name: 'Squirtle', art: 'pt-squirtle' }, { v: 1, name: 'Ivysaur', art: 'pt-ivysaur' }, { v: 2, name: 'Charizard', art: 'pt-charizard' }] },
-  pyra: { label: 'Starts as', opts: [{ v: 'P', name: 'Pyra', art: 'pyra-pyra' }, { v: 'M', name: 'Mythra', art: 'pyra-mythra' }] },
+  pt: { label: 'Starting Pokémon', opts: [{ v: 'squirtle', name: 'Squirtle', art: 'pt-squirtle' }, { v: 'ivysaur', name: 'Ivysaur', art: 'pt-ivysaur' }, { v: 'charizard', name: 'Charizard', art: 'pt-charizard' }] },
+  pyra: { label: 'Starts as', opts: [{ v: 'pyra', name: 'Pyra', art: 'pyra-pyra' }, { v: 'mythra', name: 'Mythra', art: 'pyra-mythra' }] },
 };
 function choose(id, skin, start = null) {
   myPick = id; mySkin = skin; myStart = start; socket.emit('pick', { id, skin, start }); renderGrid();
@@ -118,7 +121,7 @@ function costumePicker(id, pre = myPick === id ? mySkin : null) {
       <div class="cbody">
         <div class="cprev">${img(prevArt, shown)}<div class="cname2">${esc(prevName)}</div></div>
         <div class="cside">
-          <div class="ckit"><b>${esc(k.passive.name)}</b> — ${esc(k.passive.text)}<br><b>${esc(k.skill.name)}</b> ${typeTag(k.skill.type)} · ${k.skill.cost} meter — ${esc(k.skill.text)}</div>
+          <div class="ckit">${kitLines(k)}</div>
           ${opts.length > 1 ? `<div class="clabel">Costume</div><div class="cgrid">${opts.map(x => `<button class="ctile ${x.id === sel ? 'on' : ''}" data-skin="${x.id || ''}" title="${esc(x.name)}">
             ${img(x.art, x.display || k.name)}<small>${esc(x.name)}</small></button>`).join('')}</div>` : ''}
           ${SO ? `<div class="clabel">${SO.label}</div><div class="cgrid">${SO.opts.map(x => `<button class="ctile stile ${x.v === start ? 'on' : ''}" data-start="${x.v}">
@@ -166,16 +169,21 @@ socket.on('lobby', l => {
 const kitOpen = { me: null, opp: null };
 const wide = () => window.matchMedia('(min-width: 701px) and (min-height: 601px) and (min-aspect-ratio: 1/1), (min-width: 1100px) and (min-height: 601px)').matches;   // kit text folded on phones, portrait or landscape
 function kitToggle(el) { kitOpen[el.dataset.side] = el.open; }
-const skillTypeText = s => s.skill.roll ? 'Random command' : (s.skill.types || [s.skill.type]).map(t => TYPE[t] || t).join(' + ');
+const skillTypeText = x => x.roll ? 'Command Selection' : (x.types || [x.type]).map(t => TYPE[t] || t).join(' + ');
 function kitHTML(s, sideKey) {
   const k = BY[s.id]; if (!k) return '';
-  const src = s.skill.copiedFrom && BY[s.skill.copiedFrom] ? BY[s.skill.copiedFrom].skill : k.skill;
-  const type = skillTypeText(s);
   const open = kitOpen[sideKey] ?? wide();
-  return `<details class="kitBox" data-side="${sideKey}" ${open ? 'open' : ''} ontoggle="kitToggle(this)"><summary>Kit · ${esc(k.passive.name)} · ${esc(s.skill.name)}</summary>
-    <div><b>${esc(k.passive.name)}</b> <span class="kt">Passive</span><div>${esc(k.passive.text)}</div></div>
-    <div class="${s.skill.copied ? 'copiedKit' : ''}"><b>${esc(s.skill.copied ? 'Copied: ' + src.name : s.skill.name)}</b> ${typeTag(type)}${s.skill.cost !== null ? ` <span class="kt">${s.skill.cost} meter</span>` : ''}<div>${esc(src.text)}</div></div>
-    <div><b>${esc(s.fs)}</b> <span class="tag FS">Final Smash</span> <span class="kt">8 meter</span><div>${esc((k.finalSmashText || '').replace(/^Pyra – .*?Mythra – /, m => m))}</div></div>
+  const base = k.forms ? (k.forms.find(f => f.form === s.name) || k.forms[0]).skills : k.skills;
+  const copiedKit = s.skills[0].copied && s.skills[0].copiedFrom && BY[s.skills[0].copiedFrom] ? BY[s.skills[0].copiedFrom].skills[0] : null;
+  const rows = s.skills.map((x, i) => {
+    const src = (i === 0 && copiedKit) || base[i] || { text: x.slot > 2 ? 'Only available in GO!.' : '' };
+    return `<div class="${x.copied ? 'copiedKit' : ''}"><b>${esc(x.copied ? 'Copied: ' + src.name : x.name)}</b> ${typeTag(skillTypeText(x))}${x.cost !== null ? ` <span class="kt">${x.cost} meter</span>` : ''}<div>${esc(src.text)}</div></div>`;
+  }).join('');
+  const forms = s.forms ? `<div class="kt">Max HP: ${s.forms.map(f => `${esc(f.name)} ${f.max}`).join(' · ')}. Swapping keeps your HP percentage.</div>` : '';
+  return `<details class="kitBox" data-side="${sideKey}" ${open ? 'open' : ''} ontoggle="kitToggle(this)"><summary>Kit · ${esc(k.passive ? k.passive.name : 'No passive')} · ${s.skills.slice(0, 2).map(x => esc(x.name)).join(' / ')}</summary>
+    ${k.passive ? `<div><b>${esc(k.passive.name)}</b> <span class="kt">Passive</span><div>${esc(k.passive.text)}</div></div>` : ''}
+    ${rows}${forms}
+    <div><b>${esc(s.fs)}</b> <span class="tag FS">Final Smash</span> <span class="kt">8 meter</span><div>${esc(k.finalSmashText || '')}</div></div>
   </details>`;
 }
 function sideHTML(s, player, mine) {
@@ -186,7 +194,7 @@ function sideHTML(s, player, mine) {
     <div class="pname">${esc(player)}${mine ? ' (you)' : ''}</div>
     <div class="cname">${s.name}</div>
     <div class="who"><div class="pwrap ${W.fxClass(s.effects)} ${s.stunned ? 'dizzy' : ''}">${img(s.art, s.name)}${s.stunned ? DIZZY : ''}${s.fx.marks.map(W.mark).join('')}</div>${s.fx.summon ? `<img class="summon ${s.fx.summonCls || ''}" src="images/${s.fx.summon}" alt="">` : ''}<div>
-      <div class="small hideSmall">${s.passive} · <span class="skl ${s.skill.copied ? 'copied' : ''} ${s.skill.protean ? 'protean' : ''}">${s.skill.copied ? 'Copied: ' : ''}${s.skill.name} ${typeTag(skillTypeText(s))}${s.skill.cost !== null ? ` ${s.skill.cost}` : ''}</span></div></div></div>
+      <div class="small hideSmall">${s.passive ? esc(s.passive) + ' · ' : ''}${s.skills.slice(0, 2).map(x => `<span class="skl ${x.copied ? 'copied' : ''}">${x.copied ? 'Copied: ' : ''}${esc(x.name)} ${typeTag(skillTypeText(x))}${x.cost !== null ? ` ${x.cost}` : ''}</span>`).join(' · ')}</div></div></div>
     ${W.fxBadges(s.effects)}
     ${W.incoming(s.returns)}
     ${kitHTML(s, mine ? 'me' : 'opp')}
@@ -261,30 +269,33 @@ function drawControls(st) {
   if (st.shulk) { const w = st.me.resources.find(r => r.kind === 'art') || {}, cd = w.cooldown || {}; let first = null;
     document.querySelectorAll('input[name=art]').forEach(r => { r.disabled = (cd[r.value] || 0) > 0; if (!r.disabled && !first) first = r; if (r.disabled && r.checked) r.checked = false; });
     if (first && !document.querySelector('input[name=art]:checked')) first.checked = true; }
-  // the skill button is always shown; greyed out with the reason when it can't be used
+  // every Special button is always shown; greyed out with the reason when it can't be used
   const acts = st.over ? [] : st.actions.slice();
-  // locked basic actions stay visible too, greyed out
   const stunnedNow = acts.length === 1 && acts[0].kind === 'stun';
-  if (!st.over && !stunnedNow) ['A', 'S', 'G'].forEach((t, i) => {
-    if (!acts.some(a => a.kind === 'basic' && a.type === t)) acts.splice(i, 0, { kind: 'basic', type: t, blocked: t === 'S' && st.me.shield <= 0 ? 'Broken' : 'Locked' });
-  });
-  if (!st.over && !stunnedNow && !acts.some(a => a.kind === 'skill')) {
-    const fsAt = acts.findIndex(a => a.kind === 'fs');
-    acts.splice(fsAt < 0 ? acts.length : fsAt, 0, { kind: 'skill', type: st.me.skill.type, blocked: st.skillBlocked || 'Unavailable' });
+  const GT = st.grabType || 'G';
+  if (!st.over && !stunnedNow) {
+    ['A', 'S', GT].forEach((t, i) => {
+      if (!acts.some(a => a.kind === 'basic' && a.type === t && !a.taunt)) acts.splice(i, 0, { kind: 'basic', type: t, blocked: t === 'S' && st.me.shield <= 0 ? 'Broken' : 'Locked' });
+    });
+    st.me.skills.forEach(x => { if (!acts.some(a => a.kind === 'skill' && a.slot === x.slot)) acts.push({ kind: 'skill', slot: x.slot, type: x.type, blocked: (st.skillBlocks || [])[x.slot - 1] || 'Unavailable' }); });
+    acts.sort((a, b) => ord(a) - ord(b));
   }
+  function ord(a) { return a.kind === 'basic' ? (a.taunt ? 3.5 : ['A', 'S', 'G', 'TG'].indexOf(a.type)) : a.kind === 'skill' ? 4 + a.slot : a.kind === 'fs' ? 99 : 0; }
   $('#actions').classList.remove('hidden');
   $('#actions').innerHTML = acts.map((a, i) => {
+    const sk = a.kind === 'skill' ? st.me.skills[a.slot - 1] : null;
     const label = a.kind === 'stun' ? 'STUNNED<br><small>You can\'t act this turn</small>'
       : a.kind === 'fs' ? `FINAL SMASH<br><small>${esc(st.me.fs)}</small>`
-      : a.kind === 'skill' ? `${esc(st.me.skill.name)}<br><small>${a.blocked ? esc(a.blocked) : `${skillTypeText(st.me)} · ${st.me.skill.cost} meter`}</small>`
+      : a.kind === 'skill' ? `${esc(sk.name)}<br><small>${a.blocked ? esc(a.blocked) : `${skillTypeText(sk)} · ${sk.cost} meter`}</small>`
+      : a.taunt ? 'Taunt<br><small>Loses the copied ability</small>'
       : a.blocked ? `${TYPE[a.type]}<br><small>🔒 ${esc(a.blocked)}</small>` : TYPE[a.type];
-    const ik = a.kind === 'fs' ? 'FS' : a.kind === 'skill' && st.me.skill.roll ? '?' : a.type;
-    return `<button class="${a.kind === 'fs' ? 'FS' : a.type} ${a.kind} ${a.blocked ? 'blocked' : ''}" data-i="${i}" ${st.waiting || a.blocked || st.mustWait ? 'disabled' : ''}>${ACT.icon(ik, 22)}<span class="bl">${label}</span></button>`;
+    const ik = a.kind === 'fs' ? 'FS' : a.kind === 'skill' && sk.roll ? '?' : a.type;
+    return `<button class="${a.kind === 'fs' ? 'FS' : (a.type === 'TG' ? 'G' : a.type)} ${a.kind} ${a.blocked ? 'blocked' : ''}" data-i="${i}" ${st.waiting || a.blocked || st.mustWait ? 'disabled' : ''}>${ACT.icon(ik, 22)}<span class="bl">${label}</span></button>`;
   }).join('');
-  const send = (a, swap) => {
+  const send = (a, pick) => {
     const art = st.shulk ? (document.querySelector('input[name=art]:checked') || {}).value : undefined;
     const pulse = st.pulse && $('#pulseBox').checked;
-    socket.emit('act', { kind: a.kind, type: a.type, art, pulse, swap: !!swap, turn: st.turn });
+    socket.emit('act', { kind: a.kind, type: a.type, slot: a.slot, taunt: a.taunt, pick, art, pulse, turn: st.turn });
     $('#pulseBox').checked = false; $('#swapAsk').classList.add('hidden');
     document.querySelectorAll('#actions button').forEach(x => (x.disabled = true));
     cardBack($('#meCard'), true);
@@ -292,15 +303,14 @@ function drawControls(st) {
   document.querySelectorAll('#actions button').forEach(b => b.onclick = () => {
     const a = acts[+b.dataset.i];
     if (a.blocked) return;
-    if (a.kind === 'skill' && st.swapable) {          // the switch is offered only once the Special is chosen
-      $('#swapTxt').textContent = `${esc(st.me.skill.name)} — switch afterward?`;
-      $('#swapStay').textContent = `Stay as ${st.swapFrom}`; $('#swapGo').textContent = `Switch to ${st.swapTo}`;
-      $('#swapStay').onclick = () => send(a, false); $('#swapGo').onclick = () => send(a, true);
+    if (a.kind === 'skill' && st.me.skills[a.slot - 1].roll && st.offer) {          // Hero: choose one of three random commands or Hocus Pocus
+      $('#swapAsk').innerHTML = `<span>Command Selection — choose one:</span>${st.offer.map((n, k) => `<button data-pick="${k}" class="${k === 3 ? '' : 'ghost'}">${esc(n)}</button>`).join('')}<button id="swapBack" class="ghost">Back</button>`;
+      $('#swapAsk').querySelectorAll('button[data-pick]').forEach(x => x.onclick = () => send(a, +x.dataset.pick));
       $('#swapBack').onclick = () => { $('#swapAsk').classList.add('hidden'); $('#actions').classList.remove('hidden'); };
       $('#swapAsk').classList.remove('hidden'); $('#actions').classList.add('hidden');
       return;
     }
-    send(a, false);
+    send(a);
   });
   $('#status').textContent = st.over
     ? (st.winner === -1 ? 'Draw!' : st.winner === st.seat ? 'You win!' : 'You lose!')

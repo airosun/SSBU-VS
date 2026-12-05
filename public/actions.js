@@ -16,12 +16,13 @@
     R: '<path d="M12 1.8l7.4 10.2L12 22.2 4.6 12z"/><path d="M12 5.2l4 6.8-4 6.9" fill="#fff" opacity=".3"/><path d="M8.5 11.6l2.6-3.7" stroke="#fff" stroke-opacity=".7" stroke-width="1.6" stroke-linecap="round" fill="none"/>',
     // power-up
     B: '<path d="M12 2.6l7.4 8.2h-4.5v4.2H9.1v-4.2H4.6z"/><rect x="8.4" y="16.4" width="7.2" height="2.4" rx="1.1"/><rect x="9.6" y="20" width="4.8" height="1.9" rx=".9"/>',
+    TG: '<g stroke="currentColor" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M3 20c4-1 6-5 6-10"/></g><rect x="8" y="3" width="12" height="11" rx="4"/><path d="M9.5 9h9" stroke="#fff" stroke-opacity=".5" stroke-width="1.4"/>',
     N: '<path d="M12 12m-1.4 0a1.4 1.4 0 1 0 2.8 0a3.4 3.4 0 1 0-6.8 0a5.4 5.4 0 1 0 10.8 0a7.4 7.4 0 1 0-14.8 0" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/>',
     FS: '<path d="M12 1.6l2.6 6.3 6.8.6-5.2 4.4 1.6 6.6-5.8-3.6-5.8 3.6 1.6-6.6-5.2-4.4 6.8-.6z"/>',
     // random roll (Hero's Command Selection)
     '?': '<rect x="3.5" y="3.5" width="17" height="17" rx="4"/><g fill="#fff" fill-opacity=".85"><circle cx="8.3" cy="8.3" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="15.7" cy="15.7" r="1.5"/><circle cx="15.7" cy="8.3" r="1.5"/><circle cx="8.3" cy="15.7" r="1.5"/></g>',
   };
-  const NAMES = { A: 'Attack', S: 'Shield', G: 'Grab', P: 'Projectile', CG: 'Command Grab', C: 'Counter', R: 'Reflector', B: 'Buff', N: 'Stunned', FS: 'Final Smash', '?': 'Random command' };
+  const NAMES = { A: 'Attack', S: 'Shield', G: 'Grab', TG: 'Tether Grab', P: 'Projectile', CG: 'Command Grab', C: 'Counter', R: 'Reflector', B: 'Buff', N: 'Stunned', FS: 'Final Smash', '?': 'Random command' };
   const icon = (t, size = 20) => P[t] ? `<svg class="aico" width="${size}" height="${size}" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${P[t]}</svg>` : '';
   window.ACT = { icon, NAMES, has: t => !!P[t] };
 })();

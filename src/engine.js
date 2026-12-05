@@ -5,16 +5,17 @@
 const RULES = {
   HP: 100, BASE: 10, CLASH: 5, FS_COST: 8, METER_MAX: 8, TURN_LIMIT: 40, HIT_METER: 1,
   SHIELD_MAX: 5, PARRY: 1 / 8, FS_SHIELD: 4,
+  POKE_MAX_SHIELD: 2, POKE: 1 / 8,   // Shield Poke: at 2 shield or lower an Attack/Projectile has a 1/8 chance to go through
   SKILL_TURN_HIT_METER: false,
   ENDLAG: 0,
 };
-// Types: A Attack, S Shield, G Grab, P Projectile, CG Command Grab, C Counter, R Reflector, B Buff, N stunned
+// Types: A Attack, S Shield, G Grab, TG Tether Grab (also beats Projectiles), P Projectile, CG Command Grab, C Counter, R Reflector, B Buff, N stunned
 const BEATS = {
-  A: ['G', 'CG', 'R', 'B'], P: ['A', 'CG', 'G', 'C', 'B'], C: ['A'], S: ['A', 'P'], R: ['P'],
-  G: ['C', 'R', 'B', 'S'], CG: ['C', 'R', 'B', 'S'], B: [], N: [],
+  A: ['G', 'CG', 'TG', 'R', 'B'], P: ['A', 'CG', 'G', 'C', 'B'], C: ['A'], S: ['A', 'P'], R: ['P'],
+  G: ['C', 'R', 'B', 'S'], CG: ['C', 'R', 'B', 'S'], TG: ['P', 'C', 'R', 'B', 'S'], B: [], N: [],
 };
-const NAME = { A: 'Attack', S: 'Shield', G: 'Grab', P: 'Projectile', CG: 'Command Grab', C: 'Counter', R: 'Reflector', B: 'Buff', FS: 'Final Smash', N: 'Stunned' };
-const isGrabT = t => t === 'G' || t === 'CG';
+const NAME = { A: 'Attack', S: 'Shield', G: 'Grab', TG: 'Tether Grab', P: 'Projectile', CG: 'Command Grab', C: 'Counter', R: 'Reflector', B: 'Buff', FS: 'Final Smash', N: 'Stunned' };
+const isGrabT = t => t === 'G' || t === 'CG' || t === 'TG';
 
 function makeRng(seed) {
   let s = seed >>> 0 || 1;
@@ -70,15 +71,16 @@ function charge(p, n, g) { if (n > p.charge) { p.charge = n; if (g) emit(g, `${w
 function weaken(p, n, g) { if (n > p.weaken) { p.weaken = n; if (g) emit(g, `${who(g, p)} is Weakened ${n}: next win deals ${n} less${g.src ? ` (${g.src})` : ''}.`); } }
 
 function makePlayer(f, skin) {
-  const hp = typeof f.maxHp === 'function' ? f.maxHp() : (f.maxHp || RULES.HP);
-  return { f, skin: skin || null, hp, maxHp: hp, meter: 0, st: {}, burns: [], charge: 0, weaken: 0,
+  const form = f.forms ? Object.keys(f.forms)[0] : null;
+  const hp = form ? f.forms[form].hp : (typeof f.maxHp === 'function' ? f.maxHp() : (f.maxHp || RULES.HP));
+  return { f, skin: skin || null, form, cur: 1, hp, maxHp: hp, meter: 0, st: {}, burns: [], charge: 0, weaken: 0,
     mem: f.initMem ? f.initMem() : {}, hist: [], dmgTurn: 0, copy: null, copyLoss: 0,
     shield: RULES.SHIELD_MAX, broken: false, stunT: 0, attach: null, shStreak: 0, parryT: -1 };
 }
 function clonePlayer(p) {
   const st = {};
   for (const k in p.st) st[k] = { ...p.st[k] };
-  return { f: p.f, skin: p.skin, hp: p.hp, maxHp: p.maxHp, meter: p.meter, st, burns: p.burns.map(b => ({ ...b })), charge: p.charge,
+  return { f: p.f, skin: p.skin, form: p.form, cur: p.cur || 1, hp: p.hp, maxHp: p.maxHp, meter: p.meter, st, burns: p.burns.map(b => ({ ...b })), charge: p.charge,
     weaken: p.weaken, mem: { ...p.mem, pc: p.mem.pc ? p.mem.pc.slice() : undefined, used: p.mem.used ? { ...p.mem.used } : undefined }, hist: p.hist.slice(-4), dmgTurn: 0, copy: p.copy, copyLoss: p.copyLoss,
     shield: p.shield, broken: p.broken, stunT: p.stunT, attach: p.attach ? { ...p.attach } : null, shStreak: p.shStreak || 0, parryT: p.parryT };
 }
@@ -90,12 +92,23 @@ function cloneGame(g) {
   return { T: g.T, p: [clonePlayer(g.p[0]), clonePlayer(g.p[1])], rng: g.rng, over: g.over, winner: g.winner, sim: true, sched: g.sched.map(s => ({ ...s })) };
 }
 
-function skillOf(p) { return p.copy || (typeof p.f.skill === 'function' ? p.f.skill(p) : p.f.skill); }
-function skillTypes(p, g) { const s = skillOf(p); return typeof s.types === 'function' ? s.types(p, g) : s.types; }
-function skillType(p, g) { return skillTypes(p, g)[0]; }
-function skillName(p) { const s = skillOf(p); return typeof s.name === 'function' ? s.name(p) : s.name; }
-function skillCost(g, p, o) {
-  const s = skillOf(p);
+// Every fighter has two Specials. `slot` is 1 or 2; it defaults to the Special being used this turn (p.cur, set at the top of resolve).
+const skillsOf = p => typeof p.f.skills === 'function' ? p.f.skills(p) : p.f.skills;
+function skillOf(p, slot = p.cur || 1) { if (p.copy && slot === 1) return p.copy; return skillsOf(p)[slot - 1]; }
+function skillTypes(p, g, slot) { const s = skillOf(p, slot); return typeof s.types === 'function' ? s.types(p, g) : s.types; }
+function skillType(p, g, slot) { return skillTypes(p, g, slot)[0]; }
+function skillName(p, slot) { const s = skillOf(p, slot); return typeof s.name === 'function' ? s.name(p) : s.name; }
+// the form (Pokémon / Aegis) a multi-form fighter is currently in
+const formOf = p => p.f.forms ? p.f.forms[p.form] : p.f;
+const grabTypeOf = p => formOf(p).grab === 'Tether' ? 'TG' : 'G';
+// HP percentage carries over when swapping forms; each form has its own max HP
+function swapForm(g, p, key) {
+  if (!p.f.forms || !p.f.forms[key] || p.form === key) return;
+  const pct = p.hp > 0 ? p.hp / p.maxHp : 0, nf = p.f.forms[key];
+  p.form = key; p.maxHp = nf.hp; p.hp = p.hp > 0 ? Math.min(nf.hp, Math.max(1, Math.round(pct * nf.hp))) : 0;
+}
+function skillCost(g, p, o, slot) {
+  const s = skillOf(p, slot);
   let c = typeof s.cost === 'function' ? s.cost(p, o, g) : s.cost;
   if (p.f.costMod) c += p.f.costMod(p, o, g);
   if (o.f.taxOpp) c += o.f.taxOpp;
@@ -104,24 +117,28 @@ function skillCost(g, p, o) {
 function last(p, k = 1) { return p.hist[p.hist.length - k]; }
 function wonLast(p) { const h = last(p); return !!(h && h.res === 'win'); }
 function lostLast(p) { const h = last(p); return !!(h && h.res === 'lose'); }
-const lockBlocks = (lock, type) => lock && (lock.v === type || (lock.v === 'G' && type === 'CG'));
+const lockBlocks = (lock, type) => lock && (lock.v === type || (lock.v === 'G' && (type === 'CG' || type === 'TG')));
 // Bayonetta's Witch Time covers a window of turns: the opponent locks in first and she sees their pick
 function wtActive(p, T) { const w = p.mem.wt; return !!w && T >= w && T <= (p.mem.wtEnd ?? w); }
 function stunned(p, T) { return p.stunT === T; }
 
+function prepTurn(g) { for (const p of g.p) if (p.f.prepTurn) p.f.prepTurn(p, g); }
 function legalActions(g, i) {
   const p = g.p[i], o = g.p[1 - i], T = g.T;
   if (stunned(p, T)) return [{ kind: 'stun', type: 'N' }];
   const lock = active(p, 'lock', T);
   const acts = [];
-  for (const t of ['A', 'S', 'G']) {
-    if (lock && lock.v === t) continue;
+  for (const t of ['A', 'S', grabTypeOf(p)]) {
+    if (lockBlocks(lock, t) || (lock && lock.v === t)) continue;
     if (t === 'S' && p.shield <= 0) continue;
     acts.push({ kind: 'basic', type: t });
   }
-  const s = skillOf(p), st = skillType(p, g);
-  if (!active(p, 'stagger', T) && !lockBlocks(lock, st) && p.meter >= skillCost(g, p, o) && (!s.can || s.can(p, o, g)))
-    acts.push({ kind: 'skill', type: st });
+  if (p.f.taunt && !lockBlocks(lock, 'B')) acts.push({ kind: 'basic', type: 'B', taunt: true });     // Kirby's Taunt
+  for (let slot = 1; slot <= skillsOf(p).length; slot++) {
+    const s = skillOf(p, slot), st = skillType(p, g, slot);
+    if (!active(p, 'stagger', T) && !lockBlocks(lock, st) && p.meter >= skillCost(g, p, o, slot) && (!s.can || s.can(p, o, g)))
+      acts.push({ kind: 'skill', slot, type: st });
+  }
   if (p.meter >= RULES.FS_COST) acts.push({ kind: 'fs', type: 'FS' });
   return acts;
 }
@@ -189,7 +206,8 @@ function hit(g, att, def, o) {
 }
 
 // An Attack-type hit meets a raised Shield. sh = shield levels it costs ('B' = instant break).
-function blockHit(g, sp, att, sh, what) {
+function blockHit(g, sp, att, sh, what, act) {
+  const shBefore = sp.shield;
   const st = stat(g, sp), sa = stat(g, att);
   const lv = sh === 'B' ? RULES.SHIELD_MAX : Math.max(0, (typeof sh === 'number' ? sh : 0) - (sp.f.shieldRes ? sp.f.shieldRes(sp, g) : 0));
   if (st) { st.shieldBlocks = (st.shieldBlocks || 0) + 1; st.shieldTaken = (st.shieldTaken || 0) + Math.min(lv, sp.shield); }
@@ -211,6 +229,13 @@ function blockHit(g, sp, att, sh, what) {
     if (st) st.parries = (st.parries || 0) + 1; ustat(g, sp, 'Parries');
     return 'parry';
   }
+  // Shield Poke: at 2 shield or lower, an Attack/Projectile has a 1/8 chance to slip through and still do damage
+  if (act && shBefore <= RULES.POKE_MAX_SHIELD && act.types && ['A', 'P'].includes(act.types[0]) && !(act.sk && act.sk.noPoke) && !sp.f.noPoke && g.rng() < RULES.POKE) {
+    fxEv(g, 'poke', sp);
+    announce(g, att, `SHIELD POKE! ${nameOf(att)}'s attack slips through ${nameOf(sp)}'s shield.`);
+    ustat(g, att, 'Shield Pokes');
+    return 'poke';
+  }
   return 'block';
 }
 
@@ -225,16 +250,16 @@ function finalSmash(g, att, def, aAct, dAct) {
     return;
   }
   const base = typeof fs.dmg === 'function' ? fs.dmg(c) : fs.dmg;
-  hit(g, att, def, { base, fs: true, aAct, dAct, ignoreArmor: !!fs.ignoreArmor, armorMult: fs.armorMult || 1 });
+  if (fs.hits > 1) { const e = Math.round(base / fs.hits); for (let k = 0; k < fs.hits; k++) if (def.hp > 0) hit(g, att, def, { base: k === 0 ? base - e * (fs.hits - 1) : e, fs: true, aAct, dAct, ignoreArmor: !!fs.ignoreArmor, armorMult: 1 }); }
+  else hit(g, att, def, { base, fs: true, aAct, dAct, ignoreArmor: !!fs.ignoreArmor, armorMult: fs.armorMult || 1 });
   if (fs.rider && def.hp > -999) withSrc(g, fsNameOf(att), () => fs.rider(c), att);
 }
 
 function nameOf(p) {
-  if (p.f.id === 'pyra') return (p.mem.form || 'P') === 'P' ? 'Pyra' : 'Mythra';
-  if (p.f.id === 'pt') return ['Squirtle', 'Ivysaur', 'Charizard'][p.mem.poke || 0];
+  if (p.f.forms) return p.f.forms[p.form].name;
   return (p.skin && p.skin.display) || p.f.name;
 }
-function fsNameOf(p) { if (p.f.id === 'pyra') return (p.mem.form || 'P') === 'P' ? 'Burning Sword' : 'Sacred Arrow'; return p.f.fsName || 'Final Smash'; }
+function fsNameOf(p) { const n = p.f.fsName; return typeof n === 'function' ? n(p) : n || 'Final Smash'; }
 
 // ---------- affinity ----------
 // my type mt vs their type ot: 2 win, 1 clash/whiff, 0 lose. A Special's plan can negate/absorb a type, or carry beats/loses.
@@ -244,32 +269,36 @@ function sc(a, mt, b, ot) {
   const sa = a.sk, sb = b.sk, na = a.plan && a.plan.negates, nb = b.plan && b.plan.negates;
   if (na && na.includes(ot)) return 2;
   if (nb && nb.includes(mt)) return 0;
-  if (sa && sa.beats && sa.beats.includes(ot)) return 2;
-  if (sb && sb.beats && sb.beats.includes(mt)) return 0;
-  if (sa && sa.loses && sa.loses.includes(ot)) return 0;
-  if (sb && sb.loses && sb.loses.includes(mt)) return 2;
+  const L = (s, k, act) => { const v = s && s[k]; return typeof v === 'function' ? v(act) : v; };
+  const ba = L(sa, 'beats', a), bb = L(sb, 'beats', b), la = L(sa, 'loses', a), lb = L(sb, 'loses', b);
+  if (ba && ba.includes(ot)) return 2;
+  if (bb && bb.includes(mt)) return 0;
+  if (la && la.includes(ot)) return 0;
+  if (lb && lb.includes(mt)) return 2;
   if (BEATS[mt].includes(ot)) return 2;
   if (BEATS[ot].includes(mt)) return 0;
   return 1;
 }
 // hybrid types resolve as the better result
 function score(a, b) {
+  if (a.pocketing) return { s: 2, mode: 'absorb' };
+  if (b.pocketing) return { s: 0, mode: b.types[0] };
   let best = -1, mode = a.types[0];
   for (const mt of a.types) { let worst = 3; for (const ot of b.types) worst = Math.min(worst, sc(a, mt, b, ot)); if (worst > best) { best = worst; mode = mt; } }
   const na = a.plan && a.plan.negates;
-  if (best === 2 && na && na.includes(b.types[0]) && (a.plan.absorb || !BEATS[mode].includes(b.types[0]))) mode = a.plan.absorb ? 'absorb' : 'negate';
+  if (best === 2 && na && na.includes(b.types[0]) && (a.plan.absorb || a.plan.consume || !BEATS[mode].includes(b.types[0]))) mode = a.plan.absorb ? 'absorb' : 'negate';
   return { s: best, mode };
 }
 
 function makePlan(g, p, o, a, i) {
   const c = { g, me: p, opp: o, act: a, oppAct: null, T: g.T };
-  if (a.kind === 'basic') { a.sk = null; a.types = [a.type]; a.plan = { dmg: RULES.BASE, sh: a.type === 'A' ? 1 : 0 }; return; }
+  if (a.kind === 'basic') { a.sk = null; a.types = [a.type]; a.plan = { dmg: a.type === 'A' ? (formOf(p).attack ?? RULES.BASE) : isGrabT(a.type) ? (formOf(p).grabDmg ?? RULES.BASE) : 0, sh: a.type === 'A' ? 1 : 0 }; return; }
   if (a.kind === 'fs') { a.sk = null; a.types = ['FS']; a.plan = { dmg: 0, sh: 0 }; return; }
   if (a.kind === 'stun') { a.sk = null; a.types = ['N']; a.plan = { dmg: 0, sh: 0 }; return; }
-  const s = skillOf(p); a.sk = s;
+  const s = skillOf(p, a.slot || 1); a.sk = s;
   const pl = s.plan ? withSrc(g, skillName(p), () => s.plan(c), p) : { dmg: typeof s.dmg === 'function' ? s.dmg(c) : s.dmg, sh: typeof s.sh === 'function' ? s.sh(c) : (s.sh ?? 0) };
   a.plan = { dmg: 0, sh: 0, ...pl };
-  a.types = a.plan.types || skillTypes(p, g);
+  a.types = a.plan.types || skillTypes(p, g, a.slot || 1);
   a.type = a.types[0];
 }
 
@@ -280,6 +309,7 @@ function resolve(g, acts) {
   const S = (p, fn) => withSrc(g, p.f.passiveName, fn, p);
   acts = acts.map(a => ({ ...a }));
   for (let i = 0; i < 2; i++) if (stunned(P[i], T)) acts[i] = { kind: 'stun', type: 'N' };
+  for (let i = 0; i < 2; i++) P[i].cur = acts[i].kind === 'skill' ? (acts[i].slot || 1) : 1;
   const eggd = [0, 1].map(i => !!(P[1 - i].f.id === 'yoshi' && active(P[i], 'egg', T)));   // Yoshi's guaranteed action
   for (let i = 0; i < 2; i++) {
     const p = P[i], o = P[1 - i], a = acts[i];
@@ -292,11 +322,18 @@ function resolve(g, acts) {
       if (a.plan.onUse) withSrc(g, skillName(p), () => a.plan.onUse({ g, me: p, opp: o, act: a, T }), p);
     } else if (a.kind === 'fs') { emit(g, `${nameOf(p)} unleashes a FINAL SMASH: ${fsNameOf(p)}!`); p.meter = 0; makePlan(g, p, o, a, i); }
     else makePlan(g, p, o, a, i);
-    if (a.types.includes('S')) p.usedShield = true;
+    if (a.types.includes('S') && !(a.sk && a.sk.noShield)) p.usedShield = true;
+    if (a.taunt) { p.copy = null; p.copyLoss = 0; }
+    if (p.f.onPlanned) p.f.onPlanned({ g, me: p, opp: o, act: a, T });
+    // traps left on this fighter: Dark Samus's mine (Attack-type) and Diddy's Banana Peel (Attack- or Grab-type)
+    if (p.mem.mine && a.types.includes('A')) { p.mem.mine = 0; selfDmg(p, 4, g, 'Mine'); }
+    if (p.mem.peel && (a.types.includes('A') || a.types.some(t => isGrabT(t)))) { p.mem.peel = 0; announce(g, o, `${nameOf(p)} slips on the Banana Peel!`); selfDmg(p, 8, g, 'Banana Peel'); setStatus(g, p, 'stagger', 1); }
   }
+  // Isabelle / Villager: a basic Grab beats a Projectile and pockets it
+  for (let i = 0; i < 2; i++) if (P[i].f.grabPocket && acts[i].kind === 'basic' && isGrabT(acts[i].type) && acts[1 - i].types[0] === 'P' && acts[1 - i].kind !== 'fs') acts[i].pocketing = true;
   for (let i = 0; i < 2; i++) {
     const p = P[i], o = P[1 - i];
-    if (acts[i].kind === 'basic') gain(g, p, 1, true);
+    if (acts[i].kind === 'basic' && !acts[i].taunt) gain(g, p, 1, true);
     if (p.f.turnMeter) S(p, () => gain(g, p, p.f.turnMeter({ g, me: p, opp: o, T, act: acts[i] })));
     if (acts[1 - i].kind === 'skill' && p.f.onOppSkill) S(p, () => p.f.onOppSkill({ g, me: p, opp: o, T }));
   }
@@ -313,10 +350,14 @@ function resolve(g, acts) {
     if (r0.s === r1.s) {
       if (a0.kind !== a1.kind && a0.type === a1.type && a0.type !== 'N') { winner = a0.kind === 'skill' ? 0 : 1; priority = true; }
       else if (r0.mode === 'A' && r1.mode === 'A') {
-        const w0 = a0.kind === 'skill' && a0.sk.clashWin, w1 = a1.kind === 'skill' && a1.sk.clashWin;
+        const w0 = (a0.kind === 'skill' && a0.sk.clashWin) || (P[0].f.clashWinNow && P[0].f.clashWinNow(P[0])), w1 = (a1.kind === 'skill' && a1.sk.clashWin) || (P[1].f.clashWinNow && P[1].f.clashWinNow(P[1]));
         if (w0 && !w1) { winner = 0; outright = true; } else if (w1 && !w0) { winner = 1; outright = true; } else kind = 'clash';
+      } else if (r0.mode === 'P' && r1.mode === 'P' && ((a0.sk && a0.sk.projWin && a0.sk.projWin(a1.plan)) || (a1.sk && a1.sk.projWin && a1.sk.projWin(a0.plan)))) {
+        winner = a0.sk && a0.sk.projWin && a0.sk.projWin(a1.plan) ? 0 : 1; outright = true;
       } else kind = 'whiff';
     } else winner = r0.s > r1.s ? 0 : 1;
+    // Bowser's Tough Guy: his Attacks clash with weak Projectiles instead of losing to them
+    if (winner >= 0 && [0, 1].some(i => P[i].f.toughProj && acts[i].types[0] === 'A' && acts[1 - i].types[0] === 'P' && acts[1 - i].plan.dmg < P[i].f.toughProj)) { winner = -1; kind = 'clash'; outright = false; }
   }
 
   if (winner >= 0) {
@@ -336,8 +377,8 @@ function resolve(g, acts) {
   } else if (kind === 'clash') {
     emit(g, 'Attack vs Attack: CLASH!');
     for (const i of [0, 1]) {
-      const a = acts[i], d0 = acts[1 - i], full = d0.kind === 'skill' && d0.sk.fullClash;
-      const base = a.kind === 'skill' ? (full ? a.plan.dmg : Math.max(1, Math.round(a.plan.dmg / 2))) : (full ? RULES.BASE : RULES.CLASH);
+      const a = acts[i], d0 = acts[1 - i], full = (d0.kind === 'skill' && d0.sk.fullClash) || !!P[i].f.clashFull;
+      const base = a.kind === 'skill' ? (full ? a.plan.dmg : Math.max(1, Math.round(a.plan.dmg / 2))) : (full ? a.plan.dmg : Math.max(1, Math.round(a.plan.dmg / 2)));
       hit(g, P[i], P[1 - i], { base, clash: true, aAct: a, dAct: d0 });
     }
   } else if (kind === 'whiff') emit(g, `${NAME[a0.type] || 'Nothing'} vs ${NAME[a1.type] || 'Nothing'}: whiff, nothing happens.`);
@@ -352,7 +393,7 @@ function resolve(g, acts) {
   // attachments (C4 / Mechakoopa) pass back on a win, then tick down
   for (let i = 0; i < 2; i++) {
     const p = P[i], at = p.attach;
-    if (at && res[i] === 'win' && !at.fresh) { const q = P[1 - i]; if (!q.attach) { q.attach = { ...at, by: i }; p.attach = null; announce(g, p, `${nameOf(p)} passes the ${at.name} back!`); } }
+    if (at && res[i] === 'win' && !at.fresh && !at.noPass) { const q = P[1 - i]; if (!q.attach) { q.attach = { ...at, by: i }; p.attach = null; announce(g, p, `${nameOf(p)} passes the ${at.name} back!`); } }
   }
   for (let i = 0; i < 2; i++) { const at = P[i].attach; if (at) { if (at.fresh) at.fresh = false; else at.left--; } }
   for (let i = 0; i < 2; i++) {
@@ -401,32 +442,44 @@ function landWin(g, W, L, wa, la, wm, cW, cL) {
   const T = g.T;
   if (wa.kind === 'stun') return;
   if (la.kind === 'stun' && !['A', 'P', 'G', 'CG'].includes(wm)) return;   // a stunned opponent has nothing to block or reflect
+  if (wm === 'S' && wa.kind === 'skill' && wa.sk.noShield) {   // Kirby's Stone / Steve's Block: blocks without spending shield levels
+    emit(g, `${nameOf(W)}'s ${skillName(W)} blocks ${nameOf(L)}'s ${la.kind === 'skill' ? skillName(L) : 'attack'}.`);
+    if (wa.sk.blockDmg && la.types[0] === 'A') withSrc(g, skillName(W), () => hit(g, W, L, { base: wa.sk.blockDmg, aAct: wa, dAct: la, what: skillName(W) }), W);
+    return;
+  }
   if (wm === 'S') {
-    const r = blockHit(g, W, L, la.plan.sh, `${nameOf(L)}'s ${la.kind === 'skill' ? skillName(L) : 'attack'}`);
+    const r = blockHit(g, W, L, la.plan.sh, `${nameOf(L)}'s ${la.kind === 'skill' ? skillName(L) : 'attack'}`, la);
+    if (r === 'poke') { landStrike(g, L, W, la, wa, cL, true); return; }
+    if (r !== 'break' && L.f.onBlocked) withSrc(g, L.f.passiveName, () => L.f.onBlocked(cL), L);
     if (r === 'parry' || r === 'block') { if (W.f.onBlock) withSrc(g, W.f.passiveName, () => W.f.onBlock(cW), W); }
     if (wa.kind === 'skill' && wa.sk.reflect && la.types[0] === 'P' && la.plan.dmg > 0 && r !== 'break') reflectIn(g, W, L, la);
     return;
   }
   if (wm === 'R') { reflectIn(g, W, L, la); if (wa.kind === 'skill' && wa.plan.rfx) withSrc(g, skillName(W), () => wa.plan.rfx({ g, me: W, opp: L, act: wa, oppAct: la, T }), W); return; }
-  if (wm === 'negate') { emit(g, `${nameOf(W)}'s ${skillName(W)} stops ${nameOf(L)}'s ${la.kind === 'skill' ? skillName(L) : 'attack'} (no damage).`); return; }
+  if (wm === 'negate') { if (wa.plan.onNeg) withSrc(g, skillName(W), () => wa.plan.onNeg(cW), W);
+    emit(g, `${nameOf(W)}'s ${skillName(W)} stops ${nameOf(L)}'s ${la.kind === 'skill' ? skillName(L) : 'attack'} (no damage).`); return; }
   if (wm === 'absorb') { W.mem.pocket = { dmg: la.plan.dmg, sh: la.plan.sh, fx: la.plan.fx }; W.mem.pocketFrom = `${nameOf(L)}'s ${skillName(L)}`; announce(g, W, `${nameOf(W)} pockets ${nameOf(L)}'s ${skillName(L)}!`); ustat(g, W, 'Projectiles pocketed'); return; }
   if (wm === 'B' || (wa.kind === 'basic' && wa.type === 'S')) return;
   landStrike(g, W, L, wa, la, cW, false);
 }
 function landStrike(g, W, L, wa, la, cW, forced) {
   const s = wa.sk, pl = wa.plan;
-  const base = wa.kind === 'basic' ? RULES.BASE : pl.dmg;
+  const base = pl.dmg;
   if (wa.kind === 'basic' && wa.type === 'S') return;
   let d = 0;
   const o = { base, win: true, aAct: wa, dAct: la, ignoreArmor: !!(s && s.ignoreArmor) };
   if (pl.ko20 && L.hp - base < 20 && L.hp > 0) { announce(g, W, `${skillName(W)} is a KO blow!`); L.hp = 0; }
+  else if (pl.parts || pl.hits > 1) {   // several separate hits (Armor reduces each one)
+    const parts = pl.parts || (() => { const n = pl.hits, e = Math.round(base / n), a = []; for (let k = 0; k < n; k++) a.push(k === 0 ? base - e * (n - 1) : e); return a; })();
+    parts.forEach((b, k) => { if (L.hp > 0) d += hit(g, W, L, { ...o, base: b, win: o.win && k === 0, what: k === 0 ? undefined : 'extra hit' }); });
+  }
   else if (base > 0 || pl.forceHit) d = hit(g, W, L, o);
   if (wa.kind === 'skill') {
     if (pl.fx) withSrc(g, skillName(W), () => pl.fx(cW, d), W);
     if (pl.own) withSrc(g, skillName(W), () => pl.own(cW, d), W);
     if (pl.attach && L.hp > 0) attachTo(g, W, L, pl.attach);
   }
-  if (la.kind === 'skill' && la.sk.gordo && wa.type === 'A') selfDmg(L, la.plan.dmg, g, `${skillName(L)} sent back`, W);   // Dedede's Gordo
+  if (la.kind === 'skill' && la.sk.gordo && wa.type === 'A') selfDmg(L, la.sk.gordoDmg ?? la.plan.dmg, g, `${skillName(L)} sent back`, W);   // Dedede's Gordo
   if (la.kind === 'skill' && la.sk.trade && wa.types[0] === 'A' && W.hp > 0) {                                           // reflectors/counters trade with an Attacker
     withSrc(g, skillName(L), () => { hit(g, L, W, { base: la.plan.dmg, aAct: la, dAct: wa, what: skillName(L) }); if (la.plan.rfx) la.plan.rfx({ g, me: L, opp: W, act: la, oppAct: wa, T: g.T }); }, L);
   }
@@ -459,4 +512,4 @@ function runScheduled(g, acts) {
 }
 
 module.exports = { wtActive, RULES, BEATS, NAME, makeRng, setStatus, active, gain, drain, heal, selfDmg, burn, charge, weaken,
-  newGame, cloneGame, emit, announce, withSrc, finalSmash, fsNameOf, nameOf, skillName, ustat, legalActions, resolve, skillOf, skillType, skillTypes, skillCost, last, wonLast, lostLast, isGrabT, hit, stunned, lockBlocks };
+  newGame, cloneGame, emit, announce, withSrc, finalSmash, fsNameOf, nameOf, skillName, ustat, legalActions, resolve, prepTurn, skillOf, skillsOf, formOf, grabTypeOf, swapForm, skillType, skillTypes, skillCost, last, wonLast, lostLast, isGrabT, hit, stunned, lockBlocks };

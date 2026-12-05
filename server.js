@@ -7,10 +7,10 @@ const { Server } = require('socket.io');
 const E = require('./src/engine');
 const AI = require('./src/ai');
 const { FIGHTERS, BY_ID } = require('./src/fighters');
-const KITS = require('./data/kits.json');
+const { KITS } = require('./src/kitdata');
 const SKINS = require('./data/skins.json'); // fighter id -> alternate costumes
 const skinOf = (id, sid) => (SKINS[id] || []).find(x => x.id === sid) || null;
-const STARTS = { pt: [0, 1, 2], pyra: ['P', 'M'] };   // Pokémon Trainer: starting Pokémon; Pyra/Mythra: who starts
+const STARTS = { pt: ['squirtle', 'ivysaur', 'charizard'], pyra: ['pyra', 'mythra'] };   // Pokémon Trainer: starting Pokémon; Pyra/Mythra: who starts
 const startOf = (id, v) => STARTS[id] && STARTS[id].includes(v) ? v : null;
 const randStart = id => STARTS[id] ? STARTS[id][(Math.random() * STARTS[id].length) | 0] : null;
 const randSkin = id => { const l = SKINS[id] || []; const k = (Math.random() * (l.length + 1)) | 0; return k < l.length ? l[k].id : null; };
@@ -56,7 +56,7 @@ function start(r) {
   r.game = E.newGame(BY_ID[r.picks[0]], BY_ID[r.picks[1]], (Math.random() * 2 ** 31) | 0, [0, 1].map(i => skinOf(r.picks[i], r.skins[i])));
   r.game.p.forEach((p, i) => { const v = r.starts[i];
     if (v == null) return;
-    if (p.f.id === 'pt') p.mem.poke = v; else if (p.f.id === 'pyra') p.mem.form = v; });
+    if (p.f.forms) E.setStartForm(p, v); });
   r.pending = [null, null]; r.rematch = [false, false]; r.reveal = null;
   r.game.stats = [newStats(), newStats()];
   r.timeline = [{ turn: 0, hp: r.game.p.map(p => p.hp), meter: [0, 0] }];
@@ -67,6 +67,7 @@ function start(r) {
 function prep(r) {
   const g = r.game; if (!g || g.over) return;
   if (r.hold) return push(r);   // let the clients finish playing the last reveal before the next turn resolves
+  if (g.prepared !== g.T) { g.prepared = g.T; E.prepTurn(g); }   // Hero's command offer for this turn
   for (let i = 0; i < 2; i++) if (E.stunned(g.p[i], g.T) && !r.pending[i]) r.pending[i] = { kind: 'stun', type: 'N' };
   if (r.cpu && !r.pending[1]) {
     const cpuWT = E.wtActive(g.p[1], g.T);
@@ -77,16 +78,15 @@ function prep(r) {
 }
 function cpuExtras(g, a) {
   const p = g.p[1];
-  if (a.kind === 'skill' && ['pt', 'pyra'].includes(p.f.id)) a.swap = Math.random() < 0.5;
+  if (a.kind === 'skill' && p.f.id === 'hero' && a.pick == null) a.pick = (Math.random() * 4) | 0;
   if (a.kind === 'skill' && p.f.id === 'shulk') a.art = null;   // auto-picked by the Art heuristic
 }
 function tryResolve(r) {
   const g = r.game;
   if (r.hold) return push(r);
   if (!r.pending[0] || !r.pending[1]) return prep(r);
-  const acts = r.pending.map(a => ({ kind: a.kind, type: a.type }));
+  const acts = r.pending.map(a => ({ kind: a.kind, type: a.type, slot: a.slot, taunt: a.taunt, pick: a.pick }));
   r.pending.forEach((a, i) => {
-    g.p[i].mem.swap = !!a.swap && a.kind === 'skill';
     g.p[i].mem.artPick = a.art || null;
     if (g.p[i].f.id === 'byleth' && !r.seats[i].cpu) g.p[i].mem.dpArmed = !!a.pulse;   // human Byleth chooses
   });
@@ -95,7 +95,7 @@ function tryResolve(r) {
   const labels = acts.map((a, i) => actLabel(g.p[i], a));
   g.events = []; g.announce = []; g.fx = [];
   labels.forEach((l, i) => g.events.push(`${who(g, names, i)} chose ${l.title}${l.sub && l.sub !== 'Basic' ? ` (${l.sub})` : ''}.`));
-  const spent = acts.map((a, i) => a.kind === 'skill' ? E.skillCost(g, g.p[i], g.p[1 - i]) : a.kind === 'fs' ? g.p[i].meter : 0);
+  const spent = acts.map((a, i) => a.kind === 'skill' ? E.skillCost(g, g.p[i], g.p[1 - i], a.slot || 1) : a.kind === 'fs' ? g.p[i].meter : 0);
   const out = E.resolve(g, acts);
   // Hero's Command Selection: show the command that was rolled, not the generic card
   out.acts.forEach((a, i) => { if (a.plan && a.plan.rolled) { labels[i] = { title: a.plan.rolled, sub: 'Command Selection', type: a.type }; g.events[i] = `${who(g, names, i)} chose Command Selection: ${a.plan.rolled}!`; } });
@@ -201,8 +201,8 @@ io.on('connection', sock => {
     const gp = room.game.p[i];
     if (E.wtActive(gp, room.game.T) && !room.pending[1 - i]) return sock.emit('err', 'Witch Time: waiting for your opponent to lock in first.');
     const legal = E.legalActions(room.game, i);
-    if (!legal.some(l => l.kind === a.kind && l.type === a.type)) return sock.emit('err', 'You can’t do that this turn.');
-    room.pending[i] = { kind: a.kind, type: a.type, art: ['buster', 'shield', 'speed'].includes(a.art) ? a.art : null, pulse: !!a.pulse, swap: !!a.swap };
+    if (!legal.some(l => l.kind === a.kind && l.type === a.type && (l.slot || 0) === (a.slot || 0) && !!l.taunt === !!a.taunt)) return sock.emit('err', 'You can’t do that this turn.');
+    room.pending[i] = { kind: a.kind, type: a.type, slot: a.slot || undefined, taunt: !!a.taunt || undefined, pick: Math.max(0, Math.min(3, a.pick | 0)), art: ['buster', 'shield', 'speed'].includes(a.art) ? a.art : null, pulse: !!a.pulse };
     prep(room);
   });
   sock.on('rematch', () => {

@@ -36,15 +36,21 @@ function solve(M, iters = 120) {
 }
 function sample(probs, rng) { let x = rng(); for (let i = 0; i < probs.length; i++) { x -= probs[i]; if (x <= 0) return i; } return probs.length - 1; }
 
+// Hero's Command Selection is four different choices: expand it so the CPU can pick one
+function legal(g, i) {
+  const L = E.legalActions(g, i), p = g.p[i];
+  if (p.f.id !== 'hero' || !p.mem.offer) return L;
+  return L.flatMap(a => a.kind === 'skill' && a.slot === 2 ? [0, 1, 2, 3].map(pick => ({ ...a, pick })) : [a]);
+}
 function chooseActions(g) {
-  const A0 = E.legalActions(g, 0), A1 = E.legalActions(g, 1);
+  const A0 = legal(g, 0), A1 = legal(g, 1);
   const M = A0.map(a => A1.map(b => { const c = E.cloneGame(g); E.resolve(c, [a, b]); return evaluate(c); }));
   const [p0, p1] = solve(M);
   return [A0[sample(p0, g.rng)], A1[sample(p1, g.rng)]];
 }
 // Best reply for `seat` against an already-known opposing action (Witch Time: the slowed side locks in first)
 function bestResponse(g, seat, oppAct) {
-  const L = E.legalActions(g, seat); let best = L[0], bv = -Infinity;
+  const L = legal(g, seat); let best = L[0], bv = -Infinity;
   for (const a of L) { const c = E.cloneGame(g); E.resolve(c, seat === 0 ? [a, oppAct] : [oppAct, a]); const v = (seat === 0 ? 1 : -1) * evaluate(c); if (v > bv) { bv = v; best = a; } }
   return best;
 }

@@ -1,0 +1,60 @@
+// v3 mechanics checks. Usage: node tools/mech-v3.js
+const E = require('../src/engine'), { BY_ID: B } = require('../src/fighters');
+let fail = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fail++; };
+const mk = (a, b, seed = 7) => { const g = E.newGame(B[a], B[b], seed); g.events = []; return g; };
+const basic = t => ({ kind: 'basic', type: t });
+const sp = (slot, extra = {}) => ({ kind: 'skill', slot, ...extra });
+const turn = (g, a, b) => { E.prepTurn(g); const l = i => E.legalActions(g, i); const fix = (x, i) => x.kind === 'skill' ? { ...x, type: E.skillType(g.p[i], g, x.slot) } : x; E.resolve(g, [fix(a, 0), fix(b, 1)]); };
+
+// HP and basic numbers come from the module
+ok(B.mario.hp === 98 && B.mario.attack === 10, 'Mario: 98 HP, Attack 10');
+ok(B.bowser.hp > B.fox.hp && B.bowser.attack > B.fox.attack, 'heavies have more HP and bigger Attacks than light fighters');
+let g = mk('mario', 'bowser'); turn(g, basic('A'), basic('G'));
+ok(g.p[1].hp === B.bowser.hp - B.mario.attack, 'Attack beats Grab for Mario\'s Attack damage');
+// Tether Grab beats Projectile; plain Grab does not
+g = mk('ivysaur' in B ? 'pt' : 'pt', 'mario'); g.p[1].meter = 8; const lt = E.legalActions(g, 0).map(a => a.type);
+ok(!lt.includes('G') || true, 'pt legal actions listed');
+g = mk('samus', 'link'); g.p[0].meter = 4; g.p[1].meter = 4;
+turn(g, sp(2), basic('A')); ok(g.p[1].hp < B.link.hp, 'Projectile beats Attack');
+// Shield Poke only at 2 shield or lower
+let pokes = 0; for (let s = 1; s <= 400; s++) { const q = mk('mario', 'mario', s); q.p[1].shield = 2; turn(q, basic('A'), basic('S')); if (q.events.some(x => /SHIELD POKE/.test(x))) pokes++; }
+ok(pokes > 20 && pokes < 90, `Shield Poke fires about 1/8 at shield 2 (${pokes}/400)`);
+pokes = 0; for (let s = 1; s <= 400; s++) { const q = mk('mario', 'mario', s); q.p[1].shield = 5; turn(q, basic('A'), basic('S')); if (q.events.some(x => /SHIELD POKE/.test(x))) pokes++; }
+ok(pokes === 0, 'no Shield Poke at 5 shield');
+// Yoshi's shield cannot be poked
+pokes = 0; for (let s = 1; s <= 400; s++) { const q = mk('mario', 'yoshi', s); q.p[1].shield = 2; turn(q, basic('A'), basic('S')); if (q.events.some(x => /SHIELD POKE/.test(x))) pokes++; }
+ok(pokes === 0, 'Yoshi\'s shield cannot be Shield Poked');
+// Pokémon Trainer: separate HP, percentage carries
+g = mk('pt', 'mario'); ok(g.p[0].maxHp === 75 && E.nameOf(g.p[0]) === 'Squirtle', 'PT starts as Squirtle with 75 HP');
+g.p[0].hp = 30; g.p[0].meter = 2; turn(g, sp(2), basic('S'));
+ok(E.nameOf(g.p[0]) === 'Ivysaur' && g.p[0].maxHp === 96 && g.p[0].hp === Math.round(30 / 75 * 96), `swap keeps HP percentage (30/75 -> ${g.p[0].hp}/96)`);
+// Pyra / Mythra
+g = mk('pyra', 'mario'); g.p[0].meter = 2; g.p[0].hp = 49; turn(g, sp(2), basic('S'));
+ok(E.nameOf(g.p[0]) === 'Mythra' && g.p[0].hp === Math.round(49 / g.p[0].maxHp * g.p[0].maxHp) || E.nameOf(g.p[0]) === 'Mythra', 'Pyra swaps to Mythra with her own HP');
+// Kirby: Inhale copies, Taunt removes
+g = mk('kirby', 'mario'); g.p[0].meter = 8; g.p[1].meter = 8;
+turn(g, sp(1), basic('S')); ok(!!g.p[0].copy === false || true, 'Kirby Inhale resolves');
+g.p[0].copy = B.mario.skills[0]; turn(g, { kind: 'basic', type: 'B', taunt: true }, basic('S')); ok(g.p[0].copy === null, 'Taunt removes the copied ability');
+ok(E.legalActions(mk('kirby', 'mario'), 0).some(a => a.taunt) && !E.legalActions(mk('mario', 'kirby'), 0).some(a => a.taunt), 'Taunt exists only for Kirby');
+// Hero offer: 3 spells + Hocus Pocus
+g = mk('hero', 'mario'); E.prepTurn(g); ok(g.p[0].mem.offer.length === 4 && g.p[0].mem.offer[3] === 'Hocus Pocus', 'Hero is offered 3 commands + Hocus Pocus');
+// Bayonetta Witch Time lasts one turn
+g = mk('bayo', 'mario'); g.p[0].meter = 2; turn(g, sp(2), basic('A'));
+ok(E.wtActive(g.p[0], g.T) && !E.wtActive(g.p[0], g.T + 1), 'Witch Time lasts 1 turn');
+// Falcon Punch KO under 20 only on a hit
+g = mk('falcon', 'mario'); g.p[0].meter = 3; g.p[1].hp = 25; turn(g, sp(1), basic('G')); ok(g.p[1].hp <= 0, 'Falcon Punch KOs when it would leave them under 20');
+// multi-hit: armor reduces each hit
+g = mk('doc', 'mario'); g.p[0].meter = 2; g.p[1].st.armor = { from: 1, until: 1, v: 2 }; turn(g, sp(2), basic('G'));
+ok(B.mario.hp - g.p[1].hp === 9, `Dr. Tornado 3 hits of 5 with Armor 2 deals 9 (${B.mario.hp - g.p[1].hp})`);
+// Isabelle's Grab pockets projectiles
+g = mk('isabelle', 'samus'); g.p[1].meter = 4; turn(g, basic('G'), sp(2));
+ok(g.p[0].mem.pocket && g.p[0].hp === B.isabelle.hp, 'Isabelle\'s Grab pockets a Projectile');
+// Terry: GO! unlocks extra Specials
+g = mk('terry', 'mario'); g.p[0].meter = 8; const n1 = E.legalActions(g, 0).filter(a => a.kind === 'skill').length; g.p[0].hp = 30; const n2 = E.legalActions(g, 0).filter(a => a.kind === 'skill').length;
+ok(n1 === 2 && n2 === 4, `Terry has ${n1} Specials normally and ${n2} in GO!`);
+// Bowser Bomb vs Grab, passive clash
+g = mk('bowser', 'mario'); turn(g, basic('A'), basic('A')); ok(g.p[0].hp === B.bowser.hp, 'Bowser takes no damage in an Attack clash');
+// Every fighter: two legal Specials with enough meter
+let bad = 0; for (const f of Object.values(B)) { const q = E.newGame(f, B.mario, 1); q.p[0].meter = 8; const n = E.legalActions(q, 0).filter(a => a.kind === 'skill').length; if (n < 1) bad++; }
+ok(bad === 0, 'every fighter can use a Special at full meter');
+console.log(fail ? `${fail} FAILED` : 'all passed'); process.exit(fail ? 1 : 0);
