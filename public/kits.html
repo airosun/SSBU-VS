@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSBU VS! v3 Kit Editor</title>
+<style>
+:root { --bg:#12141b; --panel:#1c1f2a; --panel2:#232738; --line:#2c3142; --text:#e9ebf2; --dim:#9aa1b5; --accent:#f2b233; --bad:#e5534b; --ok:#34b36a; color-scheme: dark; }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; font: 14px/1.45 system-ui, sans-serif; background: var(--bg); color: var(--text); display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); }
+h1 { margin: 0; font-size: 18px; letter-spacing: .5px; } h1 span { color: var(--accent); }
+.sp { flex: 1; }
+button { background: var(--accent); color: #1a1a1a; border: 0; border-radius: 8px; padding: 7px 13px; font-weight: 600; cursor: pointer; font-size: 13px; }
+button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); }
+button.danger { background: transparent; color: var(--bad); border: 1px solid var(--bad); }
+button:disabled { opacity: .4; cursor: default; }
+input, select, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; font: inherit; width: 100%; min-width: 0; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+textarea { resize: vertical; min-height: 64px; }
+label { display: block; font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: .6px; margin-bottom: 3px; }
+.bad { border-color: var(--bad) !important; }
+.layout { flex: 1; display: grid; grid-template-columns: 250px minmax(0, 1fr); min-height: 0; }
+nav { border-right: 1px solid var(--line); overflow: auto; background: var(--panel); padding: 8px; }
+nav input { margin-bottom: 8px; }
+.fi { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 9px; border-radius: 7px; cursor: pointer; }
+.fi:hover { background: var(--panel2); } .fi.sel { background: var(--accent); color: #1a1a1a; font-weight: 600; }
+.fi .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); flex: none; } .fi.sel .dot { background: #1a1a1a; }
+.fi small { color: var(--dim); } .fi.sel small { color: #333; }
+section.ed { overflow: auto; padding: 16px 20px 60px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+.card h2 { margin: 0 0 10px; font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+.grid.wide { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.span-all { grid-column: 1 / -1; }
+.tabs { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+.tab { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); cursor: pointer; background: var(--panel); }
+.tab.on { background: var(--accent); color: #1a1a1a; font-weight: 600; border-color: var(--accent); }
+.derived { display: flex; gap: 18px; flex-wrap: wrap; color: var(--dim); } .derived b { color: var(--text); font-size: 17px; }
+.tag { display: inline-block; font-size: 11px; padding: 1px 8px; border-radius: 999px; background: var(--panel2); color: var(--dim); }
+.hint { color: var(--dim); font-size: 12px; margin-top: 4px; }
+.cfg { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel2); }
+.cfg > div { width: 130px; }
+details.help { padding: 8px 16px; border-bottom: 1px solid var(--line); color: var(--dim); } details.help code { color: var(--text); background: var(--bg); padding: 1px 5px; border-radius: 4px; }
+.toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); background: var(--ok); color: #082; padding: 8px 16px; border-radius: 8px; font-weight: 600; opacity: 0; transition: opacity .25s; pointer-events: none; } .toast.on { opacity: 1; }
+@media (max-width: 760px) {
+  .layout { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  nav { border-right: 0; border-bottom: 1px solid var(--line); max-height: 34vh; }
+  section.ed { padding: 12px 12px 60px; } .cfg > div { width: calc(50% - 6px); }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>SSBU <span>VS!</span> v3 Kit Editor</h1>
+  <span class="tag" id="stat">loading…</span>
+  <div class="sp"></div>
+  <button class="ghost" id="importBtn">Import JSON</button>
+  <button id="exportBtn">Export edits (JSON)</button>
+  <button class="danger" id="resetAll">Reset all</button>
+  <input type="file" id="file" accept="application/json,.json" hidden>
+</header>
+<details class="help"><summary>How saving works</summary>
+  Edits autosave in this browser. They are not on the server until you <b>Export edits (JSON)</b> and send the file to Claude (or run
+  <code>node tools/import-kits-v3.js kits-v3-edits.json</code> in the repo), which rewrites the module files in <code>v3/kits-v3/</code>.
+  Damage and shield-damage boxes take one number (<code>16</code>), charge levels separated by commas (<code>11, 15, 19, 24</code>), or free text (<code>9 + 9</code>).
+</details>
+<div class="cfg" id="cfg"></div>
+<div class="layout">
+  <nav><input id="q" placeholder="Search fighters…" autocomplete="off"><div id="list"></div></nav>
+  <section class="ed" id="ed"></section>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const KEY = 'ssbuvs-kits-v3-edits';
+let ORIG, DATA, sel = 'banjo', form = null, filter = '';
+const clone = x => JSON.parse(JSON.stringify(x));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch {} }, del() { try { localStorage.removeItem(KEY); } catch {} } };
+function toast(t) { const e = $('#toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => e.classList.remove('on'), 1800); }
+
+// damage fields: number | string | array of number/strings  <->  text box
+const toText = v => Array.isArray(v) ? v.join(', ') : String(v ?? '');
+function fromText(t) {
+  const conv = s => { s = s.trim(); return s !== '' && !isNaN(Number(s)) ? Number(s) : s; };
+  const parts = t.split(',');
+  return parts.length > 1 ? parts.map(conv) : conv(t);
+}
+const typeOk = t => String(t).split('+').every(x => x in DATA.types);
+
+function dirty(id) { return !same(DATA.fighters.find(f => f.id === id), ORIG.fighters.find(f => f.id === id)); }
+function cfgDirty() { return !same(DATA.config, ORIG.config); }
+function persist() { store.set({ config: DATA.config, fighters: DATA.fighters.filter(f => dirty(f.id)) }); updateStat(); renderList(); }
+function updateStat() {
+  const n = DATA.fighters.filter(f => dirty(f.id)).length;
+  $('#stat').textContent = `${DATA.fighters.length} fighters · ${n} edited${cfgDirty() ? ' · rules edited' : ''}`;
+}
+
+function renderCfg() {
+  const c = DATA.config;
+  const items = [['ATTACK_SCALE', 'Attack = F-smash × ', 0.05], ['GRAB_SCALE', 'Grab = throw × ', 0.05], ['POKE_MAX_SHIELD', 'Shield Poke at ≤ shield', 1], ['POKE_CHANCE_DENOM', 'Poke chance 1 in', 1]];
+  $('#cfg').innerHTML = items.map(([k, l, st]) => `<div><label>${l}</label><input type="number" step="${st}" data-cfg="${k}" value="${c[k]}"></div>`).join('') +
+    `<div style="width:auto;color:var(--dim);font-size:12px;align-self:center">HP = Smash Ultimate weight (change in <code>config.js</code>).</div>`;
+  $('#cfg').oninput = e => { const k = e.target.dataset.cfg; if (!k) return; const v = parseFloat(e.target.value); if (!isNaN(v)) { c[k] = v; persist(); renderEd(true); } };
+}
+
+function renderList() {
+  const q = filter.toLowerCase();
+  $('#list').innerHTML = DATA.fighters.filter(f => !q || f.name.toLowerCase().includes(q) || f.id.includes(q)).map(f =>
+    `<div class="fi ${f.id === sel ? 'sel' : ''}" data-id="${f.id}"><span>${esc(f.name)}${f.forms ? ' <small>(forms)</small>' : ''}</span>${dirty(f.id) ? '<span class="dot" title="edited"></span>' : ''}</div>`).join('');
+}
+
+const num = (x, k) => `<input type="number" step="any" data-k="${k}" value="${x[k] ?? ''}">`;
+function spCard(x, sk, title) {
+  const s = x[sk]; const bad = !typeOk(s.type);
+  return `<div class="card"><h2>${title}: ${esc(s.name)} <span class="tag">${esc(DATA.types[s.type] || s.type)}</span></h2>
+  <div class="grid wide" data-sp="${sk}">
+    <div><label>Name</label><input data-k="name" value="${esc(s.name)}"></div>
+    <div><label>Type</label><input list="types" data-k="type" class="${bad ? 'bad' : ''}" value="${esc(s.type)}"></div>
+    <div><label>Meter cost</label><input type="number" min="0" max="8" data-k="cost" value="${s.cost}"></div>
+    <div><label>Damage</label><input data-k="dmg" value="${esc(toText(s.dmg))}"></div>
+    <div><label>Shield damage</label><input data-k="sh" value="${esc(toText(s.sh))}"></div>
+    <div class="span-all"><label>Effect</label><textarea data-k="text">${esc(s.text)}</textarea></div>
+  </div></div>`;
+}
+
+function renderEd(keepFocus) {
+  const f = DATA.fighters.find(x => x.id === sel); if (!f) return;
+  if (f.forms && !(form in f.forms)) form = Object.keys(f.forms)[0];
+  if (!f.forms) form = null;
+  const x = f.forms ? f.forms[form] : f;
+  const c = DATA.config;
+  const hp = x.hp ?? x.w, atk = x.atk ?? Math.round(x.smash * c.ATTACK_SCALE), gr = x.grabDmg ?? Math.round(x.thr * c.GRAB_SCALE);
+  const active = document.activeElement; const ak = active && active.dataset && active.dataset.k; const aroot = active && active.closest && active.closest('[data-sp],[data-root],[data-ps],[data-fs]');
+  let h = '';
+  if (f.forms) h += `<div class="tabs">${Object.entries(f.forms).map(([k, v]) => `<div class="tab ${k === form ? 'on' : ''}" data-form="${k}">${esc(v.name)}</div>`).join('')}</div>
+    <div class="hint" style="margin:-4px 0 12px">Each form has its own HP; swapping keeps the HP percentage. If the active form hits 0 the whole fighter is defeated.</div>`;
+  h += `<div class="card"><h2>${esc(f.name)}${f.forms ? ' — ' + esc(x.name) : ''} <span class="tag">#${esc(f.num)}</span> ${dirty(f.id) ? '<span class="tag" style="background:var(--ok);color:#052">edited</span>' : ''}
+    <span class="sp"></span><button class="ghost" id="revF">Revert fighter</button></h2>
+    <div class="grid" data-root="1">
+      <div><label>Weight (HP)</label>${num(x, 'w')}</div>
+      <div><label>Grab type</label><select data-k="grab"><option ${x.grab === 'Regular' ? 'selected' : ''}>Regular</option><option ${x.grab === 'Tether' ? 'selected' : ''}>Tether</option></select></div>
+      <div><label>F-smash %</label>${num(x, 'smash')}</div>
+      <div><label>Throw %</label>${num(x, 'thr')}</div>
+    </div>
+    <div class="derived" style="margin-top:10px"><span>HP <b>${hp}</b></span><span>Attack <b>${atk}</b></span><span>Grab <b>${gr}</b></span><span>Shield <b>5</b> levels</span></div>
+    <div class="hint">Attack and Grab are calculated from F-smash and throw using the scales at the top.</div></div>`;
+  h += spCard(x, 's1', 'Special 1') + spCard(x, 's2', 'Special 2');
+  const p = f.passive;
+  h += `<div class="card"><h2>Passive ${p ? '' : '<span class="tag">none</span>'}</h2><div class="grid wide" data-ps="1">
+    <div class="span-all"><label><input type="checkbox" id="hasP" style="width:auto" ${p ? 'checked' : ''}> This fighter has a passive</label></div>
+    ${p ? `<div><label>Name</label><input data-k="name" value="${esc(p.name)}"></div><div class="span-all"><label>Effect</label><textarea data-k="text">${esc(p.text)}</textarea></div>` : ''}</div></div>`;
+  const fs = f.fs;
+  h += `<div class="card"><h2>Final Smash: ${esc(fs.name)}</h2><div class="grid wide" data-fs="1">
+    <div><label>Name</label><input data-k="name" value="${esc(fs.name)}"></div>
+    <div><label>Damage</label><input type="number" data-k="dmg" value="${fs.dmg}"></div>
+    <div><label>Blocked = breaks shield</label><select data-k="br"><option value="false" ${!fs.br ? 'selected' : ''}>No (4 levels)</option><option value="true" ${fs.br ? 'selected' : ''}>Yes (outright)</option></select></div>
+    <div class="span-all"><label>Effect</label><textarea data-k="text">${esc(fs.text)}</textarea></div></div></div>
+    <datalist id="types">${Object.keys(DATA.types).concat(['R+S', 'R+A', 'C+R']).map(t => `<option value="${t}">`).join('')}</datalist>`;
+  $('#ed').innerHTML = h;
+  if (keepFocus && ak && aroot) { const sel2 = aroot.dataset.sp ? `[data-sp="${aroot.dataset.sp}"]` : aroot.dataset.root ? '[data-root]' : aroot.dataset.ps ? '[data-ps]' : '[data-fs]'; const el = $(`#ed ${sel2} [data-k="${ak}"]`); if (el) { el.focus(); try { el.setSelectionRange(el.value.length, el.value.length); } catch {} } }
+}
+
+$('#list').onclick = e => { const r = e.target.closest('.fi'); if (!r) return; sel = r.dataset.id; form = null; renderList(); renderEd(); $('#ed').scrollTop = 0; };
+$('#q').oninput = e => { filter = e.target.value; renderList(); };
+$('#ed').onclick = e => {
+  const t = e.target.closest('.tab'); if (t) { form = t.dataset.form; renderEd(); return; }
+  if (e.target.id === 'revF') { const i = DATA.fighters.findIndex(f => f.id === sel); DATA.fighters[i] = clone(ORIG.fighters.find(f => f.id === sel)); persist(); renderEd(); toast('Reverted'); }
+};
+$('#ed').onchange = e => { if (e.target.id === 'hasP') { const f = DATA.fighters.find(x => x.id === sel); f.passive = e.target.checked ? (ORIG.fighters.find(x => x.id === sel).passive || { name: 'New Passive', text: '' }) : null; persist(); renderEd(); } };
+$('#ed').oninput = e => {
+  const k = e.target.dataset.k; if (!k) return;
+  const f = DATA.fighters.find(x => x.id === sel); const x = f.forms ? f.forms[form] : f;
+  const box = e.target.closest('[data-sp],[data-root],[data-ps],[data-fs]'); if (!box) return;
+  let v = e.target.value;
+  if (box.dataset.sp) {
+    const s = x[box.dataset.sp];
+    if (k === 'dmg' || k === 'sh') v = fromText(v); else if (k === 'cost') v = parseFloat(v) || 0;
+    s[k] = v; if (k === 'type') e.target.classList.toggle('bad', !typeOk(v));
+  } else if (box.dataset.root) { x[k] = (k === 'grab') ? v : (parseFloat(v) || 0); }
+  else if (box.dataset.ps) f.passive[k] = v;
+  else if (box.dataset.fs) f.fs[k] = k === 'dmg' ? (parseFloat(v) || 0) : k === 'br' ? v === 'true' : v;
+  persist();
+  if (box.dataset.root) renderEd(true);
+};
+
+$('#exportBtn').onclick = () => {
+  const bad = []; for (const f of DATA.fighters) for (const x of (f.forms ? Object.values(f.forms) : [f])) for (const sk of ['s1', 's2']) if (!typeOk(x[sk].type)) bad.push(`${f.name}: ${x[sk].name}`);
+  if (bad.length && !confirm('These Specials have an invalid type:\n' + bad.join('\n') + '\n\nExport anyway?')) return;
+  const blob = new Blob([JSON.stringify({ config: DATA.config, fighters: DATA.fighters.filter(f => dirty(f.id)) }, null, 1)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'kits-v3-edits.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast(`Exported ${DATA.fighters.filter(f => dirty(f.id)).length} edited fighter(s)`);
+};
+$('#importBtn').onclick = () => $('#file').click();
+$('#file').onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  try { apply(JSON.parse(await file.text())); persist(); renderCfg(); renderList(); renderEd(); toast('Imported'); } catch { toast('Not a valid kits JSON'); }
+  e.target.value = '';
+};
+$('#resetAll').onclick = () => { if (!confirm('Throw away ALL your edits in this browser?')) return; DATA = clone(ORIG); store.del(); renderCfg(); updateStat(); renderList(); renderEd(); };
+function apply(saved) {
+  if (!saved) return;
+  if (saved.config) Object.assign(DATA.config, saved.config);
+  for (const f of saved.fighters || []) { const i = DATA.fighters.findIndex(x => x.id === f.id); if (i >= 0) DATA.fighters[i] = f; }
+}
+
+fetch('/kits-v3.json').then(r => r.json()).then(d => {
+  ORIG = d; DATA = clone(d); apply(store.get());
+  const hash = location.hash.slice(1); if (DATA.fighters.some(f => f.id === hash)) sel = hash;
+  renderCfg(); updateStat(); renderList(); renderEd();
+}).catch(() => { $('#stat').textContent = 'could not load kit data'; });
+</script>
+</body>
+</html>

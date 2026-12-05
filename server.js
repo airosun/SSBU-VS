@@ -20,6 +20,7 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 app.use(express.static(path.join(__dirname, 'public')));
+app.get('/kits', (_, res) => res.sendFile(path.join(__dirname, 'public', 'kits.html')));
 app.get('/api/kits', (_, res) => res.json({ kits: KITS, skins: SKINS, rules: E.RULES }));
 
 const rooms = new Map(); // code -> room
