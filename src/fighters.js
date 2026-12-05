@@ -33,12 +33,13 @@ const textOwn = t => { const m = t.match(/(?:takes Recoil|recoil) (\d+)/i); retu
 
 // Build one Special from its module data. o: { plan(c, base) | x(c, base) -> extra plan fields, ...skill props (trade, can, onUse, clashWin, ...) }
 function mkSkill(d, o = {}) {
-  const { plan, x, types, name, ...rest } = o;
+  const { plan, x, types, name, energy, ...rest } = o;
   const dmg = typeof d.dmg === 'number' ? d.dmg : 0, sh = typeof d.sh === 'number' ? d.sh : (x => x === 'BREAK' ? 'B' : Number(x) || 0)(String(d.sh).split(',')[0]);
   const fx = textFx(d.text), own = textOwn(d.text), ko = /Instant KO if the hit would leave them under 20/i.test(d.text), lag = /End lag only if it misses/i.test(d.text);
   const base = { dmg, sh, ...(fx ? { fx } : {}), ...(own ? { own } : {}), ...(ko ? { ko20: true } : {}), ...(lag ? { endlag: true } : {}) };
   const s = { name: name || d.name, types: types || String(d.type).split('+'), cost: d.cost, data: d, ...rest };
-  s.plan = plan ? c => ({ ...plan(c, base) }) : c => ({ ...base, ...(x ? x(c, base) : {}) });
+  const mark = (c, pl) => { if (energy) pl.energy = typeof energy === 'function' ? !!energy(c, pl) : true; return pl; };   // energy-based Projectile (G&W's Oil Panic absorbs these)
+  s.plan = plan ? c => mark(c, { ...plan(c, base) }) : c => mark(c, { ...base, ...(x ? x(c, base) : {}) });
   return s;
 }
 // Generic Final Smash riders, read from the kit text; `extra` runs afterwards.
@@ -323,7 +324,7 @@ T_('gnw', {
       return { dmg: JD[r - 1], sh: r === 9 ? 3 : 1, ko20: r === 9, fx, own: r === 1 ? c2 => selfDmg(c2.me, 4, c2.g, 'Judge backfire') : undefined }; } },
   s2: { name: p => p.mem.oil ? 'Oil Panic (release)' : 'Oil Panic', types: p => p.mem.oil ? ['A'] : ['R'],
     plan: c => { const m = c.me.mem; if (m.oil) { const d = Math.min(24, Math.round(m.oil * 1.5)); return { types: ['A'], dmg: d, sh: d >= 17 ? 2 : 1, onUse: () => { m.oil = 0; } }; }
-      return { types: ['R'], dmg: 0, sh: 0, negates: ['P'], consume: true, onNeg: c2 => { m.oil = Math.max(1, c2.oppAct.plan.dmg); E.announce(c2.g, c2.me, `Oil Panic soaks up ${m.oil} damage of oil.`); } }; } },
+      return { types: ['R'], dmg: 0, sh: 0, negates: o => (o.plan && o.plan.energy ? ['P'] : []), consume: true, onNeg: c2 => { m.oil = Math.max(1, c2.oppAct.plan.dmg); E.announce(c2.g, c2.me, `Oil Panic soaks up ${m.oil} damage of oil.`); } }; } },
   res: p => [{ k: 'Oil', v: p.mem.oil || 0, max: 16 }],
 });
 T_('ness', { s2: { x: () => ({ negates: ['P'], consume: true, onNeg: c => heal(c.me, 6, c.g) }) } });
@@ -550,6 +551,18 @@ T_('hero', {
   res: p => [{ k: 'MP', v: p.mem.mp ?? 10, max: 10 }],
 });
 
+// Energy-based Projectiles: Mr. Game & Watch's Oil Panic absorbs these; every other Projectile is reflected back at full damage.
+// value: true (always) | string (note shown in the kit text) | function(c, plan) -> boolean (varies per shot)
+const ENERGY = {
+  corrin: { s1: true }, dsamus: { s1: true }, falco: { s1: true }, fox: { s1: true }, wolf: { s1: true },
+  hero: { s1: true, s2: (c, pl) => pl.rolled !== 'Snooze' }, ics: { s2: true }, joker: { s1: true }, kazuya: { s1: true }, lucario: { s1: true },
+  lucas: { s1: true }, luigi: { s1: true }, mario: { s1: true }, mewtwo: { s1: true }, ness: { s1: true }, palutena: { s1: true },
+  pichu: { s1: true }, pikachu: { s1: true }, rob: { s1: true }, robin: { s1: true }, ryu: { s1: true }, samus: { s1: true },
+  seph: { s1: (c) => (c.me.mem.fl || 0) < 2 }, sora: { s1: true }, wft: { s1: true }, zss: { s1: true },
+};
+const ENERGY_NOTE = { seph: { s1: 'Flare and Megaflare are energy-based; Gigaflare is not.' }, hero: { s2: 'Every spell is energy-based except Snooze.' } };
+for (const id in ENERGY) { OV[id] = OV[id] || {}; for (const k in ENERGY[id]) OV[id][k] = { ...(OV[id][k] || {}), energy: ENERGY[id][k] }; }
+
 // ===== assemble: module data + code =====
 const IGN = new Set(['s1', 's2', 'forms', 'fs', 'res']);
 function buildSkills(d, ov) {
@@ -597,4 +610,4 @@ for (const d of KM.FIGHTERS) {
 // Terry's base specials use the module's first number
 { const t = F.find(f => f.id === 'terry'), a = t.skills({ hp: 99 }); a[0].plan = () => ({ dmg: 12, sh: 1 }); a[1].plan = () => ({ dmg: 20, sh: 2 }); }
 const BY_ID = Object.fromEntries(F.map(f => [f.id, f]));
-module.exports = { FIGHTERS: F, BY_ID };
+module.exports = { FIGHTERS: F, BY_ID, ENERGY, ENERGY_NOTE };

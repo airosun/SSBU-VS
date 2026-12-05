@@ -292,10 +292,12 @@ function fsNameOf(p) { const n = p.f.fsName; return typeof n === 'function' ? n(
 
 // ---------- affinity ----------
 // my type mt vs their type ot: 2 win, 1 clash/whiff, 0 lose. A Special's plan can negate/absorb a type, or carry beats/loses.
+// what a Special's plan negates: a list of types, or a function of the opposing act (G&W's Oil Panic only absorbs energy-based Projectiles)
+const negOf = (x, y) => { const n = x.plan && x.plan.negates; return typeof n === 'function' ? n(y) : n; };
 function sc(a, mt, b, ot) {
   if (mt === 'N') return ot === 'N' ? 1 : 0;
   if (ot === 'N') return 2;
-  const sa = a.sk, sb = b.sk, na = a.plan && a.plan.negates, nb = b.plan && b.plan.negates;
+  const sa = a.sk, sb = b.sk, na = negOf(a, b), nb = negOf(b, a);
   if (na && na.includes(ot)) return 2;
   if (nb && nb.includes(mt)) return 0;
   const L = (s, k, act) => { const v = s && s[k]; return typeof v === 'function' ? v(act) : v; };
@@ -314,7 +316,7 @@ function score(a, b) {
   if (b.pocketing) return { s: 0, mode: b.types[0] };
   let best = -1, mode = a.types[0];
   for (const mt of a.types) { let worst = 3; for (const ot of b.types) worst = Math.min(worst, sc(a, mt, b, ot)); if (worst > best) { best = worst; mode = mt; } }
-  const na = a.plan && a.plan.negates;
+  const na = negOf(a, b);
   if (best === 2 && na && na.includes(b.types[0]) && (a.plan.absorb || a.plan.consume || !BEATS[mode].includes(b.types[0]))) mode = a.plan.absorb ? 'absorb' : 'negate';
   return { s: best, mode };
 }

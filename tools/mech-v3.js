@@ -123,4 +123,15 @@ ok(g.p[0].hp === h0[0] && g.p[1].hp === h0[1], 'same Speed rating: Grab clash wh
   ok(!g.events.some(x => /FORESIGHT/.test(x)) && g.p[1].parryT === 1, 'Pyra has no Foresight (Parry as normal)');
   let n = 0; for (let s = 1; s <= 600; s++) { const q = mk('mario', 'pyra', s); q.p[1].form = 'mythra'; turn(q, basic('A'), basic('S')); if (q.events.some(x => /FORESIGHT/.test(x))) n++; }
   ok(n > 60 && n < 140, `Foresight fires about 1/6 (${n}/600)`); }
+// Mr. Game & Watch: Oil Panic absorbs only energy-based Projectiles; all others are reflected back at full damage
+{ const oilGame = (foe, slot = 1) => { const g = mk('gnw', foe); g.p[0].meter = 5; g.p[1].meter = 5; turn(g, { kind: 'skill', slot: 2 }, { kind: 'skill', slot }); return g; };
+  let g = oilGame('mario'); ok(g.p[0].mem.oil > 0 && g.p[1].hp === B.mario.maxHp() && g.p[0].hp === B.gnw.maxHp(), 'energy Projectile (Mario Fireball) is absorbed into oil, no damage');
+  g = oilGame('ness'); ok(g.p[0].mem.oil > 0, 'PK Fire absorbed');
+  g = oilGame('link'); ok(!g.p[0].mem.oil && g.p[1].hp < B.link.maxHp() && g.p[0].hp === B.gnw.maxHp() && g.events.some(x => /reflect/i.test(x)), 'non-energy Projectile (Link arrow) is reflected back at its owner');
+  g = oilGame('pikachu', 1); ok(g.p[0].mem.oil > 0, 'Pikachu Thunder Jolt is energy');
+  g = oilGame('pikachu', 2); ok(!g.p[0].mem.oil && g.p[1].hp < B.pikachu.maxHp(), 'Pikachu Thunder is NOT energy: reflected');
+  g = oilGame('samus', 2); ok(!g.p[0].mem.oil && g.p[1].hp < B.samus.maxHp(), 'Samus Missile reflected');
+  g = oilGame('samus', 1); ok(g.p[0].mem.oil > 0, 'Samus Charge Shot absorbed');
+  g = mk('gnw', 'seph'); g.p[0].meter = 5; g.p[1].meter = 5; g.p[1].mem.fl = 2; turn(g, { kind: 'skill', slot: 2 }, { kind: 'skill', slot: 1 }); ok(!g.p[0].mem.oil && g.p[1].hp < B.seph.maxHp(), 'Gigaflare reflected');
+  g = mk('gnw', 'seph'); g.p[0].meter = 5; g.p[1].meter = 5; g.p[1].mem.fl = 1; turn(g, { kind: 'skill', slot: 2 }, { kind: 'skill', slot: 1 }); ok(g.p[0].mem.oil > 0, 'Megaflare absorbed'); }
 console.log(fail ? `${fail} FAILED` : 'all passed'); process.exit(fail ? 1 : 0);

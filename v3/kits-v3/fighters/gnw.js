@@ -26,7 +26,7 @@ module.exports = {
     cost: 2,
     dmg: 0,
     sh: 0,
-    text: 'Absorbs Projectiles (no damage) and stores their damage as oil. With oil stored, using it releases the oil as an Attack for 1.5x the stored damage (max 24). Empty: just absorbs.'
+    text: 'Absorbs energy-based Projectiles (no damage) and stores their damage as oil. Every other Projectile is reflected back at its full damage. With oil stored, using it releases the oil as an Attack for 1.5x the stored damage (max 24).'
   },
   passive: null,
   fs: { name: 'Octopus', dmg: 15, br: false, text: 'Lock Grab + Drain 1.' }
