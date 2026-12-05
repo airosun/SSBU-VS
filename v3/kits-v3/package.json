@@ -1,0 +1,1 @@
+{ "name": "ssbu-vs-kits-v3", "version": "0.1.0", "private": true, "main": "index.js", "description": "SSBU VS! v3 kits: config, types and one data file per fighter" }
