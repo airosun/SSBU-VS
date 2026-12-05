@@ -32,6 +32,6 @@ module.exports = {
     name: 'Infernal Climax',
     dmg: 15,
     br: false,
-    text: 'Paralyze next turn. Gain Charge 6. Witch Time is active for the next two turns.'
+    text: 'Paralyze next turn. Gain Charge 6. Witch Time is active for the next turn.'
   }
 };
