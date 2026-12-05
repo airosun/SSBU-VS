@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SSBU VS! v3 Resource Widgets</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  html, body { height: auto; overflow: auto; }
+  body { display: block; padding: 0 0 60px; background: #12141b; color: #e9ebf2; font: 14px/1.45 system-ui, sans-serif; }
+  header.top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px; background: #1c1f2a; border-bottom: 1px solid #2c3142; }
+  header.top h1 { margin: 0; font-size: 18px; } header.top h1 span { color: #f2b233; }
+  .sp { flex: 1; } a.btn, button { background: #f2b233; color: #1a1a1a; border: 0; border-radius: 8px; padding: 7px 13px; font-weight: 600; cursor: pointer; font-size: 13px; text-decoration: none; }
+  a.btn.ghost, button.ghost { background: transparent; color: #e9ebf2; border: 1px solid #2c3142; }
+  button.on { background: #f2b233; color: #1a1a1a; }
+  input[type=search], select, textarea { background: #12141b; color: #e9ebf2; border: 1px solid #2c3142; border-radius: 7px; padding: 6px 8px; font: inherit; }
+  textarea { width: 100%; min-height: 70px; resize: vertical; box-sizing: border-box; }
+  .intro { padding: 12px 16px; color: #9aa1b5; max-width: 900px; }
+  .filters { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 16px 10px; align-items: center; }
+  .wcards { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 14px; padding: 0 16px; }
+  .wcard { background: #1c1f2a; border: 1px solid #2c3142; border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .wcard h2 { margin: 0; font-size: 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .badge { font-size: 10px; text-transform: uppercase; letter-spacing: .6px; padding: 2px 7px; border-radius: 99px; font-weight: 700; }
+  .b-v2 { background: #1f5d3a; color: #9bf0c0; } .b-new { background: #6b4a0a; color: #ffd98a; } .b-retired { background: #4a2330; color: #ffb0c4; }
+  .note { color: #9aa1b5; font-size: 12px; }
+  .users { display: flex; gap: 6px; flex-wrap: wrap; }
+  .user { display: flex; align-items: center; gap: 5px; background: #232738; border-radius: 99px; padding: 2px 9px 2px 3px; font-size: 12px; }
+  .user img { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; background: #12141b; }
+  .samples { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+  .smp h3 { margin: 0 0 4px; font-size: 11px; color: #9aa1b5; font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+  .smp .res { background: #12141b; border: 1px solid #2c3142; border-radius: 10px; padding: 10px; min-height: 46px; }
+  .smp .empty { color: #6d748a; font-size: 12px; }
+  label.w { display: block; font-size: 11px; color: #9aa1b5; text-transform: uppercase; letter-spacing: .6px; margin-bottom: 3px; }
+  .want { border-top: 1px dashed #2c3142; padding-top: 8px; } .want .row { display: flex; gap: 8px; margin-bottom: 6px; }
+  .wcard.has { border-color: #f2b233; }
+</style></head>
+<body>
+<header class="top">
+  <h1>SSBU <span>VS!</span> v3 Resource Widgets</h1>
+  <span id="count" class="note"></span>
+  <div class="sp"></div>
+  <a class="btn ghost" href="/kits">Kit editor</a>
+  <button class="ghost" id="copyBtn">Copy my notes</button>
+  <button id="exportBtn">Export notes (JSON)</button>
+</header>
+<div class="intro">Every resource meter in the game, one card each, drawn by the real game code. <b>Used by</b> shows who has it. <b>V2</b> widgets are the originals carried over, <b>New</b> are drafts I made for v3, and <b>Retired</b> are v2 widgets whose mechanic isn't in the v3 kits (shown so you can bring them back). Use <b>What I want</b> on any card to describe how it should look; notes save in this browser as you type, then use Export or Copy and send it to me.</div>
+<div class="filters" id="filters"></div>
+<div class="wcards" id="wgrid"></div>
+<script src="widgets.js"></script>
+<script>
+const KEY = 'ssbuWidgetWants', LABEL = { all: 'All', v2: 'From v2', new: 'New drafts', retired: 'Retired', noted: 'With my notes' };
+let LIST = [], filter = 'all', q = '', wants = {};
+try { wants = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { wants = {}; }
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(wants)); } catch {} };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const hasNote = id => wants[id] && (wants[id].text || '').trim() || (wants[id] && wants[id].verdict && wants[id].verdict !== 'undecided');
+function card(e) {
+  const w = wants[e.id] || {};
+  return `<div class="wcard ${hasNote(e.id) ? 'has' : ''}" data-id="${e.id}">
+    <h2>${esc(e.label)} <span class="badge b-${e.status}">${e.status === 'v2' ? 'from v2' : e.status === 'new' ? 'new draft' : 'retired'}</span></h2>
+    <div class="note">${esc(e.note)}</div>
+    <div><label class="w">${e.status === 'retired' ? 'Was used by (v2)' : 'Used by'}</label><div class="users">${e.chars.map(c => `<span class="user"><img src="images/${c.id}.png" alt="" onerror="this.style.visibility='hidden'">${esc(c.name)}</span>`).join('')}</div></div>
+    <div><label class="w">What it looks like now</label><div class="samples">${e.samples.map(s => `<div class="smp"><h3>${esc(s.label)}</h3><div class="res">${s.specs.length ? s.specs.map(W.render).join('') : '<span class="empty">nothing is drawn</span>'}</div></div>`).join('')}</div></div>
+    <div class="want"><label class="w">What I want</label>
+      <div class="row"><select data-k="verdict">${[['undecided', 'No decision yet'], ['keep', 'Keep as is'], ['change', 'Change it'], ['bring', 'Bring it back / use it'], ['remove', 'Remove it']].map(([v, t]) => `<option value="${v}" ${(w.verdict || 'undecided') === v ? 'selected' : ''}>${t}</option>`).join('')}</select></div>
+      <textarea data-k="text" placeholder="Describe how this should look: shape, colours, icons, how it fills, what shows at full, anything.">${esc(w.text || '')}</textarea></div>
+  </div>`;
+}
+function draw() {
+  const ql = q.toLowerCase();
+  const rows = LIST.filter(e => (filter === 'all' || (filter === 'noted' ? hasNote(e.id) : e.status === filter)) &&
+    (!ql || (e.label + ' ' + e.chars.map(c => c.name).join(' ')).toLowerCase().includes(ql)));
+  document.getElementById('wgrid').innerHTML = rows.map(card).join('') || '<div class="note">Nothing matches.</div>';
+  document.getElementById('count').textContent = `${rows.length} of ${LIST.length} resources · ${LIST.filter(e => hasNote(e.id)).length} with notes`;
+  document.getElementById('filters').innerHTML = Object.keys(LABEL).map(k => `<button class="ghost ${filter === k ? 'on' : ''}" data-f="${k}">${LABEL[k]}</button>`).join('') + '<input type="search" id="q" placeholder="Search resource or fighter" value="' + esc(q) + '">';
+}
+document.addEventListener('click', ev => { const b = ev.target.closest('[data-f]'); if (b) { filter = b.dataset.f; draw(); } });
+document.addEventListener('input', ev => {
+  if (ev.target.id === 'q') { q = ev.target.value; const pos = q.length; draw(); const el = document.getElementById('q'); el.focus(); el.setSelectionRange(pos, pos); return; }
+  const c = ev.target.closest(".wcard"); if (!c || !ev.target.dataset.k) return;
+  const id = c.dataset.id; wants[id] = { ...(wants[id] || {}), [ev.target.dataset.k]: ev.target.value }; save(); c.classList.toggle('has', !!hasNote(id));
+  document.getElementById('count').textContent = document.getElementById('count').textContent.replace(/\d+ with notes/, LIST.filter(e => hasNote(e.id)).length + ' with notes');
+});
+const notes = () => LIST.filter(e => hasNote(e.id)).map(e => ({ id: e.id, resource: e.label, status: e.status, usedBy: e.chars.map(c => c.name), decision: (wants[e.id] || {}).verdict || 'undecided', want: ((wants[e.id] || {}).text || '').trim() }));
+document.getElementById('exportBtn').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(notes(), null, 2)], { type: 'application/json' })); a.download = 'widget-notes.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); };
+document.getElementById('copyBtn').onclick = async ev => { const t = notes().map(n => `${n.resource} (${n.usedBy.join(', ')}) [${n.decision}]: ${n.want}`).join('\n'); try { await navigator.clipboard.writeText(t); ev.target.textContent = 'Copied!'; } catch { prompt('Copy this:', t); } setTimeout(() => ev.target.textContent = 'Copy my notes', 1500); };
+fetch('widgets-catalog.json').then(r => r.json()).then(l => { LIST = l; draw(); });
+</script></body></html>

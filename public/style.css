@@ -1019,3 +1019,6 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 #leaveDlg { margin: auto; max-width: min(92vw, 420px); text-align: center; } #leaveDlg .row { gap: 10px; }
 .roboBar { width: 100%; max-width: 250px; height: auto; aspect-ratio: 200 / 22; display: block; margin-top: 3px; } #oppSide .roboBar { margin-left: auto; }
 .w-seg.robo.full .roboBar { animation: roboGlow 1.4s ease-in-out infinite; } @keyframes roboGlow { 0%, 100% { filter: drop-shadow(0 0 2px #d8b9ff); } 50% { filter: drop-shadow(0 0 9px #c0399a); } }
+.w-forms .row-ico { display: flex; gap: 6px; } .w-forms .fm { opacity: .55; border-radius: 8px; padding: 2px; } .w-forms .fm.on { opacity: 1; box-shadow: 0 0 0 2px var(--accent); background: #ffffff10; }
+.w-seg.other .cell.on { background: linear-gradient(90deg, #ffe9a8, #f2b233 55%, #c98412); border-color: #f2b233; box-shadow: 0 0 6px #f2b23377; }
+.w-seg.other.full .cell { animation: pulse 1.2s infinite; }

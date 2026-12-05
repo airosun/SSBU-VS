@@ -57,4 +57,11 @@ g = mk('bowser', 'mario'); turn(g, basic('A'), basic('A')); ok(g.p[0].hp === B.b
 // Every fighter: two legal Specials with enough meter
 let bad = 0; for (const f of Object.values(B)) { const q = E.newGame(f, B.mario, 1); q.p[0].meter = 8; const n = E.legalActions(q, 0).filter(a => a.kind === 'skill').length; if (n < 1) bad++; }
 ok(bad === 0, 'every fighter can use a Special at full meter');
+// Grab clash: faster Speed rating wins outright; same rating whiffs
+g = mk('sonic', 'bowser'); turn(g, basic('G'), basic('G'));
+ok(g.p[1].hp < B.bowser.hp && g.p[0].hp === B.sonic.hp, 'faster Sonic wins a Grab clash vs Bowser');
+g = mk('bowser', 'sonic'); turn(g, basic('G'), basic('G'));
+ok(g.p[0].hp < B.bowser.hp && g.p[1].hp === B.sonic.hp, 'faster Sonic wins a Grab clash (either seat)');
+g = mk('mario', 'mario'); const h0 = [g.p[0].hp, g.p[1].hp]; turn(g, basic('G'), basic('G'));
+ok(g.p[0].hp === h0[0] && g.p[1].hp === h0[1], 'same Speed rating: Grab clash whiffs');
 console.log(fail ? `${fail} FAILED` : 'all passed'); process.exit(fail ? 1 : 0);

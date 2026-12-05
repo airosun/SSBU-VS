@@ -10,27 +10,7 @@ const POKE = ['Squirtle', 'Ivysaur', 'Charizard'];
 const nextMultiple = (T, n) => Math.ceil(T / n) * n;
 const FRUITS = ['Cherry', 'Strawberry', 'Orange', 'Apple', 'Melon', 'Galaxian', 'Bell', 'Key'];
 
-function resources(p, o, g) {
-  const m = p.mem, T = g.T, R = [];
-  const f = p.f.res ? p.f.res(p, o, g) : [];
-  for (const r of f) {
-    if (r.text !== undefined) R.push({ kind: 'cond', label: r.k, icon: 'dot', on: false, hint: r.text });
-    else if (r.max > 10) R.push({ kind: 'bar', style: p.f.id === 'joker' ? 'rebellion' : 'limit', label: r.k, value: r.v, max: r.max });
-    else R.push({ kind: 'segbar', style: p.f.id === 'rob' ? 'robo' : p.f.id === 'samus' || p.f.id === 'dsamus' || p.f.id === 'mewtwo' ? 'samus' : p.f.id === 'inkling' ? 'ink' : 'waft', label: r.k, value: r.v, max: r.max });
-  }
-  switch (p.f.id) {
-    case 'villager': case 'isabelle': R.push({ kind: 'villager', saplings: 0, max: 0, pocket: m.pocket ? m.pocket.dmg : 0, from: m.pocketFrom || '' }); break;
-    case 'bayo': R.push({ kind: 'cond', label: 'Witch Time', icon: 'img:witchtime', on: E.wtActive(p, T), hint: 'Counter lands: see their next pick' }); break;
-    case 'inkling': if (o.mem.ink) R.push({ kind: 'segbar', style: 'ink', label: 'Ink on opponent', value: o.mem.ink, max: 5 }); break;
-    case 'seph': R.push({ kind: 'cond', label: 'One-Winged Angel', icon: 'wing', on: p.hp <= 30, hint: 'Active at 30 HP or less' }); break;
-    case 'terry': R.push({ kind: 'cond', label: 'GO!', icon: 'go', on: p.hp <= 35, hint: 'Active at 35 HP or less' }); break;
-    case 'lucario': R.push({ kind: 'icons', label: 'Aura', icon: 'flame', value: Math.min(5, Math.floor((p.maxHp - p.hp) / 20)), max: 5, color: '#3d8bfd' }); break;
-    case 'olimar': R.length = 0; R.push({ kind: 'pikmin', label: 'Pikmin', colors: (m.pc || []).slice(0, 3), max: 3 }); break;
-    case 'ics': R.length = 0; R.push({ kind: 'cond', label: 'Nana', icon: 'img:ice-climbers-icon', on: !!m.nana, hint: 'Lost (partner bonus gone)' }); break;
-    case 'minmin': case 'steve': case 'gnw': case 'kazuya': case 'pacman': case 'cloud': break;
-  }
-  return R;
-}
+const { resources } = require('./widgetmap');
 
 // Effects drawn on the HP bar or portrait rather than in the resource area
 function effects(p, o, g, viewerIsP, viewerIsO) {

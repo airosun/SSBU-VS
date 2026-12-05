@@ -358,6 +358,9 @@ function resolve(g, acts) {
         if (w0 && !w1) { winner = 0; outright = true; } else if (w1 && !w0) { winner = 1; outright = true; } else kind = 'clash';
       } else if (r0.mode === 'P' && r1.mode === 'P' && ((a0.sk && a0.sk.projWin && a0.sk.projWin(a1.plan)) || (a1.sk && a1.sk.projWin && a1.sk.projWin(a0.plan)))) {
         winner = a0.sk && a0.sk.projWin && a0.sk.projWin(a1.plan) ? 0 : 1; outright = true;
+      } else if (isGrabT(r0.mode) && isGrabT(r1.mode) && speedOf(P[0]) !== speedOf(P[1])) {
+        // Grab clash: the faster fighter (higher Speed rating) wins outright; same Speed rating whiffs
+        winner = speedOf(P[0]) > speedOf(P[1]) ? 0 : 1; outright = true;
       } else kind = 'whiff';
     } else winner = r0.s > r1.s ? 0 : 1;
     // Bowser's Tough Guy: his Attacks clash with weak Projectiles instead of losing to them

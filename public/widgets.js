@@ -147,7 +147,10 @@
     Array.from({ length: r.max }, (_, i) => r.colors[i] ? imgIcon('pikmin-' + r.colors[i], true, S + 4) : `<span class="slot-empty"></span>`).join('')}</div></div>`;
   R.villager = r => `<div class="w-icons">${lbl('Pocket', r.pocket ? `${r.pocket} dmg stored` : 'empty')}<div class="row-ico">
       <span class="pocket ${r.pocket ? 'on' : ''}" title="${r.pocket ? esc(`Pocket: +${r.pocket} damage${r.from ? ` (from ${r.from})` : ''}`) : 'Pocket: empty'}">${icon('dot', '#e5413a', !!r.pocket, 20)}<small>Pocket</small></span></div></div>`;
-  R.tier = r => `<div class="w-tier">${imgIcon(['stone', 'iron', 'diamond'][r.tier], true, 34)}<div><b>${r.names[r.tier]}</b> tools<div class="rsub">${r.tier ? `Wins +${r.tier * 3}` : 'No bonus yet'}${r.left ? ` · breaks in ${r.left} turn${r.left === 1 ? '' : 's'}` : ''}</div></div></div>`;
+  R.tier = r => r.tier < 0
+    ? `<div class="w-tier">${icon('dot', '#9aa1b5', false, 34)}<div><b>${r.base}</b> tools<div class="rsub">${r.base === 'Fists' ? 'No tool yet' : 'Wood'}${r.left ? ` · breaks in ${r.left} turn${r.left === 1 ? '' : 's'}` : ''}</div></div></div>`
+    : `<div class="w-tier">${imgIcon(['stone', 'iron', 'diamond'][r.tier], true, 34)}<div><b>${r.names[r.tier]}</b> tools<div class="rsub">${r.tier ? `Wins +${r.tier * 3}` : 'No bonus yet'}${r.left ? ` · breaks in ${r.left} turn${r.left === 1 ? '' : 's'}` : ''}</div></div></div>`;
+  R.forms = r => `<div class="w-forms">${lbl('Form', r.active)}<div class="row-ico">${r.forms.map(k => `<span class="fm ${k === r.active ? 'on' : ''}">${imgIcon(r.pre + '-' + k, k === r.active, 40)}</span>`).join('')}</div></div>`;
   R.hero = r => `<div class="w-hero"><div class="lvNum">${r.level}</div><div class="xp"><small>(Lv.${r.level})</small> XP
       <div class="xpbar">${Array.from({ length: r.xpMax }, (_, i) => `<i class="${i < r.xp ? 'on' : ''}"></i>`).join('')}</div>
       ${r.level >= 3 ? '<span class="rsub">MAX</span>' : ''}</div>${r.levelUp ? '<div class="lvup">▲ LEVEL UP</div>' : ''}</div>`;
