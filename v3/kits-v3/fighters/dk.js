@@ -21,7 +21,7 @@ module.exports = {
     type: 'A',
     cost: 2,
     dmg: 14,
-    sh: 1,
+    sh: 3,
     text: 'Buries them: they cannot pick Shield next turn.'
   },
   passive: { name: 'Cargo Throws', text: 'Stronger throws: his Grab and Grab-type Specials deal +5 damage.' },

@@ -18,11 +18,11 @@ module.exports = {
   },
   s2: {
     name: 'Gravitational Pull',
-    type: 'TG',
+    type: 'R',
     cost: 2,
-    dmg: 6,
+    dmg: 0,
     sh: 0,
-    text: 'Pulls them off balance: Staggered next turn. Tether Grab (also beats Projectiles).'
+    text: 'Absorbs projectiles. Takes no damage but also deals no damage. Weakens enemy by 2'
   },
   passive: {
     name: 'Luma',

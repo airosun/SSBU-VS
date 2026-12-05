@@ -14,7 +14,7 @@ module.exports = {
     cost: 2,
     dmg: 13,
     sh: 1,
-    text: 'Cycles after a win: Firaga (Burn) -> Thundaga (Shock) -> Blizzaga (Freeze).'
+    text: 'Cycles after use: Firaga (Burn) -> Thundaga (Shock) -> Blizzaga (Freeze).'
   },
   s2: {
     name: 'Counterattack',

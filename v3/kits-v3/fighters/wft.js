@@ -12,9 +12,9 @@ module.exports = {
     name: 'Sun Salutation',
     type: 'P',
     cost: 2,
-    dmg: 12,
+    dmg: [ 12, 18, 24 ],
     sh: 1,
-    text: 'Beam of light. Each basic win adds +2 (max +6); firing resets it.'
+    text: 'Charge levels 1-3: every basic win adds a level. Firing resets it.'
   },
   s2: {
     name: 'Deep Breathing',

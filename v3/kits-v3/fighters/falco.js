@@ -8,7 +8,7 @@ module.exports = {
   grab: 'Regular',
   smash: 14,
   thr: 8,
-  s1: { name: 'Blaster', type: 'P', cost: 1, dmg: 8, sh: 1, text: 'Three quick shots. Cheap.' },
+  s1: { name: 'Blaster', type: 'P', cost: 1, dmg: 8, sh: 1, text: 'Three quick shots. Cheap. Staggers.' },
   s2: {
     name: 'Reflector',
     type: 'R',

@@ -22,7 +22,7 @@ module.exports = {
     cost: 2,
     dmg: 2,
     sh: 0,
-    text: 'Sticks a Mechakoopa on the enemy: explodes for 16 after 3 turns (ignores shield). If the carrier wins an exchange it passes to the other player. One out at a time.'
+    text: 'Sticks a Mechakoopa on the enemy: explodes for 16 after 2 turns (ignores shield). If the carrier wins an exchange it passes to the other player. One out at a time.'
   },
   passive: {
     name: 'Junior Clown Car',
@@ -32,6 +32,6 @@ module.exports = {
     name: 'Shadow Mario Paint',
     dmg: 13,
     br: false,
-    text: 'Weaken 4 + Lock Attack. Also latches a Mechakoopa onto the opponent.'
+    text: "Weaken 4 + Blinds enemy (all their actions a blurred and locations are swapped so they don't know which action they select)"
   }
 };

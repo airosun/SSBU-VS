@@ -14,7 +14,7 @@ module.exports = {
     cost: 2,
     dmg: 20,
     sh: 2,
-    text: 'Loses to Attack: the Gordo is sent back and Dedede takes 20.'
+    text: 'Loses to Attack: the Gordo is sent back and Dedede takes 12.'
   },
   s2: {
     name: 'Jet Hammer',

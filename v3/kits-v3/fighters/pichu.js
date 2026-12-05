@@ -22,8 +22,8 @@ module.exports = {
     cost: 3,
     dmg: 22,
     sh: 2,
-    text: "1/8 chance to Paralyze. Pichu takes Recoil 4. Pichu's Attack and Specials all have recoil (Grab excepted)."
+    text: '1/8 chance to Paralyze. Pichu takes Recoil 4.'
   },
-  passive: null,
+  passive: { name: 'Recoil', text: "Pichu's Attack and Specials all have recoil (Grab excepted)." },
   fs: { name: 'Volt Tackle', dmg: 22, br: false, text: 'Paralyze. Pichu takes Recoil 3.' }
 };

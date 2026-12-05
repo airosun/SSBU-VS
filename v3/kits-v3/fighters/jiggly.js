@@ -10,11 +10,11 @@ module.exports = {
   thr: 7,
   s1: {
     name: 'Sing',
-    type: 'P',
+    type: 'A',
     cost: 2,
-    dmg: 3,
+    dmg: 0,
     sh: 0,
-    text: 'Falls asleep: the opponent is Staggered next turn.'
+    text: "Sings a Lullaby. The enemy is put to sleep and can't act next turn."
   },
   s2: {
     name: 'Rest',

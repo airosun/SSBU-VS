@@ -25,7 +25,7 @@ module.exports = {
         cost: 1,
         dmg: 0,
         sh: 0,
-        text: 'Swap to the Pokémon of your choice; it takes over from next turn with the same HP percentage the old one had (each Pokémon has its own max HP). Each Pokémon keeps its own Attack and Grab numbers.'
+        text: 'Swap to the next Pokémon (Ivysaur); it takes over from next turn with the same HP percentage the old one had (each Pokémon has its own max HP). Each Pokémon keeps its own Attack and Grab numbers.'
       }
     },
     ivysaur: {
@@ -41,7 +41,7 @@ module.exports = {
         cost: 1,
         dmg: 0,
         sh: 0,
-        text: 'Swap to the Pokémon of your choice; it takes over from next turn with the same HP percentage the old one had (each Pokémon has its own max HP). Each Pokémon keeps its own Attack and Grab numbers.'
+        text: 'Swap to the next Pokémon (Charizard); it takes over from next turn with the same HP percentage the old one had (each Pokémon has its own max HP). Each Pokémon keeps its own Attack and Grab numbers.'
       }
     },
     charizard: {
@@ -57,7 +57,7 @@ module.exports = {
         cost: 1,
         dmg: 0,
         sh: 0,
-        text: 'Swap to the Pokémon of your choice; it takes over from next turn with the same HP percentage the old one had (each Pokémon has its own max HP). Each Pokémon keeps its own Attack and Grab numbers.'
+        text: 'Swap to the next Pokémon (Squirtle); it takes over from next turn with the same HP percentage the old one had (each Pokémon has its own max HP). Each Pokémon keeps its own Attack and Grab numbers.'
       }
     }
   },

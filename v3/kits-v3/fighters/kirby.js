@@ -14,7 +14,7 @@ module.exports = {
     cost: 2,
     dmg: 6,
     sh: 0,
-    text: "Copies the opponent's Special (the one they just used, else their Special 1) into this slot. Lost after 2 losses or if Kirby Taunts."
+    text: "Copies the opponent's Special (their Special 1) into this slot. Lost after 2 losses or if Kirby Taunts."
   },
   s2: {
     name: 'Stone',

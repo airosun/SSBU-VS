@@ -21,12 +21,12 @@ module.exports = {
     type: 'A',
     cost: 2,
     dmg: 18,
-    sh: 2,
+    sh: 3,
     text: 'Armored dive. Hits for 18 and also deals 4 to a Grab-type action that would have caught him (Bowser takes no damage from a Grab that loses to it).'
   },
   passive: {
     name: 'Tough Guy',
-    text: 'Armors through attacks: Bowser takes 3 less damage from every Attack-type and Projectile hit, and takes no damage on an Attack clash (the opponent still takes full).'
+    text: 'Armors through attacks: Bowser takes no damage on an Attack clash (the opponent still takes full). His Attacks clash with weak projectiles (under 8 damage)'
   },
   fs: { name: 'Giga Bowser Punch', dmg: 20, br: true, text: 'Breaks the shield outright.' }
 };

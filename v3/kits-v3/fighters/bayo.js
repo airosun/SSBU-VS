@@ -22,7 +22,7 @@ module.exports = {
     cost: 2,
     dmg: 0,
     sh: 0,
-    text: "Bayonetta takes 2 damage and gains Charge 9 (next win +9). If the Counter wins, Witch Time covers the next two turns: you see the opponent's pick before choosing yours."
+    text: "Bayonetta takes 2 damage and gains Charge 9 (next win +9). If the Counter wins, Witch Time covers the next turn: you see the opponent's pick before choosing yours."
   },
   passive: {
     name: 'Bullet Arts',

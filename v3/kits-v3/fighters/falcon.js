@@ -22,7 +22,7 @@ module.exports = {
     cost: 2,
     dmg: 16,
     sh: 2,
-    text: 'Flaming kick. On a win, burns the opponent for 1 per turn for 2 turns. End lag only if it misses (you cannot act next turn).'
+    text: 'Flaming kick. On a win, burns the opponent for 1 per turn for 2 turns.'
   },
   passive: null,
   fs: { name: 'Blue Falcon', dmg: 20, br: true, text: 'Breaks the shield outright.' }

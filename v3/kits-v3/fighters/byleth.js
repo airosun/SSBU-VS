@@ -14,7 +14,7 @@ module.exports = {
     cost: 2,
     dmg: 14,
     sh: 1,
-    text: 'Bow shot. 1/6 chance of a critical hit: 20 damage instead.'
+    text: 'Bow shot. 1/6 chance of a critical hit: 20 damage instead. Wins projectile clashes with projectiles under 20 damage'
   },
   s2: {
     name: 'Areadbhar',
