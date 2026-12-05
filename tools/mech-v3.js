@@ -98,4 +98,9 @@ ok(g.p[0].hp === h0[0] && g.p[1].hp === h0[1], 'same Speed rating: Grab clash wh
   ok(g.p[1].shield === 0 && g.p[1].broken, 'Hatchet Man instantly breaks the shield');
   const g2 = mk('hero', 'mario'); g2.rng = () => 0; g2.p[0].meter = 5; g2.p[0].mem.offerT = 1; g2.p[0].mem.offer = ['Hatchet Man', 'Sizz', 'Bang', 'Hocus Pocus']; turn(g2, { kind: 'skill', slot: 2, pick: 0 }, basic('S'));
   ok(g2.p[1].parryT === 1 && !g2.p[1].broken && g2.p[1].shield === 5, 'a shield-breaking Attack can still be Parried (Parry is rolled first)'); }
+// Shield levels only come back by taking a different action: not while shielding, not while stunned
+{ let g = mk('mario', 'luigi'); g.p[0].shield = 3; turn(g, basic('S'), basic('G')); ok(g.p[0].shield === 3, 'shield + lose to a grab: no levels come back');
+  turn(g, basic('S'), basic('G')); ok(g.p[0].shield === 3, 'still no recovery on a second shield');
+  turn(g, basic('A'), basic('S')); ok(g.p[0].shield === 4, 'a different action recovers one level');
+  g = mk('mario', 'luigi'); g.p[0].shield = 3; g.p[0].stunT = g.T; turn(g, basic('A'), basic('S')); ok(g.p[0].shield === 3, 'no recovery while stunned'); }
 console.log(fail ? `${fail} FAILED` : 'all passed'); process.exit(fail ? 1 : 0);

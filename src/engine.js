@@ -456,10 +456,10 @@ function resolve(g, acts) {
         } else { p.shield -= c; emit(g, `${nameOf(p)}'s shield strains: −${c} (Shield ${p.shield}/${RULES.SHIELD_MAX}).`); }
       } else if (!whiffed || p.parryT === T) p.shStreak = 0;
     } else p.shStreak = 0;
-    // a shield recharges one level every turn it isn't used; a broken shield refills fully once the stun is over
+    // a shield recharges one level every turn the fighter takes a different action (not while stunned or shielding); a broken shield refills fully once the stun is over
     if (p.broken && p.stunT === T + 1) { /* still stunned next turn */ }
     else if (p.broken) { p.broken = false; p.shield = RULES.SHIELD_MAX; emit(g, `${nameOf(p)}'s shield fully refills.`); }
-    else if (!p.usedShield && p.shield < RULES.SHIELD_MAX) p.shield++;
+    else if (!p.usedShield && acts[i].kind !== 'stun' && p.shield < RULES.SHIELD_MAX) p.shield++;   // only by taking a different action: no recovery while stunned
     if (p.f.onTurnEnd) S(p, () => p.f.onTurnEnd({ g, me: p, opp: P[1 - i], act: acts[i], oppAct: acts[1 - i], T, res: res[i] }));
     if (p.hp <= 0 && p.f.onLethal) S(p, () => p.f.onLethal({ g, me: p, T }));
   }
