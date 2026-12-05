@@ -1,4 +1,4 @@
-// Pokémon Trainer (multi-form: each form has its own HP; swapping keeps the HP percentage)
+// Pokémon Trainer (multi-form: each form has its own HP; swapping keeps the HP percentage; active form at 0 HP = fighter defeated)
 'use strict';
 module.exports = {
   id: 'pt',

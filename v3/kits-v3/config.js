@@ -31,6 +31,6 @@ const CONFIG = {
 
 // What happens to HP when a multi-form fighter swaps (Pokémon Trainer, Pyra / Mythra).
 // Each form has its own max HP (from its own weight); the swap keeps the HP PERCENTAGE: newHp = round(oldHp / oldMax * newMax), min 1 while alive.
-CONFIG.FORM_SWAP = { hp: 'percent', rounding: 'round', minWhileAlive: 1, text: 'Each form has its own HP. When you swap, the new form comes in with the same HP percentage the old form had.' };
+CONFIG.FORM_SWAP = { hp: 'percent', rounding: 'round', minWhileAlive: 1, koRule: 'active form at 0 HP = the whole fighter is defeated', text: 'Each form has its own HP. When you swap, the new form comes in with the same HP percentage the old form had. If the active form reaches 0 HP the whole fighter is defeated.' };
 
 module.exports = CONFIG;
