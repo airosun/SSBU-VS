@@ -64,4 +64,14 @@ g = mk('bowser', 'sonic'); turn(g, basic('G'), basic('G'));
 ok(g.p[0].hp < B.bowser.hp && g.p[1].hp === B.sonic.hp, 'faster Sonic wins a Grab clash (either seat)');
 g = mk('mario', 'mario'); const h0 = [g.p[0].hp, g.p[1].hp]; turn(g, basic('G'), basic('G'));
 ok(g.p[0].hp === h0[0] && g.p[1].hp === h0[1], 'same Speed rating: Grab clash whiffs');
+// Joker's Rebellion gauge: +1 per turn; lost exchange = half the damage taken; Rebel's Guard = all absorbed damage on a win, half on a loss
+{ let g = mk('joker', 'mario'); g.p[0].meter = 5; turn(g, { kind: 'skill', slot: 2 }, basic('A'));
+  ok(g.p[0].mem.acc > 5, `Rebel's Guard win charges the gauge (got ${g.p[0].mem.acc})`);
+  const full = g.p[0].mem.acc;
+  g = mk('joker', 'mario'); g.p[0].meter = 5; turn(g, { kind: 'skill', slot: 2 }, basic('G'));
+  ok(g.p[0].mem.acc >= 1 && g.p[0].mem.acc < full, `Rebel's Guard loss charges only half (${g.p[0].mem.acc} < ${full})`);
+  g = mk('joker', 'mario'); turn(g, basic('S'), basic('G'));
+  ok(g.p[0].mem.acc > 1, `a lost exchange gives half the damage (got ${g.p[0].mem.acc})`);
+  g = mk('joker', 'mario'); turn(g, basic('S'), basic('S'));
+  ok(g.p[0].mem.acc === 1, 'quiet turn: +1 only'); }
 console.log(fail ? `${fail} FAILED` : 'all passed'); process.exit(fail ? 1 : 0);

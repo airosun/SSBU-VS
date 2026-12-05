@@ -23,11 +23,11 @@ module.exports = {
     cost: 2,
     dmg: 0,
     sh: 0,
-    text: 'Absorbs all damage from the hit it faces (even if it loses) and adds it to the Rebellion gauge. With Arsene out it becomes Tetrakarn (20 to an Attacker) or Makarakarn (reflects Projectiles): counts as Counter + Reflector.'
+    text: 'Absorbs all damage from the hit it faces (even if it loses). Adds the absorbed damage to the Rebellion gauge if it wins, half of it if it loses. With Arsene out it becomes Tetrakarn (20 to an Attacker) or Makarakarn (reflects Projectiles): counts as Counter + Reflector.'
   },
   passive: {
     name: 'Rebellion Gauge',
-    text: "Gauge 0-30: +1 every turn and +damage absorbed by Rebel's Guard (also fillable manually). At 30 Arsene is summoned for 3 turns: Joker's wins deal +4 and the Specials upgrade as above. The gauge empties on summon."
+    text: "Gauge 0-30: +1 every turn, and every lost exchange adds half the damage he takes. Rebel's Guard adds all the damage it absorbs when it wins (half when it loses). At 30 Arsene is summoned for 3 turns: Joker's wins deal +4 and the Specials upgrade as above. The gauge empties on summon."
   },
   fs: {
     name: 'All-Out Attack',

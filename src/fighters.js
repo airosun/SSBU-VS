@@ -194,11 +194,19 @@ T_('jiggly', { s1: { x: () => ({ fx: c => { c.opp.stunT = c.g.T + 1; E.announce(
 const arsene = (p, T) => (p.mem.ars || 0) >= T;
 const jGauge = (g, p, d) => { const m = p.mem; if (arsene(p, g.T + 1) || d <= 0) return; m.acc = Math.min(30, (m.acc || 0) + d); if (m.acc >= 30) { m.acc = 0; m.ars = g.T + 3; E.announce(g, p, 'Joker summons Arsene for 3 turns!'); E.ustat(g, p, 'Arsene summons'); } };
 T_('joker', {
-  onTurnEnd: c => jGauge(c.g, c.me, 1),
-  absorb: (c, d) => { if (c.me.mem.rg === c.T && d > 0) { E.emit(c.g, `Rebel's Guard absorbs ${d} damage.`); jGauge(c.g, c.me, d); return 0; } return d; },
+  // Gauge: +1 every turn. A lost exchange adds half the damage taken. Rebel's Guard adds all the damage it absorbed when it wins, half when it loses.
+  onHit: (c, d) => { c.me.mem.tk = (c.me.mem.tk || 0) + d; },
+  absorb: (c, d) => { if (c.me.mem.rg === c.T && d > 0) { E.emit(c.g, `Rebel's Guard absorbs ${d} damage.`); c.me.mem.ab = (c.me.mem.ab || 0) + d; return 0; } return d; },
+  onTurnEnd: c => { const m = c.me.mem, lost = c.res === 'lose'; let gain = 1;
+    if (!m.ab && c.res === 'win' && m.rg === c.T) {             // Guard won: the hit never lands, so charge what it would have dealt
+      const oa = c.oppAct, of = E.formOf(c.opp); m.ab = oa.kind === 'skill' ? (oa.plan ? oa.plan.dmg || 0 : 0) : oa.type === 'A' ? of.attack : isGr(oa) ? of.grabDmg : 0; }
+    if (m.ab) { const v = lost ? Math.floor(m.ab / 2) : m.ab; gain += v; E.announce(c.g, c.me, `Rebel's Guard: +${v} Rebellion`); }
+    else if (lost && m.tk) { const v = Math.floor(m.tk / 2); if (v) { gain += v; E.announce(c.g, c.me, `Joker's resolve: +${v} Rebellion`); } }
+    m.ab = 0; m.tk = 0; jGauge(c.g, c.me, gain); },
   winBonus: c => arsene(c.me, c.T) ? 4 : 0,
-  s1: { name: p => arsene(p, p.cur ? 0 : 0) ? 'Eigaon' : 'Eiha / Eigaon', plan: c => arsene(c.me, c.T) ? { dmg: 20, sh: 2 } : { dmg: 12, sh: 1, fx: c2 => { if (c2.g.rng() < 1 / 8) { weaken(c2.opp, 3, c2.g); E.announce(c2.g, c2.me, 'Curse!'); } } } },
-  s2: { types: (p, g) => arsene(p, g.T) ? ['C', 'R'] : ['C'], plan: c => arsene(c.me, c.T) ? { dmg: 20, sh: 0 } : { dmg: 0, sh: 0 }, onUse: c => { c.me.mem.rg = c.T; } },
+  prepTurn: (p, g) => { p.mem.nowT = g.T; },
+  s1: { name: p => arsene(p, p.mem.nowT || 1) ? 'Eigaon' : 'Eiha', plan: c => arsene(c.me, c.T) ? { dmg: 20, sh: 2 } : { dmg: 12, sh: 1, fx: c2 => { if (c2.g.rng() < 1 / 8) { weaken(c2.opp, 3, c2.g); E.announce(c2.g, c2.me, 'Curse!'); } } } },
+  s2: { name: p => arsene(p, p.mem.nowT || 1) ? 'Tetrakarn / Makarakarn' : "Rebel's Guard", types: (p, g) => arsene(p, g.T) ? ['C', 'R'] : ['C'], plan: c => arsene(c.me, c.T) ? { dmg: 20, sh: 0 } : { dmg: 0, sh: 0 }, onUse: c => { c.me.mem.rg = c.T; } },
   fs: { dmg: c => arsene(c.me, c.T) ? 22 : 16, extra: c => { if (arsene(c.me, c.T)) c.me.mem.ars += 2; } },
   res: p => [{ k: 'Rebellion', v: p.mem.acc || 0, max: 30 }, { k: 'Arsene', v: arsene(p, 99) ? 1 : 0, max: 1 }],
 });
@@ -554,11 +562,13 @@ for (const d of KM.FIGHTERS) {
       const geyser = mkSkill({ name: 'Power Geyser', type: 'P', cost: 4, dmg: 24, sh: 2, text: '' }, { can: go });
       const wolf = mkSkill({ name: 'Buster Wolf', type: 'A', cost: 5, dmg: 30, sh: 3, text: '' }, { can: go });
       f.skills = [...f.skills, geyser, wolf];
+      f.skills[0].name = 'Power Wave'; f.skills[1].name = 'Power Dunk';
+      const all = f.skills; f.skills = p => go(p) ? all : all.slice(0, 2);   // Geyser / Buster Wolf only show (and work) in GO!
     }
   }
   F.push(f);
 }
 // Terry's base specials use the module's first number
-{ const t = F.find(f => f.id === 'terry'); t.skills[0].plan = () => ({ dmg: 12, sh: 1 }); t.skills[1].plan = () => ({ dmg: 20, sh: 2 }); }
+{ const t = F.find(f => f.id === 'terry'), a = t.skills({ hp: 99 }); a[0].plan = () => ({ dmg: 12, sh: 1 }); a[1].plan = () => ({ dmg: 20, sh: 2 }); }
 const BY_ID = Object.fromEntries(F.map(f => [f.id, f]));
 module.exports = { FIGHTERS: F, BY_ID };

@@ -27,6 +27,12 @@ const tagIcon = t => { const k = Object.keys(TYPE).find(x => TYPE[x] === t); ret
 const skillLine = x => `<b>${esc(x.name)}</b> ${typeTag(x.type)} · ${x.cost} meter — ${esc(x.text)}`;
 const kitLines = k => (k.passive ? `<b>${esc(k.passive.name)}</b> — ${esc(k.passive.text)}<br>` : '<i>No passive</i><br>')
   + (k.forms ? k.forms.map(f => `<u>${esc(f.form)}</u><br>${f.skills.map(skillLine).join('<br>')}`).join('<br>') : k.skills.map(skillLine).join('<br>'));
+const SPEED_TIER = ['', 'Very slow', 'Slow', 'Average', 'Fast', 'Very fast'];
+const statRow = st => `<div class="stats"><span><i>HP</i><b>${st.hp}</b></span><span><i>Attack</i><b>${st.attack}</b></span><span><i>Grab</i><b>${st.grabDmg}</b></span><span><i>Speed</i><b>${st.speed}</b> ${SPEED_TIER[st.speed] || ''}</span></div>`;
+const kitStats = k => k.forms ? k.forms.map(f => `<div class="fmStat"><u>${esc(f.form)}</u>${statRow(f.stats)}</div>`).join('') : statRow(k.stats);
+// fighter grid: just the Specials and their types; the full kit is in the confirm panel
+const skillShort = x => `<b>${esc(x.name)}</b> ${typeTag(x.type)}`;
+const kitShort = k => (k.forms ? k.forms.map(f => `<u>${esc(f.form)}</u> ${f.skills.map(skillShort).join(' · ')}`).join('<br>') : k.skills.map(skillShort).join(' · '));
 const typeTag = t => `<span class="tag ${TYPECLS(t)}">${tagIcon(t)}${esc(t)}</span>`;
 
 fetch('/api/kits').then(r => r.json()).then(d => {
@@ -90,7 +96,7 @@ function renderGrid() {
     <div class="card ${myPick === k.id ? 'picked' : ''}" data-id="${k.id}">
       ${img(myPick === k.id && skinById(k.id, mySkin) ? skinById(k.id, mySkin).art : k.id, k.name)}
       <div><h3>${myPick === k.id && skinById(k.id, mySkin) ? esc(skinById(k.id, mySkin).display || k.name) : k.name}</h3><div class="series">${k.series}${SKINS[k.id] ? ` · <span class="costumes">${SKINS[k.id].length + 1} costumes</span>` : ''}</div></div>
-      <div class="kit">${kitLines(k)}</div>
+      ${kitStats(k)}<div class="kit">${kitShort(k)}</div>
     </div>`).join('');
   document.querySelectorAll('#grid .card').forEach(c => c.onclick = () => costumePicker(c.dataset.id));
 }
@@ -121,7 +127,7 @@ function costumePicker(id, pre = myPick === id ? mySkin : null) {
       <div class="cbody">
         <div class="cprev">${img(prevArt, shown)}<div class="cname2">${esc(prevName)}</div></div>
         <div class="cside">
-          <div class="ckit">${kitLines(k)}</div>
+          ${kitStats(k)}<div class="ckit">${kitLines(k)}</div>
           ${opts.length > 1 ? `<div class="clabel">Costume</div><div class="cgrid">${opts.map(x => `<button class="ctile ${x.id === sel ? 'on' : ''}" data-skin="${x.id || ''}" title="${esc(x.name)}">
             ${img(x.art, x.display || k.name)}<small>${esc(x.name)}</small></button>`).join('')}</div>` : ''}
           ${SO ? `<div class="clabel">${SO.label}</div><div class="cgrid">${SO.opts.map(x => `<button class="ctile stile ${x.v === start ? 'on' : ''}" data-start="${x.v}">
@@ -179,7 +185,7 @@ function kitHTML(s, sideKey) {
     const src = (i === 0 && copiedKit) || base[i] || { text: x.slot > 2 ? 'Only available in GO!.' : '' };
     return `<div class="${x.copied ? 'copiedKit' : ''}"><b>${esc(x.copied ? 'Copied: ' + src.name : x.name)}</b> ${typeTag(skillTypeText(x))}${x.cost !== null ? ` <span class="kt">${x.cost} meter</span>` : ''}<div>${esc(src.text)}</div></div>`;
   }).join('');
-  const speedLine = `<div class="kt">Speed ${s.speed}/5: ${s.speed >= 4 ? 'takes less damage in Attack clashes against slower fighters and gains bonus meter' : 'takes less damage in Attack clashes against slower fighters'}.</div>`;
+  const speedLine = `<div class="kt">Speed ${s.speed}/5: ${s.speed >= 4 ? 'takes less damage in Attack clashes against slower fighters and gains bonus meter' : 'takes less damage in Attack clashes against slower fighters'}. Wins Grab clashes against slower fighters.</div>`;
   const forms = s.forms ? `<div class="kt">Max HP: ${s.forms.map(f => `${esc(f.name)} ${f.max}`).join(' · ')}. Swapping keeps your HP percentage.</div>` : '';
   return `<details class="kitBox" data-side="${sideKey}" ${open ? 'open' : ''} ontoggle="kitToggle(this)"><summary>Kit · ${esc(k.passive ? k.passive.name : 'No passive')} · ${s.skills.slice(0, 2).map(x => esc(x.name)).join(' / ')}</summary>
     ${k.passive ? `<div><b>${esc(k.passive.name)}</b> <span class="kt">Passive</span><div>${esc(k.passive.text)}</div></div>` : ''}

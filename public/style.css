@@ -1031,3 +1031,8 @@ body { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-ins
 .w-arm b { display: inline-block; font-size: 18px; letter-spacing: .5px; margin-top: 2px; }
 .w-arm.glow b { text-shadow: 0 0 6px #ff8a1f, 0 0 14px #ff8a1f, 0 0 22px #ff6a00; animation: pulse 1.4s infinite; }
 #oppSide .w-sun, #oppSide .w-bucket { flex-direction: row-reverse; }
+.stats { grid-column: 1 / -1; display: flex; gap: 6px; flex-wrap: wrap; font-size: 12px; margin: 2px 0 4px; }
+.stats span { background: #ffffff0d; border: 1px solid #ffffff14; border-radius: 6px; padding: 1px 7px; color: var(--dim); white-space: nowrap; }
+.stats i { font-style: normal; opacity: .7; margin-right: 4px; } .stats b { color: var(--text); }
+.fmStat { grid-column: 1 / -1; } .fmStat u { font-size: 11px; color: var(--dim); text-decoration: none; margin-right: 4px; }
+.card .kit .tag { transform: scale(.92); transform-origin: left; }

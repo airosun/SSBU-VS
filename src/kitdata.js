@@ -8,9 +8,10 @@ const sk = s => ({ name: s.name, type: typeText(s.type), cost: s.cost, text: s.t
 const fsText = f => `${f.dmg} damage${f.text ? '. ' + f.text : ''}${f.br ? '' : ' Can be blocked, costing the shield 4 levels.'}`;
 const KITS = KM.FIGHTERS.map(d => {
   const old = OLD.find(x => x.id === d.id) || {};
-  const forms = d.forms ? Object.entries(d.forms).map(([k, f]) => ({ form: f.name, skills: [sk(f.s1), sk(f.s2)] })) : null;
+  const der = KM.derive(d), st = x => ({ hp: x.hp, attack: x.attack, grabDmg: x.grabDmg, speed: x.speed });
+  const forms = d.forms ? Object.entries(d.forms).map(([k, f]) => ({ form: f.name, stats: st(der.forms[k]), skills: [sk(f.s1), sk(f.s2)] })) : null;
   const skills = forms ? forms[0].skills : [sk(d.s1), sk(d.s2)];
   return { id: d.id, num: d.num, name: d.name, series: old.series || '', passive: d.passive ? { name: d.passive.name, text: d.passive.text } : null,
-    skills, forms, skill: skills[0], finalSmash: d.fs.name, finalSmashText: fsText(d.fs) };
+    stats: forms ? forms[0].stats : st(der), skills, forms, skill: skills[0], finalSmash: d.fs.name, finalSmashText: fsText(d.fs) };
 });
 module.exports = { KITS, typeText };
