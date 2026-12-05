@@ -134,4 +134,10 @@ ok(g.p[0].hp === h0[0] && g.p[1].hp === h0[1], 'same Speed rating: Grab clash wh
   g = oilGame('samus', 1); ok(g.p[0].mem.oil > 0, 'Samus Charge Shot absorbed');
   g = mk('gnw', 'seph'); g.p[0].meter = 5; g.p[1].meter = 5; g.p[1].mem.fl = 2; turn(g, { kind: 'skill', slot: 2 }, { kind: 'skill', slot: 1 }); ok(!g.p[0].mem.oil && g.p[1].hp < B.seph.maxHp(), 'Gigaflare reflected');
   g = mk('gnw', 'seph'); g.p[0].meter = 5; g.p[1].meter = 5; g.p[1].mem.fl = 1; turn(g, { kind: 'skill', slot: 2 }, { kind: 'skill', slot: 1 }); ok(g.p[0].mem.oil > 0, 'Megaflare absorbed'); }
+// Reflected stuck-on Projectiles (Remote Bomb, C4, Mechakoopa) stick to their owner instead
+{ for (const [foe, slot, nm] of [['link', 2, 'Remote Bomb'], ['snake', 2, 'C4'], ['bjr', 2, 'Mechakoopa']]) {
+    const g = mk('gnw', foe); g.p[0].meter = 5; g.p[1].meter = 5; turn(g, { kind: 'skill', slot: 2 }, { kind: 'skill', slot });
+    ok(g.p[1].attach && g.p[1].attach.name === nm && !g.p[0].attach && !g.p[0].mem.oil, `Oil Panic reflects ${nm} back onto its owner`); }
+  const g = mk('mario', 'link'); g.p[0].meter = 5; g.p[1].meter = 5; turn(g, { kind: 'skill', slot: 2 }, { kind: 'skill', slot: 2 });
+  ok(g.p[1].attach && g.p[1].attach.name === 'Remote Bomb' && !g.p[0].attach, 'Mario\'s Cape reflects a stuck-on bomb too'); }
 console.log(fail ? `${fail} FAILED` : 'all passed'); process.exit(fail ? 1 : 0);

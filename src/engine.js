@@ -530,11 +530,12 @@ function landStrike(g, W, L, wa, la, cW, forced, only) {
 // a Projectile is reflected back at its owner with the same damage and effects
 function reflectIn(g, R, owner, pa) {
   const pl = pa.plan;
-  if (!(pl.dmg > 0 || pl.fx)) { emit(g, `${nameOf(R)} reflects nothing.`); return; }
+  if (!(pl.dmg > 0 || pl.fx || pl.attach)) { emit(g, `${nameOf(R)} reflects nothing.`); return; }
   fxEv(g, 'reflect', R);
   announce(g, R, `${nameOf(R)} reflects ${nameOf(owner)}'s ${pa.kind === 'skill' ? skillName(owner) : 'shot'} back!`); ustat(g, R, 'Projectiles reflected');
-  const d = hit(g, R, owner, { base: pl.dmg, raw: true, aAct: { kind: 'skill', type: 'R' }, dAct: pa, what: 'reflected ' + (pa.kind === 'skill' ? skillName(owner) : 'shot') });
+  const d = pl.dmg > 0 ? hit(g, R, owner, { base: pl.dmg, raw: true, aAct: { kind: 'skill', type: 'R' }, dAct: pa, what: 'reflected ' + (pa.kind === 'skill' ? skillName(owner) : 'shot') }) : 0;
   if (pl.fx) withSrc(g, pa.kind === 'skill' ? skillName(owner) : 'reflected', () => pl.fx({ g, me: R, opp: owner, act: pa, oppAct: null, T: g.T }, d), R);
+  if (pl.attach && owner.hp > 0) attachTo(g, R, owner, pl.attach);   // a stuck-on Projectile (bomb, C4, Mechakoopa) sticks to its owner instead
 }
 function attachTo(g, W, L, at) {
   if (at.name === 'C4' && L.attach && L.attach.name === 'C4') { const x = L.attach; L.attach = null; announce(g, W, 'C4 detonates early!'); withSrc(g, 'C4', () => selfDmg(L, x.dmg, g, 'C4 explosion', W)); return; }
