@@ -515,7 +515,7 @@ const FRIZZ = [['Kafrizz', 8, 22, 2, true], ['Frizzle', 4, 15, 1, true], ['Frizz
 const frizzOf = mp => FRIZZ.find(f => mp >= f[1]);
 T_('hero', {
   initMem: () => ({ mp: 10 }),
-  prepTurn: (p, g) => { p.mem.offer = heroOffer(g); },
+  prepTurn: (p, g) => { if (p.mem.offerT !== g.T) { p.mem.offer = heroOffer(g); p.mem.offerT = g.T; } },
   winBonus: c => (c.me.mem.oomph || 0) >= c.T ? 3 : 0,
   // 1/8 chance for any basic Attack that hits to be a critical hit (+50% of his Attack)
   hitBonus: c => { if (c.act && c.act.kind === 'basic' && c.act.type === 'A' && c.g.rng() < 1 / 8) { E.announce(c.g, c.me, 'Critical hit!'); return Math.round(E.formOf(c.me).attack / 2); } return 0; },

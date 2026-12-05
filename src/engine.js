@@ -233,6 +233,14 @@ function blockHit(g, sp, att, sh, what, act) {
   if (st) { st.shieldBlocks = (st.shieldBlocks || 0) + 1; st.shieldTaken = (st.shieldTaken || 0) + Math.min(lv, sp.shield); }
   if (sa) sa.shieldDealt = (sa.shieldDealt || 0) + Math.min(lv, sp.shield);
   ustat(g, sp, 'Attacks shielded');
+  // Parry is rolled first, so even a shield-breaking Attack can be parried (only vs a Close Range Attack: never a Projectile, Final Smash or returning projectile)
+  if (act && act.types && act.types[0] === 'A' && g.rng() < RULES.PARRY) {
+    sp.shield = RULES.SHIELD_MAX; sp.parryT = g.T; att.stunT = g.T + 1;
+    fxEv(g, 'parry', sp);
+    announce(g, sp, `PARRY! ${nameOf(sp)} refills their shield and gets a free attack.`);
+    if (st) st.parries = (st.parries || 0) + 1; ustat(g, sp, 'Parries');
+    return 'parry';
+  }
   if (lv >= sp.shield) {
     sp.shield = 0; sp.broken = true; sp.stunT = g.T + 1;
     fxEv(g, 'break', sp);
@@ -242,14 +250,6 @@ function blockHit(g, sp, att, sh, what, act) {
   }
   sp.shield -= lv;
   emit(g, `${nameOf(sp)} shields ${what || nameOf(att) + '\'s attack'}: Shield ${sp.shield}/${RULES.SHIELD_MAX}${lv ? ` (−${lv})` : ''}.`);
-  // Parry only happens when shielding a Close Range Attack (an A-type move), never a Projectile, Final Smash or returning projectile
-  if (act && act.types && act.types[0] === 'A' && g.rng() < RULES.PARRY) {
-    sp.shield = RULES.SHIELD_MAX; sp.parryT = g.T; att.stunT = g.T + 1;
-    fxEv(g, 'parry', sp);
-    announce(g, sp, `PARRY! ${nameOf(sp)} refills their shield and gets a free attack.`);
-    if (st) st.parries = (st.parries || 0) + 1; ustat(g, sp, 'Parries');
-    return 'parry';
-  }
   // Shield Poke: at 2 shield or lower, an Attack/Projectile has a 1/8 chance to slip through and still do damage
   if (act && shBefore <= RULES.POKE_MAX_SHIELD && act.types && ['A', 'P'].includes(act.types[0]) && !(act.sk && act.sk.noPoke) && !sp.f.noPoke && g.rng() < RULES.POKE) {
     fxEv(g, 'poke', sp);
