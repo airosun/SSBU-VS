@@ -36,13 +36,17 @@ module.exports = {
       grab: 'Regular',
       smash: 12,
       thr: 8,
+      passive: {
+        name: 'Foresight',
+        text: 'When her Shield blocks an attack there is a 1/6 chance Foresight activates: the opponent is Locked out of Shield next turn. Foresight is rolled before Parry, so if it activates Parry cannot.'
+      },
       s1: {
         name: 'Lightning Buster',
-        type: 'P',
+        type: 'A',
         cost: 2,
         dmg: 15,
         sh: 1,
-        text: 'Rapid shots: 3 hits of 5.'
+        text: 'Rapid close-range hits: 3 hits of 5.'
       },
       s2: {
         name: 'Swap to Pyra',

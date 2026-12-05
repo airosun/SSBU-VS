@@ -103,4 +103,24 @@ ok(g.p[0].hp === h0[0] && g.p[1].hp === h0[1], 'same Speed rating: Grab clash wh
   turn(g, basic('S'), basic('G')); ok(g.p[0].shield === 3, 'still no recovery on a second shield');
   turn(g, basic('A'), basic('S')); ok(g.p[0].shield === 4, 'a different action recovers one level');
   g = mk('mario', 'luigi'); g.p[0].shield = 3; g.p[0].stunT = g.T; turn(g, basic('A'), basic('S')); ok(g.p[0].shield === 3, 'no recovery while stunned'); }
+// K. Rool: Belly Armor gauge breaks into a Shield Broken state; Blunderbuss no longer inhales Projectiles
+{ let g = mk('krool', 'krool'); g.p[0].meter = 5; g.p[1].meter = 5; turn(g, { kind: 'skill', slot: 1 }, { kind: 'skill', slot: 1 });
+  ok(g.p[0].hp === B.krool.maxHp() && g.p[1].hp === B.krool.maxHp(), 'Blunderbuss vs Blunderbuss: plain Projectile clash, both cancel');
+  g = mk('krool', 'mario'); g.p[0].meter = 5; g.p[1].meter = 5; turn(g, { kind: 'skill', slot: 1 }, { kind: 'skill', slot: 1 });
+  ok(g.p[1].hp < B.mario.maxHp() && !g.events.some(x => /inhale/i.test(x)), 'Blunderbuss no longer inhales Projectiles (it overpowers by strength like any shot)');
+  g = mk('krool', 'ganon'); g.rng = () => 0.99; const kr = g.p[0]; kr.mem.belly = 21;
+  turn(g, basic('A'), basic('A'));
+  ok(kr.mem.belly === 24 && kr.mem.bb && kr.broken && kr.shield === 0, 'armor soaking 3 more at 21/24 breaks the belly: Shield Broken');
+  ok(kr.stunT === g.T || kr.stunT === 1, 'K. Rool is stunned after the break');
+  turn(g, basic('A'), basic('A'));
+  ok(!kr.mem.bb && !kr.broken && kr.mem.belly === 0, 'Belly Armor reforms when the shield refills');
+  g = mk('krool', 'ganon'); g.rng = () => 0.99; turn(g, basic('A'), basic('A')); ok(g.p[0].mem.belly === 3 && !g.p[0].broken, 'each armored hit fills the gauge by the damage soaked'); }
+// Mythra: Lightning Buster is a Close Range Attack with 3 hits; Foresight only on Mythra, before Parry
+{ ok(E.skillTypes === E.skillTypes && B.pyra.forms.mythra.skills[0].types[0] === 'A' && B.pyra.forms.mythra.passive.name === 'Foresight' && !B.pyra.forms.pyra.passive, 'Lightning Buster is an Attack; Foresight belongs to Mythra only');
+  let g = mk('mario', 'pyra'); g.p[1].form = 'mythra'; g.p[1].maxHp = g.p[1].hp = 98; g.rng = () => 0; turn(g, basic('A'), basic('S'));
+  ok(g.p[0].st.lock && g.p[1].parryT !== 1 && g.events.some(x => /FORESIGHT/.test(x)), 'Foresight fires first: opponent Locked out of Shield and Parry does not happen');
+  g = mk('mario', 'pyra'); g.rng = () => 0; turn(g, basic('A'), basic('S'));
+  ok(!g.events.some(x => /FORESIGHT/.test(x)) && g.p[1].parryT === 1, 'Pyra has no Foresight (Parry as normal)');
+  let n = 0; for (let s = 1; s <= 600; s++) { const q = mk('mario', 'pyra', s); q.p[1].form = 'mythra'; turn(q, basic('A'), basic('S')); if (q.events.some(x => /FORESIGHT/.test(x))) n++; }
+  ok(n > 60 && n < 140, `Foresight fires about 1/6 (${n}/600)`); }
 console.log(fail ? `${fail} FAILED` : 'all passed'); process.exit(fail ? 1 : 0);

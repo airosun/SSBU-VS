@@ -15,7 +15,7 @@ module.exports = {
     cost: 2,
     dmg: 15,
     sh: 1,
-    text: 'Cannonball. If the opponent also picks a Projectile, K. Rool inhales it (their shot does nothing).'
+    text: 'Cannonball.'
   },
   s2: {
     name: 'Gut Check',
@@ -27,7 +27,7 @@ module.exports = {
   },
   passive: {
     name: 'Belly Super Armor',
-    text: 'Every Attack-type action he uses has Armor 3 (takes 3 less damage that turn).'
+    text: 'Every Attack-type action he uses has Armor 3 (takes 3 less damage that turn). The belly can soak 24 damage in total; then it breaks and K. Rool is left in a Shield Broken state. It reforms once his shield refills.'
   },
   fs: {
     name: 'Blast-o-Matic',

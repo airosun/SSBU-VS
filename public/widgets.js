@@ -138,7 +138,7 @@
         <defs><radialGradient id="bg1" cx=".4" cy=".35"><stop offset="0" stop-color="#ffe58a"/><stop offset=".7" stop-color="#e3a51c"/><stop offset="1" stop-color="#a8720c"/></radialGradient></defs>
         <circle cx="32" cy="32" r="29" fill="${broken ? '#2f6b35' : 'url(#bg1)'}" stroke="${broken ? '#1d4421' : '#8a5c08'}" stroke-width="2"/>
         <path d="M29 33 q3 4 6 0" fill="none" stroke="${broken ? '#173a1b' : '#6b4506'}" stroke-width="2.4" stroke-linecap="round"/>${cracks}</svg>
-        <div class="bellyNum">${Math.max(0, r.value)}/20</div>${broken ? `<div class="rsub">Reforms in ${r.back}</div>` : ''}</div>`;
+        <div class="bellyNum">${Math.max(0, r.value)}/${r.max}</div>${broken ? `<div class="rsub">Shield Broken</div>` : ''}</div>`;
   };
   const FRUIT_ICONS = ['🍒', '🍓', '🍊', '🍎', '🍈', '🚀', '🔔', '🔑'];
   R.fruit = r => `<div class="w-fruit"><div class="fruitIco" title="${r.name}">${FRUIT_ICONS[r.idx]}</div><div class="fruitNum">+${r.bonus}</div><div class="rsub">Bonus Fruit</div></div>`;

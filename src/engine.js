@@ -5,7 +5,7 @@
 function KM_SPEED() { return require('../v3/kits-v3').CONFIG.SPEED; }
 const RULES = {
   HP: 100, BASE: 10, CLASH: 5, FS_COST: 8, METER_MAX: 8, TURN_LIMIT: 40, HIT_METER: 1,
-  SHIELD_MAX: 5, PROJ_OVERPOWER: 5, PARRY: 1 / 8, FS_SHIELD: 4,
+  SHIELD_MAX: 5, PROJ_OVERPOWER: 5, PARRY: 1 / 8, FORESIGHT: 1 / 6, FS_SHIELD: 4,
   CLASH_SPEED_PER: KM_SPEED().clashReducePerPoint, CLASH_SPEED_CAP: KM_SPEED().clashReduceCap, SPEED_METER: KM_SPEED().meterEvery,
   POKE_MAX_SHIELD: 2, POKE: 1 / 8,   // Shield Poke: at 2 shield or lower an Attack/Projectile has a 1/8 chance to go through
   SKILL_TURN_HIT_METER: false,
@@ -196,7 +196,7 @@ function hit(g, att, def, o) {
     v = hook(att, 'hitBonus', c); d += v; part(parts, AP, v, 'a');
   }
   if (!o.fs || !o.ignoreArmor) {
-    if (!o.ignoreArmor) { const ar = active(def, 'armor', g.T); if (ar) { const m = o.armorMult || 1; d -= ar.v * m; part(parts, 'Armor', -ar.v * m); } }
+    if (!o.ignoreArmor) { const ar = active(def, 'armor', g.T); if (ar) { const m = o.armorMult || 1, cut = Math.max(0, Math.min(d, ar.v * m)); d -= ar.v * m; part(parts, 'Armor', -ar.v * m); if (cut > 0 && def.f.onArmor) withSrc(g, DP, () => def.f.onArmor(dc, cut), def); } }
     if (def.f.reduce) { const b = d; d = def.f.reduce(dc, d); if (parts && d !== b) parts.push({ label: DP, v: d - b, owner: 'd', absorb: def.f.id === 'krool' }); }
     v = hook(def, 'takeMod', dc); d += v; part(parts, DP, v, 'd');
   }
@@ -234,7 +234,15 @@ function blockHit(g, sp, att, sh, what, act) {
   if (sa) sa.shieldDealt = (sa.shieldDealt || 0) + Math.min(lv, sp.shield);
   ustat(g, sp, 'Attacks shielded');
   // Parry is rolled first, so even a shield-breaking Attack can be parried (only vs a Close Range Attack: never a Projectile, Final Smash or returning projectile)
-  if (act && act.types && act.types[0] === 'A' && g.rng() < RULES.PARRY) {
+  // Foresight (Mythra) is rolled before Parry: if it activates the opponent is Locked out of Shield and Parry cannot happen
+  let foresight = false;
+  if (sp.f.foresight && sp.f.foresight(sp) && g.rng() < RULES.FORESIGHT) {
+    foresight = true;
+    setStatus(g, att, 'lock', 1, 'S');
+    announce(g, sp, `FORESIGHT! ${nameOf(sp)} sees it coming: ${nameOf(att)} can't Shield next turn.`);
+    ustat(g, sp, 'Foresights');
+  }
+  if (!foresight && act && act.types && act.types[0] === 'A' && g.rng() < RULES.PARRY) {
     sp.shield = RULES.SHIELD_MAX; sp.parryT = g.T; att.stunT = g.T + 1;
     fxEv(g, 'parry', sp);
     announce(g, sp, `PARRY! ${nameOf(sp)} refills their shield and gets a free attack.`);
@@ -545,4 +553,4 @@ function runScheduled(g, acts) {
 }
 
 module.exports = { wtActive, RULES, BEATS, NAME, makeRng, setStatus, active, gain, drain, heal, selfDmg, burn, charge, weaken,
-  newGame, cloneGame, emit, announce, withSrc, finalSmash, fsNameOf, nameOf, skillName, ustat, legalActions, resolve, prepTurn, speedOf, skillOf, skillsOf, formOf, grabTypeOf, swapForm, setStartForm, skillType, skillTypes, skillCost, last, wonLast, lostLast, isGrabT, hit, stunned, lockBlocks };
+  newGame, cloneGame, fxEv, emit, announce, withSrc, finalSmash, fsNameOf, nameOf, skillName, ustat, legalActions, resolve, prepTurn, speedOf, skillOf, skillsOf, formOf, grabTypeOf, swapForm, setStartForm, skillType, skillTypes, skillCost, last, wonLast, lostLast, isGrabT, hit, stunned, lockBlocks };

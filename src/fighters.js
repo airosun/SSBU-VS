@@ -227,9 +227,23 @@ T_('kazuya', {
 });
 T_('ken', { s2: { onUse: c => armorNow(c.me, c.T, 6), x: () => ({ fx: c => st1(c, 'stagger') }) } });
 T_('dedede', { s1: { gordo: true, gordoDmg: 12, loses: ['A'] } });
+const BELLY_MAX = 24;      // damage the belly can absorb before the armor breaks
 T_('krool', {
-  onPlanned: c => { if ((c.act.types || []).includes('A')) armorNow(c.me, c.T, 3); },
-  s1: { beats: ['P'] },
+  initMem: () => ({ belly: 0, bb: false }),
+  onPlanned: c => { if (!c.me.mem.bb && (c.act.types || []).includes('A')) armorNow(c.me, c.T, 3); },
+  // every point of damage the armor soaks fills the gauge; at the cap the belly breaks and K. Rool is left Shield Broken
+  onArmor: (c, cut) => {
+    const m = c.me.mem; if (m.bb) return;
+    m.belly = Math.min(BELLY_MAX, (m.belly || 0) + cut);
+    if (m.belly >= BELLY_MAX) {
+      m.bb = true; c.me.st.armor = null;
+      c.me.shield = 0; c.me.broken = true; c.me.stunT = c.T + 1; E.fxEv(c.g, 'break', c.me);
+      E.announce(c.g, c.me, `K. Rool's BELLY ARMOR BREAKS! His shield is broken and ${E.nameOf(c.opp)} gets a free attack.`);
+      E.ustat(c.g, c.me, 'Belly Armor breaks');
+    }
+  },
+  onTurnEnd: c => { const m = c.me.mem; if (m.bb && !c.me.broken) { m.bb = false; m.belly = 0; E.announce(c.g, c.me, 'K. Rool\'s Belly Armor reforms.'); } },
+  res: p => [{ k: 'Belly Armor', v: p.mem.bb ? 0 : BELLY_MAX - (p.mem.belly || 0), max: BELLY_MAX }],
 });
 T_('kirby', {
   taunt: true,
@@ -349,6 +363,7 @@ T_('pt', {
   },
 });
 T_('pyra', {
+  foresight: p => p.form === 'mythra',      // Mythra only: Foresight is rolled in blockHit before Parry
   fsName: p => p.form === 'pyra' ? 'Burning Sword' : 'Sacred Arrow',
   onTurnEnd: c => { const k = c.me.mem.swapTo; if (k && c.act.kind === 'skill') { E.swapForm(c.g, c.me, k); E.announce(c.g, c.me, `Aegis Swap: ${E.nameOf(c.me)} takes over.`); E.ustat(c.g, c.me, 'Aegis Swaps'); } c.me.mem.swapTo = null; },
   forms: {
@@ -562,7 +577,7 @@ for (const d of KM.FIGHTERS) {
   if (d.forms) {
     f.forms = {};
     for (const k in d.forms) { const fd = d.forms[k], st = der.forms[k]; const fo = (ov.forms && ov.forms[k]) || {};
-      f.forms[k] = { name: fd.name, hp: st.hp, speed: st.speed, attack: st.attack, grabDmg: st.grabDmg, grab: fd.grab, skills: buildSkills(fd, fo) }; }
+      f.forms[k] = { name: fd.name, passive: fd.passive || null, hp: st.hp, speed: st.speed, attack: st.attack, grabDmg: st.grabDmg, grab: fd.grab, skills: buildSkills(fd, fo) }; }
     f.skills = p => p.f.forms[p.form].skills;
   } else {
     f.hp = der.hp; f.speed = der.speed; f.attack = der.attack; f.grabDmg = der.grabDmg; f.grab = d.grab;
