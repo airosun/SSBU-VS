@@ -1,143 +1,110 @@
-// What each player is allowed to see: sides, resources, and the turn reveal.
+// What each player is allowed to see: both sides, the actions on offer, and the turn reveal.
 'use strict';
 const E = require('./engine');
-const { FIGHTERS } = require('./fighters');
+const ART = require('../data/art.json');
+const TYPE = E.TYPE;
 
-const TYPE = { A: 'Attack', S: 'Shield', G: 'Grab', TG: 'Tether Grab', P: 'Projectile', CG: 'Command Grab', C: 'Counter', R: 'Reflector', B: 'Buff', FS: 'Final Smash', N: 'Stunned' };
-const POKE = ['Squirtle', 'Ivysaur', 'Charizard'];
-
-// Resource widgets, one spec per fighter resource. The client draws each `kind` (public/widgets.js).
-const nextMultiple = (T, n) => Math.ceil(T / n) * n;
-const FRUITS = ['Cherry', 'Strawberry', 'Orange', 'Apple', 'Melon', 'Galaxian', 'Bell', 'Key'];
-
-const { resources } = require('./widgetmap');
-
-// Effects drawn on the HP bar or portrait rather than in the resource area
-function effects(p, o, g, viewerIsP, viewerIsO) {
-  const fx = { hp: null, marks: [] };
-  if (p.f.id === 'kazuya' && p.mem.rdOn) fx.hp = 'rage';
-  if (p.f.id === 'daisy' && p.hp < 50) fx.hp = 'glow';
-  return fx;
+// Pokémon Trainer and Pyra/Mythra swap art with their current form
+function art(p) {
+  const a = ART[p.f.id] || {};
+  if (p.f.id === 'pt') { const k = p.mem.poke || 0; return { img: ['images/pt-squirtle.png', 'images/pt-ivysaur.png', 'images/pt-charizard.png'][k], fallback: a.front, v: 'base' }; }
+  if (p.f.id === 'pyra') return { img: p.mem.form ? 'images/pyra-mythra.png' : 'images/pyra-pyra.png', fallback: a.front, v: 'base' };
+  return { img: a.front, v: 'base' };
 }
 
-// Structured effects for the portrait indicators (debuffs first)
 function effectList(p, g) {
-  const T = g.T, out = [];
-  // damage over time, split by look: Burn (orange), Poison (purple), Frozen (light blue)
-  for (const [kind, name] of [['burn', 'Burn'], ['poison', 'Poison'], ['freeze', 'Frozen']]) {
+  const Tn = g.T, out = [];
+  for (const kind of Object.keys(E.DOT)) {
     const bs = p.burns.filter(b => (b.kind || 'burn') === kind); if (!bs.length) continue;
     const total = bs.reduce((a, b) => a + b.x * b.left, 0), per = bs.reduce((a, b) => a + b.x, 0);
-    out.push({ id: kind, debuff: true, n: per, tip: `${name}: ${bs.map(b => `${b.x} × ${b.left} turn${b.left > 1 ? 's' : ''}`).join(', ')} (${total} total)` });
+    const t = Math.max(...bs.map(b => b.left + Math.max(0, (b.start || 0) - Tn)));
+    out.push({ id: kind, debuff: true, n: per, t, tip: `${E.DOT[kind][1]}: takes ${per} damage at the end of each turn for ${t} more turn${t > 1 ? 's' : ''}, ${total} total.` });
   }
-  if (p.weaken) out.push({ id: 'weaken', debuff: true, n: p.weaken, tip: `Weakened: next win deals ${p.weaken} less` });
-  if (E.active(p, 'stagger', T)) out.push({ id: 'stagger', debuff: true, tip: "Staggered: can't use their Special this turn" });
-  if (E.active(p, 'egg', T)) out.push({ id: 'egg', img: 'egg', debuff: true, tip: "Egg: Yoshi's action is guaranteed to land this turn" });
-  if (p.stunT === T) out.push({ id: 'stun', debuff: true, tip: "Stunned: can't act this turn" });
-  if (p.attach) out.push({ id: 'attach', img: p.attach.name === 'C4' ? 'c4' : 'mechakoopa', debuff: true, n: p.attach.left, tip: `${p.attach.name} stuck on: explodes for ${p.attach.dmg} in ${p.attach.left} turn${p.attach.left === 1 ? '' : 's'} (passes back if the carrier wins)` });
-  if (E.active(p, 'paralyze', T)) out.push({ id: 'paralyze', debuff: true, tip: 'Paralyzed: gains no meter this turn' });
-  const l = E.active(p, 'lock', T); if (l) out.push({ id: 'lock', debuff: true, n: l.v, tip: `Locked: can't choose ${TYPE[l.v]} this turn` });
-  if ((p.mem.wman || 0) >= T) out.push({ id: 'warioman', debuff: false, n: p.mem.wman - T + 1, tip: `Wario-Man: wins deal +3 (${p.mem.wman - T + 1} turn${p.mem.wman - T ? 's' : ''} left)` });
-  if (p.charge) out.push({ id: 'charge', debuff: false, n: p.charge, tip: `Charge: next win deals +${p.charge}` });
-  const a = E.active(p, 'armor', T); if (a) out.push({ id: 'armor', debuff: false, n: a.v, tip: `Armor: takes ${a.v} less damage from hits (until turn ${a.until})` });
+  for (const b of p.pend) out.push({ id: 'bomb', debuff: true, n: b.x, t: b.at - Tn + 1, tip: `${b.why}: ${b.x} damage at the end of ${b.at === Tn ? 'this turn' : 'next turn'}${b.avoid.length ? ' unless they Shield' : ''} (a Dodge avoids it).` });
+  if (p.stunT === Tn) out.push({ id: 'dizzy', debuff: true, t: 1, tip: `${p.stunWhy || 'Stunned'}: can't act this turn.` });
+  else if (p.stunT === Tn + 1) out.push({ id: 'dizzy', debuff: true, t: 1, tip: `${p.stunWhy || 'Stunned'}: can't act next turn.` });
+  if ((p.sigLock || 0) >= Tn) out.push({ id: 'sealed', debuff: true, t: p.sigLock - Tn + 1, tip: `Can't use ${p.f.sig.name}` });
+  for (const t of ['S', 'T', 'U']) if (E.locked(p, t, Tn)) {
+    const left = p.locks[t] - Tn + 1;
+    out.push({ id: 'lock', type: t, debuff: true, t: left, tip: `Can't use ${TYPE[t]}${left > 1 ? ` for ${left} turns` : ' this turn'}` });
+  }
+  if (p.forced && p.forced.T === Tn) out.push({ id: 'forced', debuff: true, t: 1, tip: `Must use ${TYPE[p.forced.type]} this turn` });
+  if (p.buff && p.buff.until >= Tn) out.push({ id: 'charge', n: p.buff.bonus, t: p.buff.uses ? null : p.buff.until - Tn + 1, tip: `${p.buff.name}: ${p.buff.uses ? `next ${p.buff.uses > 1 ? p.buff.uses + ' wins' : 'win'}` : 'wins'} deal +${p.buff.bonus}` });
+  if (p.mem.weaken) out.push({ id: 'weak', debuff: true, n: p.mem.weaken, tip: `Weakened: next win deals ${p.mem.weaken} less` });
+  if ((p.mem.inkUntil || 0) >= Tn) out.push({ id: 'ink', debuff: true, n: p.mem.ink, t: p.mem.inkUntil - Tn + 1, tip: `Inked: takes +${p.mem.ink} from every hit` });
+  if ((p.mem.guardT || 0) === Tn) out.push({ id: 'guard', n: p.mem.guard, t: 1, tip: `${p.mem.guardName}: takes ${p.mem.guard} less this turn` });
+  if (p.mem.copied) out.push({ id: 'copy', tip: `Copy Ability: ${p.mem.copied.name}` });
+  if (p.mem.c4Stuck) out.push({ id: 'c4', tip: 'C4 stuck on the opponent: detonates for 8 on Snake\'s next exchange win' });
+  if ((p.mem.artUntil || 0) >= Tn) out.push({ id: 'art', t: p.mem.artUntil - Tn + 1, tip: `Monado ${['Buster', 'Shield', 'Speed'][p.mem.art]}` });
+  if (p.f.id === 'pt') out.push({ id: 'form', tip: `Active: ${['Squirtle (Smash +2)', 'Ivysaur (Grab +3)', 'Charizard (Smash +5)'][p.mem.poke || 0]}` });
+  if (p.f.id === 'pyra') out.push({ id: 'form', tip: p.mem.form ? 'Mythra: Shield wins +3' : 'Pyra: Smash wins +3' });
   return out;
 }
 
-function statuses(p, g) {
-  const T = g.T, s = [];
-  if (p.stunT === T) s.push('Stunned');
-  if (E.active(p, 'egg', T)) s.push('Egg');
-  if (p.attach) s.push(`${p.attach.name} ${p.attach.left}`);
-  if (E.active(p, 'stagger', T)) s.push('Staggered');
-  if (E.active(p, 'paralyze', T)) s.push('Paralyzed');
-  const l = E.active(p, 'lock', T); if (l) s.push(`Locked: ${TYPE[l.v]}`);
-  const a = E.active(p, 'armor', T); if (a) s.push(`Armor ${a.v}`);
-  if (p.charge) s.push(`Charge +${p.charge}`);
-  if (p.weaken) s.push(`Weakened −${p.weaken}`);
-  for (const b of p.burns) s.push(`Burn ${b.x} ×${b.left}`);
-  return s;
-}
-
-function art(p, g) {
-  // Joker with Arsene summoned: swap to the art of the two of them together (per costume)
-  if (p.f.id === 'joker' && g && (p.mem.ars || 0) >= g.T) return p.skin ? `${p.skin.art}-arsene` : 'joker-arsene';
-  if (p.f.id === 'pt') return `pt-${p.form}`;
-  if (p.f.id === 'pyra') return `pyra-${p.form}`;
-  return (p.skin && p.skin.art) || p.f.id;
-}
-
-const slotsOf = p => E.skillsOf(p).map((_, k) => k + 1);
-function skillInfo(g, p, o, slot, hidden) {
-  const sk = E.skillOf(p, slot), types = E.skillTypes(p, g, slot);
-  const hero = p.f.id === 'hero' && slot === 2;
-  return { slot, name: E.skillName(p, slot), type: types[0], types, roll: hero, cost: hidden ? null : E.skillCost(g, p, o, slot), copied: !!(p.copy && slot === 1), copiedFrom: p.copy && slot === 1 ? (FIGHTERS.find(f => !f.forms && f.skills.includes(p.copy)) || {}).id : null, protean: false };
-}
-function side(g, i, self) {
-  const p = g.p[i], o = g.p[1 - i];
-  const hidden = !self && p.f.hiddenMeter;
-  const res = resources(p, o, g);
-  const skills = slotsOf(p).map(sl => skillInfo(g, p, o, sl, hidden));
+function side(g, i, viewer) {
+  const p = g.p[i], o = g.p[1 - i], f = p.f;
+  const hidden = f.passive.hideShield && viewer !== i;   // Snake's Cypher: opponents can't see his Shield meter
   return {
-    id: p.f.id, art: art(p, g), name: E.nameOf(p), baseArt: (p.skin && p.skin.art) || p.f.id, baseName: (p.skin && p.skin.display) || p.f.name, fs: E.fsNameOf(p), passive: ((E.formOf(p) || {}).passive || {}).name || p.f.passiveName, hp: Math.max(0, p.hp), maxHp: p.maxHp,
-    speed: E.speedOf(p), form: p.form, forms: p.f.forms ? Object.entries(p.f.forms).map(([k, f]) => ({ key: k, name: f.name, hp: k === p.form ? Math.max(0, p.hp) : null, max: f.hp })) : null,
-    meter: hidden ? null : p.meter, meterMax: E.RULES.METER_MAX,
-    shield: p.shield, shieldMax: E.RULES.SHIELD_MAX, broken: !!p.broken, stunned: p.stunT === g.T, attach: p.attach ? { name: p.attach.name, left: p.attach.left, dmg: p.attach.dmg } : null,
-    skill: skills[0], skills,
-    fx: effects(p, o, g, self, !self),
-    statuses: statuses(p, g), effects: effectList(p, g), resources: res,
-    returns: (g.sched || []).filter(x => x.T === g.T && x.owner === 1 - i).map(x => ({ name: x.name })),
+    id: f.id, name: f.name, art: art(p), hp: Math.max(0, p.hp), maxHp: p.maxHp, dmgTurn: p.dmgTurn || 0, healTurn: p.healTurn || 0, atk: f.atk,
+    fs: p.fs, maxFs: p.maxFs, fsReady: p.fs >= p.maxFs,
+    shield: hidden ? null : p.shield, maxShield: p.maxShield, shieldCost: hidden ? null : E.shieldCost(p), shieldStreak: hidden ? null : p.shieldStreak,
+    dodges: p.dodges, dodgeBlock: E.dodgeReady(g, p),
+    res: { name: f.res.name, icon: f.res.icon, n: p.res, max: p.maxRes },
+    smash: f.smash, effects: effectList(p, g), sd: !!g.sd,
   };
 }
 
-// Why a Special can't be used right now (null = usable)
-function skillBlock(g, i, slot = 1) {
-  const p = g.p[i], o = g.p[1 - i], T = g.T, sk = E.skillOf(p, slot), type = E.skillType(p, g, slot), cost = E.skillCost(g, p, o, slot);
-  if (p.stunT === T) return 'Stunned';
-  if (E.active(p, 'stagger', T)) return 'Staggered';
-  const l = E.active(p, 'lock', T); if (l && E.lockBlocks(l, type)) return `${TYPE[type]} locked`;
-  if (sk.can && !sk.can(p, o, g)) return p.f.id === 'banjo' ? 'No Wonderwings left' : p.f.id === 'rob' ? 'Beam recharging' : p.f.id === 'terry' && slot > 2 ? 'Needs GO!' : 'Unavailable';
-  if (p.meter < cost) return `Needs ${cost} meter`;
-  return null;
+function sigBlock(g, i) {
+  const p = g.p[i], o = g.p[1 - i];
+  const r = E.sigReady(g, p, o); if (r) return r;
+  if (E.locked(p, E.sigType(p, o), g.T)) return `${TYPE[E.sigType(p, o)]} blocked`;
+  return 'Unavailable';
+}
+// every button the player should see this turn, usable or greyed out with the reason
+function actionList(g, i) {
+  const p = g.p[i], o = g.p[1 - i], f = p.f, legal = E.legalActions(g, i), has = a => legal.some(l => E.sameAct(l, a));
+  if (legal.length === 1 && legal[0].kind === 'stun') return [{ kind: 'stun', type: 'X', title: p.stunWhy === 'Shield break' ? 'Dizzy!' : p.stunWhy || 'Stunned', sub: "Can't act this turn" }];
+  const forced = p.forced && p.forced.T === g.T ? 'Forced' : null;
+  const why = t => g.sd ? null : forced || (E.locked(p, t, g.T) ? 'Blocked' : null);
+  const out = [];
+  out.push({ kind: 'basic', type: 'S', title: f.smash, sub: 'Smash · beats Grab', blocked: has({ kind: 'basic', type: 'S' }) ? null : why('S') || 'Blocked' });
+  out.push({ kind: 'basic', type: 'T', title: 'Grab', sub: 'Grab · beats Shield', blocked: has({ kind: 'basic', type: 'T' }) ? null : why('T') || 'Blocked' });
+  const sc = E.shieldCost(p), breaks = !g.sd && sc >= p.shield;
+  out.push({ kind: 'basic', type: 'U', title: 'Shield', sub: g.sd ? 'Shield · beats Smash' : `Shield · beats Smash · ${sc} Shield${breaks ? ' (breaks!)' : ''}`,
+    blocked: has({ kind: 'basic', type: 'U' }) ? null : why('U') || 'Blocked' });
+  if (g.sd) return out;
+  const s = E.sigOf(p, o), st = E.sigType(p, o);
+  const cost = f.sig.spendAll ? `all ${f.res.name}` : f.sig.cost ? `${f.sig.cost} ${f.res.name}` : 'free';
+  out.push({ kind: 'sig', type: st, title: f.sig.copy ? (s ? `Copy: ${s.name}` : f.sig.name) : f.sig.name, sub: `Signature · ${TYPE[st]} · ${cost}`,
+    blocked: has({ kind: 'sig', type: st }) ? null : forced || sigBlock(g, i) });
+  out.push({ kind: 'fs', type: 'FS', title: f.fs.name, sub: `Final Smash · full gauge (${p.maxFs})`, blocked: has({ kind: 'fs', type: 'FS' }) ? null : forced || `Needs ${p.maxFs} charge` });
+  out.push({ kind: 'dodge', type: 'D', title: 'Dodge', sub: `Dodge · avoids everything · ${p.dodges} left`, blocked: has({ kind: 'dodge', type: 'D' }) ? null : E.dodgeReady(g, p) || 'Unavailable' });
+  return out;
 }
 
 function view(g, seat, pending, reveal) {
-  const me = g.p[seat], T = g.T;
   let rv = null;
   if (reveal) {
-    const flip = seat === 1;
-    const pick = a => (flip ? [a[1], a[0]] : a);
-    const hideMeter = (arr, i) => arr.map((v, k) => (k !== seat && g.p[k].f.hiddenMeter ? null : v));
-    rv = {
-      turn: reveal.turn, kind: reveal.kind,
-      winner: reveal.winner < 0 ? -1 : reveal.winner === seat ? 'me' : 'opp',
-      acts: pick(reveal.acts),
-      before: { hp: pick(reveal.before.hp), meter: pick(hideMeter(reveal.before.meter)) },
-      events: reveal.events,
-      fx: (reveal.fx || []).map(a => ({ kind: a.kind, side: a.side === seat ? 'me' : 'opp' })),
-      announce: (reveal.announce || []).map(a => ({ side: a.side === seat ? 'me' : 'opp', text: a.text })),
-    };
+    const pick = a => (seat === 1 ? [a[1], a[0]] : a);
+    rv = { turn: reveal.turn, kind: reveal.kind, tie: reveal.tie, winner: reveal.winner < 0 ? -1 : reveal.winner === seat ? 'me' : 'opp', acts: pick(reveal.acts),
+      before: { hp: pick(reveal.before.hp), fs: pick(reveal.before.fs), shield: pick(reveal.before.shield), res: pick(reveal.before.res), art: pick(reveal.before.art) },
+      events: reveal.events, announce: (reveal.announce || []).map(a => ({ side: a.side === seat ? 'me' : 'opp', text: a.text })) };
   }
   return {
-    turn: g.T, over: g.over, winner: g.winner, seat,
-    me: side(g, seat, true), opp: side(g, 1 - seat, false),
-    actions: g.over ? [] : E.legalActions(g, seat),
-    skillBlocked: g.over ? null : skillBlock(g, seat, 1),
-    skillBlocks: g.over ? [] : slotsOf(me).map(sl => skillBlock(g, seat, sl)),
-    offer: me.f.id === 'hero' && me.mem.offer ? me.mem.offer.map(n => me.f.offerInfo(n, me)) : null, taunt: !!me.f.taunt, grabType: E.grabTypeOf(me),
-    waiting: !!pending[seat], oppReady: !!pending[1 - seat],
-    slowed: E.wtActive(g.p[1 - seat], T),                                        // opponent has Witch Time: I must lock in first
-    peek: E.wtActive(me, T) && pending[1 - seat] ? actLabel(g.p[1 - seat], pending[1 - seat]) : null,
-    mustWait: E.wtActive(me, T) && !pending[1 - seat],
-    shulk: me.f.id === 'shulk', pulse: false, reveal: rv,
+    turn: g.T, over: g.over, winner: g.winner, seat, sd: !!g.sd, sdStart: g.sdStart || 0,
+    me: side(g, seat, seat), opp: side(g, 1 - seat, seat),
+    actions: g.over ? [] : actionList(g, seat),
+    waiting: !!pending[seat], oppReady: !!pending[1 - seat], reveal: rv,
   };
 }
 
-function actLabel(p, a) {
-  if (a.kind === 'fs') return { title: E.fsNameOf(p), sub: 'FINAL SMASH', type: 'FS' };
-  if (a.kind === 'stun') return { title: 'Stunned', sub: "Can't act", type: 'N' };
-  if (a.kind === 'skill') return { title: E.skillName(p, a.slot || 1), sub: p.f.id === 'hero' && a.slot === 2 ? 'Command Selection' : `${TYPE[a.type]} special`, type: a.type };
-  if (a.taunt) return { title: 'Taunt', sub: 'Does nothing', type: 'B' };
-  if (a.type === 'S') { const c = (p.shStreak || 0) + 1; return { title: TYPE.S, sub: `Basic · ${c} shield if it whiffs`, type: 'S' }; }
-  return { title: TYPE[a.type], sub: 'Basic', type: a.type };
+function actLabel(g, i, a) {
+  const p = g.p[i], o = g.p[1 - i], f = p.f;
+  if (a.kind === 'fs') return { title: f.fs.name, sub: 'FINAL SMASH', type: 'FS' };
+  if (a.kind === 'dodge') return { title: 'Dodge', sub: 'Dodge', type: 'D' };
+  if (a.kind === 'stun') return { title: p.stunWhy === 'Shield break' ? 'Dizzy!' : p.stunWhy || 'Stunned', sub: "Can't act", type: 'X' };
+  if (a.kind === 'sig') { const s = E.sigOf(p, o); return { title: f.sig.copy ? `Copy: ${s.name}` : s.name, sub: `Signature · ${TYPE[a.type]}`, type: a.type, sig: true }; }
+  if (a.type === 'U') return { title: 'Shield', sub: `Shield · ${E.shieldCost(p)} Shield`, type: 'U' };
+  return { title: a.type === 'S' ? f.smash : 'Grab', sub: TYPE[a.type], type: a.type };
 }
-
-module.exports = { view, actLabel };
+module.exports = { view, actLabel, art, TYPE };

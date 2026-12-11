@@ -1,59 +1,38 @@
 # SSBU VS!
 
-A 1v1 rock-paper-scissors battler using the Super Smash Bros. Ultimate cast. Each turn both players secretly pick **Attack**, **Counter** or **Grab**, their fighter's unique **skill**, or a **Final Smash**.
+A 1v1 rock-paper-scissors battler with the Super Smash Bros. Ultimate cast, built on the Shinobi VS layout. Each turn both players secretly pick **Smash**, **Grab**, **Shield**, their **Signature**, their **Final Smash** or a **Dodge**.
 
-- Attack beats Grab · Grab beats Counter · Counter beats Attack. A win deals 10.
-- Attack vs Attack = clash (both take 5). Counter/Counter and Grab/Grab whiff.
-- **Smash Meter** (0–8): +1 per basic action, +1 per hit taken. Public by default.
-- **Skills** cost 1–3 meter, win/lose like their type, beat a basic action of the same type, and add their bonus on a win.
-- **Final Smash**: spend all 8 meter for 14 unstoppable damage.
-- 83 fighters, each with a passive and a skill (Miis excluded; Pokémon Trainer and Pyra/Mythra are single slots with switching kits).
+- Smash beats Grab · Grab beats Shield · Shield beats Smash. A winning Smash or Grab deals the fighter's **ATK**; a winning Shield parries and punishes the end lag for **1.2× ATK**. Smash vs Smash is a clash (each side takes half the other's ATK); matching Grabs or Shields cancel out.
+- **Shield meter**: 6 for everyone, starts full. Shield costs 1, then 2, then 3 for each one in a row; +1 back each turn without a Shield. When it runs out the shield breaks: dizzy (can't act) next turn, then it refills.
+- **Dodge**: 3 per match, never refilled, never two turns in a row. Avoids all damage that turn (Final Smashes and damage over time included) and deals none.
+- **Final Smash gauge** (5–7, per fighter): +1 for each exchange you lose and +1 when your shield breaks. A full gauge fires the Final Smash, which always hits: only a Dodge avoids it, and a Shield blocks it but always breaks.
+- **Resource**: each fighter has their own, filled their own way. **Signature** spends it, counts as Smash, Grab or Shield (counters are Shield-type), beats a basic action of its type and has its own effect. **Passive**: powers up one basic action.
+- End of a match: **GAME!** A double KO (or equal HP at the 60-turn limit) is a **TIE!** and goes to **SUDDEN DEATH**: both fighters at 1 HP, only Smash/Grab/Shield, until someone wins outright.
 
 ## Run it
 
 ```bash
 npm install
-npm start          # http://localhost:3000
+npm start                          # http://localhost:3000
+npm test                           # one CPU-vs-CPU game for every pairing
+node tools/smoke.js 3 --rates      # 3 games per pairing, with each fighter's win rate
 ```
-
-Modes: **Play vs CPU** and **online rooms** (create a room, share the 4-letter code). Deploys to Render with `render.yaml` (free web service, `npm install` / `npm start`).
-
-Fighter art lives in `public/images/<fighter id>.png` (copied from SSBU-mon). Pokémon Trainer and Pyra/Mythra also have per-form images (`pt-squirtle.png`, `pyra-mythra.png`, …) that swap in during battle. Missing images fall back to initials.
-
-## Battle screen
-
-- **Left:** you · **Right:** your opponent. Each side shows player name, fighter, HP bar, Smash Meter, then that fighter's special resources (e.g. Waft bar, Golden Feathers, Luma HP, Belly Armor, KO Stars, Limit, Pikmin) and active effects.
-- **Reveal:** once both players lock in, the two cards flip. The winner's card grows and glows while the loser's shrinks and dims; a clash shakes both cards together in the middle; a whiff leaves both as they are.
-- **Then** HP bars drop (with a red damage trail) and Smash Meters charge or drain.
-- **Battle log:** every turn lists both choices, the outcome, each hit's damage breakdown, procs, heals, statuses, Burns, meter changes and passive triggers.
 
 ## Layout
 
 | Path | What it is |
 | --- | --- |
-| `src/engine.js` | Core rules and turn resolution (`RULES` holds every global number) |
-| `src/fighters.js` | All 83 kits as hooks; tunable numbers live in `N` at the top |
-| `src/ai.js` | CPU player: one-turn lookahead, solves the payoff matrix as a zero-sum game, then samples |
-| `src/view.js` | What each player may see (Snake's meter is hidden), per-fighter resource widgets, turn reveal data |
-| `data/kits.json` | Display text for every passive and skill (keep in sync with `N`) |
-| `server.js` | Express + Socket.IO server: CPU games, rooms, rematches |
-| `public/` | Client (fighter select with search and skill-type filter, battle screen) |
-| `tools/` | Balance tooling (below) |
+| `data/kits.json` | Every kit's names, numbers and text (from the reviewed kits sheet) |
+| `data/art.json` | Fighter art paths and default face boxes for portrait framing |
+| `src/engine.js` | Rules and turn resolution (`RULES` holds the global numbers) |
+| `src/kits.js` | The hooks that make each kit work, merged with `data/kits.json` |
+| `src/ai.js` | CPU: one-turn lookahead solved as a zero-sum game |
+| `src/view.js` | What each player may see (Snake's Shield meter is hidden), action buttons, turn reveal |
+| `server.js` | Express + Socket.IO: CPU games, room lobby (line + host Begin), spectators, rematches |
+| `public/` | Client; fighter art in `public/images/`, logo from `Smash_Ball.png` |
 
-## Balance tools
+## Fighters page and Portrait Studio
 
-```bash
-npm test                                         # smoke test: 3 CPU games per fighter
-node tools/sim.js 150 tools/results.json         # every matchup, N games each → win rate vs field
-node tools/row.js mario 100 '{"mario":{"s":9}}'  # one fighter vs the field with a trial change
-node tools/value.js tools/no-overrides.json 30   # value per meter: skills vs Final Smash
-node tools/tune.js 3 60 2.5                       # auto-nudge outliers' skill bonus toward 50%
-```
+`/dex` lists every fighter's art, stats and full kit, with search, filters and sorting. `/studio` frames every portrait (zoom and focus) for each place it appears. Saving needs `STUDIO_KEY`; framing is stored in Postgres when `DATABASE_URL` is set (table `ssbu_portraits`), otherwise in memory.
 
-Current balance (Nov 2026, 150 games per matchup): every fighter between **47.8% and 53.2%** vs the field, and skills return the same value per meter as Final Smash (~1.76 HP).
-
-## Known simplifications
-
-- Byleth's Divine Pulse fires automatically on a lethal or 10+ damage turn.
-- In CPU games the CPU picks Shulk's Monado Art with a simple rule; human Shulk players pick it each turn.
-- The CPU knows Snake's meter in simulations (it's hidden from human opponents).
+The previous versions (v1–v3) are in the git history.

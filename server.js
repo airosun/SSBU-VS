@@ -1,4 +1,4 @@
-// SSBU VS server: serves the client and runs every battle on the shared engine.
+// SSBU VS! server: serves the client and runs every battle on the shared engine.
 'use strict';
 const path = require('path');
 const express = require('express');
@@ -6,221 +6,201 @@ const http = require('http');
 const { Server } = require('socket.io');
 const E = require('./src/engine');
 const AI = require('./src/ai');
-const { FIGHTERS, BY_ID } = require('./src/fighters');
-const { KITS } = require('./src/kitdata');
-const SKINS = require('./data/skins.json'); // fighter id -> alternate costumes
-const skinOf = (id, sid) => (SKINS[id] || []).find(x => x.id === sid) || null;
-const STARTS = { pt: ['squirtle', 'ivysaur', 'charizard'], pyra: ['pyra', 'mythra'] };   // Pokémon Trainer: starting Pokémon; Pyra/Mythra: who starts
-const startOf = (id, v) => STARTS[id] && STARTS[id].includes(v) ? v : null;
-const randStart = id => STARTS[id] ? STARTS[id][(Math.random() * STARTS[id].length) | 0] : null;
-const randSkin = id => { const l = SKINS[id] || []; const k = (Math.random() * (l.length + 1)) | 0; return k < l.length ? l[k].id : null; };
-const { view, actLabel } = require('./src/view');
+const { ROSTER, BY_ID, PUBLIC: KITS } = require('./src/kits');
+const ART = require('./data/art.json');
+const { view, actLabel, art } = require('./src/view');
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 app.use(express.static(path.join(__dirname, 'public')));
-app.get('/kits', (_, res) => res.sendFile(path.join(__dirname, 'public', 'kits.html')));
-app.get('/widgets', (_, res) => res.sendFile(path.join(__dirname, 'public', 'widgets-page.html')));
-app.get('/api/kits', (_, res) => res.json({ kits: KITS, skins: SKINS, rules: E.RULES }));
+app.get('/api/kits', (_, res) => res.json({ kits: KITS, art: ART, rules: E.RULES }));
+// Portrait Studio: /studio (page) and /api/portraits (saved framing). Saving needs STUDIO_KEY.
+const studioStore = require('./src/studio').mountStudio(app, new Set(KITS.map(k => k.id)));
+if (studioStore.kind === 'memory' && process.env.NODE_ENV === 'production') console.warn('DATABASE_URL is not set: portrait framing is kept in memory and lost on restart.');
+app.get('/studio', (_, res) => res.sendFile(path.join(__dirname, 'public', 'studio.html')));
+app.get('/dex', (_, res) => res.sendFile(path.join(__dirname, 'public', 'dex.html')));
 
-const rooms = new Map(); // code -> room
+const rooms = new Map();
 const newStats = () => ({ dealt: 0, hitTaken: 0, otherTaken: 0, healed: 0, biggest: 0, biggestWith: '', biggestTurn: 0, fsDamage: 0,
-  wins: 0, losses: 0, clashes: 0, whiffs: 0, acts: { A: 0, S: 0, G: 0 }, skillUses: 0, skillWins: 0, fsUses: 0,
-  meterGained: 0, meterSpent: 0, streak: 0, bestStreak: 0 });
+  wins: 0, losses: 0, clashes: 0, whiffs: 0, acts: { S: 0, T: 0, U: 0 }, skillUses: 0, skillWins: 0, fsUses: 0, dodges: 0, breaks: 0,
+  fsGained: 0, shieldSpent: 0, resGained: 0, resSpent: 0, streak: 0, bestStreak: 0 });
 const code = () => { let c; do c = Math.random().toString(36).slice(2, 6).toUpperCase(); while (rooms.has(c)); return c; };
+const allowed = (r, id) => !!BY_ID[id];
+const randomPick = () => ROSTER[(Math.random() * ROSTER.length) | 0].id;
 
-function newRoom(cpu) {
-  const r = { code: code(), cpu, seats: [null, null], picks: [null, null], skins: [null, null], starts: [null, null], random: [false, false], game: null, pending: [null, null], log: [], rematch: [false, false], reveal: null };
+// A PvP room starts in a lobby: everyone joins the line, the host begins, and the first two in line play.
+// Everyone else in the room spectates. A CPU room skips the lobby.
+const MAX_MEMBERS = 8;
+function newRoom(cpu, m) {
+  const r = { code: code(), cpu, members: [m], hostPid: m.pid, phase: cpu ? 'select' : 'lobby', seats: cpu ? [m, { cpu: true, name: 'CPU' }] : [null, null],
+    picks: [null, null], random: [false, false], game: null, pending: [null, null], log: [], rematch: [false, false], reveal: null };
   rooms.set(r.code, r);
   return r;
 }
-function seatOf(r, id) { return r.seats.findIndex(s => s && s.id === id); }
-
-function lobby(r, i = 0) {
-  return { code: r.code, cpu: r.cpu, players: r.seats.map((s, i) => s && { name: s.name, picked: !!r.picks[i], away: !!s.away }), myPick: r.random[i] ? 'random' : r.picks[i], mySkin: r.random[i] ? null : r.skins[i], myStart: r.random[i] ? null : r.starts[i] };
+const sockOf = m => m && !m.cpu && m.id && io.sockets.sockets.get(m.id);
+function resetPicks(r) { r.game = null; r.picks = [null, null]; r.random = [false, false]; r.log = []; r.reveal = null; r.pending = [null, null]; r.rematch = [false, false]; }
+function roomMsg(r, me) {
+  return { code: r.code, phase: r.phase, host: me.pid === r.hostPid,
+    members: r.members.map(m => ({ name: m.name, away: !!m.away, host: m.pid === r.hostPid, me: m === me, seat: r.seats.indexOf(m) })),
+    players: r.seats.map((s, k) => s && { name: s.name, picked: !!r.picks[k] }) };
+}
+function selectMsg(r, i) {
+  return { code: r.code, cpu: r.cpu, watching: Math.max(0, r.members.length - 2), players: r.seats.map((s, k) => s && { name: s.name, picked: !!r.picks[k], away: !!s.away }),
+    myPick: r.random[i] ? 'random' : r.picks[i] };
 }
 function push(r) {
-  r.seats.forEach((s, i) => {
-    if (!s || s.cpu) return;
-    const sock = s.id && io.sockets.sockets.get(s.id);
-    if (!sock) return;
-    if (!r.game) sock.emit('lobby', lobby(r, i));
-    else sock.emit('state', { ...view(r.game, i, r.pending, r.reveal), log: r.log.slice(-300), names: r.seats.map(x => x && x.name), code: r.code, cpu: r.cpu, away: r.seats.map(x => !!(x && x.away)), rematch: r.rematch, stats: r.game.over ? { players: r.game.stats, timeline: r.timeline, turns: r.game.T - 1 } : null });
-  });
+  for (const m of r.members) {
+    const sock = sockOf(m); if (!sock) continue;
+    const i = r.seats.indexOf(m);
+    if (r.phase === 'lobby' || (r.phase === 'select' && i < 0)) { sock.emit('room', roomMsg(r, m)); continue; }
+    if (r.phase === 'select') { sock.emit('lobby', selectMsg(r, i)); continue; }
+    const spec = i < 0, v = view(r.game, spec ? 0 : i, r.pending, r.reveal);
+    if (spec) v.actions = [];
+    sock.emit('state', { ...v, spectating: spec, log: r.log.slice(-300), names: r.seats.map(x => x && x.name), code: r.code, cpu: r.cpu,
+      watching: Math.max(0, r.members.length - 2),
+      away: r.seats.map(x => !!(x && x.away)), rematch: r.rematch, stats: r.game.over ? { players: r.game.stats, timeline: r.timeline, turns: r.game.T - 1 } : null });
+  }
 }
-// fighters are called by name alone; only a mirror match adds the player's name to tell them apart
+function notifyAll(r, text, except) { for (const m of r.members) { const s = m !== except && sockOf(m); if (s) s.emit('notice', text); } }
+// back to the lobby; the loser of the last match (or player 2 on a draw) goes to the back of the line
+function toLobby(r) {
+  if (r.game && r.game.over && !r.cpu) {
+    const loser = r.seats[r.game.winner === 0 ? 1 : r.game.winner === 1 ? 0 : 1];
+    const k = r.members.indexOf(loser); if (k >= 0) { r.members.splice(k, 1); r.members.push(loser); }
+  }
+  r.phase = 'lobby'; r.seats = [null, null]; resetPicks(r);
+}
 const who = (g, names, i) => E.nameOf(g.p[0]) === E.nameOf(g.p[1]) ? `${names[i]}'s ${E.nameOf(g.p[i])}` : E.nameOf(g.p[i]);
 function start(r) {
-  r.hold = false; clearTimeout(r.holdT);
-  r.random.forEach((rnd, i) => { if (rnd && r.game) { r.picks[i] = FIGHTERS[(Math.random() * FIGHTERS.length) | 0].id; r.skins[i] = randSkin(r.picks[i]); r.starts[i] = randStart(r.picks[i]); } }); // rematch re-rolls Random
-  r.game = E.newGame(BY_ID[r.picks[0]], BY_ID[r.picks[1]], (Math.random() * 2 ** 31) | 0, [0, 1].map(i => skinOf(r.picks[i], r.skins[i])));
-  r.game.p.forEach((p, i) => { const v = r.starts[i];
-    if (v == null) return;
-    if (p.f.forms) E.setStartForm(p, v); });
+  r.random.forEach((rnd, i) => { if (rnd && r.game) r.picks[i] = randomPick(r); });   // a rematch re-rolls Random
+  r.game = E.newGame(BY_ID[r.picks[0]], BY_ID[r.picks[1]], (Math.random() * 2 ** 31) | 0);
   r.pending = [null, null]; r.rematch = [false, false]; r.reveal = null;
   r.game.stats = [newStats(), newStats()];
-  r.timeline = [{ turn: 0, hp: r.game.p.map(p => p.hp), meter: [0, 0] }];
-  r.log = [{ turn: 0, lines: [`Battle start: ${who(r.game, r.seats.map(x => x.name), 0)} vs ${who(r.game, r.seats.map(x => x.name), 1)}`] }];
-  prep(r);
-}
-// Start-of-turn bookkeeping: stunned seats act automatically, the CPU locks in (first, if Witch Time slows it), and a slowed human waits for the Witch Time side.
-function prep(r) {
-  const g = r.game; if (!g || g.over) return;
-  if (r.hold) return push(r);   // let the clients finish playing the last reveal before the next turn resolves
-  if (g.prepared !== g.T) { g.prepared = g.T; E.prepTurn(g); }   // Hero's command offer for this turn
-  for (let i = 0; i < 2; i++) if (E.stunned(g.p[i], g.T) && !r.pending[i]) r.pending[i] = { kind: 'stun', type: 'N' };
-  if (r.cpu && !r.pending[1]) {
-    const cpuWT = E.wtActive(g.p[1], g.T);
-    if (!cpuWT) { r.pending[1] = AI.chooseActions(g)[1]; cpuExtras(g, r.pending[1]); }                      // CPU locks in now (a human with Witch Time can peek)
-    else if (r.pending[0]) { r.pending[1] = AI.bestResponse(g, 1, r.pending[0]); cpuExtras(g, r.pending[1]); } // CPU Witch Time: human locked in first
-  }
-  if (r.pending[0] && r.pending[1]) tryResolve(r); else push(r);
-}
-function cpuExtras(g, a) {
-  const p = g.p[1];
-  if (a.kind === 'skill' && p.f.id === 'hero' && a.pick == null) a.pick = (Math.random() * 4) | 0;
-  if (a.kind === 'skill' && p.f.id === 'shulk') a.art = null;   // auto-picked by the Art heuristic
+  r.timeline = [{ turn: 0, hp: r.game.p.map(p => p.hp), fs: r.game.p.map(p => p.fs) }];
+  const names = r.seats.map(x => x.name);
+  r.log = [{ turn: 0, lines: [`3… 2… 1… GO! ${who(r.game, names, 0)} vs ${who(r.game, names, 1)}`] }];
+  r.phase = 'battle';
+  push(r);
 }
 function tryResolve(r) {
   const g = r.game;
-  if (r.hold) return push(r);
-  if (!r.pending[0] || !r.pending[1]) return prep(r);
-  const acts = r.pending.map(a => ({ kind: a.kind, type: a.type, slot: a.slot, taunt: a.taunt, pick: a.pick }));
-  r.pending.forEach((a, i) => {
-    g.p[i].mem.artPick = a.art || null;
-    if (g.p[i].f.id === 'byleth' && !r.seats[i].cpu) g.p[i].mem.dpArmed = !!a.pulse;   // human Byleth chooses
-  });
+  if (r.cpu && !r.pending[1]) r.pending[1] = AI.chooseActions(g)[1];
+  if (!r.pending[0] || !r.pending[1]) return push(r);
+  const acts = r.pending.map(a => ({ kind: a.kind, type: a.type }));
   const turn = g.T, names = r.seats.map(s => s.name);
-  const before = { hp: g.p.map(p => Math.max(0, p.hp)), meter: g.p.map(p => p.meter) };
-  const labels = acts.map((a, i) => actLabel(g.p[i], a));
-  g.events = []; g.announce = []; g.fx = [];
-  labels.forEach((l, i) => g.events.push(`${who(g, names, i)} chose ${l.title}${l.sub && l.sub !== 'Basic' ? ` (${l.sub})` : ''}.`));
-  const spent = acts.map((a, i) => a.kind === 'skill' ? E.skillCost(g, g.p[i], g.p[1 - i], a.slot || 1) : a.kind === 'fs' ? g.p[i].meter : 0);
+  const before = { hp: g.p.map(p => Math.max(0, p.hp)), fs: g.p.map(p => p.fs), shield: g.p.map(p => p.shield), res: g.p.map(p => p.res), art: g.p.map(p => art(p)) };
+  const labels = acts.map((a, i) => actLabel(g, i, a));
+  g.events = []; g.announce = [];
+  labels.forEach((l, i) => g.events.push(`${who(g, names, i)} chose ${l.title} (${l.sub}).`));
+  const spent = acts.map((a, i) => a.kind === 'basic' && a.type === 'U' ? E.shieldCost(g.p[i]) : 0), fsBefore = g.p.map(p => p.fs), stunBefore = g.p.map(p => p.stunT);
   const out = E.resolve(g, acts);
-  // Hero's Command Selection: show the command that was rolled, not the generic card
-  out.acts.forEach((a, i) => { if (a.plan && a.plan.rolled) { labels[i] = { title: a.plan.rolled, sub: 'Command Selection', type: a.type }; g.events[i] = `${who(g, names, i)} chose Command Selection: ${a.plan.rolled}!`; } });
   acts.forEach((a, i) => {
     const st = g.stats[i];
-    if (a.kind === 'basic') st.acts[a.type] = (st.acts[a.type] || 0) + 1;
-    if (a.kind === 'skill') { st.skillUses++; if (out.winner === i) st.skillWins++; }
+    if (a.kind === 'basic') st.acts[a.type]++;
+    if (a.kind === 'sig') { st.skillUses++; if (out.winner === i) st.skillWins++; }
     if (a.kind === 'fs') st.fsUses++;
+    if (a.kind === 'dodge') st.dodges++;
+    if (g.p[i].stunT > stunBefore[i] && g.p[i].stunWhy === 'Shield break') st.breaks++;
     if (out.kind === 'win') { if (out.winner === i) { st.wins++; st.streak++; st.bestStreak = Math.max(st.bestStreak, st.streak); } else { st.losses++; st.streak = 0; } }
     else { st.streak = 0; if (out.kind === 'clash') st.clashes++; if (out.kind === 'whiff') st.whiffs++; }
-    st.meterSpent += spent[i]; st.meterGained += g.p[i].meter - before.meter[i] + spent[i];
+    st.shieldSpent += spent[i]; st.fsGained += Math.max(0, g.p[i].fs - (a.kind === 'fs' ? 0 : fsBefore[i]));
   });
-  r.timeline.push({ turn, hp: g.p.map(p => Math.max(0, p.hp)), meter: g.p.map(p => p.meter) });
+  r.timeline.push({ turn, hp: g.p.map(p => Math.max(0, p.hp)), fs: g.p.map(p => p.fs) });
   for (let i = 0; i < 2; i++) {
-    const p = g.p[i], dh = Math.max(0, p.hp) - before.hp[i], dm = p.meter - before.meter[i];
-    g.events.push(`${E.nameOf(p)}: ${Math.max(0, p.hp)}/${p.maxHp} HP (${dh >= 0 ? '+' : ''}${dh}), meter ${p.meter}/${E.RULES.METER_MAX} (${dm >= 0 ? '+' : ''}${dm}).`);
+    const p = g.p[i], dh = Math.max(0, p.hp) - before.hp[i];
+    g.events.push(`${E.nameOf(p)}: ${Math.max(0, p.hp)}/${p.maxHp} HP (${dh >= 0 ? '+' : ''}${dh}), Final Smash ${p.fs}/${p.maxFs}, Shield ${p.shield}/${p.maxShield}, Dodges ${p.dodges}.`);
   }
-  if (g.over) g.events.push(g.winner === -1 ? 'DRAW!' : `GAME! ${who(g, names, g.winner)} wins!`);
-  r.reveal = { turn, kind: out.kind, winner: out.winner, acts: labels, before, events: g.events, announce: g.announce, fx: g.fx };
+  if (g.over) g.events.push(g.winner === -1 ? 'No contest.' : `GAME! ${who(g, names, g.winner)} wins!`);
+  r.reveal = { turn, kind: out.kind, tie: !!out.tie, winner: out.winner, acts: labels, before, events: g.events, announce: g.announce };
   r.log.push({ turn, lines: g.events });
-  g.events = null; g.announce = null; g.fx = null;
+  g.events = null; g.announce = null;
   r.pending = [null, null];
   push(r);
-  if (g.over) return;
-  // a stunned seat auto-resolves the next turn at once: hold it back so this reveal (a parry, a break...) is not skipped
-  if ([0, 1].some(i => E.stunned(g.p[i], g.T))) {
-    const ms = 4500 + 1400 * r.reveal.announce.length + 1800 * r.reveal.fx.length;
-    r.hold = true; clearTimeout(r.holdT);
-    r.holdT = setTimeout(() => { r.hold = false; if (r.game === g) prep(r); }, ms);
-  } else prep(r);
 }
 
-// Players are identified by a per-browser id (pid), not by socket, so tabbing out, a phone
-// sleeping, a network blip or even a page reload drops you straight back into your game.
+// Players are identified by a per-browser id (pid), so a reload or a sleeping phone drops you back into your room.
 const GRACE_CPU = 30 * 60e3, GRACE_PVP = 5 * 60e3;
-function roomOfPid(pid) {
-  if (!pid) return null;
-  for (const r of rooms.values()) if (r.seats.some(s => s && s.pid === pid)) return r;
-  return null;
-}
-function dropSeat(r, i) {
-  const s = r.seats[i]; if (s && s.timer) clearTimeout(s.timer);
-  r.seats[i] = null;
-  if (r.seats.every(x => !x || x.cpu)) { r.seats.forEach(x => x && x.timer && clearTimeout(x.timer)); rooms.delete(r.code); }
-  else { r.game = null; r.picks = [null, null]; r.skins = [null, null]; r.starts = [null, null]; r.random = [false, false]; r.log = []; r.reveal = null; push(r); }
+function roomOfPid(pid) { if (!pid) return null; for (const r of rooms.values()) if (r.members.some(m => m.pid === pid)) return r; return null; }
+function dropMember(r, m) {
+  if (m.timer) clearTimeout(m.timer);
+  const k = r.members.indexOf(m); if (k < 0) return;
+  r.members.splice(k, 1);
+  if (!r.members.length || r.cpu) { rooms.delete(r.code); return; }
+  if (r.hostPid === m.pid) r.hostPid = r.members[0].pid;
+  const seat = r.seats.indexOf(m);
+  if (seat >= 0) {
+    const live = r.phase === 'battle' && r.game && !r.game.over;
+    r.phase = 'lobby'; r.seats = [null, null]; resetPicks(r);
+    notifyAll(r, live ? `${m.name} left the match. Back to the lobby.` : `${m.name} left the room. Back to the lobby.`);
+  } else notifyAll(r, `${m.name} left the room.`);
+  push(r);
 }
 
 io.on('connection', sock => {
   const pid = String((sock.handshake.auth && sock.handshake.auth.pid) || '').slice(0, 64) || null;
   let room = roomOfPid(pid);
-  if (room) {                                   // reconnect: take the seat back
-    const s = room.seats.find(x => x && x.pid === pid);
-    if (s.timer) { clearTimeout(s.timer); s.timer = null; }
-    s.id = sock.id; s.away = false;
-    push(room);
-  } else sock.emit('noRoom');
-  const leave = () => {                         // deliberate leave: give the seat up now
-    if (!room) return;
-    const i = seatOf(room, sock.id);
-    if (i >= 0) dropSeat(room, i);
-    room = null;
-  };
-  const away = () => {                          // lost connection: hold the seat for a while
-    if (!room) return;
-    const r = room, i = seatOf(r, sock.id);
-    if (i < 0) return;                          // another tab already took this seat over
-    const s = r.seats[i]; s.away = true; s.id = null;
-    s.timer = setTimeout(() => { if (r.seats[i] === s && s.away) dropSeat(r, i); }, r.cpu ? GRACE_CPU : GRACE_PVP);
+  if (room) { const m = room.members.find(x => x.pid === pid); if (m.timer) { clearTimeout(m.timer); m.timer = null; } m.id = sock.id; m.away = false; push(room); }
+  else sock.emit('noRoom');
+  const me = () => room && room.members.find(x => x.id === sock.id);
+  const seat = () => { const m = me(); return m ? room.seats.indexOf(m) : -1; };
+  const leave = () => { if (!room) return; const r = room, m = me(); room = null; if (m) dropMember(r, m); };
+  const away = () => {
+    const m = me(); if (!m) return;
+    const r = room; m.away = true; m.id = null;
+    m.timer = setTimeout(() => { if (m.away && r.members.includes(m)) dropMember(r, m); }, r.cpu ? GRACE_CPU : GRACE_PVP);
     push(r);
   };
-  sock.on('cpu', ({ name }) => {
-    leave(); room = newRoom(true);
-    room.seats = [{ id: sock.id, pid, name: name || 'Player' }, { cpu: true, name: 'CPU' }];
-    sock.emit('lobby', lobby(room));
-  });
-  sock.on('create', ({ name }) => {
-    leave(); room = newRoom(false);
-    room.seats[0] = { id: sock.id, pid, name: name || 'Player 1' };
-    sock.emit('lobby', lobby(room));
-  });
+  const nm = (n, d) => String(n || '').trim().slice(0, 16) || d;
+  sock.on('cpu', ({ name }) => { leave(); room = newRoom(true, { id: sock.id, pid, name: nm(name, 'Player') }); push(room); });
+  sock.on('create', ({ name }) => { leave(); room = newRoom(false, { id: sock.id, pid, name: nm(name, 'Player 1') }); push(room); });
   sock.on('join', ({ name, code: c }) => {
-    const r = rooms.get(String(c || '').toUpperCase());
+    const r = rooms.get(String(c || '').toUpperCase().trim());
     if (!r || r.cpu) return sock.emit('err', 'Room not found.');
     if (r === room) return push(r);
-    const free = r.seats.findIndex(s => !s);
-    if (free < 0) return sock.emit('err', 'That room is full.');
+    if (r.members.length >= MAX_MEMBERS) return sock.emit('err', 'That room is full.');
     leave(); room = r;
-    r.seats[free] = { id: sock.id, pid, name: name || `Player ${free + 1}` };
+    const m = { id: sock.id, pid, name: nm(name, `Player ${r.members.length + 1}`) };
+    r.members.push(m);
+    notifyAll(r, `${m.name} joined the room.`, m);
     push(r);
   });
-  sock.on('pick', ({ id, skin, start: first, random }) => {
-    if (!room || room.game || (!random && !BY_ID[id])) return;
-    const i = seatOf(room, sock.id); if (i < 0) return;
-    if (random) { id = FIGHTERS[(Math.random() * FIGHTERS.length) | 0].id; skin = randSkin(id); first = randStart(id); }   // rolled now, revealed at battle start
-    room.picks[i] = id; room.skins[i] = skinOf(id, skin) ? skin : null; room.starts[i] = startOf(id, first); room.random[i] = !!random;
-    if (room.cpu) { room.picks[1] = FIGHTERS[(Math.random() * FIGHTERS.length) | 0].id; room.skins[1] = randSkin(room.picks[1]); room.starts[1] = randStart(room.picks[1]); }
-    if (room.picks.every(Boolean) && room.seats.every(Boolean)) start(room); else push(room);
+  sock.on('begin', () => {
+    const m = me(); if (!m || room.cpu || room.phase !== 'lobby' || m.pid !== room.hostPid) return;
+    if (room.members.length < 2) return sock.emit('err', 'You need at least 2 people in the room.');
+    room.seats = [room.members[0], room.members[1]]; resetPicks(room); room.phase = 'select';
+    push(room);
+  });
+  sock.on('pick', ({ id, random }) => {
+    if (!room || room.phase !== 'select') return;
+    const i = seat(); if (i < 0) return;
+    if (!random && !allowed(room, id)) return sock.emit('err', 'Unknown fighter.');
+    if (random) id = randomPick(room);
+    room.picks[i] = id; room.random[i] = !!random;
+    if (room.cpu) room.picks[1] = randomPick(room);
+    if (room.picks.every(Boolean)) start(room); else push(room);
   });
   sock.on('act', a => {
-    if (!room || !room.game || room.game.over) return;
-    const i = seatOf(room, sock.id); if (i < 0 || room.pending[i]) return;
-    if (a.turn !== room.game.T) return; // stale click from a previous turn
-    const gp = room.game.p[i];
-    if (E.wtActive(gp, room.game.T) && !room.pending[1 - i]) return sock.emit('err', 'Witch Time: waiting for your opponent to lock in first.');
-    const legal = E.legalActions(room.game, i);
-    if (!legal.some(l => l.kind === a.kind && l.type === a.type && (l.slot || 0) === (a.slot || 0) && !!l.taunt === !!a.taunt)) return sock.emit('err', 'You can’t do that this turn.');
-    room.pending[i] = { kind: a.kind, type: a.type, slot: a.slot || undefined, taunt: !!a.taunt || undefined, pick: Math.max(0, Math.min(3, a.pick | 0)), art: ['buster', 'shield', 'speed'].includes(a.art) ? a.art : null, pulse: !!a.pulse };
-    prep(room);
+    if (!room || !room.game || room.game.over || !a) return;
+    const i = seat(); if (i < 0 || room.pending[i]) return;
+    if (a.turn !== room.game.T) return;
+    const want = { kind: a.kind, type: a.type };
+    const legal = E.legalActions(room.game, i).find(l => E.sameAct(l, want));
+    if (!legal) return sock.emit('err', 'You can’t do that this turn.');
+    room.pending[i] = legal;
+    tryResolve(room);
   });
   sock.on('rematch', () => {
     if (!room || !room.game || !room.game.over) return;
-    const i = seatOf(room, sock.id); if (i < 0) return;
-    room.rematch[i] = true;
-    if (room.cpu) room.rematch[1] = true;
+    const i = seat(); if (i < 0) return;
+    room.rematch[i] = true; if (room.cpu) room.rematch[1] = true;
     if (room.rematch.every(Boolean)) start(room); else push(room);
   });
-  sock.on('newFighters', () => {
-    if (!room) return;
-    room.game = null; room.picks = [null, null]; room.skins = [null, null]; room.starts = [null, null]; room.random = [false, false]; room.log = []; room.reveal = null;
-    push(room);
-  });
+  sock.on('newFighter', () => { if (!room || seat() < 0) return; resetPicks(room); room.phase = 'select'; push(room); });
+  sock.on('toLobby', () => { if (!room || room.cpu || seat() < 0 || (room.game && !room.game.over)) return; toLobby(room); push(room); });
   sock.on('leave', leave);
   sock.on('disconnect', away);
 });
 
 const PORT = process.env.PORT || 3000;
-server.listen(PORT, () => console.log(`SSBU VS listening on ${PORT}`));
+server.listen(PORT, () => console.log(`SSBU VS! listening on ${PORT}`));

@@ -1,0 +1,832 @@
+{
+ "banjo": {
+  "front": "images/banjo.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "bayo": {
+  "front": "images/bayo.png",
+  "w": 479,
+  "h": 470,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "bowser": {
+  "front": "images/bowser.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "bjr": {
+  "front": "images/bjr.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "byleth": {
+  "front": "images/byleth.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "falcon": {
+  "front": "images/falcon.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "chrom": {
+  "front": "images/chrom.png",
+  "w": 500,
+  "h": 588,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "cloud": {
+  "front": "images/cloud.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "corrin": {
+  "front": "images/corrin.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "daisy": {
+  "front": "images/daisy.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "dpit": {
+  "front": "images/dpit.png",
+  "w": 500,
+  "h": 528,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "dsamus": {
+  "front": "images/dsamus.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "diddy": {
+  "front": "images/diddy.png",
+  "w": 500,
+  "h": 518,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "dk": {
+  "front": "images/dk.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "doc": {
+  "front": "images/doc.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "duckhunt": {
+  "front": "images/duckhunt.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "falco": {
+  "front": "images/falco.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "fox": {
+  "front": "images/fox.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "ganon": {
+  "front": "images/ganon.png",
+  "w": 500,
+  "h": 504,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "greninja": {
+  "front": "images/greninja.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "hero": {
+  "front": "images/hero.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "ics": {
+  "front": "images/ics.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "ike": {
+  "front": "images/ike.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "incin": {
+  "front": "images/incin.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "inkling": {
+  "front": "images/inkling.png",
+  "w": 483,
+  "h": 480,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "isabelle": {
+  "front": "images/isabelle.png",
+  "w": 480,
+  "h": 480,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "jiggly": {
+  "front": "images/jiggly.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "joker": {
+  "front": "images/joker.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "kazuya": {
+  "front": "images/kazuya.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "ken": {
+  "front": "images/ken.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "dedede": {
+  "front": "images/dedede.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "krool": {
+  "front": "images/krool.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "kirby": {
+  "front": "images/kirby.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "link": {
+  "front": "images/link.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "mac": {
+  "front": "images/mac.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "lucario": {
+  "front": "images/lucario.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "lucas": {
+  "front": "images/lucas.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "lucina": {
+  "front": "images/lucina.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "luigi": {
+  "front": "images/luigi.png",
+  "w": 500,
+  "h": 548,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "mario": {
+  "front": "images/mario.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "marth": {
+  "front": "images/marth.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "megaman": {
+  "front": "images/megaman.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "mk": {
+  "front": "images/mk.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "mewtwo": {
+  "front": "images/mewtwo.png",
+  "w": 500,
+  "h": 504,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "minmin": {
+  "front": "images/minmin.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "gnw": {
+  "front": "images/gnw.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "ness": {
+  "front": "images/ness.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "olimar": {
+  "front": "images/olimar.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "pacman": {
+  "front": "images/pacman.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "palutena": {
+  "front": "images/palutena.png",
+  "w": 500,
+  "h": 527,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "peach": {
+  "front": "images/peach.png",
+  "w": 500,
+  "h": 565,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "pichu": {
+  "front": "images/pichu.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "pikachu": {
+  "front": "images/pikachu.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "plant": {
+  "front": "images/plant.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "pit": {
+  "front": "images/pit.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "pt": {
+  "front": "images/pt.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "pyra": {
+  "front": "images/pyra.png",
+  "w": 500,
+  "h": 359,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "rob": {
+  "front": "images/rob.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "richter": {
+  "front": "images/richter.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "ridley": {
+  "front": "images/ridley.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "robin": {
+  "front": "images/robin.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "rosa": {
+  "front": "images/rosa.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "roy": {
+  "front": "images/roy.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "ryu": {
+  "front": "images/ryu.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "samus": {
+  "front": "images/samus.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "seph": {
+  "front": "images/seph.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "sheik": {
+  "front": "images/sheik.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "shulk": {
+  "front": "images/shulk.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "simon": {
+  "front": "images/simon.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "snake": {
+  "front": "images/snake.png",
+  "w": 500,
+  "h": 609,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "sonic": {
+  "front": "images/sonic.png",
+  "w": 508,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "sora": {
+  "front": "images/sora.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "steve": {
+  "front": "images/steve.png",
+  "w": 366,
+  "h": 499,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "terry": {
+  "front": "images/terry.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "tlink": {
+  "front": "images/tlink.png",
+  "w": 474,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "villager": {
+  "front": "images/villager.png",
+  "w": 480,
+  "h": 480,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "wario": {
+  "front": "images/wario.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "wft": {
+  "front": "images/wft.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "wolf": {
+  "front": "images/wolf.png",
+  "w": 500,
+  "h": 464,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "yoshi": {
+  "front": "images/yoshi.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "ylink": {
+  "front": "images/ylink.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "zelda": {
+  "front": "images/zelda.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "zss": {
+  "front": "images/zss.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ }
+}

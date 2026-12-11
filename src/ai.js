@@ -1,19 +1,21 @@
 // CPU player: 1-turn lookahead payoff matrix, solved as a zero-sum game (fictitious play), then sampled.
 'use strict';
 const E = require('./engine');
-const METER_VALUE = 2.5; // how much the CPU values 1 meter, in HP
+const FS_VALUE = 2.6;       // HP the CPU thinks 1 Final Smash charge is worth
+const RES_VALUE = 1.5;      // HP per sixth of a full resource bar
+const SHIELD_VALUE = 1.2;   // HP per point of Shield meter
+const DODGE_VALUE = 6;      // HP per Dodge left
 
 function score(p, o, g) {
-  const T = g.T;
-  let s = p.hp + METER_VALUE * p.meter + 0.8 * p.charge - 0.8 * p.weaken;
+  if (g.sd) return p.hp > 0 ? 0 : -1;
+  let s = p.hp + FS_VALUE * p.fs + RES_VALUE * p.res / Math.max(1, p.maxRes) * 6 + SHIELD_VALUE * p.shield + DODGE_VALUE * p.dodges;
   for (const b of p.burns) s -= b.x * b.left;
-  if (E.active(p, 'stagger', T)) s -= 3;
-  if (E.active(p, 'paralyze', T)) s -= 2;
-  if (E.active(p, 'lock', T)) s -= 4;
-  const ar = E.active(p, 'armor', T); if (ar) s += 0.8 * ar.v * (ar.until - T + 1);
-  s += 1.6 * p.shield; if (p.broken || p.stunT === T) s -= 6;
-  if (p.attach) s -= 0.6 * p.attach.dmg;
-  if (p.f.potential) s += p.f.potential(p, g);
+  for (const b of p.pend) s -= b.x * 0.7;
+  for (const t of ['S', 'T', 'U']) if (E.locked(p, t, g.T)) s -= 3;
+  if (p.forced && p.forced.T >= g.T) s -= 4;
+  if (p.stunT >= g.T) s -= 10;
+  if (p.buff && p.buff.until >= g.T) s += 4;
+  if (p.fs >= p.maxFs) s += 8;                         // a Final Smash in hand
   return s;
 }
 function evaluate(g) {
@@ -22,8 +24,7 @@ function evaluate(g) {
 }
 function solve(M, iters = 120) {
   const n = M.length, m = M[0].length;
-  const rc = new Array(n).fill(0), cc = new Array(m).fill(0);
-  const rowPay = new Array(n).fill(0), colPay = new Array(m).fill(0);
+  const rc = new Array(n).fill(0), cc = new Array(m).fill(0), rowPay = new Array(n).fill(0), colPay = new Array(m).fill(0);
   let r = 0, c = 0;
   for (let t = 0; t < iters; t++) {
     rc[r]++; cc[c]++;
@@ -36,22 +37,10 @@ function solve(M, iters = 120) {
 }
 function sample(probs, rng) { let x = rng(); for (let i = 0; i < probs.length; i++) { x -= probs[i]; if (x <= 0) return i; } return probs.length - 1; }
 
-// Hero's Command Selection is four different choices: expand it so the CPU can pick one
-function legal(g, i) {
-  const L = E.legalActions(g, i), p = g.p[i];
-  if (p.f.id !== 'hero' || !p.mem.offer) return L;
-  return L.flatMap(a => a.kind === 'skill' && a.slot === 2 ? [0, 1, 2, 3].map(pick => ({ ...a, pick })) : [a]);
-}
 function chooseActions(g) {
-  const A0 = legal(g, 0), A1 = legal(g, 1);
+  const A0 = E.legalActions(g, 0), A1 = E.legalActions(g, 1);
   const M = A0.map(a => A1.map(b => { const c = E.cloneGame(g); E.resolve(c, [a, b]); return evaluate(c); }));
   const [p0, p1] = solve(M);
   return [A0[sample(p0, g.rng)], A1[sample(p1, g.rng)]];
 }
-// Best reply for `seat` against an already-known opposing action (Witch Time: the slowed side locks in first)
-function bestResponse(g, seat, oppAct) {
-  const L = legal(g, seat); let best = L[0], bv = -Infinity;
-  for (const a of L) { const c = E.cloneGame(g); E.resolve(c, seat === 0 ? [a, oppAct] : [oppAct, a]); const v = (seat === 0 ? 1 : -1) * evaluate(c); if (v > bv) { bv = v; best = a; } }
-  return best;
-}
-module.exports = { chooseActions, bestResponse, evaluate, solve };
+module.exports = { chooseActions, evaluate, solve };
