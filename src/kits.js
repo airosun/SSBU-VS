@@ -6,6 +6,7 @@
 'use strict';
 const E = require('./engine');
 const DATA = require('../data/kits.json');
+const SKINS = require('../data/skins.json');   // alternate costumes (art in public/images/skins)
 const { S, T, U, addRes, heal, burn, lock, force, stun, announce, ustat, drainFs, shieldDmg, breakShield, selfDmg, delayed } = E;
 const TY = { Smash: S, Grab: T, Shield: U };
 
@@ -508,6 +509,7 @@ const ROSTER = DATA.map((d, k) => {
   const sigType = TY[d.sig.type];
   return {
     id: d.id, no: k + 1, name: d.name, hp: d.hp, atk: d.atk, smash: d.smash,
+    skins: (SKINS[d.id] || []).map(x => ({ id: x.id, name: x.name, display: x.display || null, key: `${d.id}@${x.id}` })), defaultSkin: (SKINS._defaults || {})[d.id] || 'Default',
     res: { name: d.res.name, max: d.res.max, start: d.res.start, text: d.res.text, icon: RES_ICON[d.id] || null, ...(h.res || {}) },
     sig: { name: d.sig.name, type: sigType, cost: d.sig.cost, text: d.sig.text, ...(h.sig || {}) },
     passive: { name: d.pas.name, boosts: d.pas.boosts, text: d.pas.text, ...(h.passive || {}) },
@@ -518,7 +520,7 @@ const BY_ID = Object.fromEntries(ROSTER.map(f => [f.id, f]));
 const TN = { S: 'Smash', T: 'Grab', U: 'Shield' };
 // what the client may see (text only, no hooks)
 const PUBLIC = ROSTER.map(f => ({
-  id: f.id, no: f.no, name: f.name, hp: f.hp, atk: f.atk, smash: f.smash, maxFs: f.fs.gauge,
+  id: f.id, no: f.no, name: f.name, hp: f.hp, atk: f.atk, smash: f.smash, maxFs: f.fs.gauge, skins: f.skins, defaultSkin: f.defaultSkin,
   resource: { name: f.res.name, max: f.res.max, start: f.res.start, text: f.res.text, icon: f.res.icon },
   signature: { name: f.sig.name, type: TN[f.sig.type], cost: f.sig.cost, spendAll: !!f.sig.spendAll, copy: !!f.sig.copy, text: f.sig.text },
   passive: { name: f.passive.name, boosts: f.passive.boosts, text: f.passive.text },

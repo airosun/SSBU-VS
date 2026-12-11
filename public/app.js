@@ -6,7 +6,7 @@ const socket = io({ auth: { pid: PID }, reconnectionDelayMax: 3000 });
 const $ = s => document.querySelector(s);
 const TYPE = { S: 'Smash', T: 'Grab', U: 'Shield', FS: 'Final Smash', D: 'Dodge', X: 'Stunned' };
 const wait = ms => new Promise(r => setTimeout(r, ms));
-let KITS = [], BY = {}, ART = {}, PORT = {}, myPick = null;
+let KITS = [], BY = {}, ART = {}, PORT = {}, myPick = null, mySkin = null;
 let shown = null, lastStats = null, animating = false, queued = null, lastAnimTurn = 0, logTurnsShown = 0, hajime = false;
 const TYPE_OF = { Smash: 'S', Grab: 'T', Shield: 'U' };
 
@@ -20,6 +20,8 @@ const typeTag = t => `<span class="tag ${TYPE_OF[t] || t}">${t}</span>`;
 const frame = (id, v, ctx) => ART[id] ? `style="${PF.style(PF.get(PORT[id], ART[id], v, ctx))}"` : '';
 const spr = (src, fb, cls = '', st = '') => `<img class="${cls}" ${st} src="${src}" alt="" ${fb ? `onerror="this.onerror=null;this.src='${fb}'"` : 'onerror="this.style.visibility=\'hidden\'"'}>`;
 const face = id => ART[id] ? `<div class="faceWrap">${spr(ART[id].front, null, 'pimg', frame(id, 'base', 'face'))}</div>` : '';
+const skinKey = (id, sk) => sk ? `${id}@${sk}` : id;
+const costumes = k => [{ id: null, name: k.defaultSkin || 'Default', display: null }, ...(k.skins || [])];
 
 fetch('/api/kits').then(r => r.json()).then(d => {
   KITS = d.kits.slice(); BY = Object.fromEntries(KITS.map(k => [k.id, k])); ART = d.art; renderGrid();
@@ -31,7 +33,7 @@ $('#cpuBtn').onclick = () => socket.emit('cpu', { name: nameVal() });
 $('#createBtn').onclick = () => socket.emit('create', { name: nameVal() });
 $('#joinBtn').onclick = () => socket.emit('join', { name: nameVal(), code: $('#code').value });
 $('#howBtn').onclick = () => $('#how').showModal();
-$('#randomBtn').onclick = () => { myPick = 'random'; socket.emit('pick', { random: true }); renderGrid(); };
+$('#randomBtn').onclick = () => { myPick = 'random'; mySkin = null; socket.emit('pick', { random: true }); renderGrid(); };
 $('#search').oninput = renderGrid; $('#typeFilter').onchange = renderGrid;
 $('#statsBtn').onclick = () => { if (lastStats) { renderStats(lastStats); $('#statsDlg').showModal(); } };
 $('#rematchBtn').onclick = () => socket.emit('rematch');
@@ -88,10 +90,10 @@ function renderGrid() {
   const q = $('#search').value.toLowerCase(), t = $('#typeFilter').value;
   const list = groups().filter(g => g.forms.some(k => kitMatches(k, q, t)));
   $('#grid').innerHTML = list.map(g => {
-    const picked = g.forms.find(f => f.id === myPick), show = picked || g.main, n = g.forms.length;
+    const picked = g.forms.find(f => f.id === myPick), show = picked || g.main, n = g.forms.length, key = picked ? skinKey(show.id, mySkin) : show.id, nc = (show.skins || []).length;
     return `<div class="card scroll pickCard ${picked ? 'picked' : ''}" data-group="${esc(g.key)}">
-      <div class="sprite">${ART[show.id] ? spr(ART[show.id].front, null, 'pimg', frame(show.id, 'base', 'card')) : ''}</div>
-      ${n > 1 ? `<span class="formCount" title="${n} versions">${n}</span>` : ''}
+      <div class="sprite">${ART[key] ? spr(ART[key].front, null, 'pimg', frame(key, 'base', 'card')) : ''}</div>
+      ${n > 1 ? `<span class="formCount" title="${n} versions">${n}</span>` : nc ? `<span class="formCount skinCount" title="${nc + 1} costumes">${nc + 1}</span>` : ''}
       <span class="rosterNo">#${String(show.no).padStart(3, '0')}</span>
       <h3>${esc(show.name)}</h3>
     </div>`;
@@ -101,28 +103,31 @@ function renderGrid() {
     const cur = g.forms.find(f => f.id === myPick);
     // open on the version that matches the search/filter, else the one already picked, else the default
     const match = g.forms.filter(k => kitMatches(k, q, t));
-    confirmPick((cur || (match.includes(g.main) ? g.main : match[0]) || g.main).id, g);
+    confirmPick((cur || (match.includes(g.main) ? g.main : match[0]) || g.main).id, g, cur ? mySkin : null);
   });
 }
-function confirmPick(id, g) {
+function confirmPick(id, g, skin = null) {
   g = g || groups().find(x => x.forms.some(f => f.id === id));
-  const k = BY[id], a = ART[id];
+  const k = BY[id], aKey = skinKey(id, skin), a = ART[aKey] || ART[id], cs = costumes(k), cur = cs.find(c => c.id === skin) || cs[0];
+  const shownName = cur.display || k.name;
   let m = $('#confirm'); if (!m) { m = document.createElement('div'); m.id = 'confirm'; document.body.appendChild(m); }
   const picker = g && g.forms.length > 1 ? `<label class="formPick"><span>Version</span><select id="cForm">${
     g.forms.map(f => `<option value="${esc(f.id)}" ${f.id === id ? 'selected' : ''}>#${String(f.no).padStart(3, '0')} · ${esc(f.form || f.name)}</option>`).join('')}</select></label>` : '';
   m.innerHTML = `<div class="cpanel scroll">
-    <div class="chead"><div><span class="rosterNo inline">#${String(k.no).padStart(3, '0')}</span><h2>${esc(k.name)}</h2></div><button class="ghost" id="cClose">✕</button></div>
+    <div class="chead"><div><span class="rosterNo inline">#${String(k.no).padStart(3, '0')}</span><h2>${esc(shownName)}</h2></div><button class="ghost" id="cClose">✕</button></div>
     ${picker}
     <div class="cbody">
-      <div class="cprev"><div class="cbig">${a ? spr(a.front, null, 'pimg', frame(id, 'base', 'confirm')) : ''}</div></div>
+      <div class="cprev"><div class="cbig">${a ? spr(a.front, null, 'pimg', frame(aKey, 'base', 'confirm')) : ''}</div>
+        ${cs.length > 1 ? `<div class="costumes"><div class="clabel">Costume · ${esc(cur.name)}</div><div class="skinRow">${cs.map(c => { const ck = skinKey(id, c.id); return `<button class="skinT ${c === cur ? 'on' : ''}" data-skin="${c.id || ''}" title="${esc(c.name)}"><span class="faceWrap">${ART[ck] ? spr(ART[ck].front, null, 'pimg', frame(ck, 'base', 'face')) : ''}</span></button>`; }).join('')}</div></div>` : ''}</div>
       <div class="cside"><div class="statline big"><span><b>${k.hp}</b> HP</span><span><b>${k.atk}</b> ATK</span><span><b>${k.maxFs}</b> FS gauge</span></div>
         ${kitBlock(k)}
       </div></div>
-    <div class="cfoot"><button class="ghost" id="cCancel">Back</button><button class="primary" id="cOk">Choose ${esc(k.name)}</button></div></div>`;
+    <div class="cfoot"><button class="ghost" id="cCancel">Back</button><button class="primary" id="cOk">Choose ${esc(shownName)}</button></div></div>`;
   const close = () => { m.classList.add('hidden'); document.removeEventListener('keydown', key); };
   const key = e => { if (e.key === 'Escape') close(); if (e.key === 'Enter' && e.target.tagName !== 'SELECT') $('#cOk').click(); };
   $('#cClose').onclick = $('#cCancel').onclick = close; m.onclick = e => { if (e.target === m) close(); };
-  $('#cOk').onclick = () => { close(); myPick = id; socket.emit('pick', { id }); renderGrid(); };
+  $('#cOk').onclick = () => { close(); myPick = id; mySkin = skin; socket.emit('pick', { id, skin }); renderGrid(); };
+  m.querySelectorAll('.skinT').forEach(b => b.onclick = () => { document.removeEventListener('keydown', key); confirmPick(id, g, b.dataset.skin || null); });
   if ($('#cForm')) $('#cForm').onchange = e => { document.removeEventListener('keydown', key); confirmPick(e.target.value, g); };
   document.addEventListener('keydown', key); m.classList.remove('hidden'); ($('#cForm') || $('#cOk')).focus();
 }
@@ -141,6 +146,7 @@ socket.on('noRoom', () => { if (!inMatch()) return; setConn(''); myPick = null; 
 socket.on('lobby', l => {
   resetBattle(); show('select');
   if (l.myPick !== myPick) myPick = l.myPick || null;
+  mySkin = l.mySkin || null;
   renderGrid();
   const others = l.players.map(p => p ? `${esc(p.name)}${p.picked ? ' ✓' : ''}` : '<i>waiting…</i>').join(' vs ');
   $('#lobbyInfo').innerHTML = l.cpu ? 'Choose your fighter. The CPU picks at random.' : `Room <b>${l.code}</b> · ${others}${l.watching ? ` · ${l.watching} watching` : ''}`;
@@ -225,7 +231,7 @@ function sideHTML(s, player, mine) {
   return `
     <div class="pname">${esc(player)}${mine ? ' (you)' : ''}</div>
     <div class="cname">${esc(s.name)}</div>
-    <div class="who"><div class="pwrap ${s.effects.map(e => 'has-' + e.id).join(' ')} ${s.fsReady ? 'fsReady' : ''}">${spr(s.art.img, s.art.fallback, 'portrait pimg', frame(s.id, s.art.v, 'battle'))}<div class="fxs">${fx}</div></div></div>
+    <div class="who"><div class="pwrap ${s.effects.map(e => 'has-' + e.id).join(' ')} ${s.fsReady ? 'fsReady' : ''}">${spr(s.art.img, s.art.fallback, 'portrait pimg', frame(s.art.key || s.id, s.art.v, 'battle'))}<div class="fxs">${fx}</div></div></div>
     <div class="atkTag">ATK <b>${s.atk}</b>${s.sd ? '' : ` · ${dodgePips(s)}`}</div>
     <div class="lbl hpLbl"><span>HP</span><span class="hpnum">${s.hp} / ${s.maxHp}</span></div>
     <div class="hp"><div class="ghost" style="width:${pct}%"></div><div class="fill ${pct <= 30 ? 'low' : pct <= 60 ? 'mid' : ''}" style="width:${pct}%"></div></div>
@@ -287,7 +293,7 @@ function cardBack(el, locked) { const b = el.querySelector('.back'); b.innerHTML
 function cardFront(el, act, art, id) {
   const f = el.querySelector('.front');
   f.className = `face front ${act.type}`;
-  f.innerHTML = `${act.sig ? '<div class="sigTag">SIGNATURE</div>' : ''}<div class="faceWrap">${spr(art.img, art.fallback, 'pimg', frame(id, art.v || 'base', 'face'))}</div><div class="t">${esc(act.title)}</div><div class="s">${esc(act.sub)}</div>`;
+  f.innerHTML = `${act.sig ? '<div class="sigTag">SIGNATURE</div>' : ''}<div class="faceWrap">${spr(art.img, art.fallback, 'pimg', frame(art.key || id, art.v || 'base', 'face'))}</div><div class="t">${esc(act.title)}</div><div class="s">${esc(act.sub)}</div>`;
 }
 function resetStage(st) {
   $('#resultBanner').classList.add('hidden'); document.querySelector('.cards').classList.remove('ended');
@@ -442,10 +448,10 @@ function renderStats(st) {
   const mech = (p, s, n) => { const u = Object.entries(p.unique || {}).filter(([, v]) => v).sort((a, b) => b[1] - a[1]);
     const rn = s.res && s.res.name ? s.res.name : 'Resource';
     const flow = `<div class="mrow res"><span>${esc(rn)} gained</span><b>${p.resGained || 0}</b></div><div class="mrow res"><span>${esc(rn)} spent</span><b>${p.resSpent || 0}</b></div>`;
-    return `<div class="mech"><div class="mechHead">${face(s.id)}<div><div class="pname">${esc(n)}</div><b>${esc(s.name)}</b></div></div>${flow}${u.length ? u.map(([k, v]) => `<div class="mrow"><span>${esc(k)}</span><b>${v}</b></div>`).join('') : '<div class="small">No other special mechanics came into play.</div>'}</div>`; };
+    return `<div class="mech"><div class="mechHead">${face(s.art && s.art.key || s.id)}<div><div class="pname">${esc(n)}</div><b>${esc(s.name)}</b></div></div>${flow}${u.length ? u.map(([k, v]) => `<div class="mrow"><span>${esc(k)}</span><b>${v}</b></div>`).join('') : '<div class="small">No other special mechanics came into play.</div>'}</div>`; };
   $('#statsBody').innerHTML = `
     <div class="shead ${st.winner === me ? 'win' : st.winner === -1 ? '' : 'lose'}"><h2>${st.winner === -1 ? 'No contest' : st.winner === me ? 'Victory!' : 'Defeat'}</h2><span>${S.turns} turns</span></div>
-    <div class="sfighters">${[0, 1].map(i => `<div class="sf ${i ? 'r' : ''} ${st.winner === idx[i] ? 'won' : ''}">${face(sides[i].id)}<div><div class="pname">${esc(names[i])}</div><b>${esc(sides[i].name)}</b><div class="small">${sides[i].hp} / ${sides[i].maxHp} HP left</div></div></div>`).join('<div class="svs">VS</div>')}</div>
+    <div class="sfighters">${[0, 1].map(i => `<div class="sf ${i ? 'r' : ''} ${st.winner === idx[i] ? 'won' : ''}">${face(sides[i].art && sides[i].art.key || sides[i].id)}<div><div class="pname">${esc(names[i])}</div><b>${esc(sides[i].name)}</b><div class="small">${sides[i].hp} / ${sides[i].maxHp} HP left</div></div></div>`).join('<div class="svs">VS</div>')}</div>
     <div class="stable">${statRows}</div>
     <h3 class="sh">HP over time</h3>
     <svg class="hpchart" viewBox="0 0 ${W} ${H}">${grid}${ticks}${line(me, 'l1')}${line(op, 'l2')}</svg>

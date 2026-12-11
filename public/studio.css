@@ -39,3 +39,6 @@ aside { position: sticky; top: 64px; align-self: start; max-height: calc(100vh -
 .tip { font-size: 12px; color: var(--muted); margin: -4px 0 10px; }
 @media (max-width: 800px) { .studioWrap { grid-template-columns: 1fr; } aside { position: static; max-height: 240px; } .ctxGrid { grid-template-columns: 1fr; } .pv .pwrap.desk { width: 280px; } }
 .pv .faceWrap { background: #2b1c0e; }
+
+.skinSub { display: block; font-size: 11px; color: var(--muted); font-weight: 500; }
+.edHead h2 .skinSub { display: inline; font-size: 14px; margin-left: 6px; }

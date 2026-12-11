@@ -6,10 +6,10 @@ const TYPE = E.TYPE;
 
 // Pokémon Trainer and Pyra/Mythra swap art with their current form
 function art(p) {
-  const a = ART[p.f.id] || {};
-  if (p.f.id === 'pt') { const k = p.mem.poke || 0; return { img: ['images/pt-squirtle.png', 'images/pt-ivysaur.png', 'images/pt-charizard.png'][k], fallback: a.front, v: 'base' }; }
-  if (p.f.id === 'pyra') return { img: p.mem.form ? 'images/pyra-mythra.png' : 'images/pyra-pyra.png', fallback: a.front, v: 'base' };
-  return { img: a.front, v: 'base' };
+  const key = p.skin ? `${p.f.id}@${p.skin}` : p.f.id, a = ART[key] || ART[p.f.id] || {};
+  if (p.f.id === 'pt') { const k = p.mem.poke || 0; return { img: ['images/pt-squirtle.png', 'images/pt-ivysaur.png', 'images/pt-charizard.png'][k], fallback: a.front, v: 'base', key }; }
+  if (p.f.id === 'pyra') return { img: p.mem.form ? 'images/pyra-mythra.png' : 'images/pyra-pyra.png', fallback: a.front, v: 'base', key };
+  return { img: a.front, v: 'base', key };
 }
 
 function effectList(p, g) {
@@ -45,7 +45,7 @@ function side(g, i, viewer) {
   const p = g.p[i], o = g.p[1 - i], f = p.f;
   const hidden = f.passive.hideShield && viewer !== i;   // Snake's Cypher: opponents can't see his Shield meter
   return {
-    id: f.id, name: f.name, art: art(p), hp: Math.max(0, p.hp), maxHp: p.maxHp, dmgTurn: p.dmgTurn || 0, healTurn: p.healTurn || 0, atk: f.atk,
+    id: f.id, name: p.name, art: art(p), hp: Math.max(0, p.hp), maxHp: p.maxHp, dmgTurn: p.dmgTurn || 0, healTurn: p.healTurn || 0, atk: f.atk,
     fs: p.fs, maxFs: p.maxFs, fsReady: p.fs >= p.maxFs,
     shield: hidden ? null : p.shield, maxShield: p.maxShield, shieldCost: hidden ? null : E.shieldCost(p), shieldStreak: hidden ? null : p.shieldStreak,
     dodges: p.dodges, dodgeBlock: E.dodgeReady(g, p),

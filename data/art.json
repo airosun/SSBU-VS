@@ -828,5 +828,505 @@
    0.27,
    0.42
   ]
+ },
+ "bayo@original": {
+  "front": "images/skins/bayo-original.png",
+  "w": 470,
+  "h": 470,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "bjr@larry": {
+  "front": "images/skins/bjr-larry.png",
+  "w": 314,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "bjr@roy": {
+  "front": "images/skins/bjr-roy.png",
+  "w": 317,
+  "h": 499,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "bjr@wendy": {
+  "front": "images/skins/bjr-wendy.png",
+  "w": 283,
+  "h": 499,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "bjr@iggy": {
+  "front": "images/skins/bjr-iggy.png",
+  "w": 272,
+  "h": 499,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "bjr@morton": {
+  "front": "images/skins/bjr-morton.png",
+  "w": 322,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "bjr@lemmy": {
+  "front": "images/skins/bjr-lemmy.png",
+  "w": 416,
+  "h": 499,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "bjr@ludwig": {
+  "front": "images/skins/bjr-ludwig.png",
+  "w": 316,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "byleth@female": {
+  "front": "images/skins/byleth-female.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "cloud@advent-children": {
+  "front": "images/skins/cloud-advent-children.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "corrin@female": {
+  "front": "images/skins/corrin-female.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "hero@erdrick": {
+  "front": "images/skins/hero-erdrick.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "hero@solo": {
+  "front": "images/skins/hero-solo.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "hero@eight": {
+  "front": "images/skins/hero-eight.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "ike@path-of-radiance": {
+  "front": "images/skins/ike-path-of-radiance.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "inkling@boy": {
+  "front": "images/skins/inkling-boy.png",
+  "w": 480,
+  "h": 480,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "isabelle@winter": {
+  "front": "images/skins/isabelle-winter.png",
+  "w": 480,
+  "h": 480,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "joker@shujin": {
+  "front": "images/skins/joker-shujin.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "kazuya@suit": {
+  "front": "images/skins/kazuya-suit.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "link@classic": {
+  "front": "images/skins/link-classic.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "mac@pink-hoodie": {
+  "front": "images/skins/mac-pink-hoodie.png",
+  "w": 380,
+  "h": 483,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "mac@wireframe": {
+  "front": "images/skins/mac-wireframe.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "mac@green-hoodie": {
+  "front": "images/skins/mac-green-hoodie.png",
+  "w": 380,
+  "h": 483,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "mario@builder": {
+  "front": "images/skins/mario-builder.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "mario@wedding": {
+  "front": "images/skins/mario-wedding.png",
+  "w": 500,
+  "h": 531,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "mk@galacta": {
+  "front": "images/skins/mk-galacta.png",
+  "w": 534,
+  "h": 494,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "mk@dark": {
+  "front": "images/skins/mk-dark.png",
+  "w": 534,
+  "h": 494,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "olimar@alph": {
+  "front": "images/skins/olimar-alph.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "pikachu@libre": {
+  "front": "images/skins/pikachu-libre.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "plant@pipe": {
+  "front": "images/skins/plant-pipe.png",
+  "w": 420,
+  "h": 482,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "ridley@meta": {
+  "front": "images/skins/ridley-meta.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "rob@famicom": {
+  "front": "images/skins/rob-famicom.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "robin@female": {
+  "front": "images/skins/robin-female.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "seph@coatless": {
+  "front": "images/skins/seph-coatless.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "shulk@swimwear": {
+  "front": "images/skins/shulk-swimwear.png",
+  "w": 446,
+  "h": 501,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "sora@kh2": {
+  "front": "images/skins/sora-kh2.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "sora@ddd": {
+  "front": "images/skins/sora-ddd.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "sora@kh3": {
+  "front": "images/skins/sora-kh3.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "sora@timeless-river": {
+  "front": "images/skins/sora-timeless-river.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "steve@alex": {
+  "front": "images/skins/steve-alex.png",
+  "w": 366,
+  "h": 499,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "steve@zombie": {
+  "front": "images/skins/steve-zombie.png",
+  "w": 366,
+  "h": 499,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "steve@enderman": {
+  "front": "images/skins/steve-enderman.png",
+  "w": 366,
+  "h": 499,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "villager@girl": {
+  "front": "images/skins/villager-girl.png",
+  "w": 480,
+  "h": 480,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "wario@classic": {
+  "front": "images/skins/wario-classic.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "wft@male": {
+  "front": "images/skins/wft-male.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "yoshi@crafted": {
+  "front": "images/skins/yoshi-crafted.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "zss@casual-zm": {
+  "front": "images/skins/zss-casual-zm.png",
+  "w": 500,
+  "h": 482,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "zss@casual-fusion": {
+  "front": "images/skins/zss-casual-fusion.png",
+  "w": 500,
+  "h": 482,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "pichu@spiky-ear": {
+  "front": "images/skins/pichu-spiky-ear.png",
+  "w": 506,
+  "h": 494,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "pt@female": {
+  "front": "images/skins/pt-female.png",
+  "w": 297,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
  }
 }

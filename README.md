@@ -23,7 +23,8 @@ node tools/smoke.js 3 --rates      # 3 games per pairing, with each fighter's wi
 | Path | What it is |
 | --- | --- |
 | `data/kits.json` | Every kit's names, numbers and text (from the reviewed kits sheet) |
-| `data/art.json` | Fighter art paths and default face boxes for portrait framing |
+| `data/art.json` | Fighter and costume art paths and default face boxes for portrait framing |
+| `data/skins.json` | Alternate costumes (same set as SSBU-IF); art in `public/images/skins/`. Bowser Jr.'s Koopalings use their own names |
 | `src/engine.js` | Rules and turn resolution (`RULES` holds the global numbers) |
 | `src/kits.js` | The hooks that make each kit work, merged with `data/kits.json` |
 | `src/ai.js` | CPU: one-turn lookahead solved as a zero-sum game |
@@ -33,6 +34,6 @@ node tools/smoke.js 3 --rates      # 3 games per pairing, with each fighter's wi
 
 ## Fighters page and Portrait Studio
 
-`/dex` lists every fighter's art, stats and full kit, with search, filters and sorting. `/studio` frames every portrait (zoom and focus) for each place it appears. Saving needs `STUDIO_KEY`; framing is stored in Postgres when `DATABASE_URL` is set (table `ssbu_portraits`), otherwise in memory.
+`/dex` lists every fighter's art, stats and full kit, with search, filters and sorting. `/studio` frames every portrait (zoom and focus) for each place it appears, with each alternate costume framed separately. Saving needs `STUDIO_KEY`; framing is stored in Postgres when `DATABASE_URL` is set (table `ssbu_portraits`), otherwise in memory.
 
 The previous versions (v1–v3) are in the git history.

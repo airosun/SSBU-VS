@@ -26,16 +26,16 @@ function makeRng(seed) {
 // ---------- log ----------
 function emit(g, text) { if (g.events) g.events.push(text); }
 function announce(g, p, text) { if (!g.events) return; g.events.push('★ ' + text); (g.announce = g.announce || []).push({ side: g.p.indexOf(p), text }); }
-const nameOf = p => p.f.name;
+const nameOf = p => p.name || p.f.name;
 function stat(g, p) { return g && g.stats ? g.stats[g.p.indexOf(p)] : null; }
 function resFlow(g, p, d) { if (p.resSeen === undefined) p.resSeen = p.res; p.resSeen += d; const st = stat(g, p); if (!st || !d) return; if (d > 0) st.resGained = (st.resGained || 0) + d; else st.resSpent = (st.resSpent || 0) - d; }
 function resSync(g, p) { if (p.resSeen === undefined) p.resSeen = p.res; const d = p.res - p.resSeen; if (d) resFlow(g, p, d); }
 function ustat(g, p, key, n = 1) { const st = stat(g, p); if (!st || !n) return; st.unique = st.unique || {}; st.unique[key] = (st.unique[key] || 0) + n; }
 
 // ---------- players ----------
-function makePlayer(f) {
-  const r = f.res;
-  return { f, hp: f.hp, maxHp: f.hp, fs: 0, maxFs: f.fs.gauge, shield: RULES.SHIELD_MAX, maxShield: RULES.SHIELD_MAX, shieldStreak: 0,
+function makePlayer(f, skin) {
+  const r = f.res, sk = skin && (f.skins || []).find(x => x.id === skin) || null;
+  return { f, skin: sk ? sk.id : null, name: sk && sk.display ? sk.display : f.name, hp: f.hp, maxHp: f.hp, fs: 0, maxFs: f.fs.gauge, shield: RULES.SHIELD_MAX, maxShield: RULES.SHIELD_MAX, shieldStreak: 0,
     dodges: RULES.DODGES, lastDodge: -9, stunT: 0, stunWhy: '', res: r.start || 0, maxRes: r.max,
     sigLock: 0, locks: {}, forced: null, burns: [], pend: [], buff: null, mem: {}, hist: [], dmgTurn: 0, healTurn: 0, hitTurn: false };
 }
@@ -43,7 +43,7 @@ function clonePlayer(p) {
   return { ...p, locks: { ...p.locks }, forced: p.forced && { ...p.forced }, burns: p.burns.map(b => ({ ...b })), pend: p.pend.map(b => ({ ...b })),
     buff: p.buff && { ...p.buff }, mem: { ...p.mem }, hist: p.hist.slice(-4), dmgTurn: 0, healTurn: 0, hitTurn: false };
 }
-function newGame(fA, fB, seed) { return { T: 1, p: [makePlayer(fA), makePlayer(fB)], rng: makeRng(seed), over: false, winner: null, sd: false }; }
+function newGame(fA, fB, seed, skins = []) { return { T: 1, p: [makePlayer(fA, skins[0]), makePlayer(fB, skins[1])], rng: makeRng(seed), over: false, winner: null, sd: false }; }
 function cloneGame(g) { return { T: g.T, p: [clonePlayer(g.p[0]), clonePlayer(g.p[1])], rng: g.rng, over: g.over, winner: g.winner, sd: g.sd, sim: true }; }
 
 // ---------- resources & statuses ----------

@@ -1,7 +1,7 @@
 // Portrait Studio: frame every fighter's portrait (zoom + focus) for each place it appears in the game.
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-let KITS = [], ART = {}, SAVED = {}, DRAFT = {}, cur = null, variant = 'base';
+let KITS = [], ITEMS = [], ART = {}, SAVED = {}, DRAFT = {}, cur = null, variant = 'base';
 
 // where portraits appear; `v` = which variants use that place
 const CTX = [
@@ -35,16 +35,19 @@ async function checkKey() {
 
 Promise.all([fetch('/api/kits').then(r => r.json()), fetch('/api/portraits').then(r => r.json())]).then(([k, p]) => {
   KITS = k.kits; ART = k.art; SAVED = p || {};
+  // one entry per fighter, then one per alternate costume (each framed separately)
+  ITEMS = KITS.flatMap(f => [{ id: f.id, name: f.name, sub: f.skins && f.skins.length ? f.defaultSkin || 'Default' : '' },
+    ...(f.skins || []).map(x => ({ id: x.key, name: x.display || f.name, sub: x.display ? f.name : x.name, skin: true }))]).filter(x => ART[x.id]);
   drawList();
   const want = location.hash.slice(1); if (want && ART[want]) pick(want);
 });
 $('#q').oninput = drawList;
 function drawList() {
   const q = $('#q').value.toLowerCase();
-  $('#list').innerHTML = KITS.filter(k => !q || k.name.toLowerCase().includes(q)).map(k => {
+  $('#list').innerHTML = ITEMS.filter(k => !q || (k.name + ' ' + k.sub).toLowerCase().includes(q)).map(k => {
     const f = get(DRAFT[k.id] || SAVED[k.id], 'base', 'face', k.id);
     return `<div class="li ${cur === k.id ? 'on' : ''}" data-id="${k.id}"><div class="faceWrap"><img class="pimg" style="${style(f)}" src="${ART[k.id].front}" alt=""></div>
-      <span class="nm">${esc(k.name)}</span>${dirty(k.id) ? '<span class="mk dirty" title="Unsaved changes"></span>' : framed(k.id) ? '<span class="mk framed" title="Framed"></span>' : ''}</div>`;
+      <span class="nm">${esc(k.name)}${k.sub ? `<small class="skinSub">${esc(k.sub)}</small>` : ''}</span>${dirty(k.id) ? '<span class="mk dirty" title="Unsaved changes"></span>' : framed(k.id) ? '<span class="mk framed" title="Framed"></span>' : ''}</div>`;
   }).join('');
   document.querySelectorAll('.li').forEach(el => el.onclick = () => pick(el.dataset.id));
 }
@@ -56,10 +59,10 @@ function pick(id) {
 }
 
 function drawEditor() {
-  const k = KITS.find(x => x.id === cur), hasTf = false, fc = k.fullChakra || {};
+  const k = ITEMS.find(x => x.id === cur), hasTf = false, fc = {};
   const tfLabel = fc.kind === 'transformation' ? fc.name : 'Transformation';
   $('#editor').innerHTML = `
-    <div class="edHead"><h2>${esc(k.name)}</h2>
+    <div class="edHead"><h2>${esc(k.name)}${k.sub ? ` <small class="skinSub">${esc(k.sub)}</small>` : ''}</h2>
       <div class="tabs"><button data-v="base" class="${variant === 'base' ? 'on' : ''}">Base</button>${hasTf ? `<button data-v="tf" class="${variant === 'tf' ? 'on' : ''}">${esc(tfLabel)}</button>` : ''}</div>
       <div class="saveRow"><span id="saveMsg">${dirty(cur) ? 'Unsaved changes' : framed(cur) ? 'Saved' : 'Using default framing'}</span>
         <button class="ghost" id="revertBtn" ${dirty(cur) ? '' : 'disabled'}>Revert</button><button class="primary" id="saveBtn" ${dirty(cur) ? '' : 'disabled'}>Save</button></div></div>

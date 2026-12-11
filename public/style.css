@@ -642,3 +642,13 @@ input:focus, select:focus { outline: 2px solid #e8263a55; }
   #actions button { font-size: 15px; }
   .cname { font-size: 16px; }
 }
+
+/* costume picker */
+.costumes { width: 100%; } .costumes .clabel { color: var(--ink); text-align: center; margin: 4px 0; }
+.skinRow { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.skinT { padding: 2px; border-radius: 50%; border: 2px solid #9aa8c4; background: #fff; }
+.skinT .faceWrap { display: block; width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #fff, #c9d3e6); }
+.skinT.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.skinT:hover:not(:disabled) { background: #fff; border-color: var(--accent2); }
+.formCount.skinCount { background: var(--accent2); color: #111; }
+@media (max-width: 700px) { .skinT .faceWrap { width: 36px; height: 36px; } }
