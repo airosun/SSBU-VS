@@ -1,6 +1,6 @@
 // Every fighter's kit. Names, numbers and player-facing text come from data/kits.json (the reviewed kits sheet);
 // the hooks below are what the engine runs. Hooks: res.gain/onTurnEnd/onHitTaken/winBonus/takeMod/onWin,
-// sig.bonus/onUse/onWin/onLose/after/beats/losesTo/beatsSigs/loseReduce/clashImmune/needs,
+// sig.bonus/onUse/onWin/onLose/after/safeFrom/sigSafeFrom/losesTo/loseReduce/clashImmune/needs,
 // passive.winBonus/onWin/onLose/onTie/clashImmune/clashFull/clashReduce/takeMod/shieldCost/shieldMult/grabPenalty/crit/onLethal/fsShieldProof,
 // fs.dmg/rider/noBreak.
 'use strict';
@@ -70,7 +70,7 @@ const HOOKS = {
   },
   chrom: {
     res: { gain: onBasic(S) },
-    sig: { bonus: 6, beats: [T, U], after: c => selfDmg(c.g, c.me, 3, 'Soaring Slash recoil') },
+    sig: { bonus: 6, safeFrom: [U], after: c => selfDmg(c.g, c.me, 3, 'Soaring Slash recoil') },
     passive: { winBonus: winB(U, c => c.me.res) },
   },
   cloud: {
@@ -97,7 +97,7 @@ const HOOKS = {
   },
   dpit: {
     res: { gain: onWin(S) },
-    sig: { bonus: 3, beats: [T, U], onWin: c => shieldDmg(c.g, c.opp, 2, 'Electroshock Arm') },
+    sig: { bonus: 3, safeFrom: [U], onWin: c => shieldDmg(c.g, c.opp, 2, 'Electroshock Arm') },
     passive: { winBonus: winB(U, 2), onWin: c => { if (used(c, U)) addRes(c.g, c.me, 1, 'Dark Rebellion'); } },
   },
   dsamus: {
@@ -210,7 +210,7 @@ const HOOKS = {
   },
   ken: {
     res: { gain: onWin(S) },
-    sig: { bonus: 6, beats: [T, U] },
+    sig: { bonus: 6, safeFrom: [U] },
     passive: { winBonus: winB(U, 3) },
   },
   dedede: {
@@ -235,7 +235,7 @@ const HOOKS = {
   },
   mac: {
     res: { onHitTaken: c => { if (c.me.res >= 1) return; c.me.mem.hits = (c.me.mem.hits || 0) + 1; if (c.me.mem.hits >= 3) { c.me.mem.hits = 0; addRes(c.g, c.me, 1, 'KO Punch ready'); } } },
-    sig: { bonus: 14, beats: [T, U] },
+    sig: { bonus: 14, safeFrom: [U] },
     passive: { winBonus: winB(U, 3), grabPenalty: 3 },
   },
   lucario: {
@@ -272,22 +272,22 @@ const HOOKS = {
   },
   megaman: {
     res: { gain: every(2) },
-    sig: { beats: [S, T], onWin: c => { c.me.mem.guardT = c.T + 1; c.me.mem.guard = 3; c.me.mem.guardName = 'Leaf Shield'; } },
+    sig: { safeFrom: [T], onWin: c => { c.me.mem.guardT = c.T + 1; c.me.mem.guard = 3; c.me.mem.guardName = 'Leaf Shield'; } },
     passive: { onTie: tieDeal(T, 4, 'Mega Buster') },
   },
   mk: {
     res: { gain: c => c.res === 'win' ? 1 : 0 },
-    sig: { bonus: 4, beats: [T, U] },
+    sig: { bonus: 4, safeFrom: [U] },
     passive: { winBonus: winB(S, 2), onWin: c => { if (used(c, S)) addRes(c.g, c.me, 1, 'Mach Speed'); } },
   },
   mewtwo: {
     res: { gain: perTurn },
-    sig: { bonus: 3, beats: [S, T] },
+    sig: { bonus: 3, safeFrom: [T] },
     passive: { onWin: c => { if (used(c, U)) lock(c.g, c.opp, S, 1, 'Disable'); } },
   },
   minmin: {
     res: { gain: onBasic(S) },
-    sig: { bonus: 6, beats: [T, U] },
+    sig: { bonus: 6, safeFrom: [U] },
     passive: { winBonus: winB(S, 2), clashReduce: 2 },
   },
   gnw: {
@@ -333,7 +333,7 @@ const HOOKS = {
   },
   pit: {
     res: { gain: onBasic(U) },
-    sig: { beats: [S, T], onWin: c => { c.me.mem.freeShield = true; E.emit(c.g, 'Pit\'s next Shield is free.'); } },
+    sig: { safeFrom: [T], onWin: c => { c.me.mem.freeShield = true; E.emit(c.g, 'Pit\'s next Shield is free.'); } },
     passive: { onWin: c => { if (used(c, T)) lock(c.g, c.opp, U, 1, 'Upperdash Arm'); } },
   },
   pt: {
@@ -374,17 +374,17 @@ const HOOKS = {
   },
   rosa: {
     res: { onHitTaken: c => { if (c.me.res > 0) { addRes(c.g, c.me, -1, 'Luma hit'); if (!c.me.res) announce(c.g, c.me, 'Luma is knocked away!'); } }, onTurnEnd: comeback('lumaBack', 3) },
-    sig: { bonus: 2, beats: [S, T] },
+    sig: { bonus: 2, safeFrom: [T] },
     passive: { shieldCost: (p, c) => p.res > 0 ? Math.max(1, c - 1) : c, winBonus: winB(U, c => c.me.res > 0 ? 2 : 0) },
   },
   roy: {
     res: { gain: onBasic(S) },
-    sig: { bonus: 8, beats: [T, U], onWin: c => burn(c.g, c.opp, 3, 1, c.me, 'Flare Blade') },
+    sig: { bonus: 8, safeFrom: [U], onWin: c => burn(c.g, c.opp, 3, 1, c.me, 'Flare Blade') },
     passive: { winBonus: winB(S, c => low(c.me) ? 5 : 2) },
   },
   ryu: {
     res: { gain: c => used(c, S) && (c.kind === 'clash' || c.res === 'win') ? 1 : 0 },
-    sig: { bonus: 6, beatsSigs: [S] },
+    sig: { bonus: 6 },
     passive: { onTie: tieDeal(T, 4, 'Hadoken') },
   },
   samus: {
@@ -413,7 +413,7 @@ const HOOKS = {
   },
   simon: {
     res: { gain: perTurn },
-    sig: { bonus: 5, beatsSigs: [U] },
+    sig: { bonus: 5, sigSafeFrom: [U] },
     passive: { winBonus: winB(T, 3) },
   },
   snake: {
@@ -424,7 +424,7 @@ const HOOKS = {
   },
   sonic: {
     res: { gain: onBasic(S, T), onHitTaken: c => { if (c.me.res) addRes(c.g, c.me, -Math.min(2, c.me.res), 'Rings dropped'); } },
-    sig: { bonus: 2, beats: [T, U], losesTo: [S] },
+    sig: { bonus: 2, safeFrom: [U], losesTo: [S] },
     passive: { winBonus: winB(T, 2) },
     fs: { dmg: c => 26 + c.me.res },
   },
@@ -462,7 +462,7 @@ const HOOKS = {
   },
   wario: {
     res: { gain: perTurn },
-    sig: { bonus: 10, beats: [S, T, U], beatsSigs: [S, T, U] },
+    sig: { bonus: 10, safeFrom: [U], sigSafeFrom: [U] },
     passive: { onWin: c => { if (used(c, T)) heal(c.g, c.me, 4, 'Chomp'); } },
   },
   wft: {
@@ -472,7 +472,7 @@ const HOOKS = {
   },
   wolf: {
     res: { gain: onWin(S) },
-    sig: { bonus: 5, beats: [T, U] },
+    sig: { bonus: 5, safeFrom: [U] },
     passive: { winBonus: winB(U, 2), onWin: c => { if (used(c, U)) moveBurns(c.me, c.opp, c.g); } },
   },
   yoshi: {
@@ -487,7 +487,7 @@ const HOOKS = {
   },
   zelda: {
     res: { gain: onBasic(U) },
-    sig: { beatsSigs: [T] },
+    sig: { sigSafeFrom: [T] },
     passive: { onTie: tieDeal(U, 5, 'Phantom') },
     fs: { dmg: c => 30 + (low(c.opp) ? 10 : 0) },
   },

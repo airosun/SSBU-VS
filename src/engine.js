@@ -135,7 +135,7 @@ function sigOf(p, o) {
   return s;
 }
 function copyOf(s) {
-  return { name: s.name, type: s.type, beats: s.beats, losesTo: s.losesTo, safeFrom: s.safeFrom, beatsSigs: s.beatsSigs, loseReduce: s.loseReduce, text: s.text, copied: true,
+  return { name: s.name, type: s.type, beats: s.beats, losesTo: s.losesTo, safeFrom: s.safeFrom, sigSafeFrom: s.sigSafeFrom, loseReduce: s.loseReduce, text: s.text, copied: true,
     bonus: s.copyBonus !== undefined ? s.copyBonus : s.bonus, onUse: s.copyOnUse || null, onWin: s.copyOnWin || s.onWin, onLose: s.onLose, clashImmune: s.clashImmune };
 }
 function sigReady(g, p, o) {
@@ -179,8 +179,10 @@ function sameAct(a, b) { return a.kind === b.kind && a.type === b.type; }
 function beats(x, xs, y, ys) {
   if (y.type === X) return x.type === S || x.type === T;
   if (x.type === X) return false;
-  if (xs && xs.beatsSigs && y.kind === 'sig' && xs.beatsSigs.includes(y.type)) return true;
-  if (ys && ys.beatsSigs && x.kind === 'sig' && ys.beatsSigs.includes(x.type)) return false;
+  // "doesn't lose to": the matchup whiffs (or clashes) instead, so neither side deals damage
+  if (ys && ys.sigSafeFrom && x.kind === 'sig' && ys.sigSafeFrom.includes(x.type)) return false;
+  if (xs && xs.sigSafeFrom && y.kind === 'sig' && xs.sigSafeFrom.includes(y.type)) return false;
+  if (xs && xs.safeFrom && xs.safeFrom.includes(y.type)) return false;
   if (ys && ys.losesTo && ys.losesTo.includes(x.type)) return true;
   if (xs && xs.losesTo && xs.losesTo.includes(y.type)) return false;
   if (ys && ys.beats && ys.beats.includes(x.type) && !(xs && xs.beats && xs.beats.includes(y.type))) return false;

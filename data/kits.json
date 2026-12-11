@@ -194,7 +194,7 @@
    "name": "Soaring Slash",
    "type": "Smash",
    "cost": 3,
-   "text": "Smash that also beats Shield. +6, but you take 3 recoil."
+   "text": "Smash that doesn't lose to Shield (they whiff). +6, but you take 3 recoil."
   },
   "pas": {
    "name": "Counter",
@@ -314,7 +314,7 @@
    "name": "Electroshock Arm",
    "type": "Smash",
    "cost": 2,
-   "text": "Smash that also beats Shield. +3 and the opponent loses 2 Shield."
+   "text": "Smash that doesn't lose to Shield (they whiff). +3 and the opponent loses 2 Shield."
   },
   "pas": {
    "name": "Dark Rebellion",
@@ -885,7 +885,7 @@
    "name": "Heavy Tatsumaki",
    "type": "Smash",
    "cost": 2,
-   "text": "Smash that also beats Shield: two hits of +3."
+   "text": "Smash that doesn't lose to Shield (they whiff): two hits of +3."
   },
   "pas": {
    "name": "Focus Attack",
@@ -1036,7 +1036,7 @@
    "name": "KO Uppercut",
    "type": "Smash",
    "cost": 1,
-   "text": "Smash that also beats Shield. +14."
+   "text": "Smash that doesn't lose to Shield (they whiff). +14."
   },
   "pas": {
    "name": "Slip Counter",
@@ -1132,7 +1132,7 @@
   "pas": {
    "name": "Masked Counter",
    "boosts": "Shield",
-   "text": "Shield wins punish for 1.5× ATK instead of 1.2×."
+   "text": "Shield wins punish for 1.5\u00d7 ATK instead of 1.2\u00d7."
   },
   "fs": {
    "name": "Critical Hit",
@@ -1247,7 +1247,7 @@
    "name": "Leaf Shield",
    "type": "Shield",
    "cost": 2,
-   "text": "Shield-type that also beats Grab. On a win you take 3 less next turn."
+   "text": "Shield-type that doesn't lose to Grab (they whiff). On a win you take 3 less next turn."
   },
   "pas": {
    "name": "Mega Buster",
@@ -1277,7 +1277,7 @@
    "name": "Mach Tornado",
    "type": "Smash",
    "cost": 2,
-   "text": "Smash that also beats Shield: hits twice, +2 per hit."
+   "text": "Smash that doesn't lose to Shield (they whiff): hits twice, +2 per hit."
   },
   "pas": {
    "name": "Mach Speed",
@@ -1307,7 +1307,7 @@
    "name": "Confusion",
    "type": "Shield",
    "cost": 2,
-   "text": "Shield-type. Also beats Grab. +3 damage."
+   "text": "Shield-type. Doesn't lose to Grab (they whiff). +3 damage."
   },
   "pas": {
    "name": "Disable",
@@ -1337,7 +1337,7 @@
    "name": "Dragon Laser",
    "type": "Smash",
    "cost": 3,
-   "text": "Smash that also beats Shield. +6."
+   "text": "Smash that doesn't lose to Shield (they whiff). +6."
   },
   "pas": {
    "name": "Long Arms",
@@ -1639,7 +1639,7 @@
    "name": "Guardian Orbitars",
    "type": "Shield",
    "cost": 2,
-   "text": "Shield-type that also beats Grab. On a win, your next Shield costs 0."
+   "text": "Shield-type that doesn't lose to Grab (they whiff). On a win, your next Shield costs 0."
   },
   "pas": {
    "name": "Upperdash Arm",
@@ -1656,25 +1656,25 @@
  },
  {
   "id": "pt",
-  "name": "Pokémon Trainer",
+  "name": "Pok\u00e9mon Trainer",
   "hp": 140,
   "atk": 11,
   "res": {
    "name": "Switch Energy",
    "max": 3,
    "start": 1,
-   "text": "+1 every 2 turns (max 3). Order: Squirtle → Ivysaur → Charizard."
+   "text": "+1 every 2 turns (max 3). Order: Squirtle \u2192 Ivysaur \u2192 Charizard."
   },
   "sig": {
-   "name": "Pokémon Change",
+   "name": "Pok\u00e9mon Change",
    "type": "Shield",
    "cost": 1,
-   "text": "Shield-type (no Shield cost). Switch Pokémon: Squirtle Smash +2, Ivysaur Grab +3, Charizard Smash +5."
+   "text": "Shield-type (no Shield cost). Switch Pok\u00e9mon: Squirtle Smash +2, Ivysaur Grab +3, Charizard Smash +5."
   },
   "pas": {
    "name": "Team Synergy",
    "boosts": "Shield",
-   "text": "Shield wins deal the active Pokémon's bonus."
+   "text": "Shield wins deal the active Pok\u00e9mon's bonus."
   },
   "fs": {
    "name": "Triple Finish",
@@ -1849,7 +1849,7 @@
    "name": "Gravitational Pull",
    "type": "Shield",
    "cost": 1,
-   "text": "Shield-type. Also beats Grab. +2."
+   "text": "Shield-type. Doesn't lose to Grab (they whiff). +2."
   },
   "pas": {
    "name": "Luma Guard",
@@ -1879,7 +1879,7 @@
    "name": "Flare Blade",
    "type": "Smash",
    "cost": 3,
-   "text": "Smash. +8 and Burn 3 for 1 turn. At full Blaze it also beats Shield."
+   "text": "Smash. +8 and Burn 3 for 1 turn. At full Blaze it doesn't lose to Shield (they whiff)."
   },
   "pas": {
    "name": "Sword of Seals",
@@ -1909,7 +1909,7 @@
    "name": "Shoryuken",
    "type": "Smash",
    "cost": 2,
-   "text": "Smash. +6 damage; wins a Smash clash outright."
+   "text": "Smash. +6 damage."
   },
   "pas": {
    "name": "Hadoken",
@@ -2060,7 +2060,7 @@
    "name": "Axe",
    "type": "Smash",
    "cost": 2,
-   "text": "Smash. +5, and it also beats Shield-type Signatures."
+   "text": "Smash. +5, and it doesn't lose to Shield-type Signatures (they whiff)."
   },
   "pas": {
    "name": "Vampire Killer",
@@ -2120,7 +2120,7 @@
    "name": "Spin Dash",
    "type": "Smash",
    "cost": 2,
-   "text": "Smash that beats Grab and Shield, but loses to Smash. +2 damage."
+   "text": "Smash that doesn't lose to Shield (they whiff), but loses to Smash. +2 damage."
   },
   "pas": {
    "name": "Speed",
@@ -2302,7 +2302,7 @@
    "name": "Wario Waft",
    "type": "Smash",
    "cost": 6,
-   "text": "Smash that also beats Grab and Shield (loses only to Dodge or a Final Smash). +10."
+   "text": "Smash that doesn't lose to Shield or Shield-type Signatures (they whiff). +10."
   },
   "pas": {
    "name": "Chomp",
@@ -2362,7 +2362,7 @@
    "name": "Wolf Flash",
    "type": "Smash",
    "cost": 3,
-   "text": "Smash that also beats Shield. +5."
+   "text": "Smash that doesn't lose to Shield (they whiff). +5."
   },
   "pas": {
    "name": "Reflector",
@@ -2453,7 +2453,7 @@
    "name": "Nayru's Love",
    "type": "Shield",
    "cost": 2,
-   "text": "Shield-type reflector. Wins like Shield, and also beats Grab-type Signatures."
+   "text": "Shield-type reflector. Wins like Shield, and doesn't lose to Grab-type Signatures (they whiff)."
   },
   "pas": {
    "name": "Phantom Guard",
