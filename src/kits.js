@@ -152,15 +152,15 @@ const HOOKS = {
     passive: { onTie: tieDeal(T, 4, 'Water Shuriken') },
   },
   hero: {
-    res: { gain: perTurn },
+    // the menu spell is rerolled at the end of every turn
+    res: { gain: perTurn, onTurnEnd: c => { c.me.mem.offer = heroOffer(c.g); } },
     sig: {
-      // Command Selection: the menu offers one spell (it stays until Hero casts from the menu) or Hocus Pocus at the original random odds
+      // Command Selection: the menu offers one spell (rerolled every turn) or Hocus Pocus at the original random odds
       init: (p, g) => { p.mem.offer = heroOffer(g); },
       options: p => [{ name: p.mem.offer || 'Kaboom', tip: SPELL_TIP[p.mem.offer || 'Kaboom'] }, { name: 'Hocus Pocus', tip: 'random: Kaboom 50% · Psyche Up 25% · Thwack 20% · Kamikaze 5%' }],
       onUse: c => {
         const r = c.g.rng(), p = c.me, hocus = c.act.opt === 1;
         p.mem.spell = hocus ? (r < 0.05 ? 'Kamikaze' : r < 0.55 ? 'Kaboom' : r < 0.75 ? 'Thwack' : 'Psyche Up') : (p.mem.offer || 'Kaboom');
-        if (!hocus) p.mem.offer = heroOffer(c.g);
         announce(c.g, p, hocus ? `Hocus Pocus: ${p.mem.spell}!` : `Command Selection: ${p.mem.spell}!`);
         if (p.mem.spell === 'Kamikaze') { selfDmg(c.g, c.opp, 40, 'Kamikaze', p); selfDmg(c.g, p, 40, 'Kamikaze'); }
         if (p.mem.spell === 'Psyche Up') p.buff = { name: 'Psyche Up', bonus: 8, until: c.T + 4, uses: 1 };
