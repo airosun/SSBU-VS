@@ -6,7 +6,7 @@ const socket = io({ auth: { pid: PID }, reconnectionDelayMax: 3000 });
 const $ = s => document.querySelector(s);
 const TYPE = { S: 'Smash', T: 'Grab', U: 'Shield', FS: 'Final Smash', D: 'Dodge', X: 'Stunned' };
 const wait = ms => new Promise(r => setTimeout(r, ms));
-let KITS = [], BY = {}, ART = {}, PORT = {}, myPick = null, mySkin = null;
+let KITS = [], BY = {}, ART = {}, PORT = {}, myPick = null, mySkin = null, myStart = 0;
 let shown = null, lastStats = null, animating = false, queued = null, lastAnimTurn = 0, logTurnsShown = 0, hajime = false;
 const TYPE_OF = { Smash: 'S', Grab: 'T', Shield: 'U' };
 
@@ -103,10 +103,10 @@ function renderGrid() {
     const cur = g.forms.find(f => f.id === myPick);
     // open on the version that matches the search/filter, else the one already picked, else the default
     const match = g.forms.filter(k => kitMatches(k, q, t));
-    confirmPick((cur || (match.includes(g.main) ? g.main : match[0]) || g.main).id, g, cur ? mySkin : null);
+    confirmPick((cur || (match.includes(g.main) ? g.main : match[0]) || g.main).id, g, cur ? mySkin : null, cur ? myStart : 0);
   });
 }
-function confirmPick(id, g, skin = null) {
+function confirmPick(id, g, skin = null, start = 0) {
   g = g || groups().find(x => x.forms.some(f => f.id === id));
   const k = BY[id], aKey = skinKey(id, skin), a = ART[aKey] || ART[id], cs = costumes(k), cur = cs.find(c => c.id === skin) || cs[0];
   const shownName = cur.display || k.name;
@@ -118,6 +118,7 @@ function confirmPick(id, g, skin = null) {
     ${picker}
     <div class="cbody">
       <div class="cprev"><div class="cbig">${a ? spr(a.front, null, 'pimg', frame(aKey, 'base', 'confirm')) : ''}</div>
+        ${k.forms ? `<div class="costumes starts"><div class="clabel">Starts as · ${esc(k.forms[start].name)}</div><div class="skinRow">${k.forms.map((f, n) => `<button class="skinT startT ${n === start ? 'on' : ''}" data-start="${n}" title="Start as ${esc(f.name)}"><span class="faceWrap">${ART[f.key] ? spr(ART[f.key].front, null, 'pimg', frame(f.key, 'base', 'face')) : ''}</span><small>${esc(f.name)}</small></button>`).join('')}</div></div>` : ''}
         ${cs.length > 1 ? `<div class="costumes"><div class="clabel">Costume · ${esc(cur.name)}</div><div class="skinRow">${cs.map(c => { const ck = skinKey(id, c.id); return `<button class="skinT ${c === cur ? 'on' : ''}" data-skin="${c.id || ''}" title="${esc(c.name)}"><span class="faceWrap">${ART[ck] ? spr(ART[ck].front, null, 'pimg', frame(ck, 'base', 'face')) : ''}</span></button>`; }).join('')}</div></div>` : ''}</div>
       <div class="cside"><div class="statline big"><span><b>${k.hp}</b> HP</span><span><b>${k.atk}</b> ATK</span><span><b>${k.maxFs}</b> FS gauge</span></div>
         ${kitBlock(k)}
@@ -126,8 +127,9 @@ function confirmPick(id, g, skin = null) {
   const close = () => { m.classList.add('hidden'); document.removeEventListener('keydown', key); };
   const key = e => { if (e.key === 'Escape') close(); if (e.key === 'Enter' && e.target.tagName !== 'SELECT') $('#cOk').click(); };
   $('#cClose').onclick = $('#cCancel').onclick = close; m.onclick = e => { if (e.target === m) close(); };
-  $('#cOk').onclick = () => { close(); myPick = id; mySkin = skin; socket.emit('pick', { id, skin }); renderGrid(); };
-  m.querySelectorAll('.skinT').forEach(b => b.onclick = () => { document.removeEventListener('keydown', key); confirmPick(id, g, b.dataset.skin || null); });
+  $('#cOk').onclick = () => { close(); myPick = id; mySkin = skin; myStart = start; socket.emit('pick', { id, skin, start }); renderGrid(); };
+  m.querySelectorAll('.skinT:not(.startT)').forEach(b => b.onclick = () => { document.removeEventListener('keydown', key); confirmPick(id, g, b.dataset.skin || null, start); });
+  m.querySelectorAll('.startT').forEach(b => b.onclick = () => { document.removeEventListener('keydown', key); confirmPick(id, g, skin, +b.dataset.start); });
   if ($('#cForm')) $('#cForm').onchange = e => { document.removeEventListener('keydown', key); confirmPick(e.target.value, g); };
   document.addEventListener('keydown', key); m.classList.remove('hidden'); ($('#cForm') || $('#cOk')).focus();
 }
@@ -146,7 +148,7 @@ socket.on('noRoom', () => { if (!inMatch()) return; setConn(''); myPick = null; 
 socket.on('lobby', l => {
   resetBattle(); show('select');
   if (l.myPick !== myPick) myPick = l.myPick || null;
-  mySkin = l.mySkin || null;
+  mySkin = l.mySkin || null; myStart = l.myStart || 0;
   renderGrid();
   const others = l.players.map(p => p ? `${esc(p.name)}${p.picked ? ' ✓' : ''}` : '<i>waiting…</i>').join(' vs ');
   $('#lobbyInfo').innerHTML = l.cpu ? 'Choose your fighter. The CPU picks at random.' : `Room <b>${l.code}</b> · ${others}${l.watching ? ` · ${l.watching} watching` : ''}`;

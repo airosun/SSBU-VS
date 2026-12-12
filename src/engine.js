@@ -33,17 +33,22 @@ function resSync(g, p) { if (p.resSeen === undefined) p.resSeen = p.res; const d
 function ustat(g, p, key, n = 1) { const st = stat(g, p); if (!st || !n) return; st.unique = st.unique || {}; st.unique[key] = (st.unique[key] || 0) + n; }
 
 // ---------- players ----------
-function makePlayer(f, skin) {
+// start: which form a multi-form fighter begins in (Pokémon Trainer: 0 Squirtle, 1 Ivysaur, 2 Charizard; Pyra/Mythra: 0 Pyra, 1 Mythra)
+function startMem(f, start) {
+  const n = f.id === 'pt' ? 3 : f.id === 'pyra' ? 2 : 0, k = n && Number.isInteger(start) && start >= 0 && start < n ? start : 0;
+  return f.id === 'pt' ? { poke: k } : f.id === 'pyra' ? { form: k } : {};
+}
+function makePlayer(f, skin, start) {
   const r = f.res, sk = skin && (f.skins || []).find(x => x.id === skin) || null;
   return { f, skin: sk ? sk.id : null, name: sk && sk.display ? sk.display : f.name, hp: f.hp, maxHp: f.hp, fs: 0, maxFs: f.fs.gauge, shield: RULES.SHIELD_MAX, maxShield: RULES.SHIELD_MAX, shieldStreak: 0,
     dodges: RULES.DODGES, lastDodge: -9, stunT: 0, stunWhy: '', res: r.start || 0, maxRes: r.max,
-    sigLock: 0, locks: {}, forced: null, burns: [], pend: [], buff: null, mem: {}, hist: [], dmgTurn: 0, healTurn: 0, hitTurn: false };
+    sigLock: 0, locks: {}, forced: null, burns: [], pend: [], buff: null, mem: startMem(f, start), hist: [], dmgTurn: 0, healTurn: 0, hitTurn: false };
 }
 function clonePlayer(p) {
   return { ...p, locks: { ...p.locks }, forced: p.forced && { ...p.forced }, burns: p.burns.map(b => ({ ...b })), pend: p.pend.map(b => ({ ...b })),
     buff: p.buff && { ...p.buff }, mem: { ...p.mem }, hist: p.hist.slice(-4), dmgTurn: 0, healTurn: 0, hitTurn: false };
 }
-function newGame(fA, fB, seed, skins = []) { return { T: 1, p: [makePlayer(fA, skins[0]), makePlayer(fB, skins[1])], rng: makeRng(seed), over: false, winner: null, sd: false }; }
+function newGame(fA, fB, seed, skins = [], starts = []) { return { T: 1, p: [makePlayer(fA, skins[0], starts[0]), makePlayer(fB, skins[1], starts[1])], rng: makeRng(seed), over: false, winner: null, sd: false }; }
 function cloneGame(g) { return { T: g.T, p: [clonePlayer(g.p[0]), clonePlayer(g.p[1])], rng: g.rng, over: g.over, winner: g.winner, sd: g.sd, sim: true }; }
 
 // ---------- resources & statuses ----------

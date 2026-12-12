@@ -28,18 +28,20 @@ const newStats = () => ({ dealt: 0, hitTaken: 0, otherTaken: 0, healed: 0, bigge
 const code = () => { let c; do c = Math.random().toString(36).slice(2, 6).toUpperCase(); while (rooms.has(c)); return c; };
 const allowed = (r, id) => !!BY_ID[id];
 const randomPick = () => ROSTER[(Math.random() * ROSTER.length) | 0].id;
+// Random (and the CPU) also roll which Pokémon / which of Pyra and Mythra starts
+const randomStart = id => id === 'pt' ? (Math.random() * 3) | 0 : id === 'pyra' ? (Math.random() * 2) | 0 : 0;
 
 // A PvP room starts in a lobby: everyone joins the line, the host begins, and the first two in line play.
 // Everyone else in the room spectates. A CPU room skips the lobby.
 const MAX_MEMBERS = 8;
 function newRoom(cpu, m) {
   const r = { code: code(), cpu, members: [m], hostPid: m.pid, phase: cpu ? 'select' : 'lobby', seats: cpu ? [m, { cpu: true, name: 'CPU' }] : [null, null],
-    picks: [null, null], skins: [null, null], random: [false, false], game: null, pending: [null, null], log: [], rematch: [false, false], reveal: null };
+    picks: [null, null], skins: [null, null], starts: [0, 0], random: [false, false], game: null, pending: [null, null], log: [], rematch: [false, false], reveal: null };
   rooms.set(r.code, r);
   return r;
 }
 const sockOf = m => m && !m.cpu && m.id && io.sockets.sockets.get(m.id);
-function resetPicks(r) { r.game = null; r.picks = [null, null]; r.skins = [null, null]; r.random = [false, false]; r.log = []; r.reveal = null; r.pending = [null, null]; r.rematch = [false, false]; }
+function resetPicks(r) { r.game = null; r.picks = [null, null]; r.skins = [null, null]; r.starts = [0, 0]; r.random = [false, false]; r.log = []; r.reveal = null; r.pending = [null, null]; r.rematch = [false, false]; }
 function roomMsg(r, me) {
   return { code: r.code, phase: r.phase, host: me.pid === r.hostPid,
     members: r.members.map(m => ({ name: m.name, away: !!m.away, host: m.pid === r.hostPid, me: m === me, seat: r.seats.indexOf(m) })),
@@ -47,7 +49,7 @@ function roomMsg(r, me) {
 }
 function selectMsg(r, i) {
   return { code: r.code, cpu: r.cpu, watching: Math.max(0, r.members.length - 2), players: r.seats.map((s, k) => s && { name: s.name, picked: !!r.picks[k], away: !!s.away }),
-    myPick: r.random[i] ? 'random' : r.picks[i], mySkin: r.skins[i] || null };
+    myPick: r.random[i] ? 'random' : r.picks[i], mySkin: r.skins[i] || null, myStart: r.starts[i] || 0 };
 }
 function push(r) {
   for (const m of r.members) {
@@ -73,8 +75,8 @@ function toLobby(r) {
 }
 const who = (g, names, i) => E.nameOf(g.p[0]) === E.nameOf(g.p[1]) ? `${names[i]}'s ${E.nameOf(g.p[i])}` : E.nameOf(g.p[i]);
 function start(r) {
-  r.random.forEach((rnd, i) => { if (rnd && r.game) { r.picks[i] = randomPick(r); r.skins[i] = null; } });   // a rematch re-rolls Random
-  r.game = E.newGame(BY_ID[r.picks[0]], BY_ID[r.picks[1]], (Math.random() * 2 ** 31) | 0, r.skins);
+  r.random.forEach((rnd, i) => { if (rnd && r.game) { r.picks[i] = randomPick(r); r.skins[i] = null; r.starts[i] = randomStart(r.picks[i]); } });   // a rematch re-rolls Random
+  r.game = E.newGame(BY_ID[r.picks[0]], BY_ID[r.picks[1]], (Math.random() * 2 ** 31) | 0, r.skins, r.starts);
   r.pending = [null, null]; r.rematch = [false, false]; r.reveal = null;
   r.game.stats = [newStats(), newStats()];
   r.timeline = [{ turn: 0, hp: r.game.p.map(p => p.hp), fs: r.game.p.map(p => p.fs) }];
@@ -171,14 +173,15 @@ io.on('connection', sock => {
     room.seats = [room.members[0], room.members[1]]; resetPicks(room); room.phase = 'select';
     push(room);
   });
-  sock.on('pick', ({ id, random, skin }) => {
+  sock.on('pick', ({ id, random, skin, start: startForm }) => {
     if (!room || room.phase !== 'select') return;
     const i = seat(); if (i < 0) return;
     if (!random && !allowed(room, id)) return sock.emit('err', 'Unknown fighter.');
     if (random) id = randomPick(room);
     room.picks[i] = id; room.random[i] = !!random;
     room.skins[i] = !random && skin && BY_ID[id].skins.some(x => x.id === skin) ? skin : null;
-    if (room.cpu) { room.picks[1] = randomPick(room); const sk = BY_ID[room.picks[1]].skins; room.skins[1] = sk.length && Math.random() < 0.3 ? sk[(Math.random() * sk.length) | 0].id : null; }
+    room.starts[i] = random ? randomStart(id) : (Number.isInteger(startForm) ? startForm : 0);
+    if (room.cpu) { room.picks[1] = randomPick(room); const sk = BY_ID[room.picks[1]].skins; room.skins[1] = sk.length && Math.random() < 0.3 ? sk[(Math.random() * sk.length) | 0].id : null; room.starts[1] = randomStart(room.picks[1]); }
     if (room.picks.every(Boolean)) start(room); else push(room);
   });
   sock.on('act', a => {
