@@ -84,7 +84,10 @@ function actionList(g, i) {
   if (g.sd) return out;
   const s = E.sigOf(p, o), st = E.sigType(p, o);
   const cost = f.sig.spendAll ? `all ${f.res.name}` : f.sig.cost ? `${f.sig.cost} ${f.res.name}` : 'free';
-  if (f.sig.options) f.sig.options.forEach((nm, k) => { const A = MONADO[k];
+  if (f.id === 'hero' && !f.sig.copy) E.sigOptions(p, g).forEach((x, k) =>
+    out.push({ kind: 'sig', type: st, opt: k, title: x.name, sub: `${k ? 'Random spell' : 'Command Selection'} · ${TYPE[st]} · ${cost} · ${x.tip}`,
+      blocked: has({ kind: 'sig', type: st, opt: k }) ? null : forced || sigBlock(g, i) }));
+  else if (f.sig.options) f.sig.options.forEach((nm, k) => { const A = MONADO[k];
     out.push({ kind: 'sig', type: st, opt: k, title: `${A.kanji} ${nm}`, sub: `${f.sig.name} · ${TYPE[st]} · ${cost} · ${A.tip}`,
       blocked: has({ kind: 'sig', type: st, opt: k }) ? null : forced || sigBlock(g, i) }); });
   else out.push({ kind: 'sig', type: st, title: f.sig.copy ? (s ? `Copy: ${s.name}` : f.sig.name) : f.sig.name, sub: `Signature · ${TYPE[st]} · ${cost}`,
@@ -115,6 +118,7 @@ function actLabel(g, i, a) {
   if (a.kind === 'fs') return { title: f.fs.name, sub: 'FINAL SMASH', type: 'FS' };
   if (a.kind === 'dodge') return { title: 'Dodge', sub: 'Dodge', type: 'D' };
   if (a.kind === 'stun') return { title: p.stunWhy === 'Shield break' ? 'Dizzy!' : p.stunWhy || 'Stunned', sub: "Can't act", type: 'X' };
+  if (a.kind === 'sig' && f.id === 'hero' && Number.isInteger(a.opt)) return { title: a.opt ? `Hocus Pocus: ${p.mem.spell || '?'}` : p.mem.spell || 'Command Selection', sub: `Command Selection · ${TYPE[a.type]}`, type: a.type, sig: true };
   if (a.kind === 'sig' && f.sig.options && Number.isInteger(a.opt)) return { title: `Monado ${f.sig.options[a.opt]}`, sub: `Signature · ${TYPE[a.type]}`, type: a.type, sig: true };
   if (a.kind === 'sig') { const s = E.sigOf(p, o); return { title: f.sig.copy ? `Copy: ${s.name}` : s.name, sub: `Signature · ${TYPE[a.type]}`, type: a.type, sig: true }; }
   if (a.type === 'U') return { title: 'Shield', sub: `Shield · ${E.shieldCost(p)} Shield`, type: 'U' };

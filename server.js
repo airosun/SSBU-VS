@@ -89,7 +89,7 @@ function tryResolve(r) {
   const g = r.game;
   if (r.cpu && !r.pending[1]) r.pending[1] = AI.chooseActions(g)[1];
   if (!r.pending[0] || !r.pending[1]) return push(r);
-  const acts = r.pending.map(a => ({ kind: a.kind, type: a.type }));
+  const acts = r.pending.map(a => ({ kind: a.kind, type: a.type, opt: a.opt }));
   const turn = g.T, names = r.seats.map(s => s.name);
   const before = { hp: g.p.map(p => Math.max(0, p.hp)), fs: g.p.map(p => p.fs), shield: g.p.map(p => p.shield), res: g.p.map(p => p.res), art: g.p.map(p => art(p)) };
   const labels = acts.map((a, i) => actLabel(g, i, a));
@@ -97,6 +97,8 @@ function tryResolve(r) {
   labels.forEach((l, i) => g.events.push(`${who(g, names, i)} chose ${l.title} (${l.sub}).`));
   const spent = acts.map((a, i) => a.kind === 'basic' && a.type === 'U' ? E.shieldCost(g.p[i]) : 0), fsBefore = g.p.map(p => p.fs), stunBefore = g.p.map(p => p.stunT);
   const out = E.resolve(g, acts);
+  // Hero's spell is only known once the turn resolves (Hocus Pocus rolls it), so his card is labelled afterwards
+  acts.forEach((a, i) => { if (a.kind === 'sig' && g.p[i].f.id === 'hero') labels[i] = actLabel(g, i, a); });
   acts.forEach((a, i) => {
     const st = g.stats[i];
     if (a.kind === 'basic') st.acts[a.type]++;

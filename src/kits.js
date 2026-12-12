@@ -39,6 +39,9 @@ const comeback = (key, turns, refill) => c => {
   if (p.res === 0 && p.mem[key] && c.T >= p.mem[key]) { p.mem[key] = 0; addRes(c.g, p, refill || p.maxRes, 'back'); }
 };
 
+// Hero's menu spell (Kaboom 40% · Psyche Up 25% · Thwack 25% · Kamikaze 10%)
+const SPELL_TIP = { Kaboom: '+10 damage', Thwack: '1/8 KO under 40 HP, else +2', 'Psyche Up': 'your next win deals +8', Kamikaze: '40 damage to both fighters' };
+function heroOffer(g) { const r = g.rng(); return r < 0.4 ? 'Kaboom' : r < 0.65 ? 'Psyche Up' : r < 0.9 ? 'Thwack' : 'Kamikaze'; }
 const HOOKS = {
   banjo: {
     sig: { bonus: 5, onUse: c => { c.me.mem.armorT = c.T; c.me.mem.armor = 4; } },
@@ -151,10 +154,14 @@ const HOOKS = {
   hero: {
     res: { gain: perTurn },
     sig: {
+      // Command Selection: the menu offers one spell (it stays until Hero casts from the menu) or Hocus Pocus at the original random odds
+      init: (p, g) => { p.mem.offer = heroOffer(g); },
+      options: p => [{ name: p.mem.offer || 'Kaboom', tip: SPELL_TIP[p.mem.offer || 'Kaboom'] }, { name: 'Hocus Pocus', tip: 'random: Kaboom 50% · Psyche Up 25% · Thwack 20% · Kamikaze 5%' }],
       onUse: c => {
-        const r = c.g.rng(), p = c.me;
-        p.mem.spell = r < 0.05 ? 'Kamikaze' : r < 0.55 ? 'Kaboom' : r < 0.75 ? 'Thwack' : 'Psyche Up';
-        announce(c.g, p, `Command Selection: ${p.mem.spell}!`);
+        const r = c.g.rng(), p = c.me, hocus = c.act.opt === 1;
+        p.mem.spell = hocus ? (r < 0.05 ? 'Kamikaze' : r < 0.55 ? 'Kaboom' : r < 0.75 ? 'Thwack' : 'Psyche Up') : (p.mem.offer || 'Kaboom');
+        if (!hocus) p.mem.offer = heroOffer(c.g);
+        announce(c.g, p, hocus ? `Hocus Pocus: ${p.mem.spell}!` : `Command Selection: ${p.mem.spell}!`);
         if (p.mem.spell === 'Kamikaze') { selfDmg(c.g, c.opp, 40, 'Kamikaze', p); selfDmg(c.g, p, 40, 'Kamikaze'); }
         if (p.mem.spell === 'Psyche Up') p.buff = { name: 'Psyche Up', bonus: 8, until: c.T + 4, uses: 1 };
       },

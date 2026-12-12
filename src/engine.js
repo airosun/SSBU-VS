@@ -55,7 +55,11 @@ function clonePlayer(p) {
   return { ...p, locks: { ...p.locks }, forced: p.forced && { ...p.forced }, burns: p.burns.map(b => ({ ...b })), pend: p.pend.map(b => ({ ...b })),
     buff: p.buff && { ...p.buff }, mem: { ...p.mem }, hist: p.hist.slice(-4), dmgTurn: 0, healTurn: 0, hitTurn: false };
 }
-function newGame(fA, fB, seed, skins = [], starts = []) { return { T: 1, p: [makePlayer(fA, skins[0], starts[0]), makePlayer(fB, skins[1], starts[1])], rng: makeRng(seed), over: false, winner: null, sd: false }; }
+function newGame(fA, fB, seed, skins = [], starts = []) {
+  const g = { T: 1, p: [makePlayer(fA, skins[0], starts[0]), makePlayer(fB, skins[1], starts[1])], rng: makeRng(seed), over: false, winner: null, sd: false };
+  for (const p of g.p) if (p.f.sig.init) p.f.sig.init(p, g);   // e.g. Hero's first Command Selection menu
+  return g;
+}
 function cloneGame(g) { return { T: g.T, p: [clonePlayer(g.p[0]), clonePlayer(g.p[1])], rng: g.rng, over: g.over, winner: g.winner, sd: g.sd, sim: true }; }
 
 // ---------- resources & statuses ----------
@@ -180,8 +184,8 @@ function legalActions(g, i) {
   for (const t of [S, T, U]) if (ok(t)) acts.push({ kind: 'basic', type: t });
   const st = sigType(p, o);
   if (!sigReady(g, p, o) && ok(st)) {
-    const opts = !p.f.sig.copy && p.f.sig.options;
-    if (opts) opts.forEach((_, k) => acts.push({ kind: 'sig', type: st, opt: k }));   // e.g. Shulk picks his Monado Art
+    const opts = !p.f.sig.copy && sigOptions(p, g);
+    if (opts) opts.forEach((_, k) => acts.push({ kind: 'sig', type: st, opt: k }));   // Shulk picks his Monado Art; Hero picks his menu spell or Hocus Pocus
     else acts.push({ kind: 'sig', type: st });
   }
   if (p.fs >= p.maxFs) acts.push({ kind: 'fs', type: 'FS' });
@@ -189,6 +193,8 @@ function legalActions(g, i) {
   if (!acts.length) acts.push({ kind: 'basic', type: S });
   return acts;
 }
+// a Signature with choices: a fixed list of names (Shulk) or a function of the fighter's state (Hero's menu)
+function sigOptions(p, g) { const o = p.f.sig.options; return !o ? null : typeof o === 'function' ? o(p, g) : o; }
 function sameAct(a, b) { return a.kind === b.kind && a.type === b.type && (a.opt ?? null) === (b.opt ?? null); }
 
 // does action x beat action y? Signatures beat a basic action of their own type and can rewrite who they beat.
@@ -407,5 +413,5 @@ function suddenDeath(g) {
   }
 }
 
-module.exports = { smashName, copyOf, sealSig, DOT, RULES, S, T, U, X, BEATS, TYPE, makeRng, emit, announce, nameOf, ustat, gainFs, drainFs, addRes, heal, selfDmg, burn, delayed,
+module.exports = { sigOptions, smashName, copyOf, sealSig, DOT, RULES, S, T, U, X, BEATS, TYPE, makeRng, emit, announce, nameOf, ustat, gainFs, drainFs, addRes, heal, selfDmg, burn, delayed,
   lock, force, stun, shieldDmg, breakShield, locked, shieldCost, sigOf, sigReady, sigType, dodgeReady, newGame, cloneGame, legalActions, sameAct, beats, hit, actName, resolve };

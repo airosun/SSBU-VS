@@ -615,7 +615,7 @@
    "name": "Command Selection",
    "type": "Smash",
    "cost": 4,
-   "text": "Smash. Random spell: Kaboom +10, Thwack 1/8 KO under 40 HP, Psyche Up next win +8, Kamikaze ~5%."
+   "text": "Smash. Choose: the menu spell (Kaboom +10, Thwack 1/8 KO under 40 HP else +2, Psyche Up next win +8, or Kamikaze 40 to both; it stays until cast) or Hocus Pocus (random: Kaboom 50%, Psyche Up 25%, Thwack 20%, Kamikaze 5%)."
   },
   "pas": {
    "name": "Critical Chance",
