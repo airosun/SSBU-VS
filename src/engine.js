@@ -189,7 +189,8 @@ function sameAct(a, b) { return a.kind === b.kind && a.type === b.type; }
 
 // does action x beat action y? Signatures beat a basic action of their own type and can rewrite who they beat.
 function beats(x, xs, y, ys) {
-  if (y.type === X) return x.type === S || x.type === T;
+  // a fighter who can't act (shield broken, asleep...) loses to any action: Smash, Grab, Shield or a Signature
+  if (y.type === X) return x.type === S || x.type === T || x.type === U;
   if (x.type === X) return false;
   // "doesn't lose to": the matchup whiffs (or clashes) instead, so neither side deals damage
   if (ys && ys.sigSafeFrom && x.kind === 'sig' && ys.sigSafeFrom.includes(x.type)) return false;

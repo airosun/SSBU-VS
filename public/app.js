@@ -376,7 +376,7 @@ async function playReveal(st) {
     const w = rv.winner === 'me' ? '#meSlot' : '#oppSlot', l = rv.winner === 'me' ? '#oppSlot' : '#meSlot';
     $(w).classList.add('win'); $(l).classList.add('lose');
     const wa = rv.acts[rv.winner === 'me' ? 0 : 1], la = rv.acts[rv.winner === 'me' ? 1 : 0];
-    burst(wa.type === 'U' ? 'PARRY!' : wa.type === 'T' && la.type === 'U' ? 'GRABBED!' : la.type === 'X' ? 'PUNISH!' : 'HIT!');
+    burst(la.type === 'X' ? 'PUNISH!' : wa.type === 'U' ? 'PARRY!' : wa.type === 'T' && la.type === 'U' ? 'GRABBED!' : 'HIT!');
   } else if (rv.kind === 'clash') { $('#meSlot').classList.add('clash'); $('#oppSlot').classList.add('clash'); burst('CLASH!'); }
   else if (rv.kind === 'whiff') burst('WHIFF');
   else if (rv.kind === 'dodge') { rv.acts.forEach((a, i) => { if (a.type === 'D') $(i ? '#oppSlot' : '#meSlot').classList.add('dodged'); }); burst('DODGE!', 'dg'); }
