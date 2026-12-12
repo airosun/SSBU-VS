@@ -13,6 +13,12 @@ function art(p) {
   return { img: a.front, v: 'base', key };
 }
 
+// Monado Arts, shown with their kanji from earlier games (斬 Buster, 盾 Shield, 疾 Speed)
+const MONADO = [
+  { name: 'Buster', kanji: '斬', color: '#b06bff', tip: 'wins deal +4, but takes +4 from every hit' },
+  { name: 'Shield', kanji: '盾', color: '#ffd23f', tip: 'takes 4 less from every hit, but wins deal 4 less' },
+  { name: 'Speed', kanji: '疾', color: '#3da2ff', tip: 'Grab wins deal +3, but Smash wins deal 3 less' },
+];
 function effectList(p, g) {
   const Tn = g.T, out = [];
   for (const kind of Object.keys(E.DOT)) {
@@ -36,7 +42,7 @@ function effectList(p, g) {
   if ((p.mem.guardT || 0) === Tn) out.push({ id: 'guard', n: p.mem.guard, t: 1, tip: `${p.mem.guardName}: takes ${p.mem.guard} less this turn` });
   if (p.mem.copied) out.push({ id: 'copy', tip: `Copy Ability: ${p.mem.copied.name}` });
   if (p.mem.c4Stuck) out.push({ id: 'c4', tip: 'C4 stuck on the opponent: detonates for 8 on Snake\'s next exchange win' });
-  if ((p.mem.artUntil || 0) >= Tn) out.push({ id: 'art', t: p.mem.artUntil - Tn + 1, tip: `Monado ${['Buster', 'Shield', 'Speed'][p.mem.art]}` });
+  if ((p.mem.artUntil || 0) >= Tn) { const A = MONADO[p.mem.art]; out.push({ id: 'art', glyph: A.kanji, color: A.color, t: p.mem.artUntil - Tn + 1, tip: `Monado ${A.name}: ${A.tip}` }); }
   if (p.f.id === 'pt') out.push({ id: 'form', tip: `Active: ${['Squirtle (Smash +2)', 'Ivysaur (Grab +3)', 'Charizard (Smash +5)'][p.mem.poke || 0]}` });
   if (p.f.id === 'pyra') out.push({ id: 'form', tip: p.mem.form ? 'Mythra: Shield wins +3' : 'Pyra: Smash wins +3' });
   return out;
@@ -51,7 +57,8 @@ function side(g, i, viewer) {
     shield: hidden ? null : p.shield, maxShield: p.maxShield, shieldCost: hidden ? null : E.shieldCost(p), shieldStreak: hidden ? null : p.shieldStreak,
     dodges: p.dodges, dodgeBlock: E.dodgeReady(g, p),
     res: { name: f.res.name, icon: f.res.icon, n: p.res, max: p.maxRes, pips: p.pips },
-    smash: f.smash, effects: effectList(p, g), sd: !!g.sd,
+    smash: E.smashName(g, p, o), effects: effectList(p, g), sd: !!g.sd,
+    monado: f.id === 'shulk' ? { arts: MONADO.map(a => ({ name: a.name, kanji: a.kanji, color: a.color, tip: a.tip })), active: (p.mem.artUntil || 0) >= g.T ? p.mem.art : -1, left: (p.mem.artUntil || 0) >= g.T ? p.mem.artUntil - g.T + 1 : 0, next: p.mem.art === undefined ? 0 : (p.mem.art + 1) % 3 } : null,
   };
 }
 
@@ -68,7 +75,8 @@ function actionList(g, i) {
   const forced = p.forced && p.forced.T === g.T ? 'Forced' : null;
   const why = t => g.sd ? null : forced || (E.locked(p, t, g.T) ? 'Blocked' : null);
   const out = [];
-  out.push({ kind: 'basic', type: 'S', title: f.smash, sub: 'Smash · beats Grab', blocked: has({ kind: 'basic', type: 'S' }) ? null : why('S') || 'Blocked' });
+  const rest = E.smashName(g, p, o) === 'Rest';
+  out.push({ kind: 'basic', type: 'S', title: E.smashName(g, p, o), sub: rest ? 'Smash · Rest: +20 on a win' : 'Smash · beats Grab', rest, blocked: has({ kind: 'basic', type: 'S' }) ? null : why('S') || 'Blocked' });
   out.push({ kind: 'basic', type: 'T', title: 'Grab', sub: 'Grab · beats Shield', blocked: has({ kind: 'basic', type: 'T' }) ? null : why('T') || 'Blocked' });
   const sc = E.shieldCost(p), breaks = !g.sd && sc >= p.shield;
   out.push({ kind: 'basic', type: 'U', title: 'Shield', sub: g.sd ? 'Shield · beats Smash' : `Shield · beats Smash · ${sc} Shield${breaks ? ' (breaks!)' : ''}`,
@@ -106,6 +114,6 @@ function actLabel(g, i, a) {
   if (a.kind === 'stun') return { title: p.stunWhy === 'Shield break' ? 'Dizzy!' : p.stunWhy || 'Stunned', sub: "Can't act", type: 'X' };
   if (a.kind === 'sig') { const s = E.sigOf(p, o); return { title: f.sig.copy ? `Copy: ${s.name}` : s.name, sub: `Signature · ${TYPE[a.type]}`, type: a.type, sig: true }; }
   if (a.type === 'U') return { title: 'Shield', sub: `Shield · ${E.shieldCost(p)} Shield`, type: 'U' };
-  return { title: a.type === 'S' ? f.smash : 'Grab', sub: TYPE[a.type], type: a.type };
+  return { title: a.type === 'S' ? E.smashName(g, p, o) : 'Grab', sub: TYPE[a.type], type: a.type };
 }
 module.exports = { view, actLabel, art, TYPE };

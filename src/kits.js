@@ -408,8 +408,10 @@ const HOOKS = {
   },
   shulk: {
     res: { gain: every(2),
-      winBonus: c => { const a = (c.me.mem.artUntil || 0) >= c.T ? c.me.mem.art : -1; return a === 0 ? 4 : a === 2 && used(c, T) ? 3 : 0; },
-      takeMod: (c, d) => (c.me.mem.artUntil || 0) >= c.g.T && c.me.mem.art === 1 ? Math.max(0, d - 4) : d },
+      // each art has a matching drawback: Buster +4 dealt / +4 taken · Shield −4 taken / −4 dealt · Speed Grab +3 / Smash −3
+      winBonus: c => { const a = (c.me.mem.artUntil || 0) >= c.T ? c.me.mem.art : -1;
+        return a === 0 ? 4 : a === 1 ? -4 : a === 2 ? (used(c, T) ? 3 : used(c, S) ? -3 : 0) : 0; },
+      takeMod: (c, d) => { const a = (c.me.mem.artUntil || 0) >= c.g.T ? c.me.mem.art : -1; return a === 1 ? Math.max(0, d - 4) : a === 0 ? d + 4 : d; } },
     sig: { onUse: c => { const p = c.me; p.mem.art = p.mem.art === undefined ? 0 : (p.mem.art + 1) % 3; p.mem.artUntil = c.T + 2;
       announce(c.g, p, `Monado ${['Buster', 'Shield', 'Speed'][p.mem.art]}!`); } },
     passive: { winBonus: winB(U, 3) },

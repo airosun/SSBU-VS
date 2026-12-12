@@ -800,7 +800,7 @@
   "pas": {
    "name": "Rest",
    "boosts": "Smash",
-   "text": "Smash wins against a sleeping or stunned opponent deal +20."
+   "text": "Smash wins against a sleeping or stunned opponent deal +20. While the opponent can't act, Jigglypuff's Smash becomes Rest."
   },
   "fs": {
    "name": "Puff Up",
@@ -1132,7 +1132,7 @@
   "pas": {
    "name": "Masked Counter",
    "boosts": "Shield",
-   "text": "Shield wins punish for 1.5\u00d7 ATK instead of 1.2\u00d7."
+   "text": "Shield wins punish for 1.5× ATK instead of 1.2×."
   },
   "fs": {
    "name": "Critical Hit",
@@ -1656,25 +1656,25 @@
  },
  {
   "id": "pt",
-  "name": "Pok\u00e9mon Trainer",
+  "name": "Pokémon Trainer",
   "hp": 140,
   "atk": 11,
   "res": {
    "name": "Switch Energy",
    "max": 3,
    "start": 1,
-   "text": "+1 every 2 turns (max 3). Order: Squirtle \u2192 Ivysaur \u2192 Charizard."
+   "text": "+1 every 2 turns (max 3). Order: Squirtle → Ivysaur → Charizard."
   },
   "sig": {
-   "name": "Pok\u00e9mon Change",
+   "name": "Pokémon Change",
    "type": "Shield",
    "cost": 1,
-   "text": "Shield-type (no Shield cost). Switch Pok\u00e9mon: Squirtle Smash +2, Ivysaur Grab +3, Charizard Smash +5."
+   "text": "Shield-type (no Shield cost). Switch Pokémon: Squirtle Smash +2, Ivysaur Grab +3, Charizard Smash +5."
   },
   "pas": {
    "name": "Team Synergy",
    "boosts": "Shield",
-   "text": "Shield wins deal the active Pok\u00e9mon's bonus."
+   "text": "Shield wins deal the active Pokémon's bonus."
   },
   "fs": {
    "name": "Triple Finish",
@@ -2030,7 +2030,7 @@
    "name": "Monado Art",
    "type": "Shield",
    "cost": 1,
-   "text": "Shield-type. Activate an art for 3 turns: Buster (+4 wins), Shield (-4 taken), Speed (Grab +3)."
+   "text": "Shield-type. Activate the next art for 3 turns: Buster (斬) wins +4 but takes +4 · Shield (盾) takes 4 less but wins deal 4 less · Speed (疾) Grab wins +3 but Smash wins deal 3 less."
   },
   "pas": {
    "name": "Vision",

@@ -253,8 +253,11 @@ function hit(g, att, def, o) {
   if (d > 0 && def.f.passive.onHitTaken) def.f.passive.onHitTaken({ g, me: def, opp: att, dmg: d });
   return d;
 }
-const actName = (p, a, o) => a.kind === 'fs' ? p.f.fs.name : a.kind === 'dodge' ? 'Dodge' : a.kind === 'stun' ? (p.stunWhy || 'Stunned')
-  : a.kind === 'sig' ? (sigOf(p, o) || p.f.sig).name : a.type === S ? p.f.smash : a.type === T ? 'Grab' : 'Shield';
+// Jigglypuff's Smash becomes Rest while the opponent can't act (asleep or dizzy): that's when Rest's +20 applies
+const restUp = (g, p, o) => p.f.id === 'jiggly' && o && o.stunT === g.T;
+function smashName(g, p, o) { return g && restUp(g, p, o) ? 'Rest' : p.f.smash; }
+const actName = (p, a, o, g) => a.kind === 'fs' ? p.f.fs.name : a.kind === 'dodge' ? 'Dodge' : a.kind === 'stun' ? (p.stunWhy || 'Stunned')
+  : a.kind === 'sig' ? (sigOf(p, o) || p.f.sig).name : a.type === S ? smashName(g, p, o) : a.type === T ? 'Grab' : 'Shield';
 
 // ---------- resolve one turn ----------
 function resolve(g, acts) {
@@ -302,11 +305,11 @@ function resolve(g, acts) {
     kind = 'win';
     const W = P[winner], L = P[1 - winner], wa = acts[winner], la = acts[1 - winner], ws = sigs[winner], ls = sigs[1 - winner];
     res[winner] = 'win'; res[1 - winner] = 'lose'; lost[1 - winner] = true;
-    emit(g, `${actName(W, wa, L)} beats ${actName(L, la, W)}: ${nameOf(W)} wins the exchange.`);
+    emit(g, `${actName(W, wa, L, g)} beats ${actName(L, la, W, g)}: ${nameOf(W)} wins the exchange.`);
     const cW = { g, me: W, opp: L, act: wa, oppAct: la, T: Tn, win: true }, cL = { g, me: L, opp: W, act: la, oppAct: wa, T: Tn };
     const mult = wa.type === U ? (W.f.passive.shieldMult || RULES.SHIELD_MULT) : 1;
     const base = Math.ceil(W.f.atk * mult) - (wa.type === T && W.f.passive.grabPenalty ? W.f.passive.grabPenalty : 0);
-    const label = actName(W, wa, L) + (wa.type === U && wa.kind === 'basic' ? ' punish' : '');
+    const label = actName(W, wa, L, g) + (wa.type === U && wa.kind === 'basic' ? ' punish' : '');
     hit(g, W, L, { base, win: true, aAct: wa, dAct: la, sig: ws, dSig: ls, label });
     if (ws && ws.onWin) ws.onWin(cW);
     if (ls && ls.onLose) ls.onLose(cL);
@@ -400,5 +403,5 @@ function suddenDeath(g) {
   }
 }
 
-module.exports = { copyOf, sealSig, DOT, RULES, S, T, U, X, BEATS, TYPE, makeRng, emit, announce, nameOf, ustat, gainFs, drainFs, addRes, heal, selfDmg, burn, delayed,
+module.exports = { smashName, copyOf, sealSig, DOT, RULES, S, T, U, X, BEATS, TYPE, makeRng, emit, announce, nameOf, ustat, gainFs, drainFs, addRes, heal, selfDmg, burn, delayed,
   lock, force, stun, shieldDmg, breakShield, locked, shieldCost, sigOf, sigReady, sigType, dodgeReady, newGame, cloneGame, legalActions, sameAct, beats, hit, actName, resolve };
