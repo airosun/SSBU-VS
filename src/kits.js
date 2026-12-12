@@ -17,8 +17,10 @@ const both = (c, t) => c.act.type === t && c.oppAct.type === t && c.act.kind !==
 const low = p => p.hp < p.maxHp / 2;
 const third = p => p.hp < p.maxHp / 3;
 // common shapes
-const every = n => c => c.T % n === 0 ? 1 : 0;
-const perTurn = () => 1;
+// timed gains: the engine skips them on a turn the fighter uses their Signature
+const timed = fn => Object.assign(fn, { timed: true });
+const every = n => timed(c => c.T % n === 0 ? 1 : 0);
+const perTurn = timed(() => 1);
 const onBasic = (...ts) => c => ts.some(t => basic(c, t)) ? 1 : 0;
 const onWin = t => c => won(c, t) ? 1 : 0;
 const onHit = c => c.hit ? 1 : 0;

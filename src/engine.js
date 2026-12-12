@@ -341,7 +341,9 @@ function resolve(g, acts) {
   }
   for (let i = 0; i < 2; i++) {
     const p = P[i], o = P[1 - i], c = { g, me: p, opp: o, act: acts[i], oppAct: acts[1 - i], T: Tn, res: res[i], hit: p.hitTurn, kind };
-    if (p.hp > 0 && p.f.res.gain) { const n = p.f.res.gain(c); if (n) addRes(g, p, n); }
+    // a resource that fills on a timer doesn't charge on the turn its Signature spends it
+    const skipTimed = p.f.res.gain && p.f.res.gain.timed && acts[i].kind === 'sig';
+    if (p.hp > 0 && p.f.res.gain && !skipTimed) { const n = p.f.res.gain(c); if (n) addRes(g, p, n); }
     if (p.hp > 0 && p.f.passive.onTurnEnd) p.f.passive.onTurnEnd(c);
     if (p.hp > 0 && p.f.res.onTurnEnd) p.f.res.onTurnEnd(c);
     if (p.buff && p.buff.until <= Tn) { emit(g, `${nameOf(p)}'s ${p.buff.name} ends.`); p.buff = null; }
