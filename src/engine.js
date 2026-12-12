@@ -185,7 +185,7 @@ function legalActions(g, i) {
   const st = sigType(p, o);
   if (!sigReady(g, p, o) && ok(st)) {
     const opts = !p.f.sig.copy && sigOptions(p, g);
-    if (opts) opts.forEach((_, k) => acts.push({ kind: 'sig', type: st, opt: k }));   // Shulk picks his Monado Art; Hero picks his menu spell or Hocus Pocus
+    if (opts) opts.forEach((_, k) => { if (!(p.f.sig.optBlock && p.f.sig.optBlock(p, g, k))) acts.push({ kind: 'sig', type: st, opt: k }); });   // Shulk picks his Monado Art; Hero picks his menu spell or Hocus Pocus
     else acts.push({ kind: 'sig', type: st });
   }
   if (p.fs >= p.maxFs) acts.push({ kind: 'fs', type: 'FS' });
@@ -230,7 +230,8 @@ function hit(g, att, def, o) {
     if (rs.winBonus) add(rs.name, fn(rs.winBonus, c));
     if (att.buff && att.buff.until >= g.T) { add(att.buff.name, att.buff.bonus); if (att.buff.uses && --att.buff.uses <= 0) att.buff = null; }
     if (att.mem.weaken) { add('Weakened', -att.mem.weaken); att.mem.weaken = 0; }
-    if (att.mem.crit && pa.crit && (!pa.critType || o.aAct.type === pa.critType)) { const b = d; d = Math.ceil(d * pa.crit); parts.push(`×${pa.crit} critical (+${d - b})`); }
+    // crits (Hero) only on a regular basic attack of the listed type, never on a Signature
+    if (att.mem.crit && pa.crit && o.aAct.kind === 'basic' && (!pa.critType || o.aAct.type === pa.critType)) { const b = d; d = Math.ceil(d * pa.crit); parts.push(`×${pa.crit} critical (+${d - b})`); }
   }
   if (o.clash) {
     const pa = att.f.passive;

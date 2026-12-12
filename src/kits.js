@@ -420,8 +420,14 @@ const HOOKS = {
         return a === 0 ? 4 : a === 1 ? -4 : a === 2 ? (used(c, T) ? 3 : used(c, S) ? -3 : 0) : 0; },
       takeMod: (c, d) => { const a = (c.me.mem.artUntil || 0) >= c.g.T ? c.me.mem.art : -1; return a === 1 ? Math.max(0, d - 4) : a === 0 ? d + 4 : d; } },
     // the player picks the art: each option is its own Signature action (act.opt 0 Buster, 1 Shield, 2 Speed)
-    sig: { options: ['Buster', 'Shield', 'Speed'], onUse: c => { const p = c.me; p.mem.art = Number.isInteger(c.act.opt) ? c.act.opt : 0; p.mem.artUntil = c.T + 2;
-      announce(c.g, p, `Monado ${['Buster', 'Shield', 'Speed'][p.mem.art]}!`); } },
+    // Each art lasts 3 turns, then has a 1-turn cooldown. Picking a different art while one is active ends the old one early and
+    // starts its cooldown; the active art can't be picked again (no back-to-back). mem.cd[k] = last turn art k is unavailable.
+    sig: { options: ['Buster', 'Shield', 'Speed'],
+      optBlock: (p, g, k) => p.mem.art === k && (p.mem.artUntil || 0) >= g.T ? 'Active' : ((p.mem.cd || {})[k] || 0) >= g.T ? 'Cooldown' : null,
+      onUse: c => { const p = c.me, k = Number.isInteger(c.act.opt) ? c.act.opt : 0, cd = p.mem.cd = { ...(p.mem.cd || {}) };
+        if ((p.mem.artUntil || 0) >= c.T && p.mem.art !== undefined && p.mem.art !== k) { cd[p.mem.art] = c.T + 1; E.emit(c.g, `Monado ${['Buster', 'Shield', 'Speed'][p.mem.art]} ends early.`); }
+        p.mem.art = k; p.mem.artUntil = c.T + 2; cd[k] = c.T + 3;
+        announce(c.g, p, `Monado ${['Buster', 'Shield', 'Speed'][k]}!`); } },
     passive: { winBonus: winB(U, 3) },
   },
   simon: {

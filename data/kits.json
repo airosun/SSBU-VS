@@ -620,7 +620,7 @@
   "pas": {
    "name": "Critical Chance",
    "boosts": "Smash",
-   "text": "Smash wins have a 1/8 chance to Crit (x1.5 damage)."
+   "text": "Regular Smash wins have a 1/8 chance to Crit (x1.5 damage). Signatures can't crit."
   },
   "fs": {
    "name": "Gigaslash",
@@ -2030,7 +2030,7 @@
    "name": "Monado Art",
    "type": "Shield",
    "cost": 1,
-   "text": "Shield-type. Pick an art for 3 turns: Buster (斬) wins +4 but takes +4 · Shield (盾) takes 4 less but wins deal 4 less · Speed (疾) Grab wins +3 but Smash wins deal 3 less."
+   "text": "Shield-type. Pick an art for 3 turns: Buster (斬) wins +4 but takes +4 · Shield (盾) takes 4 less but wins deal 4 less · Speed (疾) Grab wins +3 but Smash wins deal 3 less. An art has a 1-turn cooldown after it ends; picking a different art ends the active one early and starts its cooldown. No picking the same art back to back."
   },
   "pas": {
    "name": "Vision",

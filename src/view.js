@@ -58,7 +58,7 @@ function side(g, i, viewer) {
     dodges: p.dodges, dodgeBlock: E.dodgeReady(g, p),
     res: { name: f.res.name, icon: f.res.icon, n: p.res, max: p.maxRes, pips: p.pips },
     smash: E.smashName(g, p, o), effects: effectList(p, g), sd: !!g.sd,
-    monado: f.id === 'shulk' ? { arts: MONADO.map(a => ({ name: a.name, kanji: a.kanji, color: a.color, tip: a.tip })), active: (p.mem.artUntil || 0) >= g.T ? p.mem.art : -1, left: (p.mem.artUntil || 0) >= g.T ? p.mem.artUntil - g.T + 1 : 0 } : null,
+    monado: f.id === 'shulk' ? { arts: MONADO.map(a => ({ name: a.name, kanji: a.kanji, color: a.color, tip: a.tip })), active: (p.mem.artUntil || 0) >= g.T ? p.mem.art : -1, left: (p.mem.artUntil || 0) >= g.T ? p.mem.artUntil - g.T + 1 : 0, cd: [0, 1, 2].map(k => !(p.mem.art === k && (p.mem.artUntil || 0) >= g.T) && ((p.mem.cd || {})[k] || 0) >= g.T) } : null,
   };
 }
 
@@ -89,7 +89,7 @@ function actionList(g, i) {
       blocked: has({ kind: 'sig', type: st, opt: k }) ? null : forced || sigBlock(g, i) }));
   else if (f.sig.options) f.sig.options.forEach((nm, k) => { const A = MONADO[k];
     out.push({ kind: 'sig', type: st, opt: k, title: `${A.kanji} ${nm}`, sub: `${f.sig.name} · ${TYPE[st]} · ${cost} · ${A.tip}`,
-      blocked: has({ kind: 'sig', type: st, opt: k }) ? null : forced || sigBlock(g, i) }); });
+      blocked: has({ kind: 'sig', type: st, opt: k }) ? null : forced || (f.sig.optBlock && f.sig.optBlock(p, g, k)) || sigBlock(g, i) }); });
   else out.push({ kind: 'sig', type: st, title: f.sig.copy ? (s ? `Copy: ${s.name}` : f.sig.name) : f.sig.name, sub: `Signature · ${TYPE[st]} · ${cost}`,
     blocked: has({ kind: 'sig', type: st }) ? null : forced || sigBlock(g, i) });
   out.push({ kind: 'fs', type: 'FS', title: f.fs.name, sub: `Final Smash · full gauge (${p.maxFs})`, blocked: has({ kind: 'fs', type: 'FS' }) ? null : forced || `Needs ${p.maxFs} charge` });

@@ -675,3 +675,4 @@ input:focus, select:focus { outline: 2px solid #e8263a55; }
 .fx .kanji { font-weight: 900; font-size: 15px; font-family: 'Hiragino Mincho ProN', 'Yu Mincho', 'Noto Serif CJK JP', serif; }
 /* Jigglypuff's Rest */
 #actions .S.rest { border-color: #ff9ad5; background: #3a1430; box-shadow: 0 0 14px #ff9ad5aa; }
+.mArt.cd { opacity: .45; border-style: dashed; }
