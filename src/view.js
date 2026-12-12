@@ -50,7 +50,7 @@ function side(g, i, viewer) {
     fs: p.fs, maxFs: p.maxFs, fsReady: p.fs >= p.maxFs,
     shield: hidden ? null : p.shield, maxShield: p.maxShield, shieldCost: hidden ? null : E.shieldCost(p), shieldStreak: hidden ? null : p.shieldStreak,
     dodges: p.dodges, dodgeBlock: E.dodgeReady(g, p),
-    res: { name: f.res.name, icon: f.res.icon, n: p.res, max: p.maxRes },
+    res: { name: f.res.name, icon: f.res.icon, n: p.res, max: p.maxRes, pips: p.pips },
     smash: f.smash, effects: effectList(p, g), sd: !!g.sd,
   };
 }

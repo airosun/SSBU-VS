@@ -499,8 +499,31 @@ const HOOKS = {
   },
 };
 
+// resource bar colors: one color, or a palette (one color per pip, in order). `shuffle` deals a palette in a random order each match.
+const RES_COLOR = {
+  banjo: '#f2c230', bayo: '#b46bff', bowser: '#ff5a1f', bjr: '#7bd389', falcon: '#ff7b00', chrom: '#3f6fe0', cloud: '#ffb020',
+  corrin: '#5b8fd9', daisy: '#f0ead2', peach: '#f0ead2', dpit: '#7a4fd6', dsamus: '#2fd4ff', diddy: '#ffe135', dk: '#c08a48',
+  duckhunt: '#a9bccf', falco: '#ff3b3b', fox: '#36d16b', ganon: '#8a3fd6', greninja: '#2ea8ff', hero: '#4f7dff', ics: '#ff8ec4',
+  ike: '#ff6a2a', incin: '#ff3b30', inkling: '#ff9500', isabelle: '#6fd06f', jiggly: '#ff9ad5', joker: '#e8263a', kazuya: '#d41c1c',
+  ken: '#ff6a00', dedede: '#9aa1b8', krool: '#e0b03a', kirby: '#ff8ec7', link: '#4fb7ff', mac: '#ffcf3a', lucario: '#3f7bff',
+  lucas: '#ffd23f', lucina: '#4a7cff', luigi: '#3ccf5a', mario: '#ffd23f', marth: '#8fd3ff', megaman: '#c3cbd8', mk: '#6b7fff',
+  mewtwo: '#9b59ff', minmin: '#5ad1ff', gnw: '#c8a86b', ness: '#ff7ad1', palutena: '#7fe0ff', pichu: '#ffe14d', pikachu: '#ffd400',
+  plant: '#a3acbf', pit: '#ffe9a3', rob: '#ff5a5a', richter: '#ff4d6d', simon: '#ff4d6d', ridley: '#b46bff', robin: '#ffd23f',
+  rosa: '#ffe066', roy: '#ff5a1f', ryu: '#4fb7ff', samus: '#ffb020', seph: '#9aa3c4', sheik: '#c3cbd8', snake: '#9aab63',
+  sonic: '#ffd23f', terry: '#ff3b3b', tlink: '#4f7dff', villager: '#8bd36b', wario: '#9ccc3a', wft: '#7fe0c0', wolf: '#b46bff',
+  yoshi: '#5cc96b', ylink: '#ff7b29', zelda: '#6fc3ff', zss: '#4fb7ff',
+  olimar: { colors: ['#e53935', '#1e66f5', '#fdd835', '#f5f5f5', '#8e44ad'], shuffle: true },       // red, blue, yellow, white, purple Pikmin
+  pacman: { colors: ['#e53935', '#ff5277', '#ff9800', '#c62828', '#7cb342', '#3f51b5', '#fdd835'] }, // Cherry → Bell, then the Key
+  doc: { colors: ['#e53935', '#1e88e5', '#fdd835'] },                                                // Megavitamin colors
+  byleth: { colors: ['#d94040', '#3f7bd9', '#d9a520', '#3aa35b'] },                                  // Sword, Lance, Axe, Bow
+  pt: { colors: ['#4fa8ff', '#5cc96b', '#ff7b29'] },                                                 // Squirtle, Ivysaur, Charizard
+  pyra: { colors: ['#ff4a3d', '#ff9a3d', '#ffd23f'] },                                               // Pyra's fire to Mythra's light
+  shulk: { colors: ['#b46bff', '#fdd835', '#4fb7ff'] },                                              // Buster, Shield, Speed
+  sora: { colors: ['#ff6a00', '#7fd8ff', '#ffe14d'] },                                               // Fire, Blizzard, Thunder
+  steve: { colors: ['#a0632d', '#9e9e9e', '#d8d8d8', '#fdd835', '#4ee6e6', '#e53935'] },            // wood, stone, iron, gold, diamond, redstone
+};
 // resource bar icons the site has art for (public/images)
-const RES_ICON = { banjo: 'golden_feather.png', rosa: 'luma.png', snake: 'c4.png', bjr: 'clown-car.png', olimar: 'pikmin-red.png', link: 'bomb.png', tlink: 'bomb.png',
+const RES_ICON = { banjo: 'golden_feather.png', rosa: 'luma.png', snake: 'c4.png', bjr: 'clown-car.png', link: 'bomb.png', tlink: 'bomb.png',
   isabelle: 'lloid.png', villager: 'sapling.png', joker: 'arsene.webp', kazuya: 'devil-gene.png', yoshi: 'egg.png', bayo: 'witchtime.png', steve: 'diamond.png', ics: 'ice-climbers-icon.png' };
 
 const ROSTER = DATA.map((d, k) => {
@@ -510,7 +533,7 @@ const ROSTER = DATA.map((d, k) => {
   return {
     id: d.id, no: k + 1, name: d.name, hp: d.hp, atk: d.atk, smash: d.smash,
     skins: (SKINS[d.id] || []).map(x => ({ id: x.id, name: x.name, display: x.display || null, key: `${d.id}@${x.id}` })), defaultSkin: (SKINS._defaults || {})[d.id] || 'Default',
-    res: { name: d.res.name, max: d.res.max, start: d.res.start, text: d.res.text, icon: RES_ICON[d.id] || null, ...(h.res || {}) },
+    res: { name: d.res.name, max: d.res.max, start: d.res.start, text: d.res.text, icon: RES_ICON[d.id] || null, look: RES_COLOR[d.id] || '#f7c548', ...(h.res || {}) },
     sig: { name: d.sig.name, type: sigType, cost: d.sig.cost, text: d.sig.text, ...(h.sig || {}) },
     passive: { name: d.pas.name, boosts: d.pas.boosts, text: d.pas.text, ...(h.passive || {}) },
     fs: { name: d.fs.name, gauge: d.fs.gauge, dmg: d.fs.dmg, text: d.fs.text, ...(h.fs || {}) },
@@ -524,7 +547,7 @@ const FORMS = { pyra: [{ key: 'pyra#pyra', name: 'Pyra' }, { key: 'pyra#mythra',
 // what the client may see (text only, no hooks)
 const PUBLIC = ROSTER.map(f => ({
   id: f.id, no: f.no, name: f.name, hp: f.hp, atk: f.atk, smash: f.smash, maxFs: f.fs.gauge, skins: f.skins, defaultSkin: f.defaultSkin, forms: FORMS[f.id] || null,
-  resource: { name: f.res.name, max: f.res.max, start: f.res.start, text: f.res.text, icon: f.res.icon },
+  resource: { name: f.res.name, max: f.res.max, start: f.res.start, text: f.res.text, icon: f.res.icon, look: f.res.look },
   signature: { name: f.sig.name, type: TN[f.sig.type], cost: f.sig.cost, spendAll: !!f.sig.spendAll, copy: !!f.sig.copy, text: f.sig.text },
   passive: { name: f.passive.name, boosts: f.passive.boosts, text: f.passive.text },
   finalSmash: { name: f.fs.name, dmg: typeof f.fs.dmg === 'number' ? f.fs.dmg : null, text: f.fs.text },

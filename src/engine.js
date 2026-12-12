@@ -38,9 +38,16 @@ function startMem(f, start) {
   const n = f.id === 'pt' ? 3 : f.id === 'pyra' ? 2 : 0, k = n && Number.isInteger(start) && start >= 0 && start < n ? start : 0;
   return f.id === 'pt' ? { poke: k } : f.id === 'pyra' ? { form: k } : {};
 }
+// the colors of each resource pip for this match (a shuffled palette is dealt fresh every game)
+function pipColors(f) {
+  const L = f.res.look; if (!L || typeof L === 'string') return Array(f.res.max).fill(L || '#f7c548');
+  let c = L.colors.slice();
+  if (L.shuffle) for (let i = c.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [c[i], c[j]] = [c[j], c[i]]; }
+  return Array.from({ length: f.res.max }, (_, i) => c[i % c.length]);
+}
 function makePlayer(f, skin, start) {
   const r = f.res, sk = skin && (f.skins || []).find(x => x.id === skin) || null;
-  return { f, skin: sk ? sk.id : null, name: sk && sk.display ? sk.display : f.name, hp: f.hp, maxHp: f.hp, fs: 0, maxFs: f.fs.gauge, shield: RULES.SHIELD_MAX, maxShield: RULES.SHIELD_MAX, shieldStreak: 0,
+  return { pips: pipColors(f), f, skin: sk ? sk.id : null, name: sk && sk.display ? sk.display : f.name, hp: f.hp, maxHp: f.hp, fs: 0, maxFs: f.fs.gauge, shield: RULES.SHIELD_MAX, maxShield: RULES.SHIELD_MAX, shieldStreak: 0,
     dodges: RULES.DODGES, lastDodge: -9, stunT: 0, stunWhy: '', res: r.start || 0, maxRes: r.max,
     sigLock: 0, locks: {}, forced: null, burns: [], pend: [], buff: null, mem: startMem(f, start), hist: [], dmgTurn: 0, healTurn: 0, hitTurn: false };
 }

@@ -219,7 +219,7 @@ const EFX = ICON;
 const actIcon = t => `<span class="aico a-${t}">${ICON[t] || ''}</span>`;
 const fxBody = e => (e.id === 'lock' ? `<span class="lockPair">${ICON[e.type] || ''}${ICON.lock}</span>` : `${ICON[e.id] || '•'}${e.n !== undefined ? `<b>${esc(e.n)}</b>` : ''}`)
   + (e.t ? `<span class="fxT" title="turns left">${esc(e.t)}t</span>` : '');
-const resPips = r => `<div class="resBar ${r.icon ? 'hasIco' : ''}" title="${esc(r.name)}: ${r.n}/${r.max}">${Array.from({ length: r.max }, (_, i) => `<i class="${i < r.n ? 'on' : ''}">${r.icon ? `<img src="images/${esc(r.icon)}" alt="">` : ''}</i>`).join('')}</div>`;
+const resPips = r => `<div class="resBar ${r.icon ? 'hasIco' : ''}" title="${esc(r.name)}: ${r.n}/${r.max}">${Array.from({ length: r.max }, (_, i) => `<i class="${i < r.n ? 'on' : ''}" style="--pc:${(r.pips && r.pips[i]) || '#f7c548'}">${r.icon ? `<img src="images/${esc(r.icon)}" alt="">` : ''}</i>`).join('')}</div>`;
 const fsGauge = s => `<div class="chakra fsg ${s.fs >= s.maxFs ? 'full ready' : ''}"><div class="cfill" style="width:${100 * s.fs / s.maxFs}%"></div>${
   Array.from({ length: s.maxFs }, (_, i) => { const n = i + 1, last = n === s.maxFs;
     return `<i class="dot ${last ? 'max' : ''} ${n <= s.fs ? 'on' : ''}" style="left:${100 * n / s.maxFs}%" ${last ? 'title="Full gauge: Final Smash"' : ''}></i>`; }).join('')}</div>`;

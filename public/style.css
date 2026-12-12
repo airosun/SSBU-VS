@@ -657,3 +657,9 @@ input:focus, select:focus { outline: 2px solid #e8263a55; }
 .costumes.starts { margin-bottom: 6px; }
 .startT { border-radius: 12px; display: grid; justify-items: center; gap: 2px; padding: 4px 6px; }
 .startT small { color: var(--ink); font-size: 11px; font-weight: 700; }
+
+/* each fighter's resource pips use their own color (--pc, set per pip) */
+.resBar i { --pc: #f7c548; }
+.resBar i.on { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--pc) 45%, #fff), var(--pc) 60%, color-mix(in srgb, var(--pc) 70%, #000)); border-color: color-mix(in srgb, var(--pc) 70%, #fff); box-shadow: 0 0 7px color-mix(in srgb, var(--pc) 60%, transparent); }
+.resBar i:not(.on) { border-color: color-mix(in srgb, var(--pc) 35%, #2a3348); }
+.resBar.hasIco i.on { background: color-mix(in srgb, var(--pc) 28%, #0a0d15); border-color: var(--pc); box-shadow: 0 0 7px color-mix(in srgb, var(--pc) 55%, transparent); }
