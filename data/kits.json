@@ -2030,7 +2030,7 @@
    "name": "Monado Art",
    "type": "Shield",
    "cost": 1,
-   "text": "Shield-type. Activate the next art for 3 turns: Buster (斬) wins +4 but takes +4 · Shield (盾) takes 4 less but wins deal 4 less · Speed (疾) Grab wins +3 but Smash wins deal 3 less."
+   "text": "Shield-type. Pick an art for 3 turns: Buster (斬) wins +4 but takes +4 · Shield (盾) takes 4 less but wins deal 4 less · Speed (疾) Grab wins +3 but Smash wins deal 3 less."
   },
   "pas": {
    "name": "Vision",

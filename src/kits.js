@@ -412,7 +412,8 @@ const HOOKS = {
       winBonus: c => { const a = (c.me.mem.artUntil || 0) >= c.T ? c.me.mem.art : -1;
         return a === 0 ? 4 : a === 1 ? -4 : a === 2 ? (used(c, T) ? 3 : used(c, S) ? -3 : 0) : 0; },
       takeMod: (c, d) => { const a = (c.me.mem.artUntil || 0) >= c.g.T ? c.me.mem.art : -1; return a === 1 ? Math.max(0, d - 4) : a === 0 ? d + 4 : d; } },
-    sig: { onUse: c => { const p = c.me; p.mem.art = p.mem.art === undefined ? 0 : (p.mem.art + 1) % 3; p.mem.artUntil = c.T + 2;
+    // the player picks the art: each option is its own Signature action (act.opt 0 Buster, 1 Shield, 2 Speed)
+    sig: { options: ['Buster', 'Shield', 'Speed'], onUse: c => { const p = c.me; p.mem.art = Number.isInteger(c.act.opt) ? c.act.opt : 0; p.mem.artUntil = c.T + 2;
       announce(c.g, p, `Monado ${['Buster', 'Shield', 'Speed'][p.mem.art]}!`); } },
     passive: { winBonus: winB(U, 3) },
   },

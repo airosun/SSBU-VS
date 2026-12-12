@@ -58,7 +58,7 @@ function side(g, i, viewer) {
     dodges: p.dodges, dodgeBlock: E.dodgeReady(g, p),
     res: { name: f.res.name, icon: f.res.icon, n: p.res, max: p.maxRes, pips: p.pips },
     smash: E.smashName(g, p, o), effects: effectList(p, g), sd: !!g.sd,
-    monado: f.id === 'shulk' ? { arts: MONADO.map(a => ({ name: a.name, kanji: a.kanji, color: a.color, tip: a.tip })), active: (p.mem.artUntil || 0) >= g.T ? p.mem.art : -1, left: (p.mem.artUntil || 0) >= g.T ? p.mem.artUntil - g.T + 1 : 0, next: p.mem.art === undefined ? 0 : (p.mem.art + 1) % 3 } : null,
+    monado: f.id === 'shulk' ? { arts: MONADO.map(a => ({ name: a.name, kanji: a.kanji, color: a.color, tip: a.tip })), active: (p.mem.artUntil || 0) >= g.T ? p.mem.art : -1, left: (p.mem.artUntil || 0) >= g.T ? p.mem.artUntil - g.T + 1 : 0 } : null,
   };
 }
 
@@ -84,7 +84,10 @@ function actionList(g, i) {
   if (g.sd) return out;
   const s = E.sigOf(p, o), st = E.sigType(p, o);
   const cost = f.sig.spendAll ? `all ${f.res.name}` : f.sig.cost ? `${f.sig.cost} ${f.res.name}` : 'free';
-  out.push({ kind: 'sig', type: st, title: f.sig.copy ? (s ? `Copy: ${s.name}` : f.sig.name) : f.sig.name, sub: `Signature · ${TYPE[st]} · ${cost}`,
+  if (f.sig.options) f.sig.options.forEach((nm, k) => { const A = MONADO[k];
+    out.push({ kind: 'sig', type: st, opt: k, title: `${A.kanji} ${nm}`, sub: `${f.sig.name} · ${TYPE[st]} · ${cost} · ${A.tip}`,
+      blocked: has({ kind: 'sig', type: st, opt: k }) ? null : forced || sigBlock(g, i) }); });
+  else out.push({ kind: 'sig', type: st, title: f.sig.copy ? (s ? `Copy: ${s.name}` : f.sig.name) : f.sig.name, sub: `Signature · ${TYPE[st]} · ${cost}`,
     blocked: has({ kind: 'sig', type: st }) ? null : forced || sigBlock(g, i) });
   out.push({ kind: 'fs', type: 'FS', title: f.fs.name, sub: `Final Smash · full gauge (${p.maxFs})`, blocked: has({ kind: 'fs', type: 'FS' }) ? null : forced || `Needs ${p.maxFs} charge` });
   out.push({ kind: 'dodge', type: 'D', title: 'Dodge', sub: `Dodge · avoids everything · ${p.dodges} left`, blocked: has({ kind: 'dodge', type: 'D' }) ? null : E.dodgeReady(g, p) || 'Unavailable' });
@@ -112,6 +115,7 @@ function actLabel(g, i, a) {
   if (a.kind === 'fs') return { title: f.fs.name, sub: 'FINAL SMASH', type: 'FS' };
   if (a.kind === 'dodge') return { title: 'Dodge', sub: 'Dodge', type: 'D' };
   if (a.kind === 'stun') return { title: p.stunWhy === 'Shield break' ? 'Dizzy!' : p.stunWhy || 'Stunned', sub: "Can't act", type: 'X' };
+  if (a.kind === 'sig' && f.sig.options && Number.isInteger(a.opt)) return { title: `Monado ${f.sig.options[a.opt]}`, sub: `Signature · ${TYPE[a.type]}`, type: a.type, sig: true };
   if (a.kind === 'sig') { const s = E.sigOf(p, o); return { title: f.sig.copy ? `Copy: ${s.name}` : s.name, sub: `Signature · ${TYPE[a.type]}`, type: a.type, sig: true }; }
   if (a.type === 'U') return { title: 'Shield', sub: `Shield · ${E.shieldCost(p)} Shield`, type: 'U' };
   return { title: a.type === 'S' ? E.smashName(g, p, o) : 'Grab', sub: TYPE[a.type], type: a.type };

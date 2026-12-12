@@ -188,7 +188,7 @@ io.on('connection', sock => {
     if (!room || !room.game || room.game.over || !a) return;
     const i = seat(); if (i < 0 || room.pending[i]) return;
     if (a.turn !== room.game.T) return;
-    const want = { kind: a.kind, type: a.type };
+    const want = { kind: a.kind, type: a.type, opt: Number.isInteger(a.opt) ? a.opt : null };
     const legal = E.legalActions(room.game, i).find(l => E.sameAct(l, want));
     if (!legal) return sock.emit('err', 'You can’t do that this turn.');
     room.pending[i] = legal;

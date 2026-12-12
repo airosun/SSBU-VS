@@ -221,7 +221,7 @@ const fxBody = e => (e.id === 'lock' ? `<span class="lockPair">${ICON[e.type] ||
   + (e.t ? `<span class="fxT" title="turns left">${esc(e.t)}t</span>` : '');
 const resPips = r => `<div class="resBar ${r.icon ? 'hasIco' : ''}" title="${esc(r.name)}: ${r.n}/${r.max}">${Array.from({ length: r.max }, (_, i) => `<i class="${i < r.n ? 'on' : ''}" style="--pc:${(r.pips && r.pips[i]) || '#f7c548'}">${r.icon ? `<img src="images/${esc(r.icon)}" alt="">` : ''}</i>`).join('')}</div>`;
 // Shulk: three kanji tiles; the active art lights up with its turns left, the next art in the cycle is marked
-const monadoTiles = m => `<div class="monado">${m.arts.map((a, i) => `<span class="mArt ${i === m.active ? 'on' : ''} ${m.active < 0 && i === m.next ? 'next' : ''}" style="--mc:${a.color}" title="Monado ${esc(a.name)}: ${esc(a.tip)}${i === m.active ? ` (${m.left} turn${m.left > 1 ? 's' : ''} left)` : m.active < 0 && i === m.next ? ' (next)' : ''}"><b>${esc(a.kanji)}</b><small>${esc(a.name)}${i === m.active ? ` · ${m.left}t` : ''}</small></span>`).join('')}</div>`;
+const monadoTiles = m => `<div class="monado">${m.arts.map((a, i) => `<span class="mArt ${i === m.active ? 'on' : ''} " style="--mc:${a.color}" title="Monado ${esc(a.name)}: ${esc(a.tip)}${i === m.active ? ` (${m.left} turn${m.left > 1 ? 's' : ''} left)` : ''}"><b>${esc(a.kanji)}</b><small>${esc(a.name)}${i === m.active ? ` · ${m.left}t` : ''}</small></span>`).join('')}</div>`;
 const fsGauge = s => `<div class="chakra fsg ${s.fs >= s.maxFs ? 'full ready' : ''}"><div class="cfill" style="width:${100 * s.fs / s.maxFs}%"></div>${
   Array.from({ length: s.maxFs }, (_, i) => { const n = i + 1, last = n === s.maxFs;
     return `<i class="dot ${last ? 'max' : ''} ${n <= s.fs ? 'on' : ''}" style="left:${100 * n / s.maxFs}%" ${last ? 'title="Full gauge: Final Smash"' : ''}></i>`; }).join('')}</div>`;
@@ -320,7 +320,7 @@ function drawControls(st) {
       <span class="btnTitle">${actIcon(a.type)}${esc(a.title)}</span><small>${a.blocked ? `<span class="lockSmall">${ICON.lock}</span>` + esc(a.blocked) : esc(a.sub)}</small></button>`).join('');
   document.querySelectorAll('#actions button').forEach(b => b.onclick = () => {
     const a = acts[+b.dataset.i]; if (a.blocked) return;
-    socket.emit('act', { kind: a.kind, type: a.type, turn: st.turn });
+    socket.emit('act', { kind: a.kind, type: a.type, opt: a.opt, turn: st.turn });
     document.querySelectorAll('#actions button').forEach(x => (x.disabled = true));
     cardBack($('#meCard'), true);
   });

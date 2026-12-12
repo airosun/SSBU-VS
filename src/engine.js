@@ -179,13 +179,17 @@ function legalActions(g, i) {
   const ok = t => all || !locked(p, t, Tn);
   for (const t of [S, T, U]) if (ok(t)) acts.push({ kind: 'basic', type: t });
   const st = sigType(p, o);
-  if (!sigReady(g, p, o) && ok(st)) acts.push({ kind: 'sig', type: st });
+  if (!sigReady(g, p, o) && ok(st)) {
+    const opts = !p.f.sig.copy && p.f.sig.options;
+    if (opts) opts.forEach((_, k) => acts.push({ kind: 'sig', type: st, opt: k }));   // e.g. Shulk picks his Monado Art
+    else acts.push({ kind: 'sig', type: st });
+  }
   if (p.fs >= p.maxFs) acts.push({ kind: 'fs', type: 'FS' });
   if (canDodge) acts.push({ kind: 'dodge', type: 'D' });
   if (!acts.length) acts.push({ kind: 'basic', type: S });
   return acts;
 }
-function sameAct(a, b) { return a.kind === b.kind && a.type === b.type; }
+function sameAct(a, b) { return a.kind === b.kind && a.type === b.type && (a.opt ?? null) === (b.opt ?? null); }
 
 // does action x beat action y? Signatures beat a basic action of their own type and can rewrite who they beat.
 function beats(x, xs, y, ys) {
