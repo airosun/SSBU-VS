@@ -36,10 +36,11 @@ async function checkKey() {
 Promise.all([fetch('/api/kits').then(r => r.json()), fetch('/api/portraits').then(r => r.json())]).then(([k, p]) => {
   KITS = k.kits; ART = k.art; SAVED = p || {};
   // one entry per fighter, then one per alternate costume (each framed separately)
-  ITEMS = KITS.flatMap(f => [{ id: f.id, name: f.name, sub: f.skins && f.skins.length ? f.defaultSkin || 'Default' : '' },
+  ITEMS = KITS.flatMap(f => [{ id: f.id, name: f.name, sub: f.skins && f.skins.length ? f.defaultSkin || 'Default' : f.forms ? 'Select & Fighters page' : '' },
+    ...(f.forms || []).map(x => ({ id: x.key, name: f.name, sub: `${x.name} (in battle)` })),
     ...(f.skins || []).map(x => ({ id: x.key, name: x.display || f.name, sub: x.display ? f.name : x.name, skin: true }))]).filter(x => ART[x.id]);
   drawList();
-  const want = location.hash.slice(1); if (want && ART[want]) pick(want);
+  const want = decodeURIComponent(location.hash.slice(1)); if (want && ART[want]) pick(want);
 });
 $('#q').oninput = drawList;
 function drawList() {
@@ -52,7 +53,7 @@ function drawList() {
   document.querySelectorAll('.li').forEach(el => el.onclick = () => pick(el.dataset.id));
 }
 function pick(id) {
-  cur = id; location.hash = id;
+  cur = id; location.hash = encodeURIComponent(id);
   if (!DRAFT[id]) DRAFT[id] = JSON.parse(JSON.stringify(SAVED[id] || {}));
   if (variant === 'tf' && !ART[id].tf) variant = 'base';
   drawList(); drawEditor();

@@ -7,8 +7,9 @@ const TYPE = E.TYPE;
 // Pokémon Trainer and Pyra/Mythra swap art with their current form
 function art(p) {
   const key = p.skin ? `${p.f.id}@${p.skin}` : p.f.id, a = ART[key] || ART[p.f.id] || {};
-  if (p.f.id === 'pt') { const k = p.mem.poke || 0; return { img: ['images/pt-squirtle.png', 'images/pt-ivysaur.png', 'images/pt-charizard.png'][k], fallback: a.front, v: 'base', key }; }
-  if (p.f.id === 'pyra') return { img: p.mem.form ? 'images/pyra-mythra.png' : 'images/pyra-pyra.png', fallback: a.front, v: 'base', key };
+  // Pokémon Trainer and Pyra/Mythra show the active Pokémon / form, each with its own sprite and framing
+  const form = p.f.id === 'pt' ? `pt#${['squirtle', 'ivysaur', 'charizard'][p.mem.poke || 0]}` : p.f.id === 'pyra' ? (p.mem.form ? 'pyra#mythra' : 'pyra#pyra') : null;
+  if (form && ART[form]) return { img: ART[form].front, fallback: a.front, v: 'base', key: form };
   return { img: a.front, v: 'base', key };
 }
 

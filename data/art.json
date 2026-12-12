@@ -1328,5 +1328,55 @@
    0.27,
    0.42
   ]
+ },
+ "pyra#pyra": {
+  "front": "images/pyra-pyra.png",
+  "w": 500,
+  "h": 525,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "pyra#mythra": {
+  "front": "images/pyra-mythra.png",
+  "w": 500,
+  "h": 532,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "pt#squirtle": {
+  "front": "images/pt-squirtle.png",
+  "w": 500,
+  "h": 564,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "pt#ivysaur": {
+  "front": "images/pt-ivysaur.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "pt#charizard": {
+  "front": "images/pt-charizard.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
  }
 }

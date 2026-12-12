@@ -87,7 +87,7 @@ function open(i, skin = null) {
       <div class="dRow"><b>${esc(k.passive.name)}</b><span class="kt">Passive · ${esc(k.passive.boosts)}</span><div>${esc(k.passive.text)}</div></div>
       <div class="dRow"><b>${esc(k.finalSmash.name)}</b><span class="tag FS">Final Smash</span> <span class="kt">${k.maxFs} charge</span><div>${esc(k.finalSmash.text)}</div></div>
       <div class="dRow"><span class="kt">Smash attack</span>${esc(k.smash)}</div>
-      <div class="dWr"><a href="/studio#${esc(ck(k.id, cur.id))}">Edit framing in the Studio</a></div>
+      <div class="dWr"><a href="/studio#${encodeURIComponent(ck(k.id, cur.id))}">Edit framing in the Studio</a></div>
     </div></div>
     <div class="dNav"><button class="ghost" id="dPrev" ${i ? '' : 'disabled'}>← Prev</button><button class="ghost" id="dNext" ${i < shown.length - 1 ? '' : 'disabled'}>Next →</button></div>`;
   $('#detail').classList.add('on');

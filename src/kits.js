@@ -518,9 +518,12 @@ const ROSTER = DATA.map((d, k) => {
 });
 const BY_ID = Object.fromEntries(ROSTER.map(f => [f.id, f]));
 const TN = { S: 'Smash', T: 'Grab', U: 'Shield' };
+// fighters whose in-battle art changes with their current form; each form has its own sprite and its own framing
+const FORMS = { pyra: [{ key: 'pyra#pyra', name: 'Pyra' }, { key: 'pyra#mythra', name: 'Mythra' }],
+  pt: [{ key: 'pt#squirtle', name: 'Squirtle' }, { key: 'pt#ivysaur', name: 'Ivysaur' }, { key: 'pt#charizard', name: 'Charizard' }] };
 // what the client may see (text only, no hooks)
 const PUBLIC = ROSTER.map(f => ({
-  id: f.id, no: f.no, name: f.name, hp: f.hp, atk: f.atk, smash: f.smash, maxFs: f.fs.gauge, skins: f.skins, defaultSkin: f.defaultSkin,
+  id: f.id, no: f.no, name: f.name, hp: f.hp, atk: f.atk, smash: f.smash, maxFs: f.fs.gauge, skins: f.skins, defaultSkin: f.defaultSkin, forms: FORMS[f.id] || null,
   resource: { name: f.res.name, max: f.res.max, start: f.res.start, text: f.res.text, icon: f.res.icon },
   signature: { name: f.sig.name, type: TN[f.sig.type], cost: f.sig.cost, spendAll: !!f.sig.spendAll, copy: !!f.sig.copy, text: f.sig.text },
   passive: { name: f.passive.name, boosts: f.passive.boosts, text: f.passive.text },
