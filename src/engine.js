@@ -38,16 +38,22 @@ function startMem(f, start) {
   const n = f.id === 'pt' ? 3 : f.id === 'pyra' ? 2 : 0, k = n && Number.isInteger(start) && start >= 0 && start < n ? start : 0;
   return f.id === 'pt' ? { poke: k } : f.id === 'pyra' ? { form: k } : {};
 }
-// the colors of each resource pip for this match (a shuffled palette is dealt fresh every game)
-function pipColors(f) {
-  const L = f.res.look; if (!L || typeof L === 'string') return Array(f.res.max).fill(L || '#f7c548');
-  let c = L.colors.slice();
-  if (L.shuffle) for (let i = c.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [c[i], c[j]] = [c[j], c[i]]; }
-  return Array.from({ length: f.res.max }, (_, i) => c[i % c.length]);
+// each resource pip for this match: { c: color, c2?: second color (Dr. Mario's pills), i?: icon }.
+// A shuffled palette, and Dr. Mario's pill colors, are dealt fresh every game; a costume can recolor the bar (Inkling Boy).
+function pipColors(f, skin) {
+  const L = f.res.look || {}, n = f.res.max, rnd = k => (Math.random() * k) | 0;
+  if (L.pills) return Array.from({ length: n }, () => { const a = rnd(3); let b = rnd(3); while (b === a) b = rnd(3); return { c: L.pills[a], c2: L.pills[b] }; });
+  if (L.colors) {
+    const idx = L.colors.map((_, i) => i);
+    if (L.shuffle) for (let i = idx.length - 1; i > 0; i--) { const j = rnd(i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+    return Array.from({ length: n }, (_, i) => { const k = idx[i % idx.length]; return { c: L.colors[k], i: L.icons ? L.icons[k] : L.icon || null }; });
+  }
+  const c = (L.skin && skin && L.skin[skin]) || L.color || '#f7c548';
+  return Array.from({ length: n }, (_, i) => ({ c, i: L.icons ? L.icons[i % L.icons.length] : L.icon || null }));
 }
 function makePlayer(f, skin, start) {
   const r = f.res, sk = skin && (f.skins || []).find(x => x.id === skin) || null;
-  return { pips: pipColors(f), f, skin: sk ? sk.id : null, name: sk && sk.display ? sk.display : f.name, hp: f.hp, maxHp: f.hp, fs: 0, maxFs: f.fs.gauge, shield: RULES.SHIELD_MAX, maxShield: RULES.SHIELD_MAX, shieldStreak: 0,
+  return { pips: pipColors(f, sk ? sk.id : null), f, skin: sk ? sk.id : null, name: sk && sk.display ? sk.display : f.name, hp: f.hp, maxHp: f.hp, fs: 0, maxFs: f.fs.gauge, shield: RULES.SHIELD_MAX, maxShield: RULES.SHIELD_MAX, shieldStreak: 0,
     dodges: RULES.DODGES, lastDodge: -9, stunT: 0, stunWhy: '', res: r.start || 0, maxRes: r.max,
     sigLock: 0, locks: {}, forced: null, burns: [], pend: [], buff: null, mem: startMem(f, start), hist: [], dmgTurn: 0, healTurn: 0, hitTurn: false };
 }

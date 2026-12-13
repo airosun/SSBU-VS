@@ -1451,15 +1451,15 @@
   "atk": 11,
   "res": {
    "name": "Bonus Fruit",
-   "max": 7,
+   "max": 8,
    "start": 0,
-   "text": "+1 every turn (max 7): Cherry, Strawberry, Orange, Apple, Melon, Galaxian, Bell, Key."
+   "text": "+1 every turn (max 8): Cherry, Strawberry, Orange, Apple, Melon, Galaxian, Bell, Key."
   },
   "sig": {
    "name": "Bonus Fruit",
    "type": "Smash",
    "cost": 1,
-   "text": "Smash. Throws the current fruit: +2 per Fruit level, Key +16. Resets to Cherry."
+   "text": "Smash. Throws the current fruit: +2 per fruit level (Cherry +2 up to Bell +14); a full bar throws the Key for +16. Resets to Cherry."
   },
   "pas": {
    "name": "Power Pellet",

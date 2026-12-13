@@ -48,6 +48,16 @@ function effectList(p, g) {
   return out;
 }
 
+// the resource bar as drawn: pips (color, icon, pill colors) plus Cloud's full-bar flash and Joker's Arsene drain
+function resView(p, g) {
+  const f = p.f, L = f.res.look || {}, r = { name: f.res.name, n: p.res, max: p.maxRes, pips: p.pips, icon: p.pips.some(x => x.i) };
+  if (L.flash && p.res >= p.maxRes) r.flash = L.flash;
+  if (L.arsene && p.buff && p.buff.name === 'Arsene' && p.buff.until >= g.T) {
+    const left = p.buff.until - g.T + 1;                      // Arsene lasts 3 turns; the bar drains with him
+    r.pips = p.pips.map(x => ({ ...x, c: L.arsene })); r.n = Math.ceil(p.maxRes * left / 3); r.mode = 'arsene'; r.label = `Arsene · ${left} turn${left > 1 ? 's' : ''}`;
+  }
+  return r;
+}
 function side(g, i, viewer) {
   const p = g.p[i], o = g.p[1 - i], f = p.f;
   const hidden = f.passive.hideShield && viewer !== i;   // Snake's Cypher: opponents can't see his Shield meter
@@ -56,7 +66,7 @@ function side(g, i, viewer) {
     fs: p.fs, maxFs: p.maxFs, fsReady: p.fs >= p.maxFs,
     shield: hidden ? null : p.shield, maxShield: p.maxShield, shieldCost: hidden ? null : E.shieldCost(p), shieldStreak: hidden ? null : p.shieldStreak,
     dodges: p.dodges, dodgeBlock: E.dodgeReady(g, p),
-    res: { name: f.res.name, icon: f.res.icon, n: p.res, max: p.maxRes, pips: p.pips },
+    res: resView(p, g),
     smash: E.smashName(g, p, o), effects: effectList(p, g), sd: !!g.sd,
     monado: f.id === 'shulk' ? { arts: MONADO.map(a => ({ name: a.name, kanji: a.kanji, color: a.color, tip: a.tip })), active: (p.mem.artUntil || 0) >= g.T ? p.mem.art : -1, left: (p.mem.artUntil || 0) >= g.T ? p.mem.artUntil - g.T + 1 : 0, cd: [0, 1, 2].map(k => !(p.mem.art === k && (p.mem.artUntil || 0) >= g.T) && ((p.mem.cd || {})[k] || 0) >= g.T) } : null,
   };

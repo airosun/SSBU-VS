@@ -219,7 +219,10 @@ const EFX = ICON;
 const actIcon = t => `<span class="aico a-${t}">${ICON[t] || ''}</span>`;
 const fxBody = e => (e.id === 'lock' ? `<span class="lockPair">${ICON[e.type] || ''}${ICON.lock}</span>` : e.glyph ? `<span class="kanji" style="color:${e.color}">${esc(e.glyph)}</span>` : `${ICON[e.id] || '•'}${e.n !== undefined ? `<b>${esc(e.n)}</b>` : ''}`)
   + (e.t ? `<span class="fxT" title="turns left">${esc(e.t)}t</span>` : '');
-const resPips = r => `<div class="resBar ${r.icon ? 'hasIco' : ''}" title="${esc(r.name)}: ${r.n}/${r.max}">${Array.from({ length: r.max }, (_, i) => `<i class="${i < r.n ? 'on' : ''}" style="--pc:${(r.pips && r.pips[i]) || '#f7c548'}">${r.icon ? `<img src="images/${esc(r.icon)}" alt="">` : ''}</i>`).join('')}</div>`;
+// each pip: its color (and a second color for Dr. Mario's pills) and optional icon; Cloud's bar flashes when full, Joker's drains while Arsene is out
+const pipOf = (r, i) => { const x = (r.pips && r.pips[i]) || {}; return typeof x === 'string' ? { c: x } : x; };
+const resPips = r => `<div class="resBar ${r.icon ? 'hasIco' : ''} ${r.flash ? 'flash' : ''} ${r.mode || ''}" title="${esc(r.label || r.name)}: ${r.n}/${r.max}" ${r.flash ? `style="--f1:${r.flash[0]};--f2:${r.flash[1]}"` : ''}>${Array.from({ length: r.max }, (_, i) => { const x = pipOf(r, i);
+  return `<i class="${i < r.n ? 'on' : ''} ${x.c2 ? 'pill' : ''}" style="--pc:${x.c || '#f7c548'}${x.c2 ? `;--pc2:${x.c2}` : ''}">${x.i ? `<img src="images/pips/${esc(x.i)}.png" alt="">` : ''}</i>`; }).join('')}</div>`;
 // Shulk: three kanji tiles; the active art lights up with its turns left, the next art in the cycle is marked
 const monadoTiles = m => `<div class="monado">${m.arts.map((a, i) => `<span class="mArt ${i === m.active ? 'on' : ''} ${m.cd && m.cd[i] ? 'cd' : ''}" style="--mc:${a.color}" title="Monado ${esc(a.name)}: ${esc(a.tip)}${i === m.active ? ` (${m.left} turn${m.left > 1 ? 's' : ''} left)` : m.cd && m.cd[i] ? ' (cooling down this turn)' : ''}"><b>${esc(a.kanji)}</b><small>${esc(a.name)}${i === m.active ? ` · ${m.left}t` : m.cd && m.cd[i] ? ' · CD' : ''}</small></span>`).join('')}</div>`;
 const fsGauge = s => `<div class="chakra fsg ${s.fs >= s.maxFs ? 'full ready' : ''}"><div class="cfill" style="width:${100 * s.fs / s.maxFs}%"></div>${
@@ -244,7 +247,7 @@ function sideHTML(s, player, mine) {
     ${fsGauge(s)}
     <div class="lbl"><span>Shield</span><span class="snum">${s.shield === null ? '?' : `${s.shield} / ${s.maxShield}`}</span></div>
     ${shieldBar(s)}
-    <div class="lbl"><span>${esc(s.res.name)}</span><span class="rnum">${s.res.n} / ${s.res.max}</span></div>
+    <div class="lbl"><span>${esc(s.res.label || s.res.name)}</span><span class="rnum">${s.res.n} / ${s.res.max}</span></div>
     ${resPips(s.res)}
     ${s.monado ? monadoTiles(s.monado) : ''}
     <div class="subTag">${s.shieldCost === null ? 'Shield: <b>hidden</b>' : `Next Shield costs <b>${s.shieldCost}</b>${s.shieldStreak ? ` (${s.shieldStreak} in a row)` : ''}`}</div>`}

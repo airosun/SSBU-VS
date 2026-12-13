@@ -676,3 +676,12 @@ input:focus, select:focus { outline: 2px solid #e8263a55; }
 /* Jigglypuff's Rest */
 #actions .S.rest { border-color: #ff9ad5; background: #3a1430; box-shadow: 0 0 14px #ff9ad5aa; }
 .mArt.cd { opacity: .45; border-style: dashed; }
+
+/* resource pips: Dr. Mario's two-colour pills, Cloud's full Limit flash, Joker's Arsene drain */
+.resBar i.pill { border-radius: 999px; }
+.resBar i.pill.on { background: linear-gradient(90deg, var(--pc) 0 50%, var(--pc2) 50% 100%); border-color: #fff8; box-shadow: 0 0 6px color-mix(in srgb, var(--pc) 50%, transparent), inset 0 2px 3px #fff6, inset 0 -2px 3px #0005; }
+.resBar i.pill:not(.on) { border-color: color-mix(in srgb, var(--pc) 45%, #2a3348); background: linear-gradient(90deg, color-mix(in srgb, var(--pc) 14%, #0a0d15) 0 50%, color-mix(in srgb, var(--pc2) 14%, #0a0d15) 50% 100%); }
+.resBar.flash i.on { animation: limitFlash .9s steps(1, end) infinite; }
+@keyframes limitFlash { 0% { --pc: var(--f1); background: radial-gradient(circle at 35% 30%, #fff, var(--f1) 60%); box-shadow: 0 0 10px var(--f1); } 50% { background: radial-gradient(circle at 35% 30%, #fff, var(--f2) 60%); box-shadow: 0 0 10px var(--f2); border-color: var(--f2); } }
+.resBar.arsene i.on { box-shadow: 0 0 10px var(--pc); }
+.resBar.hasIco i.on img, .resBar.hasIco i img { width: 18px; height: 18px; }
