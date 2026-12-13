@@ -1378,5 +1378,25 @@
    0.27,
    0.42
   ]
+ },
+ "joker#arsene": {
+  "front": "images/joker-arsene.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
+ },
+ "joker@shujin#arsene": {
+  "front": "images/skins/joker-shujin-arsene.png",
+  "w": 500,
+  "h": 500,
+  "box": [
+   0.5,
+   0.27,
+   0.42
+  ]
  }
 }

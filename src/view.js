@@ -10,6 +10,8 @@ function art(p) {
   // Pokémon Trainer and Pyra/Mythra show the active Pokémon / form, each with its own sprite and framing
   const form = p.f.id === 'pt' ? `pt#${['squirtle', 'ivysaur', 'charizard'][p.mem.poke || 0]}` : p.f.id === 'pyra' ? (p.mem.form ? 'pyra#mythra' : 'pyra#pyra') : null;
   if (form && ART[form]) return { img: ART[form].front, fallback: a.front, v: 'base', key: form };
+  // Joker with Arsene out: the Joker + Arsene sprite for his costume
+  if (p.f.id === 'joker' && p.buff && p.buff.name === 'Arsene' && ART[key + '#arsene']) return { img: ART[key + '#arsene'].front, fallback: a.front, v: 'base', key: key + '#arsene' };
   return { img: a.front, v: 'base', key };
 }
 

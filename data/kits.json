@@ -2172,15 +2172,15 @@
   "atk": 11,
   "res": {
    "name": "Materials",
-   "max": 6,
+   "max": 5,
    "start": 0,
-   "text": "+1 each turn you Shield or Grab, mining (max 6)."
+   "text": "+1 each turn you Shield or Grab, mining (max 5): wood, stone, iron, gold, diamond."
   },
   "sig": {
    "name": "Craft",
    "type": "Smash",
    "cost": 3,
-   "text": "Smash. Spends 3: +6 (diamond sword). At 6 Materials it spends all: +14 (anvil drop)."
+   "text": "Smash. Spends 3: +6 (diamond sword). With a full bar (diamond) it spends all: +14 (anvil drop)."
   },
   "pas": {
    "name": "Minecart",

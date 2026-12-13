@@ -38,6 +38,7 @@ Promise.all([fetch('/api/kits').then(r => r.json()), fetch('/api/portraits').the
   // one entry per fighter, then one per alternate costume (each framed separately)
   ITEMS = KITS.flatMap(f => [{ id: f.id, name: f.name, sub: f.skins && f.skins.length ? f.defaultSkin || 'Default' : f.forms ? 'Select & Fighters page' : '' },
     ...(f.forms || []).map(x => ({ id: x.key, name: f.name, sub: `${x.name} (in battle)` })),
+    ...(f.battleArt || []).map(x => ({ id: x.key, name: f.name, sub: `${x.name} (in battle)` })),
     ...(f.skins || []).map(x => ({ id: x.key, name: x.display || f.name, sub: x.display ? f.name : x.name, skin: true }))]).filter(x => ART[x.id]);
   drawList();
   const want = decodeURIComponent(location.hash.slice(1)); if (want && ART[want]) pick(want);

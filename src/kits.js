@@ -461,7 +461,8 @@ const HOOKS = {
   },
   steve: {
     res: { gain: onBasic(U, T) },
-    sig: { onUse: c => { const p = c.me; p.mem.anvil = p.res >= 3; if (p.mem.anvil) { addRes(c.g, p, -p.res, 'anvil'); announce(c.g, p, 'Anvil drop!'); } },
+    // a full bar (5, up to diamond) drops the anvil and spends everything; otherwise 3 for a diamond sword
+    sig: { onUse: c => { const p = c.me; p.mem.anvil = p.res + 3 >= p.maxRes; if (p.mem.anvil) { addRes(c.g, p, -p.res, 'anvil'); announce(c.g, p, 'Anvil drop!'); } },
       bonus: c => c.me.mem.anvil ? 14 : 6, copyBonus: 6, copyOnUse: null },
     passive: { winBonus: winB(T, 2) },
   },
@@ -555,7 +556,7 @@ const RES_LOOK = {
   byleth: { color: '#f9e1ae', icons: ['sword-of-the-creator', 'areadbhar', 'aymr', 'failnaught'] },
   pyra: { colors: ['#ff4a3d', '#ff9a3d', '#ffd23f'] }, shulk: { colors: ['#b46bff', '#fdd835', '#4fb7ff'] },
   sora: { colors: ['#ff6a00', '#7fd8ff', '#ffe14d'] },
-  steve: { colors: ['#a0632d', '#9e9e9e', '#d8d8d8', '#fdd835', '#4ee6e6', '#e53935'], icons: ['wood', 'stone', 'iron', 'gold', 'diamond', 'redstone'] },
+  steve: { colors: ['#a0632d', '#9e9e9e', '#d8d8d8', '#fdd835', '#4ee6e6'], icons: ['wood', 'stone', 'iron', 'gold', 'diamond'] },
 };
 
 const ROSTER = DATA.map((d, k) => {
@@ -574,11 +575,13 @@ const ROSTER = DATA.map((d, k) => {
 const BY_ID = Object.fromEntries(ROSTER.map(f => [f.id, f]));
 const TN = { S: 'Smash', T: 'Grab', U: 'Shield' };
 // fighters whose in-battle art changes with their current form; each form has its own sprite and its own framing
+// extra in-battle sprites that aren't a starting form (framed in the Studio): Joker with Arsene, per costume
+const BATTLE_ART = { joker: [{ key: 'joker#arsene', name: 'With Arsene' }, { key: 'joker@shujin#arsene', name: 'Shujin Academy Uniform with Arsene' }] };
 const FORMS = { pyra: [{ key: 'pyra#pyra', name: 'Pyra' }, { key: 'pyra#mythra', name: 'Mythra' }],
   pt: [{ key: 'pt#squirtle', name: 'Squirtle' }, { key: 'pt#ivysaur', name: 'Ivysaur' }, { key: 'pt#charizard', name: 'Charizard' }] };
 // what the client may see (text only, no hooks)
 const PUBLIC = ROSTER.map(f => ({
-  id: f.id, no: f.no, name: f.name, hp: f.hp, atk: f.atk, smash: f.smash, maxFs: f.fs.gauge, skins: f.skins, defaultSkin: f.defaultSkin, forms: FORMS[f.id] || null,
+  id: f.id, no: f.no, name: f.name, hp: f.hp, atk: f.atk, smash: f.smash, maxFs: f.fs.gauge, skins: f.skins, defaultSkin: f.defaultSkin, forms: FORMS[f.id] || null, battleArt: BATTLE_ART[f.id] || null,
   resource: { name: f.res.name, max: f.res.max, start: f.res.start, text: f.res.text, look: f.res.look },
   signature: { name: f.sig.name, type: TN[f.sig.type], cost: f.sig.cost, spendAll: !!f.sig.spendAll, copy: !!f.sig.copy, text: f.sig.text },
   passive: { name: f.passive.name, boosts: f.passive.boosts, text: f.passive.text },
