@@ -175,7 +175,7 @@ io.on('connection', sock => {
     room.seats = [room.members[0], room.members[1]]; resetPicks(room); room.phase = 'select';
     push(room);
   });
-  sock.on('pick', ({ id, random, skin, start: startForm }) => {
+  sock.on('pick', ({ id, random, skin, start: startForm, opp }) => {
     if (!room || room.phase !== 'select') return;
     const i = seat(); if (i < 0) return;
     if (!random && !allowed(room, id)) return sock.emit('err', 'Unknown fighter.');
@@ -183,7 +183,12 @@ io.on('connection', sock => {
     room.picks[i] = id; room.random[i] = !!random;
     room.skins[i] = !random && skin && BY_ID[id].skins.some(x => x.id === skin) ? skin : null;
     room.starts[i] = random ? randomStart(id) : (Number.isInteger(startForm) ? startForm : 0);
-    if (room.cpu) { room.picks[1] = randomPick(room); const sk = BY_ID[room.picks[1]].skins; room.skins[1] = sk.length && Math.random() < 0.3 ? sk[(Math.random() * sk.length) | 0].id : null; room.starts[1] = randomStart(room.picks[1]); }
+    // VS CPU: the player chooses the CPU's fighter (costume and starting form too), or leaves it to random
+    if (room.cpu) {
+      const o = opp && !opp.random && allowed(room, opp.id) ? opp : null;
+      if (o) { room.picks[1] = o.id; room.random[1] = false; room.skins[1] = o.skin && BY_ID[o.id].skins.some(x => x.id === o.skin) ? o.skin : null; room.starts[1] = Number.isInteger(o.start) ? o.start : 0; }
+      else { room.picks[1] = randomPick(room); room.random[1] = true; const sk = BY_ID[room.picks[1]].skins; room.skins[1] = sk.length && Math.random() < 0.3 ? sk[(Math.random() * sk.length) | 0].id : null; room.starts[1] = randomStart(room.picks[1]); }
+    }
     if (room.picks.every(Boolean)) start(room); else push(room);
   });
   sock.on('act', a => {

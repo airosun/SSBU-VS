@@ -122,19 +122,25 @@ function force(g, p, type, why) {
   emit(g, `${nameOf(p)} must use ${TYPE[type]} again next turn${why ? ` (${why})` : ''}.`);
 }
 // can't act next turn (sleep, trapped, Shield Breaker); a shield break does this too
+// already can't act this turn or next (shield broken, asleep): more stuns or shield hits do nothing,
+// so one shield break / sleep never turns into two lost turns in a row
+const dizzy = (g, p) => p.stunT >= g.T;
 function stun(g, p, why) {
-  if (g.sd && why !== 'Shield break') return;
+  if (g.sd && why !== 'Shield break') return false;
+  if (dizzy(g, p)) { emit(g, `${nameOf(p)} is already ${p.stunWhy === 'Asleep' ? 'asleep' : 'dizzy'}: ${why} has no extra effect.`); return false; }
   p.stunT = g.T + 1; p.stunWhy = why;
   emit(g, `${nameOf(p)} can't act next turn (${why}).`);
+  return true;
 }
 function shieldDmg(g, p, n, why) {
-  if (n <= 0 || p.stunT > g.T) return;
+  if (n <= 0) return;
+  if (dizzy(g, p)) { emit(g, `${nameOf(p)} is already shield broken: ${why || 'the hit'} does nothing to the Shield.`); return; }
   const b = p.shield; p.shield = Math.max(0, p.shield - n);
   emit(g, `${nameOf(p)}'s Shield takes ${b - p.shield} damage${why ? ` (${why})` : ''}: ${p.shield}/${p.maxShield}.`);
   if (p.shield <= 0) breakShield(g, p);
 }
 function breakShield(g, p) {
-  if (p.stunT > g.T) return;
+  if (dizzy(g, p)) return;
   p.shield = 0; p.broken = true;
   announce(g, p, `SHIELD BREAK! ${nameOf(p)} is dizzy!`);
   stun(g, p, 'Shield break'); ustat(g, p, 'Shield breaks');
@@ -421,4 +427,4 @@ function suddenDeath(g) {
 }
 
 module.exports = { sigOptions, smashName, copyOf, sealSig, DOT, RULES, S, T, U, X, BEATS, TYPE, makeRng, emit, announce, nameOf, ustat, gainFs, drainFs, addRes, heal, selfDmg, burn, delayed,
-  lock, force, stun, shieldDmg, breakShield, locked, shieldCost, sigOf, sigReady, sigType, dodgeReady, newGame, cloneGame, legalActions, sameAct, beats, hit, actName, resolve };
+  lock, force, stun, dizzy, shieldDmg, breakShield, locked, shieldCost, sigOf, sigReady, sigType, dodgeReady, newGame, cloneGame, legalActions, sameAct, beats, hit, actName, resolve };

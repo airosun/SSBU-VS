@@ -205,7 +205,7 @@ const HOOKS = {
   },
   jiggly: {
     res: { gain: c => c.res === 'win' ? 1 : 0 },
-    sig: { onWin: c => { stun(c.g, c.opp, 'Asleep'); announce(c.g, c.opp, `${E.nameOf(c.opp)} fell asleep!`); } },
+    sig: { onWin: c => { if (stun(c.g, c.opp, 'Asleep')) announce(c.g, c.opp, `${E.nameOf(c.opp)} fell asleep!`); } },
     passive: { winBonus: winB(S, c => c.opp.stunT === c.T ? 20 : 0) },
   },
   joker: {

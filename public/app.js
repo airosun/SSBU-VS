@@ -7,6 +7,8 @@ const $ = s => document.querySelector(s);
 const TYPE = { S: 'Smash', T: 'Grab', U: 'Shield', FS: 'Final Smash', D: 'Dodge', X: 'Stunned' };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let KITS = [], BY = {}, ART = {}, PORT = {}, myPick = null, mySkin = null, myStart = 0;
+// VS CPU picks in two steps: your fighter, then the CPU's (cpuMine holds yours while you choose the opponent)
+let cpuRoom = false, cpuStep = 'me', cpuMine = null;
 let shown = null, lastStats = null, animating = false, queued = null, lastAnimTurn = 0, logTurnsShown = 0, hajime = false;
 const TYPE_OF = { Smash: 'S', Grab: 'T', Shield: 'U' };
 
@@ -33,7 +35,7 @@ $('#cpuBtn').onclick = () => socket.emit('cpu', { name: nameVal() });
 $('#createBtn').onclick = () => socket.emit('create', { name: nameVal() });
 $('#joinBtn').onclick = () => socket.emit('join', { name: nameVal(), code: $('#code').value });
 $('#howBtn').onclick = () => $('#how').showModal();
-$('#randomBtn').onclick = () => { myPick = 'random'; mySkin = null; socket.emit('pick', { random: true }); renderGrid(); };
+$('#randomBtn').onclick = () => submitPick({ random: true });
 $('#search').oninput = renderGrid; $('#typeFilter').onchange = renderGrid;
 $('#statsBtn').onclick = () => { if (lastStats) { renderStats(lastStats); $('#statsDlg').showModal(); } };
 $('#rematchBtn').onclick = () => socket.emit('rematch');
@@ -106,6 +108,20 @@ function renderGrid() {
     confirmPick((cur || (match.includes(g.main) ? g.main : match[0]) || g.main).id, g, cur ? mySkin : null, cur ? myStart : 0);
   });
 }
+function submitPick(p) {
+  if (cpuRoom && cpuStep === 'me') { cpuMine = p; cpuStep = 'opp'; myPick = null; mySkin = null; myStart = 0; selInfo(); renderGrid(); window.scrollTo(0, 0); return; }
+  myPick = p.random ? 'random' : p.id; mySkin = p.skin || null; myStart = p.start || 0;
+  socket.emit('pick', cpuRoom ? { ...cpuMine, opp: p } : p); renderGrid();
+}
+// the bar above the grid: room info, or which step of the VS CPU pick you're on
+function selInfo(l) {
+  if (!cpuRoom) return;
+  const mine = cpuMine && (cpuMine.random ? 'Random' : BY[cpuMine.id] ? BY[cpuMine.id].name : '');
+  $('#lobbyInfo').innerHTML = cpuStep === 'me' ? '<b>1 / 2</b> · Choose your fighter.'
+    : `<b>2 / 2</b> · Choose your opponent (you: <b>${esc(mine)}</b>) <button id="cpuBack" class="ghost small">Change my fighter</button>`;
+  $('#randomBtn').textContent = cpuStep === 'opp' ? '🎲 Random opponent' : '🎲 Random';
+  const b = $('#cpuBack'); if (b) b.onclick = () => { cpuStep = 'me'; const m = cpuMine; cpuMine = null; myPick = m && (m.random ? 'random' : m.id); mySkin = m && m.skin || null; myStart = m && m.start || 0; selInfo(); renderGrid(); };
+}
 function confirmPick(id, g, skin = null, start = 0) {
   g = g || groups().find(x => x.forms.some(f => f.id === id));
   const k = BY[id], aKey = skinKey(id, skin), a = ART[aKey] || ART[id], cs = costumes(k), cur = cs.find(c => c.id === skin) || cs[0];
@@ -123,11 +139,11 @@ function confirmPick(id, g, skin = null, start = 0) {
       <div class="cside"><div class="statline big"><span><b>${k.hp}</b> HP</span><span><b>${k.atk}</b> ATK</span><span><b>${k.maxFs}</b> FS gauge</span></div>
         ${kitBlock(k)}
       </div></div>
-    <div class="cfoot"><button class="ghost" id="cCancel">Back</button><button class="primary" id="cOk">Choose ${esc(shownName)}</button></div></div>`;
+    <div class="cfoot"><button class="ghost" id="cCancel">Back</button><button class="primary" id="cOk">${cpuRoom && cpuStep === 'opp' ? `Fight ${esc(shownName)}` : `Choose ${esc(shownName)}`}</button></div></div>`;
   const close = () => { m.classList.add('hidden'); document.removeEventListener('keydown', key); };
   const key = e => { if (e.key === 'Escape') close(); if (e.key === 'Enter' && e.target.tagName !== 'SELECT') $('#cOk').click(); };
   $('#cClose').onclick = $('#cCancel').onclick = close; m.onclick = e => { if (e.target === m) close(); };
-  $('#cOk').onclick = () => { close(); myPick = id; mySkin = skin; myStart = start; socket.emit('pick', { id, skin, start }); renderGrid(); };
+  $('#cOk').onclick = () => { close(); submitPick({ id, skin, start }); };
   m.querySelectorAll('.skinT:not(.startT)').forEach(b => b.onclick = () => { document.removeEventListener('keydown', key); confirmPick(id, g, b.dataset.skin || null, start); });
   m.querySelectorAll('.startT').forEach(b => b.onclick = () => { document.removeEventListener('keydown', key); confirmPick(id, g, skin, +b.dataset.start); });
   if ($('#cForm')) $('#cForm').onchange = e => { document.removeEventListener('keydown', key); confirmPick(e.target.value, g); };
@@ -146,12 +162,17 @@ const wake = () => { if (document.visibilityState === 'visible' && !socket.conne
 document.addEventListener('visibilitychange', wake); window.addEventListener('focus', wake); window.addEventListener('online', wake);
 socket.on('noRoom', () => { if (!inMatch()) return; setConn(''); myPick = null; resetBattle(); show('home'); alert('That battle is no longer available (the server may have restarted). Start a new one from here.'); });
 socket.on('lobby', l => {
+  const fresh = $('#select').classList.contains('hidden');
+  cpuRoom = !!l.cpu; if (fresh || !cpuRoom) { cpuStep = 'me'; cpuMine = null; }
   resetBattle(); show('select');
+  if (cpuRoom && cpuStep === 'opp') { renderGrid(); return selInfo(); }
   if (l.myPick !== myPick) myPick = l.myPick || null;
   mySkin = l.mySkin || null; myStart = l.myStart || 0;
   renderGrid();
   const others = l.players.map(p => p ? `${esc(p.name)}${p.picked ? ' ✓' : ''}` : '<i>waiting…</i>').join(' vs ');
-  $('#lobbyInfo').innerHTML = l.cpu ? 'Choose your fighter. The CPU picks at random.' : `Room <b>${l.code}</b> · ${others}${l.watching ? ` · ${l.watching} watching` : ''}`;
+  if (l.cpu) return selInfo();
+  $('#randomBtn').textContent = '🎲 Random';
+  $('#lobbyInfo').innerHTML = `Room <b>${l.code}</b> · ${others}${l.watching ? ` · ${l.watching} watching` : ''}`;
 });
 // the room lobby: who's in line, and (for spectators) the players choosing fighters
 socket.on('room', r => {
