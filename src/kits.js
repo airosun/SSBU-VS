@@ -182,7 +182,8 @@ const HOOKS = {
     fs: { rider: c => burn(c.g, c.opp, 3, 2, c.me, 'Iceberg', 'frozen') },
   },
   ike: {
-    res: { gain: onBasic(U, S) },
+    // Eruption charges every turn except a turn Ike wins with Smash, which empties it into the hit (and, like every timed gain, not on a Counter turn)
+    res: { gain: timed(c => c.res === 'win' && used(c, S) ? 0 : 1) },
     sig: { bonus: 3 },
     passive: { winBonus: winB(S, c => c.me.res), onWin: c => { if (used(c, S) && c.me.res) addRes(c.g, c.me, -c.me.res, 'Eruption'); } },
   },
@@ -301,7 +302,8 @@ const HOOKS = {
     passive: { winBonus: winB(S, 2), clashReduce: 2 },
   },
   gnw: {
-    res: { gain: c => won(c, U) && basic(c, U) ? 1 : 0 },
+    // Oil fills when Game & Watch Shields without winning, or takes a hit; a Shield win empties it into Oil Panic
+    res: { gain: c => (basic(c, U) && c.res !== 'win' ? 1 : 0) + (c.hit ? 1 : 0) },
     sig: { bonus: c => { const r = 1 + Math.floor(c.g.rng() * 9); announce(c.g, c.me, `Judge: ${r}!`); return r === 9 ? 21 : r; } },
     passive: { winBonus: winB(U, c => 2 * c.me.res), onWin: c => { if (used(c, U) && c.me.res) addRes(c.g, c.me, -c.me.res, 'Oil Panic'); } },
   },

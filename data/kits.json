@@ -669,7 +669,7 @@
    "name": "Eruption",
    "max": 4,
    "start": 0,
-   "text": "+1 every turn you Shield or Smash (max 4)."
+   "text": "+1 every turn, except a turn you win with Smash (that win empties it into Eruption) (max 4)."
   },
   "sig": {
    "name": "Counter",
@@ -1362,7 +1362,7 @@
    "name": "Oil Panic",
    "max": 3,
    "start": 0,
-   "text": "+1 each time your Shield blocks (max 3)."
+   "text": "+1 each turn you Shield without winning the exchange, and +1 each turn you take a hit (max 3). A Shield win empties it into Oil Panic."
   },
   "sig": {
    "name": "Judge",
