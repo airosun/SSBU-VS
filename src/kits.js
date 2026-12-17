@@ -47,6 +47,9 @@ Object.assign(HOOKS, {
     const v = VEGGIES.find(x => (r -= x[1]) < 0) || VEGGIES[0];
     return { dmg: v[2], name: v[0], breaks: !!v[3], text: `${E.nameOf(p)} plucks a ${v[0]} (${v[2]} DMG${v[3] ? ', breaks Shields' : ''})!` };
   } },
+  drtornado: { onUse: c => E.makeVuln(c.g, c.me, 'Weakened', E.RULES.WEAKEN) },
+  warlockpunch: { onUse: c => E.makeVuln(c.g, c.me, 'Weakened', E.RULES.WEAKEN) },
+  boomerang: { onWin: c => { c.me.mem.returnHit = { T: c.g.T + 1, dmg: c.me.f.sp.returnDmg || 4, name: 'Boomerang' }; E.emit(c.g, 'The Boomerang will swing back next turn (Shield to block it).'); } },
   blizzard: { onWin: c => {
     if (c.me.nana) { if (E.stun(c.g, c.opp, 'Frozen')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} is frozen solid!`); }
     else E.makeVuln(c.g, c.opp, 'Weakened', E.RULES.WEAKEN);   // Popo alone: no Freeze, the cold Weakens instead
@@ -63,7 +66,7 @@ function special(d) {
 const ROSTER = DATA.map((d, k) => ({
   id: d.id, no: k + 1, name: d.name, hp: d.hp, atk: d.atk, strike: d.strike,
   grab: { name: d.grab.name, type: E.CODE[d.grab.type] }, grabMult: d.grabMult || (E.CODE[d.grab.type] === E.H ? E.RULES.TETHER_MULT : 1), noPoke: !!d.noPoke,
-  ability: d.ability, sp: special(d.special), float: !!d.float, toughGuy: !!d.toughGuy, nana: !!d.nana,
+  ability: d.ability, sp: special(d.special), float: !!d.float, toughGuy: !!d.toughGuy, nana: !!d.nana, tipper: !!d.tipper, strikeRecoil: d.strikeRecoil || 0,
   skins: (SKINS[d.id] || []).map(x => ({ id: x.id, name: x.name, display: x.display || null, key: `${d.id}@${x.id}` })), defaultSkin: (SKINS._defaults || {})[d.id] || 'Default',
 }));
 const BY_ID = Object.fromEntries(ROSTER.map(f => [f.id, f]));

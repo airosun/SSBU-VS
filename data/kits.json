@@ -424,5 +424,228 @@
    ],
    "text": "Projectile. Every exchange Sheik wins adds a Needle (max 5): 4 / 6 / 8 / 11 / 13 / 16 DMG. Throwing it spends the Needles. Same Shield damage at every level."
   }
+ },
+ {
+  "id": "zelda",
+  "name": "Zelda",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Shining Palm Shot",
+  "grab": {
+   "name": "Force Move",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "nayruslove",
+   "name": "Nayru's Love",
+   "type": "Reflector",
+   "dmg": 5,
+   "chipVs": [
+    "Strike"
+   ],
+   "text": "Reflector (5 DMG). Loses to Strike, but still deals its 5 to the Striker. Deals 5 when it clashes with a Grab/Tether and sends Projectiles back for 1.5x their DMG."
+  }
+ },
+ {
+  "id": "doc",
+  "name": "Dr. Mario",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Defibrillator Palm",
+  "grab": {
+   "name": "Doctor Toss",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "drtornado",
+   "name": "Dr. Tornado",
+   "type": "Strike",
+   "dmg": 17,
+   "text": "Strike (17 DMG). After using it, Dr. Mario is Weakened: he takes 15% more damage next turn."
+  }
+ },
+ {
+  "id": "pichu",
+  "name": "Pichu",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Thunder Shock",
+  "grab": {
+   "name": "Body Slam",
+   "type": "Grab"
+  },
+  "strikeRecoil": 0.2,
+  "ability": null,
+  "special": {
+   "id": "pichuthunder",
+   "name": "Thunder",
+   "type": "Projectile",
+   "dmg": 18,
+   "recoil": 0.25,
+   "text": "Projectile (18 DMG). Pichu takes recoil: 25% of the damage it deals. His Strike also has recoil (20% of the damage it deals)."
+  }
+ },
+ {
+  "id": "falco",
+  "name": "Falco",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Wing Attack",
+  "grab": {
+   "name": "Talon Throw",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "blaster",
+   "name": "Blaster",
+   "type": "Projectile",
+   "dmg": 10,
+   "hits": 2,
+   "text": "Projectile (2 shots of 5, 10 total). If it's reflected or parried, only the first shot comes back and the second never fires."
+  }
+ },
+ {
+  "id": "marth",
+  "name": "Marth",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Falchion Slash",
+  "grab": {
+   "name": "Throw",
+   "type": "Grab"
+  },
+  "tipper": true,
+  "ability": {
+   "name": "Tipper",
+   "text": "Every Strike and Special win has a 1 in 8 chance to be a Tipper (1.25x damage)."
+  },
+  "special": {
+   "id": "shieldbreaker",
+   "name": "Shieldbreaker",
+   "type": "Strike",
+   "stages": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "stageShield": [
+    0,
+    1,
+    2,
+    99
+   ],
+   "maxNoPunish": true,
+   "chargeOn": [
+    "Strike"
+   ],
+   "text": "Strike (12 DMG at every stage). Every Strike win charges it (max 3). It deals Shield damage by stage: 0 / 1 / 2, and at full charge it breaks a Shield in one hit (no Shield punish). Using it spends the charge."
+  }
+ },
+ {
+  "id": "lucina",
+  "name": "Lucina",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Parallel Falchion Slash",
+  "grab": {
+   "name": "Throw",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "shieldbreaker",
+   "name": "Shieldbreaker",
+   "type": "Strike",
+   "stages": [
+    12,
+    12,
+    12,
+    12
+   ],
+   "stageShield": [
+    0,
+    1,
+    2,
+    99
+   ],
+   "maxNoPunish": true,
+   "chargeOn": [
+    "Strike"
+   ],
+   "text": "Strike (12 DMG at every stage). Every Strike win charges it (max 3). It deals Shield damage by stage: 0 / 1 / 2, and at full charge it breaks a Shield in one hit (no Shield punish). Using it spends the charge."
+  }
+ },
+ {
+  "id": "ylink",
+  "name": "Young Link",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Double Sword Slash",
+  "grab": {
+   "name": "Hookshot",
+   "type": "Tether"
+  },
+  "ability": null,
+  "special": {
+   "id": "boomerang",
+   "name": "Boomerang",
+   "type": "Projectile",
+   "dmg": 6,
+   "returnDmg": 4,
+   "text": "Projectile (6 DMG). On a win it swings back next turn for another 4, whatever the opponent picks, unless they Shield."
+  }
+ },
+ {
+  "id": "ganon",
+  "name": "Ganondorf",
+  "hp": 100,
+  "atk": 12,
+  "strike": "Volcano Kick",
+  "grab": {
+   "name": "Wizard Slam",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "warlockpunch",
+   "name": "Warlock Punch",
+   "type": "Strike",
+   "dmg": 28,
+   "shieldDmg": 3,
+   "winClash": true,
+   "text": "Strike (28 DMG). Deals 3 extra Shield damage when it hits a Shield. Wins clashes against other Strikes but still takes their full damage. After using it, Ganondorf is Weakened: he takes 15% more damage next turn."
+  }
+ },
+ {
+  "id": "mewtwo",
+  "name": "Mewtwo",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Psystrike",
+  "grab": {
+   "name": "Future Sight",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "shadowball",
+   "name": "Shadow Ball",
+   "type": "Projectile",
+   "stages": [
+    5,
+    9,
+    14,
+    20
+   ],
+   "maxShieldDmg": 3,
+   "chargeOn": [
+    "Grab"
+   ],
+   "text": "Projectile. Every Grab win charges it a stage (max 3): 5 / 9 / 14 / 20 DMG. Using it spends the charge. At max charge it deals 3 extra Shield damage to a Shield."
+  }
  }
 ]

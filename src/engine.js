@@ -18,6 +18,8 @@ const RULES = {
   PROJ_CLOSE: 2,          // two Projectiles whose DMG are within this much of each other whiff
   VULN: 1.25,             // Turned Around / Egg: damage taken next turn
   WEAKEN: 1.15,           // Weakened (Blizzard without Nana): damage taken next turn
+  TIPPER: 1 / 8,          // Marth: chance a Strike/Special win is a Tipper
+  TIPPER_MULT: 1.25,
   FLOAT_MULT: 0.85,       // Peach/Daisy Float: damage taken from Grabs
   NANA_AT: 0.25,          // Ice Climbers lose Nana at 25% HP
   TURN_LIMIT: 60,         // then more HP wins; equal HP goes to Sudden Death
@@ -160,6 +162,7 @@ function hit(g, att, def, n, label, opts) {
   if (def.vulnT === g.T && d > 0) { const b = d; d = Math.round(d * (def.vulnMult || RULES.VULN)); parts.push(`+${d - b} ${def.vulnWhy}`); }
   def.hp -= d; def.dmgTurn += d; if (d > 0) def.hitTurn = true;
   if (d > 0 && def.copied && !(opts && opts.dot)) def.copyHits++;   // damage over time doesn't wear down Kirby's copy
+  if (att !== def && !(opts && opts.dot) && g.dealtX) g.dealtX[g.p.indexOf(att)] += d;
   if (g.stats) {
     const a = stat(g, att), b = stat(g, def);
     if (att !== def) { a.dealt += d; b.hitTaken += d; if (d > a.biggest) { a.biggest = d; a.biggestWith = label; a.biggestTurn = g.T; } }
@@ -170,11 +173,13 @@ function hit(g, att, def, n, label, opts) {
   return d;
 }
 // what a winning action deals
+// a multi-hit Projectile (Falco's Blaster) only has its first shot sent back
+const firstShot = d => d.sp && d.sp.hits ? d.pow / d.sp.hits : d.pow;
 function winDmg(A, B) {
   if (A.sp && A.sp.winDmg !== undefined) return A.sp.winDmg;
   if (A.type === U) return A.p.f.atk * RULES.SHIELD_MULT * A.k;
   if (A.type === C) return A.p.f.atk * RULES.COUNTER_MULT * A.k;
-  if (A.type === R) return B.type === P ? B.pow * RULES.REFLECT_MULT * A.k : A.pow * A.k;
+  if (A.type === R) return B.type === P ? firstShot(B) * RULES.REFLECT_MULT * A.k : A.pow * A.k;
   return A.pow * A.k;
 }
 
@@ -188,8 +193,11 @@ function relate(A, B) {
   if (B.sp && B.sp.safeVs && B.sp.safeVs.includes(A.type) && CHART[B.type][A.type] === 'L') return 'Z';
   // Inhale eats Projectiles: no one wins (whiff), Kirby heals afterwards
   if ((A.sp && A.sp.eats && B.type === P) || (B.sp && B.sp.eats && A.type === P)) return 'Z';
-  // Falcon Punch loses any clash with another Strike
-  if (A.type === S && B.type === S) { const la = A.sp && A.sp.loseClash, lb = B.sp && B.sp.loseClash; if (la && !lb) return 'L'; if (lb && !la) return 'W'; }
+  // Warlock Punch wins any clash with another Strike; Falcon Punch loses any
+  if (A.type === S && B.type === S) {
+    const wa = A.sp && A.sp.winClash, wb = B.sp && B.sp.winClash; if (wa && !wb) return 'W'; if (wb && !wa) return 'L';
+    const la = A.sp && A.sp.loseClash, lb = B.sp && B.sp.loseClash; if (la && !lb) return 'L'; if (lb && !la) return 'W';
+  }
   // Flying Slam wins what would be a whiff against a Grab
   if (A.sp && A.sp.winsVs && A.sp.winsVs.includes(B.type) && CHART[A.type][B.type] === 'Z' && !(B.sp && B.sp.winsVs && B.sp.winsVs.includes(A.type))) return 'W';
   if (B.sp && B.sp.winsVs && B.sp.winsVs.includes(A.type) && CHART[B.type][A.type] === 'Z' && !(A.sp && A.sp.winsVs && A.sp.winsVs.includes(B.type))) return 'L';
@@ -225,6 +233,7 @@ function resolve(g, acts) {
   for (let i = 0; i < 2; i++) { const k = moveKey(acts[i], PL[i]); if (k) { PL[i].recent.push({ k, t: D[i].type }); if (PL[i].recent.length > RULES.STALE_WINDOW) PL[i].recent.shift(); } }
   for (const d of D) if (d.sp) { emit(g, `${nameOf(d.p)} uses ${d.sp.name} (${TYPE[d.sp.type]}${d.pow ? `, ${d.pow} DMG` : ''}).`); ustat(g, d.p, `${d.sp.name} used`); }
   let r = relate(D[0], D[1]), winner = -1, kind = 'whiff', note = '';
+  g.dealtX = [0, 0];                // exchange damage dealt by each side (recoil)
   const conn = [false, false];      // did this side's Special land (deal damage)?
   const returned = [false, false];  // was this side's Projectile sent back at them (Parry / Reflector)?
   // ---- Shield vs Strike / Projectile: Parry first, then Shield Poke ----
@@ -239,7 +248,7 @@ function resolve(g, acts) {
     if (parried) {
       announce(g, sh.p, `PARRY! ${nameOf(sh.p)} parries ${at.name}!`); ustat(g, sh.p, 'Parries');
       winner = shieldI; kind = 'parry';
-      if (at.type === P) { hit(g, sh.p, at.p, at.pow * at.k, `parried ${at.name}`); returned[1 - shieldI] = true; }
+      if (at.type === P) { hit(g, sh.p, at.p, firstShot(at) * at.k, `parried ${at.name}`); returned[1 - shieldI] = true; if (at.sp && at.sp.hits) emit(g, 'Only the first shot comes back; the second never fires.'); }
       else { hit(g, sh.p, at.p, winDmg(sh, at), 'Shield punish'); stun(g, at.p, 'Parried'); }
     } else if (poked) {
       announce(g, at.p, `SHIELD POKE! ${at.name} gets through!`); ustat(g, at.p, 'Shield Pokes');
@@ -256,7 +265,16 @@ function resolve(g, acts) {
       // a fully charged Strike that loses to a Shield takes no damage from it
       const immune = W.type === U && L.sp && L.sp.maxNoPunish && maxed(L.p, L.sp);
       if (immune) emit(g, `Full-charge ${L.name}: ${nameOf(L.p)} takes no punish from the Shield.`);
-      else if (winDmg(W, L) > 0) hit(g, W.p, L.p, winDmg(W, L), W.type === U && W.a.kind === 'basic' ? 'Shield punish' : W.name, { grab: FAMILY[W.type] === T });
+      else if (winDmg(W, L) > 0) {
+        let dm = winDmg(W, L);
+        // Marth's Tipper: a Strike or Special win can hit for 1.25x
+        if (W.p.f.tipper && (W.a.kind === 'sp' || (W.a.kind === 'basic' && W.type === S)) && g.rng() < RULES.TIPPER) { dm *= RULES.TIPPER_MULT; announce(g, W.p, 'TIPPER!'); ustat(g, W.p, 'Tippers'); }
+        const label = W.type === U && W.a.kind === 'basic' ? 'Shield punish' : W.name;
+        if (W.sp && W.sp.hits > 1 && W.type === P) for (let h = 0; h < W.sp.hits; h++) hit(g, W.p, L.p, dm / W.sp.hits, `${label} (shot ${h + 1})`);
+        else hit(g, W.p, L.p, dm, label, { grab: FAMILY[W.type] === T });
+      }
+      // Warlock Punch wins the clash but still takes the other Strike's full damage
+      if (W.sp && W.sp.winClash && L.type === S) { emit(g, `${W.name} powers through ${L.name}, but ${nameOf(W.p)} takes the full hit.`); hit(g, L.p, W.p, L.pow * L.k, L.name); }
       if (W.sp) conn[winner] = true;
       if (W.type === R && L.type === P) returned[1 - winner] = true;
       // a Reflector that loses to a Strike still chips the Striker for its own DMG (Cape still turns them around)
@@ -300,6 +318,10 @@ function resolve(g, acts) {
     const at = D[1 - shieldI];
     if (at.sp && at.sp.maxShieldDmg && maxed(at.p, at.sp)) shieldDmg(g, D[shieldI].p, at.sp.maxShieldDmg, `full-charge ${at.name}`);
     if (at.sp && at.sp.shieldDmg) shieldDmg(g, D[shieldI].p, at.sp.shieldDmg, at.name);
+    // Shieldbreaker: Shield damage by charge stage; full charge breaks the Shield outright
+    if (at.sp && at.sp.stageShield) { const v = at.sp.stageShield[Math.min(at.p.charge, at.sp.stageShield.length - 1)];
+      if (v >= 99) { if (!dizzy(g, D[shieldI].p)) { announce(g, at.p, `${at.name} shatters the Shield!`); D[shieldI].p.mem.breakAfter = false; breakShield(g, D[shieldI].p); } }
+      else shieldDmg(g, D[shieldI].p, v, `${at.name} stage ${at.p.charge}`); }
     if (at.p.roll && at.p.roll.breaks && at.p.roll.sp === at.sp && !dizzy(g, D[shieldI].p)) { announce(g, at.p, `${at.p.roll.name} shatters the Shield!`); D[shieldI].p.mem.breakAfter = false; breakShield(g, D[shieldI].p); }
   }
   // ---- Special effects ----
@@ -343,6 +365,19 @@ function resolve(g, acts) {
     if (p.copied.stages) p.charge = 0;
     p.copied = null; p.copyHits = 0; p.copiedFrom = null;
   }
+  // recoil: Pichu takes a share of the damage his move dealt
+  for (const d of D) {
+    const r = d.sp ? d.sp.recoil : d.a.kind === 'basic' && d.type === S ? d.p.f.strikeRecoil : 0;
+    if (r && g.dealtX[d.i] > 0) hit(g, d.p, d.p, Math.max(1, Math.round(g.dealtX[d.i] * r)), 'recoil');
+  }
+  // returning hits (Young Link's Boomerang): lands on its own unless the opponent Shields this turn
+  for (let i = 0; i < 2; i++) {
+    const p = PL[i], rh = p.mem.returnHit;
+    if (!rh || rh.T !== Tn) continue;
+    p.mem.returnHit = null;
+    if (acts[1 - i].kind === 'basic' && acts[1 - i].type === U) emit(g, `${nameOf(PL[1 - i])} shields the returning ${rh.name}.`);
+    else { emit(g, `The ${rh.name} comes back around!`); hit(g, p, PL[1 - i], rh.dmg, `${rh.name} (return)`); }
+  }
   // damage over time (Burn, Flower)
   for (const p of PL) {
     for (const d of p.dots) { hit(g, d.src, p, d.n, d.name, { dot: true }); d.left--; }
@@ -377,7 +412,7 @@ function suddenDeath(g) {
   g.sd = true; g.sdStart = g.T;
   emit(g, 'TIE! SUDDEN DEATH: both fighters at 1 HP. Only Strike, Grab and Shield.');
   for (const p of g.p) {
-    p.hp = 1; p.stunT = 0; p.vulnT = 0; p.bomb = null; p.dots = []; p.restReady = false;
+    p.hp = 1; p.stunT = 0; p.vulnT = 0; p.bomb = null; p.dots = []; p.restReady = false; p.mem.returnHit = null;
     p.shield = p.maxShield; p.shieldStreak = 0; p.mem.breakAfter = false;
   }
 }
