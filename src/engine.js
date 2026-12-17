@@ -159,7 +159,7 @@ function hit(g, att, def, n, label, opts) {
   if (opts && opts.grab && def.f.float && d > 0) { const b = d; d = Math.round(d * RULES.FLOAT_MULT); if (b - d) parts.push(`-${b - d} ${def.f.ability.name}`); }
   if (def.vulnT === g.T && d > 0) { const b = d; d = Math.round(d * (def.vulnMult || RULES.VULN)); parts.push(`+${d - b} ${def.vulnWhy}`); }
   def.hp -= d; def.dmgTurn += d; if (d > 0) def.hitTurn = true;
-  if (d > 0 && def.copied) def.copyHits++;
+  if (d > 0 && def.copied && !(opts && opts.dot)) def.copyHits++;   // damage over time doesn't wear down Kirby's copy
   if (g.stats) {
     const a = stat(g, att), b = stat(g, def);
     if (att !== def) { a.dealt += d; b.hitTaken += d; if (d > a.biggest) { a.biggest = d; a.biggestWith = label; a.biggestTurn = g.T; } }
@@ -345,7 +345,7 @@ function resolve(g, acts) {
   }
   // damage over time (Burn, Flower)
   for (const p of PL) {
-    for (const d of p.dots) { hit(g, d.src, p, d.n, d.name); d.left--; }
+    for (const d of p.dots) { hit(g, d.src, p, d.n, d.name, { dot: true }); d.left--; }
     const gone = p.dots.filter(d => d.left <= 0); p.dots = p.dots.filter(d => d.left > 0);
     for (const d of gone) emit(g, `${nameOf(p)}'s ${d.name} wears off.`);
   }
