@@ -36,7 +36,11 @@ Object.assign(HOOKS, {
     if (c.won && c.landed) E.addDot(c.g, c.opp, c.me, 'Burn', c.me.copied ? 3 : 3, 3);
     if (c.returned) { E.emit(c.g, 'The Burn comes back too!'); E.addDot(c.g, c.me, c.opp, 'Burn', 3, 3); }
   } },
-  sing: { onWin: c => { if (E.stun(c.g, c.opp, 'Asleep')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} falls asleep!`); } },
+  sing: { onWin: c => {
+    // a fighter who can't act this turn (shield break, Parry, Freeze) is still put to sleep for next turn, so Rest can follow
+    if (c.opp.stunT === c.g.T) { c.opp.stunT = c.g.T + 1; c.opp.stunWhy = 'Asleep'; E.emit(c.g, `${E.nameOf(c.opp)} can't act next turn (Asleep).`); E.announce(c.g, c.me, `${E.nameOf(c.opp)} falls asleep!`); }
+    else if (E.stun(c.g, c.opp, 'Asleep')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} falls asleep!`);
+  } },
   rest: { onLand: c => { E.addDot(c.g, c.opp, c.me, 'Flower', 2, 3); E.makeVuln(c.g, c.me, 'drowsy after Rest'); E.announce(c.g, c.me, `REST! A flower sprouts on ${E.nameOf(c.opp)}!`); } },
   vegetable: { roll: (g, p) => {
     let r = g.rng() * 100;
