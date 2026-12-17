@@ -18,7 +18,7 @@ const RULES = {
   PROJ_CLOSE: 2,          // two Projectiles whose DMG are within this much of each other whiff
   VULN: 1.25,             // Turned Around / Egg: damage taken next turn
   FLOAT_MULT: 0.85,       // Peach/Daisy Float: damage taken from Grabs
-  NANA_AT: 0.3,           // Ice Climbers lose Nana at 30% HP
+  NANA_AT: 0.25,          // Ice Climbers lose Nana at 25% HP
   TURN_LIMIT: 60,         // then more HP wins; equal HP goes to Sudden Death
   SD_LIMIT: 300,          // safety stop for Sudden Death
 };

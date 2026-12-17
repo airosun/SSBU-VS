@@ -269,10 +269,10 @@
    "id": "falconpunch",
    "name": "Falcon Punch",
    "type": "Strike",
-   "dmg": 22,
+   "dmg": 26,
    "shieldDmg": 2,
    "loseClash": true,
-   "text": "Strike (22 DMG). Deals 2 extra Shield damage when it hits a Shield. Loses any clash with another Strike."
+   "text": "Strike (26 DMG). Deals 2 extra Shield damage when it hits a Shield. Loses any clash with another Strike."
   }
  },
  {
@@ -386,7 +386,7 @@
   "nana": true,
   "ability": {
    "name": "Nana",
-   "text": "Popo and Nana each hit for half, twice (normal damage in total). At 30% HP Nana is KO'd and everything deals half damage."
+   "text": "Popo and Nana each hit for half, twice (normal damage in total). At 25% HP Nana is KO'd and everything deals half damage."
   },
   "special": {
    "id": "blizzard",
