@@ -29,7 +29,7 @@ function side(g, i) {
   const p = g.p[i], f = p.f;
   return {
     id: f.id, name: p.name, art: art(p), hp: Math.max(0, p.hp), maxHp: p.maxHp, dmgTurn: p.dmgTurn || 0, healTurn: p.healTurn || 0, atk: f.atk,
-    shield: p.shield, maxShield: p.maxShield, shieldCost: E.shieldCost(p), shieldStreak: p.shieldStreak,
+    shield: p.shield, maxShield: p.maxShield, shieldCost: E.shieldCost(p), shieldStreak: p.shieldStreak, poke: Math.round(E.pokeChance(p.shield) * 100), recent: p.recent.slice(),
     sp: spView(p), effects: effectList(p, g), sd: !!g.sd,
   };
 }
@@ -48,6 +48,8 @@ function actionList(g, i) {
   out.push({ kind: 'sp', type: sp.type, title: sp.name, sub: `${p.copied ? 'Copied · ' : ''}${TYPE[sp.type]}${d ? ` · ${d} DMG` : ''}${sp.stages ? ` · stage ${p.charge}/${sp.stages.length - 1}` : ''}`,
     blocked: has({ kind: 'sp', type: sp.type }) ? null : E.spReady(g, p) || 'Unavailable' });
   for (const a of out) if (!a.blocked && !has(a)) a.blocked = 'Unavailable';
+  // move staling: tell the player before they pick a stale move
+  for (const a of out) { const m = E.staleMult(p, E.moveKey(a)); if (m < 1) { a.stale = Math.round((1 - m) * 100); a.sub += ` · STALE −${a.stale}%`; } }
   return out;
 }
 

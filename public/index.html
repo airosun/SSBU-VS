@@ -46,7 +46,7 @@
     <div class="rulesStrip">
       <div class="rS"><b>Strike</b><span>Beats Grab and Tether: deals your ATK. Strike vs Strike is a clash: each side deals half its ATK.</span></div>
       <div class="rT"><b>Grab</b><span>Beats Shield and Counter: deals your ATK. Two Grabs whiff.</span></div>
-      <div class="rU"><b>Shield</b><span>Beats Strike for 1.2× ATK and blocks Projectiles. Costs Shield meter: 1, then 2, then 3 in a row. 1 in 10 is a Parry.</span></div>
+      <div class="rU"><b>Shield</b><span>Beats Strike for 1.2× ATK and blocks Projectiles. Costs Shield meter: 1, then 2, then 3 in a row. 1 in 8 is a Parry.</span></div>
       <div class="rSig"><b>Special</b><span>Each fighter's own move: a Strike, Projectile, Grab, Tether, Shield, Counter or Reflector, with its own DMG and effect.</span></div>
     </div>
   </section>
@@ -128,8 +128,9 @@
     <li><b>Reflector</b>: sends a Projectile back for 1.5× its DMG. Against a Grab or Tether it's a clash and the Reflector deals its small DMG. Loses to Strike.</li>
   </ul>
   <p><b>Shield meter</b>: everyone has 6, starting full. Shielding costs 1, then 2, then 3 for each Shield in a row, and you get 1 back each turn you don't Shield. If it runs out, your shield breaks: you're dizzy and can't act next turn, so whatever your opponent picks lands. Then your shield refills.</p>
-  <p><b>Parry</b>: every Strike or Projectile that hits a Shield has a 1 in 10 chance to be Parried. A Parried Strike leaves the attacker dizzy next turn, like a shield break. A Parried Projectile goes back at its thrower for its full DMG.</p>
-  <p><b>Shield Poke</b>: if there was no Parry, there's a 1 in 10 chance the Strike or Projectile pokes through the Shield instead, winning and dealing its DMG.</p>
+  <p><b>Parry</b>: every Strike or Projectile that hits a Shield has a 1 in 8 chance to be Parried. A Parried Strike leaves the attacker dizzy next turn, like a shield break. A Parried Projectile goes back at its thrower for its full DMG.</p>
+  <p><b>Shield Poke</b>: if there was no Parry, the Strike or Projectile may poke through the Shield instead, winning and dealing its DMG. The weaker your Shield, the likelier: 1 in 10 at 5–6 Shield, 1 in 8 at 3–4, 1 in 6 at 2 or less.</p>
+  <p><b>Move staling</b>: the game remembers your last 5 picks (Strike, Grab, Shield, Special). A move picked for the 3rd time in that window deals 15% less, the 4th time 30% less, the 5th time 45% less. Stale moves are marked on their buttons. Mix it up!</p>
   <p>Some fighters have an <b>Ability</b> that makes them unique. Not everyone has one.</p>
   <p>KO your opponent for <b>GAME!</b> If both fighters fall on the same turn (or time runs out with equal HP), it's a <b>TIE!</b> and the match goes to <b>SUDDEN DEATH</b>: both fighters at 1 HP, only Strike, Grab and Shield, until someone wins outright.</p>
   <button onclick="this.closest('dialog').close()">Got it</button>

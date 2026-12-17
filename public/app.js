@@ -262,7 +262,8 @@ function sideHTML(s, player, mine) {
     ${s.sd ? '<div class="sdTag">SUDDEN DEATH</div>' : `
     <div class="lbl"><span>Shield</span><span class="snum">${s.shield} / ${s.maxShield}</span></div>
     ${shieldBar(s)}
-    <div class="subTag">Next Shield costs <b>${s.shieldCost}</b>${s.shieldStreak ? ` (${s.shieldStreak} in a row)` : ''}</div>
+    <div class="subTag">Next Shield costs <b>${s.shieldCost}</b>${s.shieldStreak ? ` (${s.shieldStreak} in a row)` : ''} · Poke chance <b>${s.poke}%</b></div>
+    <div class="recent" title="Last 5 picks: a move picked 3+ times in them is stale">${(s.recent || []).map(k => `<span class="aico a-${k === 'sp' ? s.sp.code : k}">${ICON[k === 'sp' ? s.sp.code : k] || ''}</span>`).join('') || '<small>No picks yet</small>'}</div>
     <div class="lbl"><span>Special</span></div>
     ${spPanel(s.sp)}`}
     ${kitHTML(s, mine ? 'me' : 'opp')}`;
@@ -320,7 +321,7 @@ function drawControls(st) {
   $('#turn').textContent = st.over ? 'GAME!' : st.sd ? `SUDDEN DEATH · TURN ${st.turn}` : `TURN ${st.turn}`;
   const acts = st.over ? [] : st.actions;
   if (!st.canDetonate) detOn = false;
-  $('#actions').innerHTML = acts.map((a, i) => `<button class="${a.icon || a.type} ${a.kind} ${a.blocked ? 'blocked' : ''}" data-i="${i}" ${st.waiting || a.blocked ? 'disabled' : ''}>
+  $('#actions').innerHTML = acts.map((a, i) => `<button class="${a.icon || a.type} ${a.kind} ${a.blocked ? 'blocked' : ''} ${a.stale ? 'stale' : ''}" data-i="${i}" ${st.waiting || a.blocked ? 'disabled' : ''}>
       <span class="btnTitle">${actIcon(a.icon || a.type)}${esc(a.title)}</span><small>${a.blocked ? `<span class="lockSmall">${ICON.lock}</span>` + esc(a.blocked) : esc(a.sub)}</small></button>`).join('')
     + (st.canDetonate ? `<button class="detBtn ${detOn ? 'on' : ''}" id="detBtn" ${st.waiting ? 'disabled' : ''}><span class="btnTitle">${ICON.bomb}Detonate ${detOn ? 'ON' : 'OFF'}</span><small>Blows up the Remote Bomb after this exchange</small></button>` : '');
   const db = $('#detBtn'); if (db) db.onclick = () => { detOn = !detOn; drawControls(st); };

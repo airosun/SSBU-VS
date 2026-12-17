@@ -706,3 +706,5 @@ input:focus, select:focus { outline: 2px solid #e8263a55; }
 .spNote { display: inline-flex; align-items: center; gap: 3px; font-size: 12px; padding: 1px 6px; border-radius: 8px; background: #1a2236; }
 .spNote .ico { width: 14px; height: 14px; } .spNote.bad { background: #4a1414; color: #ffb3a3; }
 .fx-egg .ico { color: #5cc96b; } .fx-turned .ico { color: #ff6a6a; }
+.recent { display: flex; gap: 3px; margin: 3px 0 4px; min-height: 20px; align-items: center; } .recent .ico { width: 16px; height: 16px; } .recent small { opacity: .6; font-size: 11px; }
+#actions button.stale small { color: #ffb070; } #actions button.stale { filter: saturate(.7); }

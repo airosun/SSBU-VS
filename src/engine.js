@@ -9,8 +9,12 @@ const RULES = {
   REFLECT_MULT: 1.5,
   TETHER_MULT: 0.8,       // Tether Grabs deal 0.8x ATK (they beat almost everything)      // a Reflector that beats a Projectile sends it back for 1.5x its DMG
   SHIELD_REGEN: 1,        // Shield back per turn you don't Shield
-  PARRY: 0.1,             // chance a Shielded Strike/Projectile is Parried (rolled first)
-  POKE: 0.1,              // chance a Shielded Strike/Projectile Shield Pokes (rolled if there was no Parry)
+  PARRY: 1 / 8,           // chance a Shielded Strike/Projectile is Parried (rolled first, never changes)
+  // Shield Poke chance by Shield level going into the turn (rolled if there was no Parry): 6-5 → 1/10, 4-3 → 1/8, 2-0 → 1/6
+  POKE: [[5, 1 / 10], [3, 1 / 8], [0, 1 / 6]],
+  STALE_WINDOW: 5,        // move staling: look at your last 5 picks...
+  STALE_AT: 3,            // ...a move picked 3+ times in them is stale...
+  STALE_STEP: 0.15,       // ...and deals 15% less for each pick from the 3rd on (3: -15%, 4: -30%, 5: -45%)
   PROJ_CLOSE: 2,          // two Projectiles whose DMG are within this much of each other whiff
   VULN: 1.25,             // Turned Around / Egg: damage taken next turn
   TURN_LIMIT: 60,         // then more HP wins; equal HP goes to Sudden Death
@@ -58,9 +62,9 @@ function makePlayer(f, skin) {
     copied: null,       // Kirby: the Special he inhaled
     copyHits: 0,        // ...and how many times he has taken damage since
     vulnT: 0, vulnWhy: '', // Turned Around / Egg: takes extra damage on turn vulnT
-    hist: [], dmgTurn: 0, healTurn: 0, hitTurn: false, mem: {} };
+    recent: [], hist: [], dmgTurn: 0, healTurn: 0, hitTurn: false, mem: {} };
 }
-function clonePlayer(p) { return { ...p, hist: p.hist.slice(-4), mem: { ...p.mem }, dmgTurn: 0, healTurn: 0, hitTurn: false }; }
+function clonePlayer(p) { return { ...p, recent: p.recent.slice(), hist: p.hist.slice(-4), mem: { ...p.mem }, dmgTurn: 0, healTurn: 0, hitTurn: false }; }
 function newGame(fA, fB, seed, skins = []) {
   return { T: 1, p: [makePlayer(fA, skins[0]), makePlayer(fB, skins[1])], rng: makeRng(seed), over: false, winner: null, sd: false };
 }
@@ -88,6 +92,12 @@ function shieldDmg(g, p, n, why) {
   if (p.shield <= 0) { p.mem.breakAfter = false; breakShield(g, p); }
 }
 function shieldCost(p) { return 1 + p.shieldStreak; }
+function pokeChance(level) { for (const [min, c] of RULES.POKE) if (level >= min) return c; return RULES.POKE[RULES.POKE.length - 1][1]; }
+// move staling: the last STALE_WINDOW picks (Strike / Grab / Shield / Special) are remembered
+const moveKey = a => a.kind === 'sp' ? 'sp' : a.kind === 'basic' ? a.type : null;
+function staleCount(p, key) { return key ? p.recent.filter(k => k === key).length : 0; }
+// how much a move deals if picked now: counts this pick too, so 2 in the window + this one = 3 = stale
+function staleMult(p, key) { const n = staleCount(p, key) + 1; return n >= RULES.STALE_AT ? Math.max(0, 1 - RULES.STALE_STEP * (n - RULES.STALE_AT + 1)) : 1; }
 function makeVuln(g, p, why) {
   p.vulnT = g.T + 1; p.vulnWhy = why;
   emit(g, `${nameOf(p)} is ${why}: takes ${Math.round((RULES.VULN - 1) * 100)}% more damage next turn.`);
@@ -145,10 +155,10 @@ function hit(g, att, def, n, label) {
 }
 // what a winning action deals
 function winDmg(A, B) {
-  if (A.type === U) return A.p.f.atk * RULES.SHIELD_MULT;
-  if (A.type === C) return A.p.f.atk * RULES.COUNTER_MULT;
-  if (A.type === R) return B.type === P ? B.pow * RULES.REFLECT_MULT : A.pow;
-  return A.pow;
+  if (A.type === U) return A.p.f.atk * RULES.SHIELD_MULT * A.k;
+  if (A.type === C) return A.p.f.atk * RULES.COUNTER_MULT * A.k;
+  if (A.type === R) return B.type === P ? B.pow * RULES.REFLECT_MULT * A.k : A.pow * A.k;
+  return A.pow * A.k;
 }
 
 // ---------- resolve one turn ----------
@@ -176,12 +186,15 @@ function resolve(g, acts) {
   for (let i = 0; i < 2; i++) {
     const p = PL[i], a = acts[i];
     if (a.kind === 'basic' && a.type === U) {
-      const c = shieldCost(p); p.shieldStreak++; p.shielding = true;
+      const c = shieldCost(p); p.shieldStreak++; p.shielding = true; p.mem.shieldIn = p.shield;
       p.shield -= c; emit(g, `${nameOf(p)} Shields (${c} Shield, ${Math.max(0, p.shield)}/${p.maxShield} left).`);
       if (p.shield <= 0) { p.shield = 0; p.mem.breakAfter = true; }
     } else p.shieldStreak = 0;
   }
-  const D = [0, 1].map(i => ({ ...actOf(PL[i], acts[i]), p: PL[i], o: PL[1 - i], a: acts[i], i }));
+  // move staling: k is this pick's damage multiplier (matchups still compare the full DMG)
+  const D = [0, 1].map(i => ({ ...actOf(PL[i], acts[i]), p: PL[i], o: PL[1 - i], a: acts[i], i, k: staleMult(PL[i], moveKey(acts[i])) }));
+  for (const d of D) if (d.k < 1) { emit(g, `${d.name} is stale (${staleCount(d.p, moveKey(d.a)) + 1} of the last ${RULES.STALE_WINDOW} picks): ${Math.round((1 - d.k) * 100)}% less damage.`); ustat(g, d.p, 'Stale moves used'); }
+  for (let i = 0; i < 2; i++) { const k = moveKey(acts[i]); if (k) { PL[i].recent.push(k); if (PL[i].recent.length > RULES.STALE_WINDOW) PL[i].recent.shift(); } }
   for (const d of D) if (d.sp) { emit(g, `${nameOf(d.p)} uses ${d.sp.name} (${TYPE[d.sp.type]}${d.pow ? `, ${d.pow} DMG` : ''}).`); ustat(g, d.p, `${d.sp.name} used`); }
   let r = relate(D[0], D[1]), winner = -1, kind = 'whiff', note = '';
   const conn = [false, false];      // did this side's Special land (deal damage)?
@@ -190,18 +203,19 @@ function resolve(g, acts) {
   let parried = false, poked = false;
   if (shieldI !== undefined) {
     const sh = D[shieldI], at = D[1 - shieldI];
+    const pc = pokeChance(sh.p.mem.shieldIn ?? sh.p.shield);
     if (g.rng() < RULES.PARRY) parried = true;
-    else if (!sh.p.f.noPoke && g.rng() < RULES.POKE) poked = true;
-    else if (sh.p.f.noPoke && g.rng() < RULES.POKE) emit(g, `${sh.p.f.ability.name}: ${nameOf(sh.p)}'s Shield can't be poked!`);
+    else if (!sh.p.f.noPoke && g.rng() < pc) poked = true;
+    else if (sh.p.f.noPoke && g.rng() < pc) emit(g, `${sh.p.f.ability.name}: ${nameOf(sh.p)}'s Shield can't be poked!`);
     if (parried) {
       announce(g, sh.p, `PARRY! ${nameOf(sh.p)} parries ${at.name}!`); ustat(g, sh.p, 'Parries');
       winner = shieldI; kind = 'parry';
-      if (at.type === P) hit(g, sh.p, at.p, at.pow, `parried ${at.name}`);
+      if (at.type === P) hit(g, sh.p, at.p, at.pow * at.k, `parried ${at.name}`);
       else { hit(g, sh.p, at.p, winDmg(sh, at), 'Shield punish'); stun(g, at.p, 'Parried'); }
     } else if (poked) {
       announce(g, at.p, `SHIELD POKE! ${at.name} gets through!`); ustat(g, at.p, 'Shield Pokes');
       winner = 1 - shieldI; kind = 'poke';
-      hit(g, at.p, sh.p, at.pow, at.name); if (at.sp) conn[1 - shieldI] = true;
+      hit(g, at.p, sh.p, at.pow * at.k, at.name); if (at.sp) conn[1 - shieldI] = true;
     }
   }
   if (!parried && !poked) {
@@ -216,16 +230,16 @@ function resolve(g, acts) {
       else hit(g, W.p, L.p, winDmg(W, L), W.type === U && W.a.kind === 'basic' ? 'Shield punish' : W.name);
       if (W.sp) conn[winner] = true;
       // a Reflector that loses to a Strike still chips the Striker for its own DMG (Cape still turns them around)
-      if (L.sp && L.sp.chipVs && L.sp.chipVs.includes(W.type) && L.pow > 0) { hit(g, L.p, W.p, L.pow, L.name); conn[L.i] = true; }
+      if (L.sp && L.sp.chipVs && L.sp.chipVs.includes(W.type) && L.pow > 0) { hit(g, L.p, W.p, L.pow * L.k, L.name); conn[L.i] = true; }
     } else if (r === 'K') {
       kind = 'clash';
       if (D[0].type === S && D[1].type === S) {
         emit(g, 'Strike vs Strike: CLASH!');
-        hit(g, D[0].p, D[1].p, D[0].pow / 2, 'clash'); hit(g, D[1].p, D[0].p, D[1].pow / 2, 'clash');
+        hit(g, D[0].p, D[1].p, D[0].pow * D[0].k / 2, 'clash'); hit(g, D[1].p, D[0].p, D[1].pow * D[1].k / 2, 'clash');
       } else {
         const Rf = D.find(d => d.type === R), Gb = D.find(d => d !== Rf);
         emit(g, `${Rf.name} vs ${Gb.name}: CLASH!`);
-        hit(g, Rf.p, Gb.p, Rf.pow, Rf.name); if (Rf.sp) conn[Rf.i] = true;
+        hit(g, Rf.p, Gb.p, Rf.pow * Rf.k, Rf.name); if (Rf.sp) conn[Rf.i] = true;
       }
     } else if (r === 'B' || r === 'b') {
       kind = 'block'; const sh = D[r === 'b' ? 0 : 1], at = D[r === 'b' ? 1 : 0];
@@ -307,5 +321,5 @@ function suddenDeath(g) {
   }
 }
 
-module.exports = { RULES, S, T, U, P, H, C, R, X, TYPE, FAMILY, CODE, CHART, makeRng, emit, announce, nameOf, ustat, stun, dizzy, shieldDmg, breakShield,
+module.exports = { pokeChance, moveKey, staleCount, staleMult, RULES, S, T, U, P, H, C, R, X, TYPE, FAMILY, CODE, CHART, makeRng, emit, announce, nameOf, ustat, stun, dizzy, shieldDmg, breakShield,
   shieldCost, makeVuln, specOf, spDmg, maxed, spReady, actOf, newGame, cloneGame, legalActions, sameAct, hit, actName, relate, resolve };
