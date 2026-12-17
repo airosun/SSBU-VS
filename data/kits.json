@@ -11,7 +11,7 @@
   { "id": "link", "name": "Link", "hp": 100, "atk": 11, "strike": "Master Sword Slash",
     "grab": { "name": "Hylian Toss", "type": "Grab" }, "ability": null,
     "special": { "id": "remotebomb", "name": "Remote Bomb", "type": "Projectile", "dmg": 4, "blast": 12,
-      "text": "Projectile (4 DMG). On a win the bomb sticks to the opponent. While it's out, whoever loses an exchange ends up holding it, and Link gets a Detonate toggle to use with any action: after the exchange, the bomb blows up for 12 on whoever holds it (even Link). One bomb at a time." } },
+      "text": "Projectile (4 DMG). Once thrown, the bomb is out: on a win it sticks to the opponent; on a clash, whiff or block Link is still holding it; on a loss he's holding it and takes its 4 DMG hit. While it's out, whoever loses an exchange ends up holding it, and Link gets a Detonate toggle to use with any action: after the exchange, the bomb blows up for 12 on whoever holds it (even Link). One bomb at a time." } },
   { "id": "samus", "name": "Samus", "hp": 100, "atk": 12, "strike": "Arm Cannon Knuckle",
     "grab": { "name": "Grappling Cannon", "type": "Tether" }, "ability": null,
     "special": { "id": "chargeshot", "name": "Charge Shot", "type": "Projectile", "stages": [5, 9, 14, 20], "maxShieldDmg": 3, "chargeOn": ["Strike"],

@@ -200,6 +200,7 @@ function resolve(g, acts) {
   for (const d of D) if (d.sp) { emit(g, `${nameOf(d.p)} uses ${d.sp.name} (${TYPE[d.sp.type]}${d.pow ? `, ${d.pow} DMG` : ''}).`); ustat(g, d.p, `${d.sp.name} used`); }
   let r = relate(D[0], D[1]), winner = -1, kind = 'whiff', note = '';
   const conn = [false, false];      // did this side's Special land (deal damage)?
+  const returned = [false, false];  // was this side's Projectile sent back at them (Parry / Reflector)?
   // ---- Shield vs Strike / Projectile: Parry first, then Shield Poke ----
   const shieldI = [0, 1].find(i => D[i].a.kind === 'basic' && D[i].type === U && (D[1 - i].type === S || D[1 - i].type === P));
   let parried = false, poked = false;
@@ -212,7 +213,7 @@ function resolve(g, acts) {
     if (parried) {
       announce(g, sh.p, `PARRY! ${nameOf(sh.p)} parries ${at.name}!`); ustat(g, sh.p, 'Parries');
       winner = shieldI; kind = 'parry';
-      if (at.type === P) hit(g, sh.p, at.p, at.pow * at.k, `parried ${at.name}`);
+      if (at.type === P) { hit(g, sh.p, at.p, at.pow * at.k, `parried ${at.name}`); returned[1 - shieldI] = true; }
       else { hit(g, sh.p, at.p, winDmg(sh, at), 'Shield punish'); stun(g, at.p, 'Parried'); }
     } else if (poked) {
       announce(g, at.p, `SHIELD POKE! ${at.name} gets through!`); ustat(g, at.p, 'Shield Pokes');
@@ -231,6 +232,7 @@ function resolve(g, acts) {
       if (immune) emit(g, `Full-charge ${L.name}: ${nameOf(L.p)} takes no punish from the Shield.`);
       else hit(g, W.p, L.p, winDmg(W, L), W.type === U && W.a.kind === 'basic' ? 'Shield punish' : W.name);
       if (W.sp) conn[winner] = true;
+      if (W.type === R && L.type === P) returned[1 - winner] = true;
       // a Reflector that loses to a Strike still chips the Striker for its own DMG (Cape still turns them around)
       if (L.sp && L.sp.chipVs && L.sp.chipVs.includes(W.type) && L.pow > 0) { hit(g, L.p, W.p, L.pow * L.k, L.name); conn[L.i] = true; }
     } else if (r === 'K') {
@@ -266,7 +268,8 @@ function resolve(g, acts) {
   // ---- Special effects ----
   for (const d of D) {
     if (!d.sp) continue;
-    const won = winner === d.i, c = { g, me: d.p, opp: d.o, won, landed: conn[d.i], kind };
+    const won = winner === d.i, c = { g, me: d.p, opp: d.o, won, lost: winner === 1 - d.i, landed: conn[d.i], returned: returned[d.i], kind, pow: d.pow * d.k, name: d.name };
+    if (d.sp.onUse) d.sp.onUse(c);
     if (d.sp.onLand && conn[d.i]) d.sp.onLand(c);
     if (d.sp.onWin && won) d.sp.onWin(c);
     if (d.sp.stages) { if (d.p.charge) emit(g, `${nameOf(d.p)}'s ${d.sp.name} charge is used up.`); d.p.charge = 0; d.p.mem.usedCharge = true; }

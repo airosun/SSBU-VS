@@ -9,7 +9,15 @@ const SKINS = require('../data/skins.json');   // alternate costumes (art in pub
 const HOOKS = {
   cape: { onLand: c => E.makeVuln(c.g, c.opp, 'Turned Around') },
   egglay: { onWin: c => E.makeVuln(c.g, c.opp, 'an Egg') },
-  remotebomb: { bomb: true, onWin: c => { c.me.bomb = 'opp'; E.announce(c.g, c.me, `The Remote Bomb sticks to ${E.nameOf(c.opp)}!`); } },
+  // once thrown the bomb is always out: on a win it sticks to the opponent; on a clash, whiff or block Link is still holding it;
+  // on a loss he's holding it and takes its hit (unless it was already sent back at him by a Parry / Reflector). Eaten by Inhale: gone.
+  remotebomb: { bomb: true, onUse: c => {
+    if (c.kind === 'eat') return;
+    if (c.won) { c.me.bomb = 'opp'; return E.announce(c.g, c.me, `The Remote Bomb sticks to ${E.nameOf(c.opp)}!`); }
+    c.me.bomb = 'self';
+    if (c.lost && !c.returned) E.hit(c.g, c.me, c.me, c.pow, 'Remote Bomb');
+    E.emit(c.g, `${E.nameOf(c.me)} is still holding the Remote Bomb.`);
+  } },
   inhale: { onWin: c => {
     const sp = E.specOf(c.opp);
     if (sp.copy) return E.emit(c.g, `${E.nameOf(c.me)} inhales ${E.nameOf(c.opp)}, but there's nothing to copy.`);
