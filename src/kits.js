@@ -43,7 +43,10 @@ Object.assign(HOOKS, {
     const v = VEGGIES.find(x => (r -= x[1]) < 0) || VEGGIES[0];
     return { dmg: v[2], name: v[0], breaks: !!v[3], text: `${E.nameOf(p)} plucks a ${v[0]} (${v[2]} DMG${v[3] ? ', breaks Shields' : ''})!` };
   } },
-  blizzard: { onWin: c => { if (c.me.nana && E.stun(c.g, c.opp, 'Frozen')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} is frozen solid!`); } },
+  blizzard: { onWin: c => {
+    if (c.me.nana) { if (E.stun(c.g, c.opp, 'Frozen')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} is frozen solid!`); }
+    else E.makeVuln(c.g, c.opp, 'Weakened', E.RULES.WEAKEN);   // Popo alone: no Freeze, the cold Weakens instead
+  } },
 });
 const SPECS = {};
 function special(d) {

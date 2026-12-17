@@ -393,7 +393,7 @@
    "name": "Blizzard",
    "type": "Strike",
    "dmg": 10,
-   "text": "Strike (10 DMG, two hits of half). On a win while Nana is still in, the opponent is Frozen: they can't act next turn."
+   "text": "Strike (10 DMG, two hits of half). On a win while Nana is still in, the opponent is Frozen: they can't act next turn. Once Nana is KO'd, a win Weakens them instead: they take 15% more damage next turn."
   }
  },
  {

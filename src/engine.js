@@ -17,6 +17,7 @@ const RULES = {
   STALE_STEP: 0.15,       // ...and deals 15% less per pick from the 3rd (3 already: -15%, 4: -30%, 5: -45%)
   PROJ_CLOSE: 2,          // two Projectiles whose DMG are within this much of each other whiff
   VULN: 1.25,             // Turned Around / Egg: damage taken next turn
+  WEAKEN: 1.15,           // Weakened (Blizzard without Nana): damage taken next turn
   FLOAT_MULT: 0.85,       // Peach/Daisy Float: damage taken from Grabs
   NANA_AT: 0.25,          // Ice Climbers lose Nana at 25% HP
   TURN_LIMIT: 60,         // then more HP wins; equal HP goes to Sudden Death
@@ -111,9 +112,9 @@ function addDot(g, p, src, name, n, turns) {
   if (d) { d.left = turns; d.n = n; d.src = src; } else p.dots.push({ name, n, left: turns, src });
   emit(g, `${nameOf(p)} has ${name}: ${n} damage a turn for ${turns} turns.`);
 }
-function makeVuln(g, p, why) {
-  p.vulnT = g.T + 1; p.vulnWhy = why;
-  emit(g, `${nameOf(p)} is ${why}: takes ${Math.round((RULES.VULN - 1) * 100)}% more damage next turn.`);
+function makeVuln(g, p, why, mult = RULES.VULN) {
+  p.vulnT = g.T + 1; p.vulnWhy = why; p.vulnMult = mult;
+  emit(g, `${nameOf(p)} is ${why}: takes ${Math.round((mult - 1) * 100)}% more damage next turn.`);
 }
 
 // ---------- Specials ----------
@@ -155,7 +156,7 @@ const actName = (p, a) => actOf(p, a).name;
 function hit(g, att, def, n, label, opts) {
   let d = Math.max(0, Math.round(n)); const parts = [];
   if (opts && opts.grab && def.f.float && d > 0) { const b = d; d = Math.round(d * RULES.FLOAT_MULT); if (b - d) parts.push(`-${b - d} ${def.f.ability.name}`); }
-  if (def.vulnT === g.T && d > 0) { const b = d; d = Math.round(d * RULES.VULN); parts.push(`+${d - b} ${def.vulnWhy}`); }
+  if (def.vulnT === g.T && d > 0) { const b = d; d = Math.round(d * (def.vulnMult || RULES.VULN)); parts.push(`+${d - b} ${def.vulnWhy}`); }
   def.hp -= d; def.dmgTurn += d; if (d > 0) def.hitTurn = true;
   if (d > 0 && def.copied) def.copyHits++;
   if (g.stats) {
@@ -219,7 +220,7 @@ function resolve(g, acts) {
   const D = [0, 1].map(i => ({ ...actOf(PL[i], acts[i]), p: PL[i], o: PL[1 - i], a: acts[i], i, k: staleMult(PL[i], moveKey(acts[i])) * (PL[i].f.nana && !PL[i].nana ? 0.5 : 1) }));
   for (const d of D) if (d.p.roll && d.p.roll.text) emit(g, d.p.roll.text);
   for (const d of D) if (d.p.f.nana && d.a.kind !== 'stun') emit(g, d.p.nana ? `Popo and Nana both attack (2 hits of half).` : `Popo attacks alone (half damage).`);
-  for (const d of D) if (d.k < 1) { emit(g, `${d.name} is stale (already ${staleCount(d.p, moveKey(d.a))} of the last ${RULES.STALE_WINDOW} picks): ${Math.round((1 - d.k) * 100)}% less damage.`); ustat(g, d.p, 'Stale moves used'); }
+  for (const d of D) if (staleMult(d.p, moveKey(d.a)) < 1) { emit(g, `${d.name} is stale (already ${staleCount(d.p, moveKey(d.a))} of the last ${RULES.STALE_WINDOW} picks): ${Math.round((1 - staleMult(d.p, moveKey(d.a))) * 100)}% less damage.`); ustat(g, d.p, 'Stale moves used'); }
   for (let i = 0; i < 2; i++) { const k = moveKey(acts[i]); if (k) { PL[i].recent.push(k); if (PL[i].recent.length > RULES.STALE_WINDOW) PL[i].recent.shift(); } }
   for (const d of D) if (d.sp) { emit(g, `${nameOf(d.p)} uses ${d.sp.name} (${TYPE[d.sp.type]}${d.pow ? `, ${d.pow} DMG` : ''}).`); ustat(g, d.p, `${d.sp.name} used`); }
   let r = relate(D[0], D[1]), winner = -1, kind = 'whiff', note = '';
