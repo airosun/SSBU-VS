@@ -708,3 +708,8 @@ input:focus, select:focus { outline: 2px solid #e8263a55; }
 .fx-egg .ico { color: #5cc96b; } .fx-turned .ico { color: #ff6a6a; }
 .recent { display: flex; gap: 3px; margin: 3px 0 4px; min-height: 20px; align-items: center; } .recent .ico { width: 16px; height: 16px; } .recent small { opacity: .6; font-size: 11px; }
 #actions button.stale small { color: #ffb070; } #actions button.stale { filter: saturate(.7); }
+/* uploaded action-type icons */
+img.ico.typeImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
+.tag .tagIco { width: 14px; height: 14px; object-fit: contain; vertical-align: -2px; margin-right: 4px; }
+.triNode .tagIco { width: 20px; height: 20px; object-fit: contain; vertical-align: -4px; margin-right: 5px; }
+.recent .typeImg { width: 18px; height: 18px; }

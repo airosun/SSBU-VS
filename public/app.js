@@ -16,7 +16,7 @@ const screens = ['home', 'room', 'select', 'battle'];
 const show = id => { const was = $('#' + id).classList.contains('hidden'); screens.forEach(s => $('#' + s).classList.toggle('hidden', s !== id)); if (was) window.scrollTo(0, 0); };
 const nameVal = () => $('#name').value.trim() || 'Challenger';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const typeTag = t => `<span class="tag ${TYPE_OF[t] || t}">${t}</span>`;
+const typeTag = t => `<span class="tag ${TYPE_OF[t] || t}">${TYPE_OF[t] ? `<img class="tagIco" src="/images/icons/${t}.png" alt="">` : ''}${t}</span>`;
 // a sprite with a fallback (a transformation whose art hasn't been added yet shows the base sprite)
 // portrait framing from the Portrait Studio: zoom + focus per fighter, per variant (base / tf), per place it's shown
 const frame = (id, v, ctx) => ART[id] ? `style="${PF.style(PF.get(PORT[id], ART[id], v, ctx))}"` : '';
@@ -236,6 +236,9 @@ const ICON = {
   X: svg('<g fill="currentColor"><path d="M7 4l.9 2.1 2.2.2-1.7 1.4.5 2.2L7 8.7 5.1 9.9l.5-2.2L4 6.3l2.2-.2z"/><path d="M17 4l.9 2.1 2.2.2-1.7 1.4.5 2.2-1.9-1.2-1.9 1.2.5-2.2L14 6.3l2.2-.2z"/></g><ellipse cx="12" cy="16" rx="8" ry="3" fill="none" stroke="currentColor" stroke-width="1.6"/>'),
 };
 const EFX = ICON;
+// your uploaded action-type icons (public/images/icons) replace the drawn ones wherever an action type is shown
+const ICON_FILE = { S: 'Strike', T: 'Grab', U: 'Shield', P: 'Projectile', H: 'Tether', C: 'Counter', R: 'Reflector' };
+for (const [k, f] of Object.entries(ICON_FILE)) ICON[k] = `<img class="ico typeImg" src="/images/icons/${f}.png" alt="${f}" draggable="false">`;
 const actIcon = t => `<span class="aico a-${t}">${ICON[t] || ''}</span>`;
 const fxBody = e => (e.id === 'lock' ? `<span class="lockPair">${ICON[e.type] || ''}${ICON.lock}</span>` : e.glyph ? `<span class="kanji" style="color:${e.color}">${esc(e.glyph)}</span>` : `${ICON[e.id] || '•'}${e.n !== undefined ? `<b>${esc(e.n)}</b>` : ''}`)
   + (e.t ? `<span class="fxT" title="turns left">${esc(e.t)}t</span>` : '');
