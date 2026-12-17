@@ -100,6 +100,8 @@ function tryResolve(r) {
   const out = E.resolve(g, acts);
   // a Vegetable's pull is only known once it's plucked: put it on the reveal card, win or lose
   acts.forEach((a, i) => { const r = g.p[i].lastRoll; if (a.kind === 'sp' && r && r.sp.id === 'vegetable') { labels[i] = { ...labels[i], title: r.name, sub: `Vegetable · ${r.dmg} DMG${r.breaks ? ' · breaks Shields' : ''}` }; } });
+  // Luigi's Green Missile: a Misfire shows on his card too
+  acts.forEach((a, i) => { const r = g.p[i].lastRoll; if (a.kind === 'sp' && r && r.sp.id === 'greenmissile' && r.name === 'Misfire') { labels[i] = { ...labels[i], title: 'Green Missile: MISFIRE!', sub: `Special · Strike · ${r.dmg} DMG (double)` }; } });
   acts.forEach((a, i) => {
     const st = g.stats[i];
     if (a.kind === 'basic') st.acts[a.type]++;
