@@ -73,7 +73,7 @@ function makePlayer(f, skin) {
     restReady: false,   // Jigglypuff: Sing becomes Rest while the opponent is asleep
     recent: [], hist: [], dmgTurn: 0, healTurn: 0, hitTurn: false, mem: {} };
 }
-function clonePlayer(p) { return { ...p, dots: p.dots.map(d => ({ ...d })), recent: p.recent.slice(), hist: p.hist.slice(-4), mem: { ...p.mem }, dmgTurn: 0, healTurn: 0, hitTurn: false }; }
+function clonePlayer(p) { return { ...p, dots: p.dots.map(d => ({ ...d })), recent: p.recent.map(r => ({ ...r })), hist: p.hist.slice(-4), mem: { ...p.mem }, dmgTurn: 0, healTurn: 0, hitTurn: false }; }
 function newGame(fA, fB, seed, skins = []) {
   return { T: 1, p: [makePlayer(fA, skins[0]), makePlayer(fB, skins[1])], rng: makeRng(seed), over: false, winner: null, sd: false };
 }
@@ -103,8 +103,9 @@ function shieldDmg(g, p, n, why) {
 function shieldCost(p) { return 1 + p.shieldStreak; }
 function pokeChance(level) { for (const [min, c] of RULES.POKE) if (level >= min) return c; return RULES.POKE[RULES.POKE.length - 1][1]; }
 // move staling: the last STALE_WINDOW picks (Strike / Grab / Shield / Special) are remembered
-const moveKey = a => a.kind === 'sp' ? 'sp' : a.kind === 'basic' ? a.type : null;
-function staleCount(p, key) { return key ? p.recent.filter(k => k === key).length : 0; }
+// each Special that can change into another (Sing → Rest, Kirby's copies) stales on its own
+const moveKey = (a, p) => a.kind === 'sp' ? 'sp:' + (p ? specOf(p).id : '') : a.kind === 'basic' ? a.type : null;
+function staleCount(p, key) { return key ? p.recent.filter(r => r.k === key).length : 0; }
 // how much a move deals if picked now: stale only if it's ALREADY in STALE_AT of the last STALE_WINDOW picks (3 → -15%, 4 → -30%, 5 → -45%)
 function staleMult(p, key) { const n = staleCount(p, key); return n >= RULES.STALE_AT ? Math.max(0, 1 - RULES.STALE_STEP * (n - RULES.STALE_AT + 1)) : 1; }
 function addDot(g, p, src, name, n, turns) {
@@ -217,11 +218,11 @@ function resolve(g, acts) {
   // random Specials roll before the exchange (Vegetable, Green Missile misfire)
   for (let i = 0; i < 2; i++) { const p = PL[i]; p.roll = null; if (acts[i].kind === 'sp') { const sp = specOf(p); if (sp.roll) p.roll = { sp, ...sp.roll(g, p) }; } }
   // move staling: k is this pick's damage multiplier (matchups still compare the full DMG); Ice Climbers without Nana deal half
-  const D = [0, 1].map(i => ({ ...actOf(PL[i], acts[i]), p: PL[i], o: PL[1 - i], a: acts[i], i, k: staleMult(PL[i], moveKey(acts[i])) * (PL[i].f.nana && !PL[i].nana ? 0.5 : 1) }));
+  const D = [0, 1].map(i => ({ ...actOf(PL[i], acts[i]), p: PL[i], o: PL[1 - i], a: acts[i], i, k: staleMult(PL[i], moveKey(acts[i], PL[i])) * (PL[i].f.nana && !PL[i].nana ? 0.5 : 1) }));
   for (const d of D) if (d.p.roll && d.p.roll.text) emit(g, d.p.roll.text);
   for (const d of D) if (d.p.f.nana && d.a.kind !== 'stun') emit(g, d.p.nana ? `Popo and Nana both attack (2 hits of half).` : `Popo attacks alone (half damage).`);
-  for (const d of D) if (staleMult(d.p, moveKey(d.a)) < 1) { emit(g, `${d.name} is stale (already ${staleCount(d.p, moveKey(d.a))} of the last ${RULES.STALE_WINDOW} picks): ${Math.round((1 - staleMult(d.p, moveKey(d.a))) * 100)}% less damage.`); ustat(g, d.p, 'Stale moves used'); }
-  for (let i = 0; i < 2; i++) { const k = moveKey(acts[i]); if (k) { PL[i].recent.push(k); if (PL[i].recent.length > RULES.STALE_WINDOW) PL[i].recent.shift(); } }
+  for (const d of D) if (staleMult(d.p, moveKey(d.a, d.p)) < 1) { emit(g, `${d.name} is stale (already ${staleCount(d.p, moveKey(d.a, d.p))} of the last ${RULES.STALE_WINDOW} picks): ${Math.round((1 - staleMult(d.p, moveKey(d.a, d.p))) * 100)}% less damage.`); ustat(g, d.p, 'Stale moves used'); }
+  for (let i = 0; i < 2; i++) { const k = moveKey(acts[i], PL[i]); if (k) { PL[i].recent.push({ k, t: D[i].type }); if (PL[i].recent.length > RULES.STALE_WINDOW) PL[i].recent.shift(); } }
   for (const d of D) if (d.sp) { emit(g, `${nameOf(d.p)} uses ${d.sp.name} (${TYPE[d.sp.type]}${d.pow ? `, ${d.pow} DMG` : ''}).`); ustat(g, d.p, `${d.sp.name} used`); }
   let r = relate(D[0], D[1]), winner = -1, kind = 'whiff', note = '';
   const conn = [false, false];      // did this side's Special land (deal damage)?
