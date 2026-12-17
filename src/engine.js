@@ -13,8 +13,8 @@ const RULES = {
   // Shield Poke chance by Shield level going into the turn (rolled if there was no Parry): 6-5 → 1/10, 4-3 → 1/8, 2-0 → 1/6
   POKE: [[5, 1 / 10], [3, 1 / 8], [0, 1 / 6]],
   STALE_WINDOW: 5,        // move staling: look at your last 5 picks...
-  STALE_AT: 3,            // ...a move picked 3+ times in them is stale...
-  STALE_STEP: 0.15,       // ...and deals 15% less for each pick from the 3rd on (3: -15%, 4: -30%, 5: -45%)
+  STALE_AT: 3,            // ...a move already picked 3+ times in them is stale next time...
+  STALE_STEP: 0.15,       // ...and deals 15% less per pick from the 3rd (3 already: -15%, 4: -30%, 5: -45%)
   PROJ_CLOSE: 2,          // two Projectiles whose DMG are within this much of each other whiff
   VULN: 1.25,             // Turned Around / Egg: damage taken next turn
   TURN_LIMIT: 60,         // then more HP wins; equal HP goes to Sudden Death
@@ -96,8 +96,8 @@ function pokeChance(level) { for (const [min, c] of RULES.POKE) if (level >= min
 // move staling: the last STALE_WINDOW picks (Strike / Grab / Shield / Special) are remembered
 const moveKey = a => a.kind === 'sp' ? 'sp' : a.kind === 'basic' ? a.type : null;
 function staleCount(p, key) { return key ? p.recent.filter(k => k === key).length : 0; }
-// how much a move deals if picked now: counts this pick too, so 2 in the window + this one = 3 = stale
-function staleMult(p, key) { const n = staleCount(p, key) + 1; return n >= RULES.STALE_AT ? Math.max(0, 1 - RULES.STALE_STEP * (n - RULES.STALE_AT + 1)) : 1; }
+// how much a move deals if picked now: stale only if it's ALREADY in STALE_AT of the last STALE_WINDOW picks (3 → -15%, 4 → -30%, 5 → -45%)
+function staleMult(p, key) { const n = staleCount(p, key); return n >= RULES.STALE_AT ? Math.max(0, 1 - RULES.STALE_STEP * (n - RULES.STALE_AT + 1)) : 1; }
 function makeVuln(g, p, why) {
   p.vulnT = g.T + 1; p.vulnWhy = why;
   emit(g, `${nameOf(p)} is ${why}: takes ${Math.round((RULES.VULN - 1) * 100)}% more damage next turn.`);
@@ -193,7 +193,7 @@ function resolve(g, acts) {
   }
   // move staling: k is this pick's damage multiplier (matchups still compare the full DMG)
   const D = [0, 1].map(i => ({ ...actOf(PL[i], acts[i]), p: PL[i], o: PL[1 - i], a: acts[i], i, k: staleMult(PL[i], moveKey(acts[i])) }));
-  for (const d of D) if (d.k < 1) { emit(g, `${d.name} is stale (${staleCount(d.p, moveKey(d.a)) + 1} of the last ${RULES.STALE_WINDOW} picks): ${Math.round((1 - d.k) * 100)}% less damage.`); ustat(g, d.p, 'Stale moves used'); }
+  for (const d of D) if (d.k < 1) { emit(g, `${d.name} is stale (already ${staleCount(d.p, moveKey(d.a))} of the last ${RULES.STALE_WINDOW} picks): ${Math.round((1 - d.k) * 100)}% less damage.`); ustat(g, d.p, 'Stale moves used'); }
   for (let i = 0; i < 2; i++) { const k = moveKey(acts[i]); if (k) { PL[i].recent.push(k); if (PL[i].recent.length > RULES.STALE_WINDOW) PL[i].recent.shift(); } }
   for (const d of D) if (d.sp) { emit(g, `${nameOf(d.p)} uses ${d.sp.name} (${TYPE[d.sp.type]}${d.pow ? `, ${d.pow} DMG` : ''}).`); ustat(g, d.p, `${d.sp.name} used`); }
   let r = relate(D[0], D[1]), winner = -1, kind = 'whiff', note = '';
