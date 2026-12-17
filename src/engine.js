@@ -72,6 +72,8 @@ function makePlayer(f, skin) {
     nana: !!f.nana,     // Ice Climbers: Nana still fighting
     roll: null,         // this turn's random Special result (Vegetable, Green Missile misfire)
     restReady: false,   // Jigglypuff: Sing becomes Rest while the opponent is asleep
+    waft: 0,            // Wario: turns of Waft charge (Chomp becomes Waft when full)
+    bombT: 0,           // turn a bomb was placed (Snake's C4 goes off on its own)
     recent: [], hist: [], dmgTurn: 0, healTurn: 0, hitTurn: false, mem: {} };
 }
 function clonePlayer(p) { return { ...p, dots: p.dots.map(d => ({ ...d })), recent: p.recent.map(r => ({ ...r })), hist: p.hist.slice(-4), mem: { ...p.mem }, dmgTurn: 0, healTurn: 0, hitTurn: false }; }
@@ -114,6 +116,11 @@ function addDot(g, p, src, name, n, turns) {
   if (d) { d.left = turns; d.n = n; d.src = src; } else p.dots.push({ name, n, left: turns, src });
   emit(g, `${nameOf(p)} has ${name}: ${n} damage a turn for ${turns} turns.`);
 }
+function heal(g, p, n, why) {
+  const d = Math.max(0, Math.min(p.maxHp - p.hp, Math.round(n))); p.hp += d; p.healTurn += d;
+  if (g.stats) g.stats[g.p.indexOf(p)].healed += d;
+  emit(g, `${nameOf(p)} heals ${d}${why ? ` (${why})` : ''}.`); return d;
+}
 function makeVuln(g, p, why, mult = RULES.VULN) {
   p.vulnT = g.T + 1; p.vulnWhy = why; p.vulnMult = mult;
   emit(g, `${nameOf(p)} is ${why}: takes ${Math.round((mult - 1) * 100)}% more damage next turn.`);
@@ -121,7 +128,7 @@ function makeVuln(g, p, why, mult = RULES.VULN) {
 
 // ---------- Specials ----------
 // a fighter's current Special: Kirby's is whatever he has inhaled, otherwise his Inhale
-function specOf(p) { const sp = p.copied || p.f.sp; return sp.alt && p.restReady ? sp.alt : sp; }
+function specOf(p) { const sp = p.copied || p.f.sp; return sp.alt && (sp.altWhen ? sp.altWhen(p) : p.restReady) ? sp.alt : sp; }
 // the Special's DMG right now (charge stages)
 function spDmg(p, sp = specOf(p)) { if (p.roll && p.roll.sp === sp) return p.roll.dmg; return sp.stages ? sp.stages[Math.min(p.charge, sp.stages.length - 1)] : sp.dmg || 0; }
 const maxed = (p, sp) => !!(sp.stages && p.charge >= sp.stages.length - 1);
@@ -147,11 +154,14 @@ function legalActions(g, i) {
   const p = g.p[i];
   if (p.stunT === g.T) return [{ kind: 'stun', type: X }];
   const acts = [S, T, U].map(t => ({ kind: 'basic', type: t }));
-  if (!spReady(g, p)) acts.push({ kind: 'sp', type: specOf(p).type });
-  if (p.bomb && !g.sd) for (const a of acts.slice()) acts.push({ ...a, det: true });
+  const sp = specOf(p);
+  if (!sp.bonus && !spReady(g, p)) acts.push({ kind: 'sp', type: sp.type });
+  // Snake's C4 is a bonus action picked together with a regular action: Plant it, then Detonate it
+  if (sp.bonus && !p.bomb && !g.sd) for (const a of acts.slice()) acts.push({ ...a, plant: true });
+  if (p.bomb && !g.sd) for (const a of acts.slice()) if (!a.plant) acts.push({ ...a, det: true });
   return acts;
 }
-function sameAct(a, b) { return a.kind === b.kind && a.type === b.type && !!a.det === !!b.det; }
+function sameAct(a, b) { return a.kind === b.kind && a.type === b.type && !!a.det === !!b.det && !!a.plant === !!b.plant; }
 const actName = (p, a) => actOf(p, a).name;
 
 // ---------- damage ----------
@@ -175,6 +185,7 @@ function hit(g, att, def, n, label, opts) {
 // a multi-hit Projectile (Falco's Blaster) only has its first shot sent back
 const firstShot = d => d.sp && d.sp.hits ? d.pow / d.sp.hits : d.pow;
 function winDmg(A, B) {
+  if (A.sp && A.sp.beatsProj && B.type === P) return firstShot(B) * RULES.REFLECT_MULT * A.k;
   if (A.sp && A.sp.winDmg !== undefined) return A.sp.winDmg;
   if (A.type === U) return A.p.f.atk * RULES.SHIELD_MULT * A.k;
   if (A.type === C) return A.p.f.atk * RULES.COUNTER_MULT * A.k;
@@ -192,6 +203,9 @@ function relate(A, B) {
   if (B.sp && B.sp.safeVs && B.sp.safeVs.includes(A.type) && CHART[B.type][A.type] === 'L') return 'Z';
   // Inhale eats Projectiles: no one wins (whiff), Kirby heals afterwards
   if ((A.sp && A.sp.eats && B.type === P) || (B.sp && B.sp.eats && A.type === P)) return 'Z';
+  // Upperdash / Electroshock Arm: a Strike that beats Projectiles and sends them back
+  if (A.sp && A.sp.beatsProj && B.type === P) return 'W';
+  if (B.sp && B.sp.beatsProj && A.type === P) return 'L';
   // Warlock Punch wins any clash with another Strike; Falcon Punch loses any
   if (A.type === S && B.type === S) {
     const wa = A.sp && A.sp.winClash, wb = B.sp && B.sp.winClash; if (wa && !wb) return 'W'; if (wb && !wa) return 'L';
@@ -222,7 +236,9 @@ function resolve(g, acts) {
       if (p.shield <= 0) { p.shield = 0; p.mem.breakAfter = true; }
     } else p.shieldStreak = 0;
   }
-  // random Specials roll before the exchange (Vegetable, Green Missile misfire)
+  // Snake plants the C4 on the opponent before the exchange plays out
+  for (let i = 0; i < 2; i++) { const p = PL[i]; if (acts[i].plant && !p.bomb) { p.bomb = 'opp'; p.bombT = Tn; announce(g, p, `${nameOf(p)} plants C4 on ${nameOf(PL[1 - i])}!`); ustat(g, p, 'C4 planted'); } }
+  // random Specials roll before the exchange (Vegetable, Green Missile misfire, Judge)
   for (let i = 0; i < 2; i++) { const p = PL[i]; p.roll = null; if (acts[i].kind === 'sp') { const sp = specOf(p); if (sp.roll) p.roll = { sp, ...sp.roll(g, p) }; } }
   // move staling: k is this pick's damage multiplier (matchups still compare the full DMG); Ice Climbers without Nana deal half
   const D = [0, 1].map(i => ({ ...actOf(PL[i], acts[i]), p: PL[i], o: PL[1 - i], a: acts[i], i, k: staleMult(PL[i], moveKey(acts[i], PL[i])) * (PL[i].f.nana && !PL[i].nana ? 0.5 : 1) }));
@@ -278,7 +294,7 @@ function resolve(g, acts) {
       // Warlock Punch wins the clash but still takes the other Strike's full damage
       if (W.sp && W.sp.winClash && L.type === S) { emit(g, `${W.name} powers through ${L.name}, but ${nameOf(W.p)} takes the full hit.`); hit(g, L.p, W.p, L.pow * L.k, L.name); }
       if (W.sp) conn[winner] = true;
-      if (W.type === R && L.type === P) returned[1 - winner] = true;
+      if ((W.type === R || (W.sp && W.sp.beatsProj)) && L.type === P) returned[1 - winner] = true;
       // a Reflector that loses to a Strike still chips the Striker for its own DMG (Cape still turns them around)
       if (L.sp && L.sp.chipVs && L.sp.chipVs.includes(W.type) && L.pow > 0) { hit(g, L.p, W.p, L.pow * L.k, L.name); conn[L.i] = true; }
     } else if (r === 'K') {
@@ -349,15 +365,18 @@ function resolve(g, acts) {
     const p = PL[i];
     if (!p.bomb || winner < 0) continue;
     const holder = p.bomb === 'opp' ? 1 - i : i, loser = 1 - winner;
-    if (holder !== loser) { p.bomb = loser === i ? 'self' : 'opp'; emit(g, loser === i ? `${nameOf(PL[1 - i])} throws the Remote Bomb back at ${nameOf(p)}!` : `${nameOf(p)} throws the Remote Bomb back at ${nameOf(PL[1 - i])}!`); }
+    const bn = (p.f.sp.bombName || 'Remote Bomb');
+    if (holder !== loser) { p.bomb = loser === i ? 'self' : 'opp'; emit(g, loser === i ? `The ${bn} ends up back on ${nameOf(p)}!` : `The ${bn} ends up on ${nameOf(PL[1 - i])}!`); }
   }
   // Detonate: after the exchange, the bomb blows up on whoever holds it
   for (let i = 0; i < 2; i++) {
     const p = PL[i];
-    if (!acts[i].det || !p.bomb) continue;
-    const tgt = p.bomb === 'opp' ? PL[1 - i] : p, sp = p.f.sp.bomb ? p.f.sp : specOf(p);
-    announce(g, p, `DETONATE! ${tgt === p ? `${nameOf(p)} blows himself up!` : `The bomb goes off on ${nameOf(tgt)}!`}`);
-    hit(g, p, tgt, sp.blast || 12, 'Remote Bomb'); ustat(g, p, tgt === p ? 'Bombs blown up on self' : 'Bombs detonated on the opponent');
+    if (!p.bomb) continue;
+    const sp = p.f.sp.bomb ? p.f.sp : specOf(p), auto = sp.autoT && Tn - p.bombT + 1 >= sp.autoT;
+    if (!acts[i].det && !auto) continue;
+    const tgt = p.bomb === 'opp' ? PL[1 - i] : p, bname = sp.bombName || 'bomb';
+    announce(g, p, `${auto && !acts[i].det ? `The ${bname} goes off on its own! ` : 'DETONATE! '}${tgt === p ? `${nameOf(p)} blows himself up!` : `The ${bname} goes off on ${nameOf(tgt)}!`}`);
+    hit(g, p, tgt, sp.blast || 12, sp.bombName || sp.name); ustat(g, p, tgt === p ? 'Bombs blown up on self' : 'Bombs detonated on the opponent');
     p.bomb = null;
   }
   // Kirby loses his copied Special after taking damage 3 times
@@ -404,6 +423,7 @@ function resolve(g, acts) {
   let tie = false;
   if (ko0 || ko1) { if (ko0 && ko1) tie = true; else { g.over = true; g.winner = ko0 ? 1 : 0; } }
   g.T++;
+  for (const p of PL) if (p.waft < 99) p.waft++;
   for (let i = 0; i < 2; i++) { PL[i].restReady = PL[1 - i].stunT === g.T && PL[1 - i].stunWhy === 'Asleep'; PL[i].lastRoll = PL[i].roll; PL[i].roll = null; }
   if (!g.over && !tie && !g.sd && g.T > RULES.TURN_LIMIT) {
     emit(g, 'Time! The fighter with more HP wins.');
@@ -417,10 +437,10 @@ function suddenDeath(g) {
   g.sd = true; g.sdStart = g.T;
   emit(g, 'TIE! SUDDEN DEATH: both fighters at 1 HP. Only Strike, Grab and Shield.');
   for (const p of g.p) {
-    p.hp = 1; p.stunT = 0; p.vulnT = 0; p.bomb = null; p.dots = []; p.restReady = false; p.mem.returnHit = null;
+    p.hp = 1; p.stunT = 0; p.vulnT = 0; p.bomb = null; p.dots = []; p.restReady = false; p.mem.returnHit = null; p.waft = 0;
     p.shield = p.maxShield; p.shieldStreak = 0; p.mem.breakAfter = false;
   }
 }
 
-module.exports = { addDot, FAMILY_OF: FAMILY, stockName, pokeChance, moveKey, staleCount, staleMult, RULES, S, T, U, P, H, C, R, X, TYPE, FAMILY, CODE, CHART, makeRng, emit, announce, nameOf, ustat, stun, dizzy, shieldDmg, breakShield,
+module.exports = { heal, addDot, FAMILY_OF: FAMILY, stockName, pokeChance, moveKey, staleCount, staleMult, RULES, S, T, U, P, H, C, R, X, TYPE, FAMILY, CODE, CHART, makeRng, emit, announce, nameOf, ustat, stun, dizzy, shieldDmg, breakShield,
   shieldCost, makeVuln, specOf, spDmg, maxed, spReady, actOf, newGame, cloneGame, legalActions, sameAct, hit, actName, relate, resolve };

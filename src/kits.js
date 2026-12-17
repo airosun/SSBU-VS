@@ -20,8 +20,8 @@ const HOOKS = {
   } },
   inhale: { onWin: c => {
     const sp = E.specOf(c.opp);
-    if (sp.copy) return E.emit(c.g, `${E.nameOf(c.me)} inhales ${E.nameOf(c.opp)}, but there's nothing to copy.`);
-    c.me.copied = sp; c.me.copyHits = 0; c.me.charge = 0;
+    if (sp.copy || sp.bonus) return E.emit(c.g, `${E.nameOf(c.me)} inhales ${E.nameOf(c.opp)}, but there's nothing to copy.`);
+    c.me.copied = sp; c.me.copyHits = 0; c.me.charge = 0; c.me.waft = 0;
     // which stock icon to show: the exact fighter/form he inhaled (a copying Kirby passes on where his copy came from)
     c.me.copiedFrom = c.opp.copiedFrom && c.opp.copied ? c.opp.copiedFrom : E.stockName(c.opp);
     E.announce(c.g, c.me, `Copy Ability! ${E.nameOf(c.me)} gets ${sp.name}!`); E.ustat(c.g, c.me, 'Specials copied');
@@ -50,17 +50,45 @@ Object.assign(HOOKS, {
   drtornado: { onUse: c => E.makeVuln(c.g, c.me, 'Weakened', E.RULES.WEAKEN) },
   warlockpunch: { onUse: c => E.makeVuln(c.g, c.me, 'Weakened', E.RULES.WEAKEN) },
   boomerang: { onWin: c => { c.me.mem.returnHit = { T: c.g.T + 1, dmg: c.me.f.sp.returnDmg || 4, name: 'Boomerang' }; E.emit(c.g, 'The Boomerang will swing back next turn (Shield to block it).'); } },
+  // Flare Blade: Roy's Burns by charge; Chrom's costs recoil by charge (both checked before the charge is spent)
+  flareblade: { onLand: c => { const t = (c.me.f.sp.burnByStage || [])[c.me.charge]; if (t) E.addDot(c.g, c.opp, c.me, 'Burn', 3, t); },
+    onUse: c => { const r = (c.me.f.sp.recoilByStage || [])[c.me.charge]; if (r) E.hit(c.g, c.me, c.me, r, 'recoil'); } },
+  // Judge: 1-9, never the same number twice in a row
+  judge: {
+    roll: (g, p) => {
+      const opts = [1, 2, 3, 4, 5, 6, 7, 8, 9].filter(n => n !== p.mem.lastJudge), n = opts[Math.floor(g.rng() * opts.length)];
+      p.mem.lastJudge = n; const J = JUDGE[n];
+      return { dmg: J.dmg, name: `Judge ${n}`, judge: n, text: `${E.nameOf(p)} rolls a ${n}!` };
+    },
+    onUse: c => { const r = c.me.roll; if (r && JUDGE[r.judge].recoil) E.hit(c.g, c.me, c.me, JUDGE[r.judge].recoil, 'Judge 1 recoil'); },
+    onLand: c => {
+      const r = c.me.roll, J = r && JUDGE[r.judge]; if (!J) return;
+      if (J.shield) E.shieldDmg(c.g, c.opp, J.shield, 'Judge 3');
+      if (J.burn) E.addDot(c.g, c.opp, c.me, 'Burn', J.burn[0], J.burn[1]);
+      if (J.heal) E.heal(c.g, c.me, J.heal, 'Judge 7');
+      if (J.freeze && E.stun(c.g, c.opp, 'Frozen')) E.announce(c.g, c.me, `Judge 8! ${E.nameOf(c.opp)} is frozen solid!`);
+    } },
+  paralyzer: { onUse: c => {
+    if (c.won && c.landed && E.stun(c.g, c.opp, 'Paralyzed')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} is paralyzed!`);
+    if (c.returned && E.stun(c.g, c.me, 'Paralyzed')) E.announce(c.g, c.opp, `The Paralyzer bounces back! ${E.nameOf(c.me)} is paralyzed!`);
+  } },
+  chomp: { altWhen: p => p.waft >= 10, onWin: c => E.heal(c.g, c.me, 2, 'Chomp') },
+  waft: { onUse: c => { c.me.waft = 0; E.announce(c.g, c.me, 'WAFT!'); } },
+  ikecounter: { onWin: c => E.addDot(c.g, c.opp, c.me, 'Burn', 2, 2) },
+  c4: { bomb: true, bonus: true },
   blizzard: { onWin: c => {
     if (c.me.nana) { if (E.stun(c.g, c.opp, 'Frozen')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} is frozen solid!`); }
     else E.makeVuln(c.g, c.opp, 'Weakened', E.RULES.WEAKEN);   // Popo alone: no Freeze, the cold Weakens instead
   } },
 });
+const JUDGE = { 1: { dmg: 2, recoil: 12 }, 2: { dmg: 4 }, 3: { dmg: 6, shield: 2 }, 4: { dmg: 8 }, 5: { dmg: 10 }, 6: { dmg: 10, burn: [1, 2] }, 7: { dmg: 14, heal: 4 }, 8: { dmg: 13, freeze: true }, 9: { dmg: 32 } };
 const SPECS = {};
 function special(d) {
-  if (SPECS[d.id]) return SPECS[d.id];   // Samus and Dark Samus share one Charge Shot
+  const key = d.key || d.id;
+  if (SPECS[key]) return SPECS[key];   // Samus and Dark Samus share one Charge Shot
   const sp = { ...d, alt: d.alt ? special(d.alt) : null, winsVs: (d.winsVs || []).map(t => E.CODE[t]), type: E.CODE[d.type], chipVs: (d.chipVs || []).map(t => E.CODE[t]), chargeOn: d.chargeOn ? d.chargeOn.map(t => E.CODE[t]) : null, safeVs: (d.safeVs || []).map(t => E.CODE[t]), ...(HOOKS[d.id] || {}) };
   if (!sp.type) throw new Error('Unknown Special type ' + d.type);
-  return (SPECS[d.id] = sp);
+  return (SPECS[key] = sp);
 }
 
 const ROSTER = DATA.map((d, k) => ({

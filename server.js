@@ -90,7 +90,7 @@ function tryResolve(r) {
   const g = r.game;
   if (r.cpu && !r.pending[1]) r.pending[1] = AI.chooseActions(g)[1];
   if (!r.pending[0] || !r.pending[1]) return push(r);
-  const acts = r.pending.map(a => ({ kind: a.kind, type: a.type, det: !!a.det }));
+  const acts = r.pending.map(a => ({ kind: a.kind, type: a.type, det: !!a.det, plant: !!a.plant }));
   const turn = g.T, names = r.seats.map(s => s.name);
   const before = { hp: g.p.map(p => Math.max(0, p.hp)), shield: g.p.map(p => p.shield), art: g.p.map(p => art(p)) };
   const labels = acts.map((a, i) => actLabel(g, i, a));
@@ -100,6 +100,8 @@ function tryResolve(r) {
   const out = E.resolve(g, acts);
   // a Vegetable's pull is only known once it's plucked: put it on the reveal card, win or lose
   acts.forEach((a, i) => { const r = g.p[i].lastRoll; if (a.kind === 'sp' && r && r.sp.id === 'vegetable') { labels[i] = { ...labels[i], title: r.name, sub: `Vegetable · ${r.dmg} DMG${r.breaks ? ' · breaks Shields' : ''}` }; } });
+  // Mr. Game & Watch's Judge: the number rolled shows on his card
+  acts.forEach((a, i) => { const r = g.p[i].lastRoll; if (a.kind === 'sp' && r && r.judge) { labels[i] = { ...labels[i], title: `Judge ${r.judge}!`, sub: `Special · Strike · ${r.dmg} DMG` }; } });
   // Luigi's Green Missile: a Misfire shows on his card too
   acts.forEach((a, i) => { const r = g.p[i].lastRoll; if (a.kind === 'sp' && r && r.sp.id === 'greenmissile' && r.name === 'Misfire') { labels[i] = { ...labels[i], title: 'Green Missile: MISFIRE!', sub: `Special · Strike · ${r.dmg} DMG (double)` }; } });
   acts.forEach((a, i) => {
@@ -113,7 +115,7 @@ function tryResolve(r) {
     else { st.streak = 0; if (out.kind === 'clash') st.clashes++; if (out.kind === 'whiff') st.whiffs++; }
     st.shieldSpent += spent[i];
   });
-  r.timeline.push({ turn, hp: g.p.map(p => Math.max(0, p.hp)), acts: labels.map((l, i) => ({ t: l.type, sp: acts[i].kind === 'sp', det: !!acts[i].det, title: l.title })), win: out.winner });
+  r.timeline.push({ turn, hp: g.p.map(p => Math.max(0, p.hp)), acts: labels.map((l, i) => ({ t: l.type, sp: acts[i].kind === 'sp', det: !!acts[i].det || !!acts[i].plant, title: l.title })), win: out.winner });
   for (let i = 0; i < 2; i++) {
     const p = g.p[i], dh = Math.max(0, p.hp) - before.hp[i];
     g.events.push(`${E.nameOf(p)}: ${Math.max(0, p.hp)}/${p.maxHp} HP (${dh >= 0 ? '+' : ''}${dh}), Shield ${p.shield}/${p.maxShield}.`);
@@ -198,7 +200,7 @@ io.on('connection', sock => {
     if (!room || !room.game || room.game.over || !a) return;
     const i = seat(); if (i < 0 || room.pending[i]) return;
     if (a.turn !== room.game.T) return;
-    const want = { kind: a.kind, type: a.type, det: !!a.det };
+    const want = { kind: a.kind, type: a.type, det: !!a.det, plant: !!a.plant };
     const legal = E.legalActions(room.game, i).find(l => E.sameAct(l, want));
     if (!legal) return sock.emit('err', 'You can’t do that this turn.');
     room.pending[i] = legal;

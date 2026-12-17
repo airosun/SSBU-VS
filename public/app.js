@@ -218,6 +218,7 @@ const ICON = {
   c4: svg('<rect x="4" y="7" width="16" height="11" rx="1.5" fill="currentColor"/><rect x="7" y="10" width="6" height="3" fill="#101521"/><circle cx="16.5" cy="11.5" r="1.3" fill="#ff4d4d"/>'),
   art: svg('<path fill="currentColor" d="M12 2l2.4 7.2H22l-6.1 4.5 2.3 7.3L12 16.5 5.8 21l2.3-7.3L2 9.2h7.6z"/>'),
   form: svg('<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>'),
+  paralyzed: svg('<path fill="currentColor" d="M13 2 5 13h5l-2 9 9-12h-5l3-8z"/>'),
   sleep: svg('<path fill="currentColor" d="M5 5h6v1.6L7.6 10H11v1.5H5V10l3.4-3.5H5zM13 11h5v1.3l-2.8 3H18V16.6h-5v-1.3l2.8-3H13zM17 3h4v1l-2.2 2.4H21V7.6h-4v-1L19.2 4.2H17z"/>'),
   flower: svg('<circle cx="12" cy="9" r="2.6" fill="#ffd23f"/><g fill="currentColor"><circle cx="12" cy="4.6" r="2.4"/><circle cx="16.4" cy="9" r="2.4"/><circle cx="12" cy="13.4" r="2.4"/><circle cx="7.6" cy="9" r="2.4"/></g><path d="M12 15v7M12 19c-2-2-4-2-5-1M12 18c2-2 4-2 5-1" stroke="#3fae4f" stroke-width="1.8" fill="none"/>'),
   nana: svg('<circle cx="8" cy="9" r="3.2" fill="currentColor"/><circle cx="16" cy="9" r="3.2" fill="#ff8fc0"/><path d="M3 21c0-4 2.4-7 5-7s5 3 5 7zM11 21c0-4 2.4-7 5-7s5 3 5 7z" fill="currentColor" opacity=".8"/>'),
@@ -253,7 +254,8 @@ const shieldBar = s => `<div class="shieldBar ${s.shield <= 2 ? 'lowSh' : ''}" t
 function spPanel(sp) {
   const bits = [];
   if (sp.stages) bits.push(`<span class="spCharge ${sp.maxed ? 'max' : ''}" title="Charge stage ${sp.charge}/${sp.stages}">${Array.from({ length: sp.stages }, (_, i) => `<i class="${i < sp.charge ? 'on' : ''}"></i>`).join('')}</span>`);
-  if (sp.bomb) bits.push(`<span class="spNote ${sp.bomb === 'self' ? 'bad' : ''}">${ICON.bomb} ${sp.bomb === 'opp' ? 'Bomb on opponent' : 'Bomb on you!'}</span>`);
+  if (sp.bomb) bits.push(`<span class="spNote ${sp.bomb === 'self' ? 'bad' : ''}">${ICON.bomb} ${esc(sp.bombName || 'Bomb')} ${sp.bomb === 'opp' ? 'on opponent' : 'on you!'}${sp.bombLeft ? ` · goes off in ${sp.bombLeft}` : ''}</span>`);
+  if (sp.waft !== null && sp.waft !== undefined) bits.push(`<span class="spCharge waft ${sp.waft >= 10 ? 'max' : ''}" title="Waft ${sp.waft}/10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < sp.waft ? 'on' : ''}"></i>`).join('')}</span>`);
   if (sp.nana !== null && sp.nana !== undefined) bits.push(`<span class="spNote ${sp.nana ? '' : 'bad'}">${ICON[sp.nana ? 'nana' : 'nanaKO']} ${sp.nana ? 'Nana in' : 'Popo alone · half damage'}</span>`);
   if (sp.alt) bits.push(`<span class="spNote">Opponent asleep!</span>`);
   if (sp.copied) bits.push(`<span class="spNote">${sp.copyStock ? `<img class="stockIco" src="${sp.copyStock}" alt="${esc(sp.copyFrom || '')}" title="Copied from ${esc(sp.copyFrom || '')}">` : ICON.copy} Copied · ${sp.copyLeft} hit${sp.copyLeft === 1 ? '' : 's'} left</span>`);
@@ -331,14 +333,15 @@ function burst(txt, cls = '') { const b = $('#burst'); b.textContent = txt; b.cl
 function drawControls(st) {
   $('#turn').textContent = st.over ? 'GAME!' : st.sd ? `SUDDEN DEATH · TURN ${st.turn}` : `TURN ${st.turn}`;
   const acts = st.over ? [] : st.actions;
-  if (!st.canDetonate) detOn = false;
+  if (!st.canDetonate && !st.canPlant) detOn = false;
   $('#actions').innerHTML = acts.map((a, i) => `<button class="${a.icon || a.type} ${a.kind} ${a.blocked ? 'blocked' : ''} ${a.stale ? 'stale' : ''}" data-i="${i}" ${st.waiting || a.blocked ? 'disabled' : ''}>
       <span class="btnTitle">${actIcon(a.icon || a.type)}${esc(a.title)}</span><small>${a.blocked ? `<span class="lockSmall">${ICON.lock}</span>` + esc(a.blocked) : esc(a.sub)}</small></button>`).join('')
-    + (st.canDetonate ? `<button class="detBtn ${detOn ? 'on' : ''}" id="detBtn" ${st.waiting ? 'disabled' : ''}><span class="btnTitle">${ICON.bomb}Detonate ${detOn ? 'ON' : 'OFF'}</span><small>Blows up the Remote Bomb after this exchange</small></button>` : '');
+    + (st.canDetonate ? `<button class="detBtn ${detOn ? 'on' : ''}" id="detBtn" ${st.waiting ? 'disabled' : ''}><span class="btnTitle">${ICON.bomb}Detonate ${detOn ? 'ON' : 'OFF'}</span><small>Blows up the ${esc(st.bombName)} after this exchange</small></button>`
+      : st.canPlant ? `<button class="detBtn ${detOn ? 'on' : ''}" id="detBtn" ${st.waiting ? 'disabled' : ''}><span class="btnTitle">${ICON.bomb}Plant ${esc(st.bombName)} ${detOn ? 'ON' : 'OFF'}</span><small>Bonus action: sticks it on the opponent with your pick</small></button>` : '');
   const db = $('#detBtn'); if (db) db.onclick = () => { detOn = !detOn; drawControls(st); };
   document.querySelectorAll('#actions button[data-i]').forEach(b => b.onclick = () => {
     const a = acts[+b.dataset.i]; if (a.blocked) return;
-    socket.emit('act', { kind: a.kind, type: a.type, det: detOn && st.canDetonate, turn: st.turn }); detOn = false;
+    socket.emit('act', { kind: a.kind, type: a.type, det: detOn && st.canDetonate, plant: detOn && st.canPlant, turn: st.turn }); detOn = false;
     document.querySelectorAll('#actions button').forEach(x => (x.disabled = true));
     cardBack($('#meCard'), true);
   });

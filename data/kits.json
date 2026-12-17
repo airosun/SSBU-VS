@@ -642,5 +642,237 @@
    ],
    "text": "Projectile. Every Grab win charges it a stage (max 3): 5 / 9 / 14 / 20 DMG. Using it spends the charge. At max charge it deals 3 extra Shield damage to a Shield."
   }
+ },
+ {
+  "id": "roy",
+  "name": "Roy",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Binding Blade Slash",
+  "grab": {
+   "name": "Throw",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "flareblade",
+   "key": "flareblade-roy",
+   "name": "Flare Blade",
+   "type": "Strike",
+   "stages": [
+    11,
+    14,
+    18,
+    22
+   ],
+   "maxShieldDmg": 3,
+   "chargeOn": [
+    "Strike"
+   ],
+   "burnByStage": [
+    0,
+    1,
+    2,
+    3
+   ],
+   "text": "Strike. Every Strike win charges it (max 3): 11 / 14 / 18 / 22 DMG. Using it spends the charge. At max charge it deals 3 extra Shield damage to a Shield. When it lands it Burns by charge: none at 0, then 1 / 2 / 3 turns (3 damage a turn)."
+  }
+ },
+ {
+  "id": "chrom",
+  "name": "Chrom",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Falchion Slash",
+  "grab": {
+   "name": "Throw",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "flareblade",
+   "key": "flareblade-chrom",
+   "name": "Flare Blade",
+   "type": "Strike",
+   "stages": [
+    11,
+    14,
+    18,
+    22
+   ],
+   "maxShieldDmg": 3,
+   "chargeOn": [
+    "Strike"
+   ],
+   "recoilByStage": [
+    0,
+    2,
+    4,
+    6
+   ],
+   "text": "Strike. Every Strike win charges it (max 3): 11 / 14 / 18 / 22 DMG. Using it spends the charge. At max charge it deals 3 extra Shield damage to a Shield. Chrom takes recoil by charge whenever he uses it: none at 0, then 2 / 4 / 6."
+  }
+ },
+ {
+  "id": "gnw",
+  "name": "Mr. Game & Watch",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Torch",
+  "grab": {
+   "name": "Juggle",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "judge",
+   "name": "Judge",
+   "type": "Strike",
+   "dmg": 10,
+   "text": "Strike. Rolls 1-9 (never the same number twice in a row): 1: 2 DMG and 12 recoil · 2: 4 · 3: 6 and 2 Shield damage · 4: 8 · 5: 10 · 6: 10 and Burn (1 a turn, 2 turns) · 7: 14 and heals 4 · 8: 13 and Freezes · 9: 32. Effects happen when it lands; the 1's recoil always happens."
+  }
+ },
+ {
+  "id": "mk",
+  "name": "Meta Knight",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Galaxia Slash",
+  "grab": {
+   "name": "Trample",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "dimensionalcape",
+   "name": "Dimensional Cape",
+   "type": "Counter",
+   "text": "Counter. Beats Strikes for 1.5x ATK (15). Loses to Grabs, Projectiles and Tethers."
+  }
+ },
+ {
+  "id": "pit",
+  "name": "Pit",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Palutena's Bow Strike",
+  "grab": {
+   "name": "Drop Kick",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "upperdash",
+   "name": "Upperdash Arm",
+   "type": "Strike",
+   "dmg": 12,
+   "beatsProj": true,
+   "text": "Strike (12 DMG). Beats Projectiles and sends them back like a Reflector (1.5x their DMG)."
+  }
+ },
+ {
+  "id": "dpit",
+  "name": "Dark Pit",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Silver Bow Strike",
+  "grab": {
+   "name": "Drop Kick",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "electroshock",
+   "name": "Electroshock Arm",
+   "type": "Strike",
+   "dmg": 12,
+   "beatsProj": true,
+   "text": "Strike (12 DMG). Beats Projectiles and sends them back like a Reflector (1.5x their DMG)."
+  }
+ },
+ {
+  "id": "zss",
+  "name": "Zero Suit Samus",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Flip Kick",
+  "grab": {
+   "name": "Plasma Whip",
+   "type": "Tether"
+  },
+  "ability": null,
+  "special": {
+   "id": "paralyzer",
+   "name": "Paralyzer",
+   "type": "Projectile",
+   "dmg": 5,
+   "text": "Projectile (5 DMG). On a win the opponent is Paralyzed: they can't act next turn. If it's reflected or parried back, Zero Suit Samus is Paralyzed instead."
+  }
+ },
+ {
+  "id": "wario",
+  "name": "Wario",
+  "hp": 100,
+  "atk": 12,
+  "strike": "Shoulder Bash",
+  "grab": {
+   "name": "Booty Bump",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "chomp",
+   "name": "Chomp",
+   "type": "Grab",
+   "dmg": 10,
+   "text": "Grab (10 DMG). Heals 2 on a win. Waft charges every turn; after 10 turns Chomp turns into Waft until he uses it.",
+   "alt": {
+    "id": "waft",
+    "name": "Waft",
+    "type": "Strike",
+    "dmg": 30,
+    "shieldDmg": 2,
+    "text": "Strike (30 DMG). Deals 2 extra Shield damage when it hits a Shield. Using it resets the Waft charge."
+   }
+  }
+ },
+ {
+  "id": "snake",
+  "name": "Snake",
+  "hp": 100,
+  "atk": 12,
+  "strike": "Grenade",
+  "grab": {
+   "name": "Rear Naked Choke",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "c4",
+   "name": "C4",
+   "type": "Strike",
+   "blast": 16,
+   "autoT": 5,
+   "bombName": "C4",
+   "text": "Bonus action: pick Plant C4 together with a regular action. The C4 sticks to the opponent before the turn plays out, then whoever loses an exchange ends up holding it (it doesn't move on a clash or whiff). Once planted, the toggle becomes Detonate: after the turn plays out, it blows up for 16 on whoever holds it (even Snake). It goes off on its own after 5 turns."
+  }
+ },
+ {
+  "id": "ike",
+  "name": "Ike",
+  "hp": 100,
+  "atk": 12,
+  "strike": "Ragnell Swipe",
+  "grab": {
+   "name": "Throw",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "ikecounter",
+   "name": "Counter",
+   "type": "Counter",
+   "text": "Counter. Beats Strikes for 1.5x ATK (18) and Burns them (2 a turn, 2 turns). Loses to Grabs, Projectiles and Tethers."
+  }
  }
 ]
