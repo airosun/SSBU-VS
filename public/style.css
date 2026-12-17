@@ -721,7 +721,7 @@ img.ico.typeImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,
 .S { --tc: var(--S); } .T { --tc: var(--T); } .U { --tc: var(--U); } .P { --tc: var(--P); } .H { --tc: var(--H); } .C { --tc: var(--C); } .R { --tc: var(--R); }
 .face.front.S, .face.front.T, .face.front.U, .face.front.P, .face.front.H, .face.front.C, .face.front.R { border-color: var(--tc); box-shadow: inset 0 -60px 45px -30px var(--tc), 0 0 14px color-mix(in srgb, var(--tc) 45%, transparent); }
 .mseg.S, .mseg.T, .mseg.U, .mseg.P, .mseg.H, .mseg.C, .mseg.R { background: var(--tc); } .mseg.X { background: #6c7898; }
-.mseg .ico { width: 15px; height: 15px; margin: 0; filter: drop-shadow(0 0 1px #000) brightness(1.15); }
+.mseg .ico { width: 15px; height: 15px; margin: 0; filter: none; }
 .triNode.S, .triNode.T, .triNode.U { border-color: var(--tc); }
 /* stats: action timeline */
 .tlWrap { overflow-x: auto; padding-bottom: 6px; } .tlRow { display: flex; align-items: center; gap: 8px; min-width: max-content; }
@@ -731,3 +731,6 @@ img.ico.typeImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,
 .tlCell.l { opacity: .4; } .tlCell.sp { outline: 2px solid #ffd23f; outline-offset: -1px; }
 .tlCell.num { background: none; border: none; font-size: 10px; opacity: .55; height: 14px; } .tlCell.a-X { --tc: #6c7898; }
 .tlDet { position: absolute; right: -3px; bottom: -4px; font-size: 10px; font-style: normal; } .tlKey { margin-top: 4px; opacity: .7; }
+/* white icons on same-color blocks */
+.tlCell.w { background: var(--tc); border-color: var(--tc); } .tlCell.w .ico { filter: none; }
+.tag .tagIco, .mseg .typeImg { filter: none; }

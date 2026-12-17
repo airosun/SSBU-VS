@@ -16,7 +16,7 @@ const screens = ['home', 'room', 'select', 'battle'];
 const show = id => { const was = $('#' + id).classList.contains('hidden'); screens.forEach(s => $('#' + s).classList.toggle('hidden', s !== id)); if (was) window.scrollTo(0, 0); };
 const nameVal = () => $('#name').value.trim() || 'Challenger';
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const typeTag = t => `<span class="tag ${TYPE_OF[t] || t}">${TYPE_OF[t] ? `<img class="tagIco" src="/images/icons/${t}.png" alt="">` : ''}${t}</span>`;
+const typeTag = t => `<span class="tag ${TYPE_OF[t] || t}">${TYPE_OF[t] ? `<img class="tagIco" src="/images/icons/${encodeURIComponent(t + ' white')}.png" alt="">` : ''}${t}</span>`;
 // a sprite with a fallback (a transformation whose art hasn't been added yet shows the base sprite)
 // portrait framing from the Portrait Studio: zoom + focus per fighter, per variant (base / tf), per place it's shown
 const frame = (id, v, ctx) => ART[id] ? `style="${PF.style(PF.get(PORT[id], ART[id], v, ctx))}"` : '';
@@ -239,6 +239,8 @@ const EFX = ICON;
 // your uploaded action-type icons (public/images/icons) replace the drawn ones wherever an action type is shown
 const ICON_FILE = { S: 'Strike', T: 'Grab', U: 'Shield', P: 'Projectile', H: 'Tether', C: 'Counter', R: 'Reflector' };
 for (const [k, f] of Object.entries(ICON_FILE)) ICON[k] = `<img class="ico typeImg" src="/images/icons/${f}.png" alt="${f}" draggable="false">`;
+// white versions, for when the icon sits on a block of its own color (tags, mix bar, won timeline cells)
+const ICONW = Object.fromEntries(Object.entries(ICON_FILE).map(([k, f]) => [k, `<img class="ico typeImg" src="/images/icons/${encodeURIComponent(f + ' white')}.png" alt="${f}" draggable="false">`]));
 const actIcon = t => `<span class="aico a-${t}">${ICON[t] || ''}</span>`;
 const fxBody = e => (e.id === 'lock' ? `<span class="lockPair">${ICON[e.type] || ''}${ICON.lock}</span>` : e.glyph ? `<span class="kanji" style="color:${e.color}">${esc(e.glyph)}</span>` : `${ICON[e.id] || '•'}${e.n !== undefined ? `<b>${esc(e.n)}</b>` : ''}`)
   + (e.t ? `<span class="fxT" title="turns left">${esc(e.t)}t</span>` : '');
@@ -455,11 +457,11 @@ function renderStats(st) {
   const TL = S.timeline.filter(t => t.acts);
   const MIXK = ['S', 'P', 'T', 'H', 'U', 'C', 'R', 'X'];
   const mix = k => { const c = {}; TL.forEach(t => { const y = t.acts[k].t; c[y] = (c[y] || 0) + 1; }); const tot = TL.length || 1;
-    const seg = y => c[y] ? `<div class="mseg ${y}" style="flex:${c[y]}" title="${TYPE[y]}: ${c[y]}">${100 * c[y] / tot >= 12 && ICON[y] ? ICON[y] : ''}</div>` : '';
+    const seg = y => c[y] ? `<div class="mseg ${y}" style="flex:${c[y]}" title="${TYPE[y]}: ${c[y]}">${100 * c[y] / tot >= 12 && ICONW[y] ? ICONW[y] : ''}</div>` : '';
     return `<div class="mix">${MIXK.map(seg).join('')}</div><div class="mixLegend">${MIXK.filter(y => c[y]).map(y => `${TYPE[y]} ${c[y]}`).join(' · ')}</div>`; };
   const tlRow = (k, n) => `<div class="tlRow"><div class="tlName">${esc(n)}</div><div class="tlCells">${TL.map(t => {
     const a = t.acts[k], res = t.win === k ? 'w' : t.win === -1 || t.win === undefined ? 'd' : 'l';
-    return `<span class="tlCell ${res} ${a.sp ? 'sp' : ''} a-${a.t}" title="Turn ${t.turn}: ${esc(a.title)}${res === 'w' ? ' (won)' : res === 'l' ? ' (lost)' : ''}">${ICON[a.t] || '·'}${a.det ? '<i class="tlDet">💣</i>' : ''}</span>`; }).join('')}</div></div>`;
+    return `<span class="tlCell ${res} ${a.sp ? 'sp' : ''} a-${a.t}" title="Turn ${t.turn}: ${esc(a.title)}${res === 'w' ? ' (won)' : res === 'l' ? ' (lost)' : ''}">${(res === 'w' ? ICONW[a.t] : ICON[a.t]) || '·'}${a.det ? '<i class="tlDet">💣</i>' : ''}</span>`; }).join('')}</div></div>`;
   const timeline = TL.length ? `<h3 class="sh">Action timeline</h3><div class="tlWrap"><div class="tlRow tlTurns"><div class="tlName"></div><div class="tlCells">${TL.map(t => `<span class="tlCell num">${t.turn}</span>`).join('')}</div></div>${tlRow(idx[0], names[0])}${tlRow(idx[1], names[1])}</div>
     <div class="small tlKey">Bright = won the exchange · dim = lost · plain = clash/whiff · gold ring = Special</div>` : '';
   const T = S.timeline, W = 640, H = 200, pad = 30, maxHp = Math.max(sides[0].maxHp, sides[1].maxHp);
