@@ -108,7 +108,7 @@ function tryResolve(r) {
     else { st.streak = 0; if (out.kind === 'clash') st.clashes++; if (out.kind === 'whiff') st.whiffs++; }
     st.shieldSpent += spent[i];
   });
-  r.timeline.push({ turn, hp: g.p.map(p => Math.max(0, p.hp)) });
+  r.timeline.push({ turn, hp: g.p.map(p => Math.max(0, p.hp)), acts: labels.map((l, i) => ({ t: l.type, sp: acts[i].kind === 'sp', det: !!acts[i].det, title: l.title })), win: out.winner });
   for (let i = 0; i < 2; i++) {
     const p = g.p[i], dh = Math.max(0, p.hp) - before.hp[i];
     g.events.push(`${E.nameOf(p)}: ${Math.max(0, p.hp)}/${p.maxHp} HP (${dh >= 0 ? '+' : ''}${dh}), Shield ${p.shield}/${p.maxShield}.`);

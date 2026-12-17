@@ -451,10 +451,17 @@ function renderStats(st) {
     const cell = (v, p, side) => `<div class="sv ${side}"><div class="sbar ${leads(v, side === 'l' ? b : a) ? 'lead' : ''}" style="width:${100 * v / m}%"></div><b>${v}</b>${sub && sub(p) ? `<small>${esc(sub(p))}</small>` : ''}</div>`;
     return `<div class="srow">${cell(a, P[me], 'l')}<div class="slabel">${label}</div>${cell(b, P[op], 'r')}</div>`;
   }).join('');
-  const mix = p => { const t = p.acts.S + p.acts.T + p.acts.U + p.spUses || 1;
-    const seg = (n, c, l) => n ? `<div class="mseg ${c}" style="flex:${n}" title="${l}: ${n}">${Math.round(100 * n / t) >= 12 ? l[0] : ''}</div>` : '';
-    return `<div class="mix">${seg(p.acts.S, 'S', 'Strike')}${seg(p.acts.T, 'T', 'Grab')}${seg(p.acts.U, 'U', 'Shield')}${seg(p.spUses, 'SK', 'Special')}</div>
-      <div class="mixLegend">Strike ${p.acts.S} · Grab ${p.acts.T} · Shield ${p.acts.U} · Special ${p.spUses}</div>`; };
+  // action mix and timeline come from the turn-by-turn picks (each with its real type: Tether Grabs, typed Specials)
+  const TL = S.timeline.filter(t => t.acts);
+  const MIXK = ['S', 'P', 'T', 'H', 'U', 'C', 'R', 'X'];
+  const mix = k => { const c = {}; TL.forEach(t => { const y = t.acts[k].t; c[y] = (c[y] || 0) + 1; }); const tot = TL.length || 1;
+    const seg = y => c[y] ? `<div class="mseg ${y}" style="flex:${c[y]}" title="${TYPE[y]}: ${c[y]}">${100 * c[y] / tot >= 12 && ICON[y] ? ICON[y] : ''}</div>` : '';
+    return `<div class="mix">${MIXK.map(seg).join('')}</div><div class="mixLegend">${MIXK.filter(y => c[y]).map(y => `${TYPE[y]} ${c[y]}`).join(' · ')}</div>`; };
+  const tlRow = (k, n) => `<div class="tlRow"><div class="tlName">${esc(n)}</div><div class="tlCells">${TL.map(t => {
+    const a = t.acts[k], res = t.win === k ? 'w' : t.win === -1 || t.win === undefined ? 'd' : 'l';
+    return `<span class="tlCell ${res} ${a.sp ? 'sp' : ''} a-${a.t}" title="Turn ${t.turn}: ${esc(a.title)}${res === 'w' ? ' (won)' : res === 'l' ? ' (lost)' : ''}">${ICON[a.t] || '·'}${a.det ? '<i class="tlDet">💣</i>' : ''}</span>`; }).join('')}</div></div>`;
+  const timeline = TL.length ? `<h3 class="sh">Action timeline</h3><div class="tlWrap"><div class="tlRow tlTurns"><div class="tlName"></div><div class="tlCells">${TL.map(t => `<span class="tlCell num">${t.turn}</span>`).join('')}</div></div>${tlRow(idx[0], names[0])}${tlRow(idx[1], names[1])}</div>
+    <div class="small tlKey">Bright = won the exchange · dim = lost · plain = clash/whiff · gold ring = Special</div>` : '';
   const T = S.timeline, W = 640, H = 200, pad = 30, maxHp = Math.max(sides[0].maxHp, sides[1].maxHp);
   const x = i => pad + (W - pad - 10) * i / Math.max(1, T.length - 1), y = v => 10 + (H - 40) * (1 - v / maxHp);
   const line = (k, cls) => `<polyline class="${cls}" points="${T.map((t, i) => `${x(i)},${y(t.hp[k])}`).join(' ')}"/>`;
@@ -471,7 +478,8 @@ function renderStats(st) {
     <svg class="hpchart" viewBox="0 0 ${W} ${H}">${grid}${ticks}${line(me, 'l1')}${line(op, 'l2')}</svg>
     <div class="legend"><span class="k1"></span>${esc(names[0])} (${esc(sides[0].name)}) <span class="k2"></span>${esc(names[1])} (${esc(sides[1].name)})</div>
     <h3 class="sh">Fighter mechanics</h3><div class="mechs">${[0, 1].map(i => mech(P[idx[i]], sides[i], names[i])).join('')}</div>
-    <h3 class="sh">Action mix</h3><div class="mixes"><div><div class="small">${esc(names[0])}</div>${mix(P[me])}</div><div><div class="small">${esc(names[1])}</div>${mix(P[op])}</div></div>`;
+    <h3 class="sh">Action mix</h3><div class="mixes"><div><div class="small">${esc(names[0])}</div>${mix(me)}</div><div><div class="small">${esc(names[1])}</div>${mix(op)}</div></div>
+    ${timeline}`;
 }
 
 // status tooltips: hover on desktop, tap on touch screens
