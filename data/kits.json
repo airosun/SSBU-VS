@@ -215,8 +215,8 @@
    "id": "thunder",
    "name": "Thunder",
    "type": "Projectile",
-   "dmg": 16,
-   "text": "Projectile (16 DMG). Big enough to beat any Strike in the roster."
+   "dmg": 15,
+   "text": "Projectile (15 DMG). Big enough to beat most Strikes in the roster."
   }
  },
  {
@@ -666,23 +666,20 @@
     22
    ],
    "maxShieldDmg": 3,
-   "chargeOn": [
-    "Strike"
-   ],
    "burnByStage": [
     0,
     1,
     2,
     3
    ],
-   "text": "Strike. Every Strike win charges it (max 3): 11 / 14 / 18 / 22 DMG. Using it spends the charge. At max charge it deals 3 extra Shield damage to a Shield. When it lands it Burns by charge: none at 0, then 1 / 2 / 3 turns (3 damage a turn)."
+   "text": "Strike. Every win charges it (max 3): 11 / 14 / 18 / 22 DMG. Using it spends the charge. At max charge it deals 3 extra Shield damage to a Shield. When it lands it Burns by charge: none at 0, then 1 / 2 / 3 turns (3 damage a turn)."
   }
  },
  {
   "id": "chrom",
   "name": "Chrom",
   "hp": 100,
-  "atk": 11,
+  "atk": 12,
   "strike": "Falchion Slash",
   "grab": {
    "name": "Throw",
@@ -695,22 +692,19 @@
    "name": "Flare Blade",
    "type": "Strike",
    "stages": [
-    11,
-    14,
-    18,
-    22
+    12,
+    15,
+    19,
+    23
    ],
    "maxShieldDmg": 3,
-   "chargeOn": [
-    "Strike"
-   ],
    "recoilByStage": [
     0,
     2,
     4,
     6
    ],
-   "text": "Strike. Every Strike win charges it (max 3): 11 / 14 / 18 / 22 DMG. Using it spends the charge. At max charge it deals 3 extra Shield damage to a Shield. Chrom takes recoil by charge whenever he uses it: none at 0, then 2 / 4 / 6."
+   "text": "Strike. Every win charges it (max 3): 12 / 15 / 19 / 23 DMG. Using it spends the charge. At max charge it deals 3 extra Shield damage to a Shield. Chrom takes recoil by charge whenever he uses it: none at 0, then 2 / 4 / 6."
   }
  },
  {
