@@ -242,7 +242,7 @@ for (const [k, f] of Object.entries(ICON_FILE)) ICON[k] = `<img class="ico typeI
 // white versions, for when the icon sits on a block of its own color (tags, mix bar, won timeline cells)
 const ICONW = Object.fromEntries(Object.entries(ICON_FILE).map(([k, f]) => [k, `<img class="ico typeImg" src="/images/icons/${encodeURIComponent(f + ' white')}.png" alt="${f}" draggable="false">`]));
 const actIcon = t => `<span class="aico a-${t}">${ICON[t] || ''}</span>`;
-const fxBody = e => (e.id === 'lock' ? `<span class="lockPair">${ICON[e.type] || ''}${ICON.lock}</span>` : e.glyph ? `<span class="kanji" style="color:${e.color}">${esc(e.glyph)}</span>` : `${ICON[e.id] || '•'}${e.n !== undefined ? `<b>${esc(e.n)}</b>` : ''}`)
+const fxBody = e => (e.id === 'lock' ? `<span class="lockPair">${ICON[e.type] || ''}${ICON.lock}</span>` : e.glyph ? `<span class="kanji" style="color:${e.color}">${esc(e.glyph)}</span>` : `${e.img ? `<img class="stockIco" src="${e.img}" alt="">` : ICON[e.id] || '•'}${e.n !== undefined ? `<b>${esc(e.n)}</b>` : ''}`)
   + (e.t ? `<span class="fxT" title="turns left">${esc(e.t)}t</span>` : '');
 const shieldBar = s => `<div class="shieldBar ${s.shield <= 2 ? 'lowSh' : ''}" title="Shield ${s.shield}/${s.maxShield}">${Array.from({ length: s.maxShield }, (_, i) => `<i class="${i < s.shield ? 'on' : ''}"></i>`).join('')}</div>`;
 // the Special's live state: charge stages (Giant Punch, Charge Shot), where the Remote Bomb is, what Kirby copied
@@ -250,7 +250,7 @@ function spPanel(sp) {
   const bits = [];
   if (sp.stages) bits.push(`<span class="spCharge ${sp.maxed ? 'max' : ''}" title="Charge stage ${sp.charge}/${sp.stages}">${Array.from({ length: sp.stages }, (_, i) => `<i class="${i < sp.charge ? 'on' : ''}"></i>`).join('')}</span>`);
   if (sp.bomb) bits.push(`<span class="spNote ${sp.bomb === 'self' ? 'bad' : ''}">${ICON.bomb} ${sp.bomb === 'opp' ? 'Bomb on opponent' : 'Bomb on you!'}</span>`);
-  if (sp.copied) bits.push(`<span class="spNote">${ICON.copy} Copied · ${sp.copyLeft} hit${sp.copyLeft === 1 ? '' : 's'} left</span>`);
+  if (sp.copied) bits.push(`<span class="spNote">${sp.copyStock ? `<img class="stockIco" src="${sp.copyStock}" alt="${esc(sp.copyFrom || '')}" title="Copied from ${esc(sp.copyFrom || '')}">` : ICON.copy} Copied · ${sp.copyLeft} hit${sp.copyLeft === 1 ? '' : 's'} left</span>`);
   return `<div class="spLine a-${sp.code}">${actIcon(sp.code)}<b>${esc(sp.name)}</b><span class="kt">${esc(sp.type)}${sp.dmg ? ` · ${sp.dmg} DMG` : ''}</span>${bits.join('')}</div>`;
 }
 function sideHTML(s, player, mine) {

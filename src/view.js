@@ -3,6 +3,7 @@
 const E = require('./engine');
 const ART = require('../data/art.json');
 const TYPE = E.TYPE;
+const stockUrl = n => n ? `/images/stocks/${encodeURIComponent(n)}.webp` : null;
 
 function art(p) {
   const key = p.skin ? `${p.f.id}@${p.skin}` : p.f.id, a = ART[key] || ART[p.f.id] || {};
@@ -16,13 +17,13 @@ function effectList(p, g) {
   if (p.vulnT === Tn) out.push({ id: p.vulnWhy === 'an Egg' ? 'egg' : 'turned', debuff: true, t: 1, tip: `${p.vulnWhy === 'an Egg' ? 'Egg' : 'Turned Around'}: takes ${Math.round((E.RULES.VULN - 1) * 100)}% more damage this turn.` });
   if (p.bomb === 'opp') out.push({ id: 'bomb', tip: 'Remote Bomb stuck on the opponent: Detonate to blow it up (12).' });
   if (p.bomb === 'self') out.push({ id: 'bomb', debuff: true, tip: 'The Remote Bomb was thrown back on you! Win an exchange to throw it back.' });
-  if (p.copied) { const left = (p.f.sp.copyHits || 3) - p.copyHits; out.push({ id: 'copy', n: left, tip: `Copy Ability: ${p.copied.name}. Lost after ${left} more hit${left === 1 ? '' : 's'}.` }); }
+  if (p.copied) { const left = (p.f.sp.copyHits || 3) - p.copyHits; out.push({ id: 'copy', n: left, img: stockUrl(p.copiedFrom), tip: `Copy Ability: ${p.copied.name}. Lost after ${left} more hit${left === 1 ? '' : 's'}.` }); }
   return out;
 }
 // the Special's live status for the side panel (charge stages, bomb, copy)
 function spView(p) {
   const sp = E.specOf(p);
-  return { name: sp.name, type: TYPE[sp.type], code: sp.type, dmg: E.spDmg(p, sp), copied: !!p.copied, copyLeft: p.copied ? (p.f.sp.copyHits || 3) - p.copyHits : null,
+  return { name: sp.name, type: TYPE[sp.type], code: sp.type, dmg: E.spDmg(p, sp), copied: !!p.copied, copyLeft: p.copied ? (p.f.sp.copyHits || 3) - p.copyHits : null, copyStock: p.copied ? stockUrl(p.copiedFrom) : null, copyFrom: p.copied ? p.copiedFrom : null,
     stages: sp.stages ? sp.stages.length - 1 : 0, charge: sp.stages ? p.charge : 0, maxed: E.maxed(p, sp), bomb: p.bomb };
 }
 function side(g, i, mine) {

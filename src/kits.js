@@ -22,6 +22,8 @@ const HOOKS = {
     const sp = E.specOf(c.opp);
     if (sp.copy) return E.emit(c.g, `${E.nameOf(c.me)} inhales ${E.nameOf(c.opp)}, but there's nothing to copy.`);
     c.me.copied = sp; c.me.copyHits = 0; c.me.charge = 0;
+    // which stock icon to show: the exact fighter/form he inhaled (a copying Kirby passes on where his copy came from)
+    c.me.copiedFrom = c.opp.copiedFrom && c.opp.copied ? c.opp.copiedFrom : E.stockName(c.opp);
     E.announce(c.g, c.me, `Copy Ability! ${E.nameOf(c.me)} gets ${sp.name}!`); E.ustat(c.g, c.me, 'Specials copied');
   } },
 };

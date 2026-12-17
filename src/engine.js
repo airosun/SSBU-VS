@@ -49,6 +49,8 @@ function makeRng(seed) {
 function emit(g, text) { if (g.events) g.events.push(text); }
 function announce(g, p, text) { if (!g.events) return; g.events.push('★ ' + text); (g.announce = g.announce || []).push({ side: g.p.indexOf(p), text }); }
 const nameOf = p => p.name || p.f.name;
+// stock icon name (public/images/stocks/<name>.webp): the active form if the fighter has forms (Pokémon Trainer's Pokémon, Pyra/Mythra), else the fighter
+const stockName = p => (p.form && p.form.name ? p.form.name : p.f.name).toLowerCase();
 function stat(g, p) { return g && g.stats ? g.stats[g.p.indexOf(p)] : null; }
 function ustat(g, p, key, n = 1) { const st = stat(g, p); if (!st || !n) return; st.unique = st.unique || {}; st.unique[key] = (st.unique[key] || 0) + n; }
 
@@ -304,7 +306,7 @@ function resolve(g, acts) {
     emit(g, `${nameOf(p)} has taken ${p.copyHits} hits and loses ${p.copied.name}: back to ${p.f.sp.name}.`);
     if (p.copied.bomb && p.bomb) { emit(g, 'His Remote Bomb fizzles out.'); p.bomb = null; }
     if (p.copied.stages) p.charge = 0;
-    p.copied = null; p.copyHits = 0;
+    p.copied = null; p.copyHits = 0; p.copiedFrom = null;
   }
   // ---- end of turn: Shield meter ----
   for (let i = 0; i < 2; i++) {
@@ -336,5 +338,5 @@ function suddenDeath(g) {
   }
 }
 
-module.exports = { pokeChance, moveKey, staleCount, staleMult, RULES, S, T, U, P, H, C, R, X, TYPE, FAMILY, CODE, CHART, makeRng, emit, announce, nameOf, ustat, stun, dizzy, shieldDmg, breakShield,
+module.exports = { stockName, pokeChance, moveKey, staleCount, staleMult, RULES, S, T, U, P, H, C, R, X, TYPE, FAMILY, CODE, CHART, makeRng, emit, announce, nameOf, ustat, stun, dizzy, shieldDmg, breakShield,
   shieldCost, makeVuln, specOf, spDmg, maxed, spReady, actOf, newGame, cloneGame, legalActions, sameAct, hit, actName, relate, resolve };
