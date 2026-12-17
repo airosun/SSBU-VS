@@ -263,7 +263,7 @@ function sideHTML(s, player, mine) {
     <div class="lbl"><span>Shield</span><span class="snum">${s.shield} / ${s.maxShield}</span></div>
     ${shieldBar(s)}
     <div class="subTag">Next Shield costs <b>${s.shieldCost}</b>${s.shieldStreak ? ` (${s.shieldStreak} in a row)` : ''} · Poke chance <b>${s.poke}%</b></div>
-    <div class="recent" title="Last 5 picks: a move already picked 3 times in them is stale next time">${(s.recent || []).map(k => `<span class="aico a-${k === 'sp' ? s.sp.code : k}">${ICON[k === 'sp' ? s.sp.code : k] || ''}</span>`).join('') || '<small>No picks yet</small>'}</div>
+    ${!s.recent ? '' : `<div class="recent" title="Your last 5 picks (only you can see these): a move already picked 3 times in them is stale next time">${s.recent.map(k => `<span class="aico a-${k === 'sp' ? s.sp.code : k}">${ICON[k === 'sp' ? s.sp.code : k] || ''}</span>`).join('') || '<small>No picks yet</small>'}</div>`}
     <div class="lbl"><span>Special</span></div>
     ${spPanel(s.sp)}`}
     ${kitHTML(s, mine ? 'me' : 'opp')}`;

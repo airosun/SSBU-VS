@@ -25,11 +25,11 @@ function spView(p) {
   return { name: sp.name, type: TYPE[sp.type], code: sp.type, dmg: E.spDmg(p, sp), copied: !!p.copied, copyLeft: p.copied ? (p.f.sp.copyHits || 3) - p.copyHits : null,
     stages: sp.stages ? sp.stages.length - 1 : 0, charge: sp.stages ? p.charge : 0, maxed: E.maxed(p, sp), bomb: p.bomb };
 }
-function side(g, i) {
+function side(g, i, mine) {
   const p = g.p[i], f = p.f;
   return {
     id: f.id, name: p.name, art: art(p), hp: Math.max(0, p.hp), maxHp: p.maxHp, dmgTurn: p.dmgTurn || 0, healTurn: p.healTurn || 0, atk: f.atk,
-    shield: p.shield, maxShield: p.maxShield, shieldCost: E.shieldCost(p), shieldStreak: p.shieldStreak, poke: Math.round(E.pokeChance(p.shield) * 100), recent: p.recent.slice(),
+    shield: p.shield, maxShield: p.maxShield, shieldCost: E.shieldCost(p), shieldStreak: p.shieldStreak, poke: Math.round(E.pokeChance(p.shield) * 100), recent: mine ? p.recent.slice() : null,   // your last 5 picks are only sent to you
     sp: spView(p), effects: effectList(p, g), sd: !!g.sd,
   };
 }
@@ -63,7 +63,7 @@ function view(g, seat, pending, reveal) {
   }
   return {
     turn: g.T, over: g.over, winner: g.winner, seat, sd: !!g.sd, sdStart: g.sdStart || 0,
-    me: side(g, seat), opp: side(g, 1 - seat),
+    me: side(g, seat, true), opp: side(g, 1 - seat, false),
     actions: g.over ? [] : actionList(g, seat), canDetonate: !g.over && E.legalActions(g, seat).some(a => a.det),
     waiting: !!pending[seat], oppReady: !!pending[1 - seat], reveal: rv,
   };
