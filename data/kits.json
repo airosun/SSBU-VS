@@ -484,8 +484,9 @@
    "type": "Projectile",
    "dmg": 18,
    "recoil": 0.25,
-   "text": "Projectile (18 DMG). Pichu takes recoil: 25% of the damage it deals. His Strike also has recoil (20% of the damage it deals)."
-  }
+   "text": "Projectile (18 DMG). Pichu takes recoil every time he uses it, hit or miss: 25% of its DMG (5). His Strike also always costs recoil (20% of its DMG, 2), and his Grab costs 20% of the damage it deals, only when it wins."
+  },
+  "grabRecoil": 0.2
  },
  {
   "id": "falco",
@@ -511,16 +512,16 @@
   "id": "marth",
   "name": "Marth",
   "hp": 100,
-  "atk": 11,
+  "atk": 10,
   "strike": "Falchion Slash",
   "grab": {
    "name": "Throw",
    "type": "Grab"
   },
-  "tipper": true,
+  "tipper": 14,
   "ability": {
    "name": "Tipper",
-   "text": "Every Strike and Special win has a 1 in 8 chance to be a Tipper (1.25x damage)."
+   "text": "Every Strike and Special win has a 1 in 6 chance to be a Tipper: Marth hits with 14 ATK instead of 10 (Shieldbreaker scales the same way)."
   },
   "special": {
    "id": "shieldbreaker",
@@ -539,17 +540,14 @@
     99
    ],
    "maxNoPunish": true,
-   "chargeOn": [
-    "Strike"
-   ],
-   "text": "Strike (12 DMG at every stage). Every Strike win charges it (max 3). It deals Shield damage by stage: 0 / 1 / 2, and at full charge it breaks a Shield in one hit (no Shield punish). Using it spends the charge."
+   "text": "Strike (12 DMG at every stage). Every win charges it (max 3). It deals Shield damage by stage: 0 / 1 / 2, and at full charge it breaks a Shield in one hit (no Shield punish). Using it spends the charge."
   }
  },
  {
   "id": "lucina",
   "name": "Lucina",
   "hp": 100,
-  "atk": 11,
+  "atk": 12,
   "strike": "Parallel Falchion Slash",
   "grab": {
    "name": "Throw",
@@ -573,10 +571,7 @@
     99
    ],
    "maxNoPunish": true,
-   "chargeOn": [
-    "Strike"
-   ],
-   "text": "Strike (12 DMG at every stage). Every Strike win charges it (max 3). It deals Shield damage by stage: 0 / 1 / 2, and at full charge it breaks a Shield in one hit (no Shield punish). Using it spends the charge."
+   "text": "Strike (12 DMG at every stage). Every win charges it (max 3). It deals Shield damage by stage: 0 / 1 / 2, and at full charge it breaks a Shield in one hit (no Shield punish). Using it spends the charge."
   }
  },
  {

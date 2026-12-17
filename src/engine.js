@@ -18,8 +18,7 @@ const RULES = {
   PROJ_CLOSE: 2,          // two Projectiles whose DMG are within this much of each other whiff
   VULN: 1.25,             // Turned Around / Egg: damage taken next turn
   WEAKEN: 1.15,           // Weakened (Blizzard without Nana): damage taken next turn
-  TIPPER: 1 / 8,          // Marth: chance a Strike/Special win is a Tipper
-  TIPPER_MULT: 1.25,
+  TIPPER: 1 / 6,          // Marth: chance a Strike/Special win is a Tipper (his ATK becomes his tipperAtk for that hit)
   FLOAT_MULT: 0.85,       // Peach/Daisy Float: damage taken from Grabs
   NANA_AT: 0.25,          // Ice Climbers lose Nana at 25% HP
   TURN_LIMIT: 60,         // then more HP wins; equal HP goes to Sudden Death
@@ -268,7 +267,7 @@ function resolve(g, acts) {
       else if (winDmg(W, L) > 0) {
         let dm = winDmg(W, L);
         // Marth's Tipper: a Strike or Special win can hit for 1.25x
-        if (W.p.f.tipper && (W.a.kind === 'sp' || (W.a.kind === 'basic' && W.type === S)) && g.rng() < RULES.TIPPER) { dm *= RULES.TIPPER_MULT; announce(g, W.p, 'TIPPER!'); ustat(g, W.p, 'Tippers'); }
+        if (W.p.f.tipper && (W.a.kind === 'sp' || (W.a.kind === 'basic' && W.type === S)) && g.rng() < RULES.TIPPER) { dm *= W.p.f.tipper / W.p.f.atk; announce(g, W.p, `TIPPER! (${W.p.f.tipper} ATK)`); ustat(g, W.p, 'Tippers'); }
         const label = W.type === U && W.a.kind === 'basic' ? 'Shield punish' : W.name;
         if (W.sp && W.sp.hits > 1 && W.type === P) for (let h = 0; h < W.sp.hits; h++) hit(g, W.p, L.p, dm / W.sp.hits, `${label} (shot ${h + 1})`);
         else hit(g, W.p, L.p, dm, label, { grab: FAMILY[W.type] === T });
@@ -365,10 +364,13 @@ function resolve(g, acts) {
     if (p.copied.stages) p.charge = 0;
     p.copied = null; p.copyHits = 0; p.copiedFrom = null;
   }
-  // recoil: Pichu takes a share of the damage his move dealt
+  // recoil (Pichu): Strikes and Specials with recoil always cost a share of their DMG, hit or miss; his Grab only costs recoil on a win
   for (const d of D) {
-    const r = d.sp ? d.sp.recoil : d.a.kind === 'basic' && d.type === S ? d.p.f.strikeRecoil : 0;
-    if (r && g.dealtX[d.i] > 0) hit(g, d.p, d.p, Math.max(1, Math.round(g.dealtX[d.i] * r)), 'recoil');
+    let n = 0;
+    if (d.sp && d.sp.recoil) n = d.pow * d.k * d.sp.recoil;
+    else if (d.a.kind === 'basic' && d.type === S && d.p.f.strikeRecoil) n = d.pow * d.k * d.p.f.strikeRecoil;
+    else if (d.a.kind === 'basic' && FAMILY[d.type] === T && d.p.f.grabRecoil && winner === d.i) n = g.dealtX[d.i] * d.p.f.grabRecoil;
+    if (n > 0) hit(g, d.p, d.p, Math.max(1, Math.round(n)), 'recoil');
   }
   // returning hits (Young Link's Boomerang): lands on its own unless the opponent Shields this turn
   for (let i = 0; i < 2; i++) {
