@@ -42,8 +42,7 @@ Object.assign(HOOKS, {
     else if (E.stun(c.g, c.opp, 'Asleep')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} falls asleep!`);
   } },
   rest: { onLand: c => { E.addDot(c.g, c.opp, c.me, 'Flower', 2, 3); E.makeVuln(c.g, c.me, 'drowsy after Rest'); E.announce(c.g, c.me, `REST! A flower sprouts on ${E.nameOf(c.opp)}!`); } },
-  vegetable: { onWin: c => { const r = c.me.roll; if (r && r.name) E.announce(c.g, c.me, `${E.nameOf(c.me)} pulled ${/^[AEIOU]/i.test(r.name) ? 'an' : 'a'} ${r.name}! (${r.dmg} DMG)`); },
-    roll: (g, p) => {
+  vegetable: { roll: (g, p) => {
     let r = g.rng() * 100;
     const v = VEGGIES.find(x => (r -= x[1]) < 0) || VEGGIES[0];
     return { dmg: v[2], name: v[0], breaks: !!v[3], text: `${E.nameOf(p)} plucks a ${v[0]} (${v[2]} DMG${v[3] ? ', breaks Shields' : ''})!` };
