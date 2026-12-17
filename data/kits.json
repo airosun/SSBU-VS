@@ -1,40 +1,425 @@
 [
-  { "id": "mario", "name": "Mario", "hp": 100, "atk": 11, "strike": "Fire Palm Heel",
-    "grab": { "name": "Airplane Swing", "type": "Grab" }, "ability": null,
-    "special": { "id": "cape", "name": "Cape", "type": "Reflector", "dmg": 4, "chipVs": ["Strike"],
-      "text": "Reflector. Loses to Strike, but still deals its 4 to the Striker. Deals 4 when it clashes with a Grab/Tether and sends Projectiles back for 1.5x their DMG. Whenever Cape deals damage, the opponent is Turned Around: they take 25% more damage next turn." } },
-  { "id": "dk", "name": "Donkey Kong", "hp": 100, "atk": 13, "strike": "Kongo Backhand",
-    "grab": { "name": "Cargo Throw", "type": "Grab" }, "grabMult": 1.2,
-    "ability": { "name": "Cargo Throws", "text": "Grabs deal 1.2x ATK (16)." },
-    "special": { "id": "giantpunch", "name": "Giant Punch", "type": "Strike", "stages": [10, 14, 18, 24], "maxShieldDmg": 3, "maxNoPunish": true,
-      "text": "Strike. Every exchange DK wins charges it a stage (max 3): 10 / 14 / 18 / 24 DMG. Using it spends the charge. At max charge it deals 3 extra Shield damage to a Shield and DK takes no punish when it loses to Shield." } },
-  { "id": "link", "name": "Link", "hp": 100, "atk": 11, "strike": "Master Sword Slash",
-    "grab": { "name": "Hylian Toss", "type": "Grab" }, "ability": null,
-    "special": { "id": "remotebomb", "name": "Remote Bomb", "type": "Projectile", "dmg": 4, "blast": 12,
-      "text": "Projectile (4 DMG). Once thrown, the bomb is out: on a win it sticks to the opponent; on a clash, whiff or block Link is still holding it; on a loss he's holding it and takes its 4 DMG hit. While it's out, whoever loses an exchange ends up holding it, and Link gets a Detonate toggle to use with any action: after the exchange, the bomb blows up for 12 on whoever holds it (even Link). One bomb at a time." } },
-  { "id": "samus", "name": "Samus", "hp": 100, "atk": 12, "strike": "Arm Cannon Knuckle",
-    "grab": { "name": "Grappling Cannon", "type": "Tether" }, "ability": null,
-    "special": { "id": "chargeshot", "name": "Charge Shot", "type": "Projectile", "stages": [5, 9, 14, 20], "maxShieldDmg": 3, "chargeOn": ["Strike"],
-      "text": "Projectile. Every exchange Samus wins with a Strike charges it a stage (max 3): 5 / 9 / 14 / 20 DMG. Using it spends the charge. At max charge it deals 3 extra Shield damage to a Shield." } },
-  { "id": "dsamus", "name": "Dark Samus", "hp": 100, "atk": 12, "strike": "Arm Cannon Knuckle",
-    "grab": { "name": "Grappling Cannon", "type": "Tether" }, "ability": null,
-    "special": { "id": "chargeshot", "name": "Charge Shot", "type": "Projectile", "stages": [5, 9, 14, 20], "maxShieldDmg": 3, "chargeOn": ["Strike"],
-      "text": "Projectile. Every exchange Dark Samus wins with a Strike charges it a stage (max 3): 5 / 9 / 14 / 20 DMG. Using it spends the charge. At max charge it deals 3 extra Shield damage to a Shield." } },
-  { "id": "yoshi", "name": "Yoshi", "hp": 100, "atk": 11, "strike": "Flutter Kick",
-    "grab": { "name": "Tongue Grab", "type": "Tether" }, "noPoke": true,
-    "ability": { "name": "Egg Shield", "text": "His Shield can't be Shield Poked." },
-    "special": { "id": "egglay", "name": "Egg Lay", "type": "Tether", "dmg": 7,
-      "text": "Tether (7 DMG). On a win the opponent is turned into an Egg: they take 25% more damage next turn." } },
-  { "id": "kirby", "name": "Kirby", "hp": 100, "atk": 10, "strike": "Squish Kick",
-    "grab": { "name": "Power Bomb", "type": "Grab" }, "ability": { "name": "Copy Ability", "text": "Can copy the opponent's Special." },
-    "special": { "id": "inhale", "name": "Inhale", "type": "Grab", "dmg": 10, "copy": true, "copyHits": 4, "eats": 0.3,
-      "text": "Grab (10 DMG). On a win Kirby copies the opponent's Special and Inhale becomes it (same type, DMG and effects). After he takes damage 4 times (wins and clashes that hurt him), he loses it and it turns back into Inhale. Against a Projectile, Inhale eats it instead: the exchange whiffs and Kirby heals 30% of its DMG." } },
-  { "id": "fox", "name": "Fox", "hp": 100, "atk": 10, "strike": "McCloud Flip",
-    "grab": { "name": "Blaster Throw", "type": "Grab" }, "ability": null,
-    "special": { "id": "reflector", "name": "Reflector", "type": "Reflector", "dmg": 7, "chipVs": ["Strike"],
-      "text": "Reflector. Loses to Strike, but still deals its 7 to the Striker. Deals 7 when it clashes with a Grab/Tether and sends Projectiles back for 1.5x their DMG." } },
-  { "id": "pikachu", "name": "Pikachu", "hp": 100, "atk": 10, "strike": "Thunder Shock",
-    "grab": { "name": "Body Slam", "type": "Grab" }, "ability": null,
-    "special": { "id": "thunder", "name": "Thunder", "type": "Projectile", "dmg": 16,
-      "text": "Projectile (16 DMG). Big enough to beat any Strike in the roster." } }
+ {
+  "id": "mario",
+  "name": "Mario",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Fire Palm Heel",
+  "grab": {
+   "name": "Airplane Swing",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "cape",
+   "name": "Cape",
+   "type": "Reflector",
+   "dmg": 4,
+   "chipVs": [
+    "Strike"
+   ],
+   "text": "Reflector. Loses to Strike, but still deals its 4 to the Striker. Deals 4 when it clashes with a Grab/Tether and sends Projectiles back for 1.5x their DMG. Whenever Cape deals damage, the opponent is Turned Around: they take 25% more damage next turn."
+  }
+ },
+ {
+  "id": "dk",
+  "name": "Donkey Kong",
+  "hp": 100,
+  "atk": 13,
+  "strike": "Kongo Backhand",
+  "grab": {
+   "name": "Cargo Throw",
+   "type": "Grab"
+  },
+  "grabMult": 1.2,
+  "ability": {
+   "name": "Cargo Throws",
+   "text": "Grabs deal 1.2x ATK (16)."
+  },
+  "special": {
+   "id": "giantpunch",
+   "name": "Giant Punch",
+   "type": "Strike",
+   "stages": [
+    10,
+    14,
+    18,
+    24
+   ],
+   "maxShieldDmg": 3,
+   "maxNoPunish": true,
+   "text": "Strike. Every exchange DK wins charges it a stage (max 3): 10 / 14 / 18 / 24 DMG. Using it spends the charge. At max charge it deals 3 extra Shield damage to a Shield and DK takes no punish when it loses to Shield."
+  }
+ },
+ {
+  "id": "link",
+  "name": "Link",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Master Sword Slash",
+  "grab": {
+   "name": "Hylian Toss",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "remotebomb",
+   "name": "Remote Bomb",
+   "type": "Projectile",
+   "dmg": 4,
+   "blast": 12,
+   "text": "Projectile (4 DMG). Once thrown, the bomb is out: on a win it sticks to the opponent; on a clash, whiff or block Link is still holding it; on a loss he's holding it and takes its 4 DMG hit. While it's out, whoever loses an exchange ends up holding it, and Link gets a Detonate toggle to use with any action: after the exchange, the bomb blows up for 12 on whoever holds it (even Link). One bomb at a time."
+  }
+ },
+ {
+  "id": "samus",
+  "name": "Samus",
+  "hp": 100,
+  "atk": 12,
+  "strike": "Arm Cannon Knuckle",
+  "grab": {
+   "name": "Grappling Cannon",
+   "type": "Tether"
+  },
+  "ability": null,
+  "special": {
+   "id": "chargeshot",
+   "name": "Charge Shot",
+   "type": "Projectile",
+   "stages": [
+    5,
+    9,
+    14,
+    20
+   ],
+   "maxShieldDmg": 3,
+   "chargeOn": [
+    "Strike"
+   ],
+   "text": "Projectile. Every exchange Samus wins with a Strike charges it a stage (max 3): 5 / 9 / 14 / 20 DMG. Using it spends the charge. At max charge it deals 3 extra Shield damage to a Shield."
+  }
+ },
+ {
+  "id": "dsamus",
+  "name": "Dark Samus",
+  "hp": 100,
+  "atk": 12,
+  "strike": "Arm Cannon Knuckle",
+  "grab": {
+   "name": "Grappling Cannon",
+   "type": "Tether"
+  },
+  "ability": null,
+  "special": {
+   "id": "chargeshot",
+   "name": "Charge Shot",
+   "type": "Projectile",
+   "stages": [
+    5,
+    9,
+    14,
+    20
+   ],
+   "maxShieldDmg": 3,
+   "chargeOn": [
+    "Strike"
+   ],
+   "text": "Projectile. Every exchange Dark Samus wins with a Strike charges it a stage (max 3): 5 / 9 / 14 / 20 DMG. Using it spends the charge. At max charge it deals 3 extra Shield damage to a Shield."
+  }
+ },
+ {
+  "id": "yoshi",
+  "name": "Yoshi",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Flutter Kick",
+  "grab": {
+   "name": "Tongue Grab",
+   "type": "Tether"
+  },
+  "noPoke": true,
+  "ability": {
+   "name": "Egg Shield",
+   "text": "His Shield can't be Shield Poked."
+  },
+  "special": {
+   "id": "egglay",
+   "name": "Egg Lay",
+   "type": "Tether",
+   "dmg": 7,
+   "text": "Tether (7 DMG). On a win the opponent is turned into an Egg: they take 25% more damage next turn."
+  }
+ },
+ {
+  "id": "kirby",
+  "name": "Kirby",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Squish Kick",
+  "grab": {
+   "name": "Power Bomb",
+   "type": "Grab"
+  },
+  "ability": {
+   "name": "Copy Ability",
+   "text": "Can copy the opponent's Special."
+  },
+  "special": {
+   "id": "inhale",
+   "name": "Inhale",
+   "type": "Grab",
+   "dmg": 10,
+   "copy": true,
+   "copyHits": 4,
+   "eats": 0.3,
+   "text": "Grab (10 DMG). On a win Kirby copies the opponent's Special and Inhale becomes it (same type, DMG and effects). After he takes damage 4 times (wins and clashes that hurt him), he loses it and it turns back into Inhale. Against a Projectile, Inhale eats it instead: the exchange whiffs and Kirby heals 30% of its DMG."
+  }
+ },
+ {
+  "id": "fox",
+  "name": "Fox",
+  "hp": 100,
+  "atk": 10,
+  "strike": "McCloud Flip",
+  "grab": {
+   "name": "Blaster Throw",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "reflector",
+   "name": "Reflector",
+   "type": "Reflector",
+   "dmg": 7,
+   "chipVs": [
+    "Strike"
+   ],
+   "text": "Reflector. Loses to Strike, but still deals its 7 to the Striker. Deals 7 when it clashes with a Grab/Tether and sends Projectiles back for 1.5x their DMG."
+  }
+ },
+ {
+  "id": "pikachu",
+  "name": "Pikachu",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Thunder Shock",
+  "grab": {
+   "name": "Body Slam",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "thunder",
+   "name": "Thunder",
+   "type": "Projectile",
+   "dmg": 16,
+   "text": "Projectile (16 DMG). Big enough to beat any Strike in the roster."
+  }
+ },
+ {
+  "id": "luigi",
+  "name": "Luigi",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Luigi Chop",
+  "grab": {
+   "name": "Poltergust Slam",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "greenmissile",
+   "name": "Green Missile",
+   "type": "Strike",
+   "dmg": 13,
+   "text": "Strike (13 DMG). 1 in 8 chance to Misfire for double damage (26)."
+  }
+ },
+ {
+  "id": "ness",
+  "name": "Ness",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Batter Up!",
+  "grab": {
+   "name": "PK Throw",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "pkfire",
+   "name": "PK Fire",
+   "type": "Projectile",
+   "dmg": 8,
+   "text": "Projectile (8 DMG). On a win the opponent is Burned for 3 turns (3 damage a turn). If it's reflected or parried back, Ness gets the Burn instead."
+  }
+ },
+ {
+  "id": "falcon",
+  "name": "Captain Falcon",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Knee Smash",
+  "grab": {
+   "name": "Short Body Blow",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "falconpunch",
+   "name": "Falcon Punch",
+   "type": "Strike",
+   "dmg": 22,
+   "shieldDmg": 2,
+   "loseClash": true,
+   "text": "Strike (22 DMG). Deals 2 extra Shield damage when it hits a Shield. Loses any clash with another Strike."
+  }
+ },
+ {
+  "id": "jiggly",
+  "name": "Jigglypuff",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Tackle",
+  "grab": {
+   "name": "Body Slam",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "sing",
+   "name": "Sing",
+   "type": "Shield",
+   "winDmg": 0,
+   "text": "Shield. On a win the opponent falls asleep (no damage, they can't act next turn). While the opponent is asleep, Sing becomes Rest.",
+   "alt": {
+    "id": "rest",
+    "name": "Rest",
+    "type": "Strike",
+    "dmg": 24,
+    "text": "Strike (24 DMG). Plants a Flower on the opponent (2 damage a turn for 3 turns). Jigglypuff takes 25% more damage next turn."
+   }
+  }
+ },
+ {
+  "id": "peach",
+  "name": "Peach",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Parasol Smack",
+  "grab": {
+   "name": "Toad Toss",
+   "type": "Grab"
+  },
+  "float": true,
+  "ability": {
+   "name": "Float",
+   "text": "Takes 15% less damage from Grabs."
+  },
+  "special": {
+   "id": "vegetable",
+   "name": "Vegetable",
+   "type": "Projectile",
+   "dmg": 8,
+   "text": "Projectile. Pulls a random vegetable: a face (8 DMG, 95%), Dot-Eyes (13, 1.5%), Stitch Face (18, 1.5%), Mr. Saturn (3, 1%, breaks a Shield instantly) or a Bob-omb (24, 1%, breaks a Shield instantly)."
+  }
+ },
+ {
+  "id": "daisy",
+  "name": "Daisy",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Parasol Smack",
+  "grab": {
+   "name": "Toad Toss",
+   "type": "Grab"
+  },
+  "float": true,
+  "ability": {
+   "name": "Float",
+   "text": "Takes 15% less damage from Grabs."
+  },
+  "special": {
+   "id": "vegetable",
+   "name": "Vegetable",
+   "type": "Projectile",
+   "dmg": 8,
+   "text": "Projectile. Pulls a random vegetable: a face (8 DMG, 95%), Dot-Eyes (13, 1.5%), Stitch Face (18, 1.5%), Mr. Saturn (3, 1%, breaks a Shield instantly) or a Bob-omb (24, 1%, breaks a Shield instantly)."
+  }
+ },
+ {
+  "id": "bowser",
+  "name": "Bowser",
+  "hp": 100,
+  "atk": 13,
+  "strike": "Claw Strike",
+  "grab": {
+   "name": "Spiny Shell Slam",
+   "type": "Grab"
+  },
+  "toughGuy": true,
+  "ability": {
+   "name": "Tough Guy",
+   "text": "Wins Strike clashes: still takes the half damage, but deals full damage."
+  },
+  "special": {
+   "id": "flyingslam",
+   "name": "Flying Slam",
+   "type": "Grab",
+   "dmg": 14,
+   "winsVs": [
+    "Grab"
+   ],
+   "text": "Grab (14 DMG). Wins against Grabs instead of whiffing. Still loses to Tethers."
+  }
+ },
+ {
+  "id": "ics",
+  "name": "Ice Climbers",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Hammer Smash",
+  "grab": {
+   "name": "Tandem Toss",
+   "type": "Grab"
+  },
+  "nana": true,
+  "ability": {
+   "name": "Nana",
+   "text": "Popo and Nana each hit for half, twice (normal damage in total). At 30% HP Nana is KO'd and everything deals half damage."
+  },
+  "special": {
+   "id": "blizzard",
+   "name": "Blizzard",
+   "type": "Strike",
+   "dmg": 10,
+   "text": "Strike (10 DMG, two hits of half). On a win while Nana is still in, the opponent is Frozen: they can't act next turn."
+  }
+ },
+ {
+  "id": "sheik",
+  "name": "Sheik",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Sheikah Strike",
+  "grab": {
+   "name": "Back Kick",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "needlestorm",
+   "name": "Needle Storm",
+   "type": "Projectile",
+   "stages": [
+    4,
+    6,
+    8,
+    11,
+    13,
+    16
+   ],
+   "text": "Projectile. Every exchange Sheik wins adds a Needle (max 5): 4 / 6 / 8 / 11 / 13 / 16 DMG. Throwing it spends the Needles. Same Shield damage at every level."
+  }
+ }
 ]

@@ -12,8 +12,11 @@ function art(p) {
 
 function effectList(p, g) {
   const Tn = g.T, out = [];
-  if (p.stunT === Tn) out.push({ id: 'dizzy', debuff: true, t: 1, tip: `${p.stunWhy || 'Stunned'}: can't act this turn.` });
-  else if (p.stunT === Tn + 1) out.push({ id: 'dizzy', debuff: true, t: 1, tip: `${p.stunWhy || 'Stunned'}: can't act next turn.` });
+  const sid = p.stunWhy === 'Frozen' ? 'frozen' : p.stunWhy === 'Asleep' ? 'sleep' : 'dizzy';
+  if (p.stunT === Tn) out.push({ id: sid, debuff: true, t: 1, tip: `${p.stunWhy || 'Stunned'}: can't act this turn.` });
+  else if (p.stunT === Tn + 1) out.push({ id: sid, debuff: true, t: 1, tip: `${p.stunWhy || 'Stunned'}: can't act next turn.` });
+  for (const d of p.dots) out.push({ id: d.name === 'Burn' ? 'burn' : 'flower', debuff: true, n: d.left, tip: `${d.name}: ${d.n} damage a turn, ${d.left} turn${d.left === 1 ? '' : 's'} left.` });
+  if (p.f.nana) out.push({ id: p.nana ? 'nana' : 'nanaKO', debuff: !p.nana, tip: p.nana ? 'Nana is in: Popo and Nana each hit for half, twice. Lost at 30% HP.' : "Nana is KO'd: Popo deals half damage." });
   if (p.vulnT === Tn) out.push({ id: p.vulnWhy === 'an Egg' ? 'egg' : 'turned', debuff: true, t: 1, tip: `${p.vulnWhy === 'an Egg' ? 'Egg' : 'Turned Around'}: takes ${Math.round((E.RULES.VULN - 1) * 100)}% more damage this turn.` });
   if (p.bomb === 'opp') out.push({ id: 'bomb', tip: 'Remote Bomb stuck on the opponent: Detonate to blow it up (12).' });
   if (p.bomb === 'self') out.push({ id: 'bomb', debuff: true, tip: 'The Remote Bomb was thrown back on you! Win an exchange to throw it back.' });
@@ -24,7 +27,7 @@ function effectList(p, g) {
 function spView(p) {
   const sp = E.specOf(p);
   return { name: sp.name, type: TYPE[sp.type], code: sp.type, dmg: E.spDmg(p, sp), copied: !!p.copied, copyLeft: p.copied ? (p.f.sp.copyHits || 3) - p.copyHits : null, copyStock: p.copied ? stockUrl(p.copiedFrom) : null, copyFrom: p.copied ? p.copiedFrom : null,
-    stages: sp.stages ? sp.stages.length - 1 : 0, charge: sp.stages ? p.charge : 0, maxed: E.maxed(p, sp), bomb: p.bomb };
+    stages: sp.stages ? sp.stages.length - 1 : 0, charge: sp.stages ? p.charge : 0, maxed: E.maxed(p, sp), bomb: p.bomb, nana: p.f.nana ? p.nana : null, alt: sp !== (p.copied || p.f.sp) };
 }
 function side(g, i, mine) {
   const p = g.p[i], f = p.f;

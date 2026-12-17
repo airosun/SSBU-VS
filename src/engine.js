@@ -17,6 +17,8 @@ const RULES = {
   STALE_STEP: 0.15,       // ...and deals 15% less per pick from the 3rd (3 already: -15%, 4: -30%, 5: -45%)
   PROJ_CLOSE: 2,          // two Projectiles whose DMG are within this much of each other whiff
   VULN: 1.25,             // Turned Around / Egg: damage taken next turn
+  FLOAT_MULT: 0.85,       // Peach/Daisy Float: damage taken from Grabs
+  NANA_AT: 0.3,           // Ice Climbers lose Nana at 30% HP
   TURN_LIMIT: 60,         // then more HP wins; equal HP goes to Sudden Death
   SD_LIMIT: 300,          // safety stop for Sudden Death
 };
@@ -64,9 +66,13 @@ function makePlayer(f, skin) {
     copied: null,       // Kirby: the Special he inhaled
     copyHits: 0,        // ...and how many times he has taken damage since
     vulnT: 0, vulnWhy: '', // Turned Around / Egg: takes extra damage on turn vulnT
+    dots: [],           // damage over time: { name, n, left, src } (Burn, Flower)
+    nana: !!f.nana,     // Ice Climbers: Nana still fighting
+    roll: null,         // this turn's random Special result (Vegetable, Green Missile misfire)
+    restReady: false,   // Jigglypuff: Sing becomes Rest while the opponent is asleep
     recent: [], hist: [], dmgTurn: 0, healTurn: 0, hitTurn: false, mem: {} };
 }
-function clonePlayer(p) { return { ...p, recent: p.recent.slice(), hist: p.hist.slice(-4), mem: { ...p.mem }, dmgTurn: 0, healTurn: 0, hitTurn: false }; }
+function clonePlayer(p) { return { ...p, dots: p.dots.map(d => ({ ...d })), recent: p.recent.slice(), hist: p.hist.slice(-4), mem: { ...p.mem }, dmgTurn: 0, healTurn: 0, hitTurn: false }; }
 function newGame(fA, fB, seed, skins = []) {
   return { T: 1, p: [makePlayer(fA, skins[0]), makePlayer(fB, skins[1])], rng: makeRng(seed), over: false, winner: null, sd: false };
 }
@@ -100,6 +106,11 @@ const moveKey = a => a.kind === 'sp' ? 'sp' : a.kind === 'basic' ? a.type : null
 function staleCount(p, key) { return key ? p.recent.filter(k => k === key).length : 0; }
 // how much a move deals if picked now: stale only if it's ALREADY in STALE_AT of the last STALE_WINDOW picks (3 → -15%, 4 → -30%, 5 → -45%)
 function staleMult(p, key) { const n = staleCount(p, key); return n >= RULES.STALE_AT ? Math.max(0, 1 - RULES.STALE_STEP * (n - RULES.STALE_AT + 1)) : 1; }
+function addDot(g, p, src, name, n, turns) {
+  const d = p.dots.find(x => x.name === name);
+  if (d) { d.left = turns; d.n = n; d.src = src; } else p.dots.push({ name, n, left: turns, src });
+  emit(g, `${nameOf(p)} has ${name}: ${n} damage a turn for ${turns} turns.`);
+}
 function makeVuln(g, p, why) {
   p.vulnT = g.T + 1; p.vulnWhy = why;
   emit(g, `${nameOf(p)} is ${why}: takes ${Math.round((RULES.VULN - 1) * 100)}% more damage next turn.`);
@@ -107,9 +118,9 @@ function makeVuln(g, p, why) {
 
 // ---------- Specials ----------
 // a fighter's current Special: Kirby's is whatever he has inhaled, otherwise his Inhale
-function specOf(p) { return p.copied || p.f.sp; }
+function specOf(p) { const sp = p.copied || p.f.sp; return sp.alt && p.restReady ? sp.alt : sp; }
 // the Special's DMG right now (charge stages)
-function spDmg(p, sp = specOf(p)) { return sp.stages ? sp.stages[Math.min(p.charge, sp.stages.length - 1)] : sp.dmg || 0; }
+function spDmg(p, sp = specOf(p)) { if (p.roll && p.roll.sp === sp) return p.roll.dmg; return sp.stages ? sp.stages[Math.min(p.charge, sp.stages.length - 1)] : sp.dmg || 0; }
 const maxed = (p, sp) => !!(sp.stages && p.charge >= sp.stages.length - 1);
 function spReady(g, p) {
   const sp = specOf(p);
@@ -141,8 +152,9 @@ function sameAct(a, b) { return a.kind === b.kind && a.type === b.type && !!a.de
 const actName = (p, a) => actOf(p, a).name;
 
 // ---------- damage ----------
-function hit(g, att, def, n, label) {
+function hit(g, att, def, n, label, opts) {
   let d = Math.max(0, Math.round(n)); const parts = [];
+  if (opts && opts.grab && def.f.float && d > 0) { const b = d; d = Math.round(d * RULES.FLOAT_MULT); if (b - d) parts.push(`-${b - d} ${def.f.ability.name}`); }
   if (def.vulnT === g.T && d > 0) { const b = d; d = Math.round(d * RULES.VULN); parts.push(`+${d - b} ${def.vulnWhy}`); }
   def.hp -= d; def.dmgTurn += d; if (d > 0) def.hitTurn = true;
   if (d > 0 && def.copied) def.copyHits++;
@@ -157,6 +169,7 @@ function hit(g, att, def, n, label) {
 }
 // what a winning action deals
 function winDmg(A, B) {
+  if (A.sp && A.sp.winDmg !== undefined) return A.sp.winDmg;
   if (A.type === U) return A.p.f.atk * RULES.SHIELD_MULT * A.k;
   if (A.type === C) return A.p.f.atk * RULES.COUNTER_MULT * A.k;
   if (A.type === R) return B.type === P ? B.pow * RULES.REFLECT_MULT * A.k : A.pow * A.k;
@@ -173,6 +186,11 @@ function relate(A, B) {
   if (B.sp && B.sp.safeVs && B.sp.safeVs.includes(A.type) && CHART[B.type][A.type] === 'L') return 'Z';
   // Inhale eats Projectiles: no one wins (whiff), Kirby heals afterwards
   if ((A.sp && A.sp.eats && B.type === P) || (B.sp && B.sp.eats && A.type === P)) return 'Z';
+  // Falcon Punch loses any clash with another Strike
+  if (A.type === S && B.type === S) { const la = A.sp && A.sp.loseClash, lb = B.sp && B.sp.loseClash; if (la && !lb) return 'L'; if (lb && !la) return 'W'; }
+  // Flying Slam wins what would be a whiff against a Grab
+  if (A.sp && A.sp.winsVs && A.sp.winsVs.includes(B.type) && CHART[A.type][B.type] === 'Z' && !(B.sp && B.sp.winsVs && B.sp.winsVs.includes(A.type))) return 'W';
+  if (B.sp && B.sp.winsVs && B.sp.winsVs.includes(A.type) && CHART[B.type][A.type] === 'Z' && !(A.sp && A.sp.winsVs && A.sp.winsVs.includes(B.type))) return 'L';
   const r = CHART[A.type][B.type];
   if (r !== '?') return r;
   if (A.type === P && B.type === S) return A.pow > B.pow ? 'W' : 'Z';
@@ -195,8 +213,12 @@ function resolve(g, acts) {
       if (p.shield <= 0) { p.shield = 0; p.mem.breakAfter = true; }
     } else p.shieldStreak = 0;
   }
-  // move staling: k is this pick's damage multiplier (matchups still compare the full DMG)
-  const D = [0, 1].map(i => ({ ...actOf(PL[i], acts[i]), p: PL[i], o: PL[1 - i], a: acts[i], i, k: staleMult(PL[i], moveKey(acts[i])) }));
+  // random Specials roll before the exchange (Vegetable, Green Missile misfire)
+  for (let i = 0; i < 2; i++) { const p = PL[i]; p.roll = null; if (acts[i].kind === 'sp') { const sp = specOf(p); if (sp.roll) p.roll = { sp, ...sp.roll(g, p) }; } }
+  // move staling: k is this pick's damage multiplier (matchups still compare the full DMG); Ice Climbers without Nana deal half
+  const D = [0, 1].map(i => ({ ...actOf(PL[i], acts[i]), p: PL[i], o: PL[1 - i], a: acts[i], i, k: staleMult(PL[i], moveKey(acts[i])) * (PL[i].f.nana && !PL[i].nana ? 0.5 : 1) }));
+  for (const d of D) if (d.p.roll && d.p.roll.text) emit(g, d.p.roll.text);
+  for (const d of D) if (d.p.f.nana && d.a.kind !== 'stun') emit(g, d.p.nana ? `Popo and Nana both attack (2 hits of half).` : `Popo attacks alone (half damage).`);
   for (const d of D) if (d.k < 1) { emit(g, `${d.name} is stale (already ${staleCount(d.p, moveKey(d.a))} of the last ${RULES.STALE_WINDOW} picks): ${Math.round((1 - d.k) * 100)}% less damage.`); ustat(g, d.p, 'Stale moves used'); }
   for (let i = 0; i < 2; i++) { const k = moveKey(acts[i]); if (k) { PL[i].recent.push(k); if (PL[i].recent.length > RULES.STALE_WINDOW) PL[i].recent.shift(); } }
   for (const d of D) if (d.sp) { emit(g, `${nameOf(d.p)} uses ${d.sp.name} (${TYPE[d.sp.type]}${d.pow ? `, ${d.pow} DMG` : ''}).`); ustat(g, d.p, `${d.sp.name} used`); }
@@ -232,7 +254,7 @@ function resolve(g, acts) {
       // a fully charged Strike that loses to a Shield takes no damage from it
       const immune = W.type === U && L.sp && L.sp.maxNoPunish && maxed(L.p, L.sp);
       if (immune) emit(g, `Full-charge ${L.name}: ${nameOf(L.p)} takes no punish from the Shield.`);
-      else hit(g, W.p, L.p, winDmg(W, L), W.type === U && W.a.kind === 'basic' ? 'Shield punish' : W.name);
+      else if (winDmg(W, L) > 0) hit(g, W.p, L.p, winDmg(W, L), W.type === U && W.a.kind === 'basic' ? 'Shield punish' : W.name, { grab: FAMILY[W.type] === T });
       if (W.sp) conn[winner] = true;
       if (W.type === R && L.type === P) returned[1 - winner] = true;
       // a Reflector that loses to a Strike still chips the Striker for its own DMG (Cape still turns them around)
@@ -240,8 +262,17 @@ function resolve(g, acts) {
     } else if (r === 'K') {
       kind = 'clash';
       if (D[0].type === S && D[1].type === S) {
-        emit(g, 'Strike vs Strike: CLASH!');
-        hit(g, D[0].p, D[1].p, D[0].pow * D[0].k / 2, 'clash'); hit(g, D[1].p, D[0].p, D[1].pow * D[1].k / 2, 'clash');
+        const tg = D.filter(d => d.p.f.toughGuy);
+        if (tg.length === 1) {
+          // Tough Guy: Bowser wins Strike clashes, takes the half but deals full
+          const B = tg[0], O = D[1 - B.i]; winner = B.i; kind = 'win';
+          emit(g, `Strike vs Strike: ${B.p.f.ability.name}! ${nameOf(B.p)} powers through.`);
+          hit(g, O.p, B.p, O.pow * O.k / 2, 'clash'); hit(g, B.p, O.p, B.pow * B.k, B.name);
+          if (B.sp) conn[B.i] = true;
+        } else {
+          emit(g, 'Strike vs Strike: CLASH!');
+          hit(g, D[0].p, D[1].p, D[0].pow * D[0].k / 2, 'clash'); hit(g, D[1].p, D[0].p, D[1].pow * D[1].k / 2, 'clash');
+        }
       } else {
         const Rf = D.find(d => d.type === R), Gb = D.find(d => d !== Rf);
         emit(g, `${Rf.name} vs ${Gb.name}: CLASH!`);
@@ -266,6 +297,8 @@ function resolve(g, acts) {
   if (shieldI !== undefined && !parried && !poked) {
     const at = D[1 - shieldI];
     if (at.sp && at.sp.maxShieldDmg && maxed(at.p, at.sp)) shieldDmg(g, D[shieldI].p, at.sp.maxShieldDmg, `full-charge ${at.name}`);
+    if (at.sp && at.sp.shieldDmg) shieldDmg(g, D[shieldI].p, at.sp.shieldDmg, at.name);
+    if (at.p.roll && at.p.roll.breaks && at.p.roll.sp === at.sp && !dizzy(g, D[shieldI].p)) { announce(g, at.p, `${at.p.roll.name} shatters the Shield!`); D[shieldI].p.mem.breakAfter = false; breakShield(g, D[shieldI].p); }
   }
   // ---- Special effects ----
   for (const d of D) {
@@ -308,6 +341,14 @@ function resolve(g, acts) {
     if (p.copied.stages) p.charge = 0;
     p.copied = null; p.copyHits = 0; p.copiedFrom = null;
   }
+  // damage over time (Burn, Flower)
+  for (const p of PL) {
+    for (const d of p.dots) { hit(g, d.src, p, d.n, d.name); d.left--; }
+    const gone = p.dots.filter(d => d.left <= 0); p.dots = p.dots.filter(d => d.left > 0);
+    for (const d of gone) emit(g, `${nameOf(p)}'s ${d.name} wears off.`);
+  }
+  // Ice Climbers: Nana is KO'd at 30% HP
+  for (const p of PL) if (p.nana && p.hp > 0 && p.hp <= p.maxHp * RULES.NANA_AT) { p.nana = false; announce(g, p, 'Nana is KO\'d! Popo fights on alone.'); }
   // ---- end of turn: Shield meter ----
   for (let i = 0; i < 2; i++) {
     const p = PL[i];
@@ -321,6 +362,7 @@ function resolve(g, acts) {
   let tie = false;
   if (ko0 || ko1) { if (ko0 && ko1) tie = true; else { g.over = true; g.winner = ko0 ? 1 : 0; } }
   g.T++;
+  for (let i = 0; i < 2; i++) { PL[i].restReady = PL[1 - i].stunT === g.T && PL[1 - i].stunWhy === 'Asleep'; PL[i].roll = null; }
   if (!g.over && !tie && !g.sd && g.T > RULES.TURN_LIMIT) {
     emit(g, 'Time! The fighter with more HP wins.');
     if (PL[0].hp === PL[1].hp) tie = true; else { g.over = true; g.winner = PL[0].hp > PL[1].hp ? 0 : 1; }
@@ -333,10 +375,10 @@ function suddenDeath(g) {
   g.sd = true; g.sdStart = g.T;
   emit(g, 'TIE! SUDDEN DEATH: both fighters at 1 HP. Only Strike, Grab and Shield.');
   for (const p of g.p) {
-    p.hp = 1; p.stunT = 0; p.vulnT = 0; p.bomb = null;
+    p.hp = 1; p.stunT = 0; p.vulnT = 0; p.bomb = null; p.dots = []; p.restReady = false;
     p.shield = p.maxShield; p.shieldStreak = 0; p.mem.breakAfter = false;
   }
 }
 
-module.exports = { stockName, pokeChance, moveKey, staleCount, staleMult, RULES, S, T, U, P, H, C, R, X, TYPE, FAMILY, CODE, CHART, makeRng, emit, announce, nameOf, ustat, stun, dizzy, shieldDmg, breakShield,
+module.exports = { addDot, FAMILY_OF: FAMILY, stockName, pokeChance, moveKey, staleCount, staleMult, RULES, S, T, U, P, H, C, R, X, TYPE, FAMILY, CODE, CHART, makeRng, emit, announce, nameOf, ustat, stun, dizzy, shieldDmg, breakShield,
   shieldCost, makeVuln, specOf, spDmg, maxed, spReady, actOf, newGame, cloneGame, legalActions, sameAct, hit, actName, relate, resolve };

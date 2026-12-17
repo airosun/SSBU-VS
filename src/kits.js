@@ -27,10 +27,28 @@ const HOOKS = {
     E.announce(c.g, c.me, `Copy Ability! ${E.nameOf(c.me)} gets ${sp.name}!`); E.ustat(c.g, c.me, 'Specials copied');
   } },
 };
+const VEGGIES = [ // Peach/Daisy's Vegetable pull: [name, chance %, DMG, breaks a Shield]
+  ['Smiley Face', 60, 8], ['Bored Face', 10, 8], ['Sleepy Face', 8, 8], ['Shocked Face', 5, 8], ['Laughing Face', 5, 8], ['Winky Face', 7, 8],
+  ['Dot-Eyes', 1.5, 13], ['Stitch Face', 1.5, 18], ['Mr. Saturn', 1, 3, true], ['Bob-omb', 1, 24, true]];
+Object.assign(HOOKS, {
+  greenmissile: { roll: (g, p) => g.rng() < 1 / 8 ? { dmg: p.f.sp.dmg * 2, name: 'Misfire', text: `MISFIRE! ${E.nameOf(p)}'s Green Missile rockets off for double damage!` } : { dmg: p.f.sp.dmg } },
+  pkfire: { onUse: c => {
+    if (c.won && c.landed) E.addDot(c.g, c.opp, c.me, 'Burn', c.me.copied ? 3 : 3, 3);
+    if (c.returned) { E.emit(c.g, 'The Burn comes back too!'); E.addDot(c.g, c.me, c.opp, 'Burn', 3, 3); }
+  } },
+  sing: { onWin: c => { if (E.stun(c.g, c.opp, 'Asleep')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} falls asleep!`); } },
+  rest: { onLand: c => { E.addDot(c.g, c.opp, c.me, 'Flower', 2, 3); E.makeVuln(c.g, c.me, 'drowsy after Rest'); E.announce(c.g, c.me, `REST! A flower sprouts on ${E.nameOf(c.opp)}!`); } },
+  vegetable: { roll: (g, p) => {
+    let r = g.rng() * 100;
+    const v = VEGGIES.find(x => (r -= x[1]) < 0) || VEGGIES[0];
+    return { dmg: v[2], name: v[0], breaks: !!v[3], text: `${E.nameOf(p)} plucks a ${v[0]} (${v[2]} DMG${v[3] ? ', breaks Shields' : ''})!` };
+  } },
+  blizzard: { onWin: c => { if (c.me.nana && E.stun(c.g, c.opp, 'Frozen')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} is frozen solid!`); } },
+});
 const SPECS = {};
 function special(d) {
   if (SPECS[d.id]) return SPECS[d.id];   // Samus and Dark Samus share one Charge Shot
-  const sp = { ...d, type: E.CODE[d.type], chipVs: (d.chipVs || []).map(t => E.CODE[t]), chargeOn: d.chargeOn ? d.chargeOn.map(t => E.CODE[t]) : null, safeVs: (d.safeVs || []).map(t => E.CODE[t]), ...(HOOKS[d.id] || {}) };
+  const sp = { ...d, alt: d.alt ? special(d.alt) : null, winsVs: (d.winsVs || []).map(t => E.CODE[t]), type: E.CODE[d.type], chipVs: (d.chipVs || []).map(t => E.CODE[t]), chargeOn: d.chargeOn ? d.chargeOn.map(t => E.CODE[t]) : null, safeVs: (d.safeVs || []).map(t => E.CODE[t]), ...(HOOKS[d.id] || {}) };
   if (!sp.type) throw new Error('Unknown Special type ' + d.type);
   return (SPECS[d.id] = sp);
 }
@@ -38,7 +56,7 @@ function special(d) {
 const ROSTER = DATA.map((d, k) => ({
   id: d.id, no: k + 1, name: d.name, hp: d.hp, atk: d.atk, strike: d.strike,
   grab: { name: d.grab.name, type: E.CODE[d.grab.type] }, grabMult: d.grabMult || (E.CODE[d.grab.type] === E.H ? E.RULES.TETHER_MULT : 1), noPoke: !!d.noPoke,
-  ability: d.ability, sp: special(d.special),
+  ability: d.ability, sp: special(d.special), float: !!d.float, toughGuy: !!d.toughGuy, nana: !!d.nana,
   skins: (SKINS[d.id] || []).map(x => ({ id: x.id, name: x.name, display: x.display || null, key: `${d.id}@${x.id}` })), defaultSkin: (SKINS._defaults || {})[d.id] || 'Default',
 }));
 const BY_ID = Object.fromEntries(ROSTER.map(f => [f.id, f]));
@@ -47,6 +65,7 @@ const PUBLIC = ROSTER.map(f => ({
   id: f.id, no: f.no, name: f.name, hp: f.hp, atk: f.atk, skins: f.skins, defaultSkin: f.defaultSkin, forms: null, battleArt: null,
   strike: f.strike, grab: { name: f.grab.name, type: E.TYPE[f.grab.type], dmg: Math.round(f.atk * f.grabMult) },
   ability: f.ability,
-  special: { name: f.sp.name, type: E.TYPE[f.sp.type], dmg: f.sp.dmg ?? null, stages: f.sp.stages || null, text: f.sp.text },
+  special: { name: f.sp.name, type: E.TYPE[f.sp.type], dmg: f.sp.dmg ?? null, stages: f.sp.stages || null, text: f.sp.text,
+    alt: f.sp.alt ? { name: f.sp.alt.name, type: E.TYPE[f.sp.alt.type], dmg: f.sp.alt.dmg ?? null } : null },
 }));
 module.exports = { ROSTER, BY_ID, PUBLIC };

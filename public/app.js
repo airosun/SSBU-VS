@@ -218,6 +218,10 @@ const ICON = {
   c4: svg('<rect x="4" y="7" width="16" height="11" rx="1.5" fill="currentColor"/><rect x="7" y="10" width="6" height="3" fill="#101521"/><circle cx="16.5" cy="11.5" r="1.3" fill="#ff4d4d"/>'),
   art: svg('<path fill="currentColor" d="M12 2l2.4 7.2H22l-6.1 4.5 2.3 7.3L12 16.5 5.8 21l2.3-7.3L2 9.2h7.6z"/>'),
   form: svg('<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>'),
+  sleep: svg('<path fill="currentColor" d="M5 5h6v1.6L7.6 10H11v1.5H5V10l3.4-3.5H5zM13 11h5v1.3l-2.8 3H18V16.6h-5v-1.3l2.8-3H13zM17 3h4v1l-2.2 2.4H21V7.6h-4v-1L19.2 4.2H17z"/>'),
+  flower: svg('<circle cx="12" cy="9" r="2.6" fill="#ffd23f"/><g fill="currentColor"><circle cx="12" cy="4.6" r="2.4"/><circle cx="16.4" cy="9" r="2.4"/><circle cx="12" cy="13.4" r="2.4"/><circle cx="7.6" cy="9" r="2.4"/></g><path d="M12 15v7M12 19c-2-2-4-2-5-1M12 18c2-2 4-2 5-1" stroke="#3fae4f" stroke-width="1.8" fill="none"/>'),
+  nana: svg('<circle cx="8" cy="9" r="3.2" fill="currentColor"/><circle cx="16" cy="9" r="3.2" fill="#ff8fc0"/><path d="M3 21c0-4 2.4-7 5-7s5 3 5 7zM11 21c0-4 2.4-7 5-7s5 3 5 7z" fill="currentColor" opacity=".8"/>'),
+  nanaKO: svg('<circle cx="10" cy="9" r="3.4" fill="currentColor"/><path d="M4 21c0-4 2.6-7 6-7s6 3 6 7z" fill="currentColor"/><path d="M16 4l5 5M21 4l-5 5" stroke="#ff6a6a" stroke-width="2.2" stroke-linecap="round"/>'),
   egg: svg('<ellipse cx="12" cy="13" rx="7" ry="8.5" fill="#f4f4f4"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><circle cx="14.5" cy="15" r="2.2" fill="currentColor"/><circle cx="13" cy="8" r="1.2" fill="currentColor"/>'),
   turned: svg('<path d="M5 12a7 7 0 1 1 2 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path fill="currentColor" d="M3 13.5 7.5 18 8 12z"/>'),
   forced: svg('<g fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="9"/><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/></g>'),
@@ -250,6 +254,8 @@ function spPanel(sp) {
   const bits = [];
   if (sp.stages) bits.push(`<span class="spCharge ${sp.maxed ? 'max' : ''}" title="Charge stage ${sp.charge}/${sp.stages}">${Array.from({ length: sp.stages }, (_, i) => `<i class="${i < sp.charge ? 'on' : ''}"></i>`).join('')}</span>`);
   if (sp.bomb) bits.push(`<span class="spNote ${sp.bomb === 'self' ? 'bad' : ''}">${ICON.bomb} ${sp.bomb === 'opp' ? 'Bomb on opponent' : 'Bomb on you!'}</span>`);
+  if (sp.nana !== null && sp.nana !== undefined) bits.push(`<span class="spNote ${sp.nana ? '' : 'bad'}">${ICON[sp.nana ? 'nana' : 'nanaKO']} ${sp.nana ? 'Nana in' : 'Popo alone · half damage'}</span>`);
+  if (sp.alt) bits.push(`<span class="spNote">Opponent asleep!</span>`);
   if (sp.copied) bits.push(`<span class="spNote">${sp.copyStock ? `<img class="stockIco" src="${sp.copyStock}" alt="${esc(sp.copyFrom || '')}" title="Copied from ${esc(sp.copyFrom || '')}">` : ICON.copy} Copied · ${sp.copyLeft} hit${sp.copyLeft === 1 ? '' : 's'} left</span>`);
   return `<div class="spLine a-${sp.code}">${actIcon(sp.code)}<b>${esc(sp.name)}</b><span class="kt">${esc(sp.type)}${sp.dmg ? ` · ${sp.dmg} DMG` : ''}</span>${bits.join('')}</div>`;
 }
