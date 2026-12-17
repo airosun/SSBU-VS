@@ -245,10 +245,10 @@ function resolve(g, acts) {
     if (d.sp.onWin && won) d.sp.onWin(c);
     if (d.sp.stages) { if (d.p.charge) emit(g, `${nameOf(d.p)}'s ${d.sp.name} charge is used up.`); d.p.charge = 0; d.p.mem.usedCharge = true; }
   }
-  // charge stages: every exchange win charges Giant Punch / Charge Shot (not on the turn it's used)
+  // charge stages: exchange wins charge Giant Punch (any win) / Charge Shot (Strike wins only); not on the turn it's used
   for (let i = 0; i < 2; i++) {
     const p = PL[i], sp = specOf(p);
-    if (winner === i && sp.stages && !p.mem.usedCharge && p.charge < sp.stages.length - 1) {
+    if (winner === i && sp.stages && !p.mem.usedCharge && p.charge < sp.stages.length - 1 && (!sp.chargeOn || sp.chargeOn.includes(D[i].type))) {
       p.charge++; emit(g, `${sp.name} charges: stage ${p.charge}/${sp.stages.length - 1} (${spDmg(p, sp)} DMG).`);
       if (p.charge === sp.stages.length - 1) announce(g, p, `${sp.name} is fully charged!`);
     }

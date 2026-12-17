@@ -20,7 +20,7 @@ const HOOKS = {
 const SPECS = {};
 function special(d) {
   if (SPECS[d.id]) return SPECS[d.id];   // Samus and Dark Samus share one Charge Shot
-  const sp = { ...d, type: E.CODE[d.type], chipVs: (d.chipVs || []).map(t => E.CODE[t]), safeVs: (d.safeVs || []).map(t => E.CODE[t]), ...(HOOKS[d.id] || {}) };
+  const sp = { ...d, type: E.CODE[d.type], chipVs: (d.chipVs || []).map(t => E.CODE[t]), chargeOn: d.chargeOn ? d.chargeOn.map(t => E.CODE[t]) : null, safeVs: (d.safeVs || []).map(t => E.CODE[t]), ...(HOOKS[d.id] || {}) };
   if (!sp.type) throw new Error('Unknown Special type ' + d.type);
   return (SPECS[d.id] = sp);
 }
