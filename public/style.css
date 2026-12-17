@@ -732,6 +732,6 @@ img.ico.typeImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,
 .tlCell.num { background: none; border: none; font-size: 10px; opacity: .55; height: 14px; } .tlCell.a-X { --tc: #6c7898; }
 .tlDet { position: absolute; right: -3px; bottom: -4px; font-size: 10px; font-style: normal; } .tlKey { margin-top: 4px; opacity: .7; }
 /* white icons on same-color blocks */
-.tlCell.w { background: var(--tc); border-color: var(--tc); } .tlCell.w .ico { filter: none; }
+.tlCell.w { background: color-mix(in srgb, var(--tc) 30%, #10141f); border: 2px solid var(--tc); box-shadow: 0 0 7px color-mix(in srgb, var(--tc) 70%, transparent); }
 .tag .tagIco, .mseg .typeImg { filter: none; }
-.mseg { overflow: hidden; } .mseg .ico { width: 16px; height: 16px; } .mseg.noIco .ico { display: none; }
+.mseg { overflow: hidden; min-width: 0; } .mseg .ico { width: 16px; height: 16px; flex: none; }
