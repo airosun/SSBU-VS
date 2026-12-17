@@ -4,13 +4,13 @@ const PID = (() => { let v = null; try { v = localStorage.getItem('ssbu-pid'); }
   return v; })();
 const socket = io({ auth: { pid: PID }, reconnectionDelayMax: 3000 });
 const $ = s => document.querySelector(s);
-const TYPE = { S: 'Smash', T: 'Grab', U: 'Shield', FS: 'Final Smash', D: 'Dodge', X: 'Stunned' };
+const TYPE = { S: 'Strike', T: 'Grab', U: 'Shield', P: 'Projectile', H: 'Tether', C: 'Counter', R: 'Reflector', X: 'Stunned' };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 let KITS = [], BY = {}, ART = {}, PORT = {}, myPick = null, mySkin = null, myStart = 0;
 // VS CPU picks in two steps: your fighter, then the CPU's (cpuMine holds yours while you choose the opponent)
 let cpuRoom = false, cpuStep = 'me', cpuMine = null;
-let shown = null, lastStats = null, animating = false, queued = null, lastAnimTurn = 0, logTurnsShown = 0, hajime = false;
-const TYPE_OF = { Smash: 'S', Grab: 'T', Shield: 'U' };
+let detOn = false, shown = null, lastStats = null, animating = false, queued = null, lastAnimTurn = 0, logTurnsShown = 0, hajime = false;
+const TYPE_OF = { Strike: 'S', Grab: 'T', Shield: 'U', Projectile: 'P', Tether: 'H', Counter: 'C', Reflector: 'R' };
 
 const screens = ['home', 'room', 'select', 'battle'];
 const show = id => { const was = $('#' + id).classList.contains('hidden'); screens.forEach(s => $('#' + s).classList.toggle('hidden', s !== id)); if (was) window.scrollTo(0, 0); };
@@ -64,17 +64,16 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('#logBox
 function resetBattle() { shown = null; queued = null; animating = false; lastAnimTurn = 0; logTurnsShown = 0; hajime = false; $('#log').innerHTML = ''; }
 
 // ---------- fighter select ----------
-const sgCost = k => k.signature.spendAll ? `all ${esc(k.resource.name)}` : k.signature.cost ? `${k.signature.cost} ${esc(k.resource.name)}` : 'free';
-function kitBlock(k) {
-  const sg = k.signature, r = k.resource;
-  return `<div class="kit">
-    <div><b>${esc(r.name)}</b> <span class="kt">Resource · max ${r.max}</span> ${esc(r.text)}</div>
-    <div><b>${esc(sg.name)}</b> ${typeTag(sg.type)} <span class="kt">${sgCost(k)}</span> ${esc(sg.text)}</div>
-    <div><b>${esc(k.passive.name)}</b> <span class="kt">Passive · ${esc(k.passive.boosts)}</span> ${esc(k.passive.text)}</div>
-    <div><b>${esc(k.finalSmash.name)}</b> <span class="tag FS">Final Smash</span> <span class="kt">${k.maxFs} charge</span> ${esc(k.finalSmash.text)}</div>
-    <div class="fc"><span class="kt">Smash attack:</span> ${esc(k.smash)}</div>
-  </div>`;
+const spDmgText = sp => sp.stages ? `${sp.stages.join(' / ')} DMG` : sp.dmg ? `${sp.dmg} DMG` : '';
+function kitRows(k) {
+  const sp = k.special;
+  return `<div><b>${esc(k.strike)}</b> ${typeTag('Strike')} <span class="kt">${k.atk} DMG</span></div>
+    <div><b>${esc(k.grab.name)}</b> ${typeTag(k.grab.type)} <span class="kt">${k.grab.dmg} DMG</span></div>
+    <div><b>Shield</b> ${typeTag('Shield')} <span class="kt">punishes for ${Math.round(k.atk * 1.2)}</span></div>
+    <div><b>${esc(sp.name)}</b> ${typeTag(sp.type)} <span class="kt">Special · ${spDmgText(sp)}</span><div>${esc(sp.text)}</div></div>
+    ${k.ability ? `<div><b>${esc(k.ability.name)}</b> <span class="kt">Ability</span><div>${esc(k.ability.text)}</div></div>` : ''}`;
 }
+function kitBlock(k) { return `<div class="kit">${kitRows(k)}</div>`; }
 // Versions of the same fighter would share one card (none in SSBU VS! yet).
 function groups() {
   const out = [], seen = {};
@@ -86,7 +85,7 @@ function groups() {
   for (const g of out) g.main = g.forms.find(f => f.groupDefault) || g.forms[0];
   return out;
 }
-const kitMatches = (k, q, t) => (!q || [k.name, k.passive.name, k.signature.name, k.resource.name, k.finalSmash.name, k.smash].some(x => x.toLowerCase().includes(q))) && (!t || k.signature.type === t);
+const kitMatches = (k, q, t) => (!q || [k.name, k.strike, k.grab.name, k.special.name, k.ability ? k.ability.name : ''].some(x => x.toLowerCase().includes(q))) && (!t || k.special.type === t);
 function renderGrid() {
   $('#randomBtn').classList.toggle('picked', myPick === 'random');
   const q = $('#search').value.toLowerCase(), t = $('#typeFilter').value;
@@ -136,7 +135,7 @@ function confirmPick(id, g, skin = null, start = 0) {
       <div class="cprev"><div class="cbig">${a ? spr(a.front, null, 'pimg', frame(aKey, 'base', 'confirm')) : ''}</div>
         ${k.forms ? `<div class="costumes starts"><div class="clabel">Starts as · ${esc(k.forms[start].name)}</div><div class="skinRow">${k.forms.map((f, n) => `<button class="skinT startT ${n === start ? 'on' : ''}" data-start="${n}" title="Start as ${esc(f.name)}"><span class="faceWrap">${ART[f.key] ? spr(ART[f.key].front, null, 'pimg', frame(f.key, 'base', 'face')) : ''}</span><small>${esc(f.name)}</small></button>`).join('')}</div></div>` : ''}
         ${cs.length > 1 ? `<div class="costumes"><div class="clabel">Costume · ${esc(cur.name)}</div><div class="skinRow">${cs.map(c => { const ck = skinKey(id, c.id); return `<button class="skinT ${c === cur ? 'on' : ''}" data-skin="${c.id || ''}" title="${esc(c.name)}"><span class="faceWrap">${ART[ck] ? spr(ART[ck].front, null, 'pimg', frame(ck, 'base', 'face')) : ''}</span></button>`; }).join('')}</div></div>` : ''}</div>
-      <div class="cside"><div class="statline big"><span><b>${k.hp}</b> HP</span><span><b>${k.atk}</b> ATK</span><span><b>${k.maxFs}</b> FS gauge</span></div>
+      <div class="cside"><div class="statline big"><span><b>${k.hp}</b> HP</span><span><b>${k.atk}</b> ATK</span></div>
         ${kitBlock(k)}
       </div></div>
     <div class="cfoot"><button class="ghost" id="cCancel">Back</button><button class="primary" id="cOk">${cpuRoom && cpuStep === 'opp' ? `Fight ${esc(shownName)}` : `Choose ${esc(shownName)}`}</button></div></div>`;
@@ -197,14 +196,8 @@ const wide = () => window.matchMedia('(min-width: 701px) and (min-height: 601px)
 function kitToggle(el) { kitOpen[el.dataset.side] = el.open; }
 function kitHTML(s, key) {
   const k = BY[s.id]; if (!k) return '';
-  const sg = k.signature, r = k.resource;
   const open = kitOpen[key] ?? (wide() && !matchMedia('(min-width: 1000px) and (min-height: 560px)').matches);
-  return `<details class="kitBox" data-side="${key}" ${open ? 'open' : ''} ontoggle="kitToggle(this)"><summary>Kit · ${esc(k.passive.name)} · ${esc(sg.name)}</summary>
-    <div><b>${esc(r.name)}</b> <span class="kt">Resource</span><div>${esc(r.text)}</div></div>
-    <div><b>${esc(sg.name)}</b> ${typeTag(sg.type)} <span class="kt">${sgCost(k)}</span><div>${esc(sg.text)}</div></div>
-    <div><b>${esc(k.passive.name)}</b> <span class="kt">Passive · ${esc(k.passive.boosts)}</span><div>${esc(k.passive.text)}</div></div>
-    <div><b>${esc(k.finalSmash.name)}</b> <span class="tag FS">Final Smash</span> <span class="kt">${k.maxFs} charge</span><div>${esc(k.finalSmash.text)}</div></div>
-  </details>`;
+  return `<details class="kitBox" data-side="${key}" ${open ? 'open' : ''} ontoggle="kitToggle(this)"><summary>Kit · ${esc(k.special.name)}${k.ability ? ' · ' + esc(k.ability.name) : ''}</summary>${kitRows(k)}</details>`;
 }
 // Hand-drawn status and action icons (inline SVG, 24×24, colored with currentColor)
 const svg = (body, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${body}</svg>`;
@@ -225,6 +218,8 @@ const ICON = {
   c4: svg('<rect x="4" y="7" width="16" height="11" rx="1.5" fill="currentColor"/><rect x="7" y="10" width="6" height="3" fill="#101521"/><circle cx="16.5" cy="11.5" r="1.3" fill="#ff4d4d"/>'),
   art: svg('<path fill="currentColor" d="M12 2l2.4 7.2H22l-6.1 4.5 2.3 7.3L12 16.5 5.8 21l2.3-7.3L2 9.2h7.6z"/>'),
   form: svg('<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>'),
+  egg: svg('<ellipse cx="12" cy="13" rx="7" ry="8.5" fill="#f4f4f4"/><circle cx="9" cy="10" r="1.8" fill="currentColor"/><circle cx="14.5" cy="15" r="2.2" fill="currentColor"/><circle cx="13" cy="8" r="1.2" fill="currentColor"/>'),
+  turned: svg('<path d="M5 12a7 7 0 1 1 2 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path fill="currentColor" d="M3 13.5 7.5 18 8 12z"/>'),
   forced: svg('<g fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="9"/><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/></g>'),
   sealed: svg('<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 12.5c.8 0 1.2-.6 1-1.2-.3-1-1.6-1.3-2.4-.6-1.2 1-.8 3 .6 3.6 2 .8 4.1-.8 4-3-.1-2.9-3-4.6-5.6-3.6-3.3 1.3-4 5.6-1.6 8 2.8 2.9 8 2 9.4-1.8"/>'),
   lock: svg('<rect x="5" y="10.5" width="14" height="10.5" rx="2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="15.2" r="1.6" fill="#1b120c"/><path d="M12 15.8v2.4" stroke="#1b120c" stroke-width="1.6"/>', 'lockIco'),
@@ -232,6 +227,10 @@ const ICON = {
   S: svg('<path fill="currentColor" d="M7.5 9.2V6.8a1.6 1.6 0 0 1 3.2 0v-.9a1.6 1.6 0 0 1 3.2 0v.6a1.6 1.6 0 0 1 3.2 0v1a1.6 1.6 0 0 1 3 .8v5.2c0 4.1-2.7 7-6.6 7h-1.3c-3 0-5.3-1.7-6.2-4.4L4.6 12a1.7 1.7 0 0 1 2.9-1.7z"/><path d="M10.7 7v3.4M13.9 6.5v3.9M17.1 7.5v3" stroke="#1b120c" stroke-width="1" opacity=".55"/>'),
   T: svg('<path fill="currentColor" d="M5.5 13.2V8.4a1.5 1.5 0 0 1 3 0v3.2h.4V5.8a1.5 1.5 0 0 1 3 0v5.8h.4V5a1.5 1.5 0 0 1 3 0v6.6h.4V7.2a1.5 1.5 0 0 1 3 0v7.4c0 4-2.8 6.9-6.6 6.9h-1c-2.6 0-4.4-1.2-5.6-3.4l-2-3.8a1.4 1.4 0 0 1 2.3-1.5z"/>'),
   U: svg('<circle cx="12" cy="12" r="9.2" fill="currentColor" opacity=".35"/><circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M7.5 8.6a6 6 0 0 1 4-2.4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round" opacity=".85"/>'),
+  P: svg('<circle cx="15" cy="12" r="5.5" fill="currentColor"/><circle cx="15" cy="12" r="2.4" fill="#fff" opacity=".7"/><path d="M2 9h6M3 12h5M2 15h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".7"/>'),
+  H: svg('<path d="M3 19c3-1 4-4 6-7s4-6 8-7" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="2.5 2"/><path fill="currentColor" d="M15 3.5 21 3l-.5 6-2-2-3 3-1.5-1.5 3-3z"/>'),
+  C: svg('<circle cx="12" cy="12" r="9.2" fill="none" stroke="currentColor" stroke-width="2"/><path fill="currentColor" d="M13.5 4 7 13h4.5L10 20l7-9h-4.5z"/>'),
+  R: svg('<path fill="currentColor" opacity=".4" d="M12 2 21 7v10l-9 5-9-5V7z"/><path d="M12 2 21 7v10l-9 5-9-5V7z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M4 18 11 11M11 11l7 2" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>'),
   D: svg('<path d="M3 8h9M2 12h11M3 16h9" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".7"/><path fill="currentColor" d="M14 5.5a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM12.5 12.5h4.5l3 4.5-1.6 1-2.2-3.1-1 2.6 2.3 3.5-1.7 1-3-4.6z"/>'),
   FS: svg('<path fill="currentColor" d="M12 1.5l2.7 5.5 6-1.2-3.4 5.1 4.2 4.4-6 .7L14.6 22 12 17.5 9.4 22l-.9-6-6-.7 4.2-4.4-3.4-5.1 6 1.2z"/>'),
   X: svg('<g fill="currentColor"><path d="M7 4l.9 2.1 2.2.2-1.7 1.4.5 2.2L7 8.7 5.1 9.9l.5-2.2L4 6.3l2.2-.2z"/><path d="M17 4l.9 2.1 2.2.2-1.7 1.4.5 2.2-1.9-1.2-1.9 1.2.5-2.2L14 6.3l2.2-.2z"/></g><ellipse cx="12" cy="16" rx="8" ry="3" fill="none" stroke="currentColor" stroke-width="1.6"/>'),
@@ -240,18 +239,15 @@ const EFX = ICON;
 const actIcon = t => `<span class="aico a-${t}">${ICON[t] || ''}</span>`;
 const fxBody = e => (e.id === 'lock' ? `<span class="lockPair">${ICON[e.type] || ''}${ICON.lock}</span>` : e.glyph ? `<span class="kanji" style="color:${e.color}">${esc(e.glyph)}</span>` : `${ICON[e.id] || '•'}${e.n !== undefined ? `<b>${esc(e.n)}</b>` : ''}`)
   + (e.t ? `<span class="fxT" title="turns left">${esc(e.t)}t</span>` : '');
-// each pip: its color (and a second color for Dr. Mario's pills) and optional icon; Cloud's bar flashes when full, Joker's drains while Arsene is out
-const pipOf = (r, i) => { const x = (r.pips && r.pips[i]) || {}; return typeof x === 'string' ? { c: x } : x; };
-const resPips = r => `<div class="resBar ${r.icon ? 'hasIco' : ''} ${r.flash ? 'flash' : ''} ${r.mode || ''}" title="${esc(r.label || r.name)}: ${r.n}/${r.max}" ${r.flash ? `style="--f1:${r.flash[0]};--f2:${r.flash[1]}"` : ''}>${Array.from({ length: r.max }, (_, i) => { const x = pipOf(r, i);
-  return `<i class="${i < r.n ? 'on' : ''} ${x.c2 ? 'pill' : ''}" style="--pc:${x.c || '#f7c548'}${x.c2 ? `;--pc2:${x.c2}` : ''}">${x.i ? `<img src="images/pips/${esc(x.i)}.png" alt="">` : ''}</i>`; }).join('')}</div>`;
-// Shulk: three kanji tiles; the active art lights up with its turns left, the next art in the cycle is marked
-const monadoTiles = m => `<div class="monado">${m.arts.map((a, i) => `<span class="mArt ${i === m.active ? 'on' : ''} ${m.cd && m.cd[i] ? 'cd' : ''}" style="--mc:${a.color}" title="Monado ${esc(a.name)}: ${esc(a.tip)}${i === m.active ? ` (${m.left} turn${m.left > 1 ? 's' : ''} left)` : m.cd && m.cd[i] ? ' (cooling down this turn)' : ''}"><b>${esc(a.kanji)}</b><small>${esc(a.name)}${i === m.active ? ` · ${m.left}t` : m.cd && m.cd[i] ? ' · CD' : ''}</small></span>`).join('')}</div>`;
-const fsGauge = s => `<div class="chakra fsg ${s.fs >= s.maxFs ? 'full ready' : ''}"><div class="cfill" style="width:${100 * s.fs / s.maxFs}%"></div>${
-  Array.from({ length: s.maxFs }, (_, i) => { const n = i + 1, last = n === s.maxFs;
-    return `<i class="dot ${last ? 'max' : ''} ${n <= s.fs ? 'on' : ''}" style="left:${100 * n / s.maxFs}%" ${last ? 'title="Full gauge: Final Smash"' : ''}></i>`; }).join('')}</div>`;
-const shieldBar = s => s.shield === null ? '<div class="shieldBar hiddenMeter">Hidden</div>'
-  : `<div class="shieldBar ${s.shield <= 2 ? 'lowSh' : ''}" title="Shield ${s.shield}/${s.maxShield}">${Array.from({ length: s.maxShield }, (_, i) => `<i class="${i < s.shield ? 'on' : ''}"></i>`).join('')}</div>`;
-const dodgePips = s => `<span class="dodges" title="Dodges left">${[0, 1, 2].map(i => `<i class="${i < s.dodges ? 'on' : ''}">${ICON.D}</i>`).join('')}</span>`;
+const shieldBar = s => `<div class="shieldBar ${s.shield <= 2 ? 'lowSh' : ''}" title="Shield ${s.shield}/${s.maxShield}">${Array.from({ length: s.maxShield }, (_, i) => `<i class="${i < s.shield ? 'on' : ''}"></i>`).join('')}</div>`;
+// the Special's live state: charge stages (Giant Punch, Charge Shot), where the Remote Bomb is, what Kirby copied
+function spPanel(sp) {
+  const bits = [];
+  if (sp.stages) bits.push(`<span class="spCharge ${sp.maxed ? 'max' : ''}" title="Charge stage ${sp.charge}/${sp.stages}">${Array.from({ length: sp.stages }, (_, i) => `<i class="${i < sp.charge ? 'on' : ''}"></i>`).join('')}</span>`);
+  if (sp.bomb) bits.push(`<span class="spNote ${sp.bomb === 'self' ? 'bad' : ''}">${ICON.bomb} ${sp.bomb === 'opp' ? 'Bomb on opponent' : 'Bomb on you!'}</span>`);
+  if (sp.copied) bits.push(`<span class="spNote">${ICON.copy} Copied · ${sp.copyLeft} hit${sp.copyLeft === 1 ? '' : 's'} left</span>`);
+  return `<div class="spLine a-${sp.code}">${actIcon(sp.code)}<b>${esc(sp.name)}</b><span class="kt">${esc(sp.type)}${sp.dmg ? ` · ${sp.dmg} DMG` : ''}</span>${bits.join('')}</div>`;
+}
 function sideHTML(s, player, mine) {
   const pct = 100 * s.hp / s.maxHp;
   const fx = s.effects.map(e => `<span class="fx ${e.debuff ? 'bad' : 'good'} fx-${e.id}${e.type ? ' a-' + e.type : ''}" data-tip="${esc(e.tip)}" tabindex="0" role="button" aria-label="${esc(e.tip)}">${fxBody(e)}</span>`).join('');
@@ -259,19 +255,16 @@ function sideHTML(s, player, mine) {
   return `
     <div class="pname">${esc(player)}${mine ? ' (you)' : ''}</div>
     <div class="cname">${esc(s.name)}</div>
-    <div class="who"><div class="pwrap ${s.effects.map(e => 'has-' + e.id).join(' ')} ${s.fsReady ? 'fsReady' : ''}">${spr(s.art.img, s.art.fallback, 'portrait pimg', frame(s.art.key || s.id, s.art.v, 'battle'))}<div class="fxs">${fx}</div></div></div>
-    <div class="atkTag">ATK <b>${s.atk}</b>${s.sd ? '' : ` · ${dodgePips(s)}`}</div>
+    <div class="who"><div class="pwrap ${s.effects.map(e => 'has-' + e.id).join(' ')}">${spr(s.art.img, s.art.fallback, 'portrait pimg', frame(s.art.key || s.id, s.art.v, 'battle'))}<div class="fxs">${fx}</div></div></div>
+    <div class="atkTag">ATK <b>${s.atk}</b></div>
     <div class="lbl hpLbl"><span>HP</span><span class="hpnum">${s.hp} / ${s.maxHp}</span></div>
     <div class="hp"><div class="ghost" style="width:${pct}%"></div><div class="fill ${pct <= 30 ? 'low' : pct <= 60 ? 'mid' : ''}" style="width:${pct}%"></div></div>
     ${s.sd ? '<div class="sdTag">SUDDEN DEATH</div>' : `
-    <div class="lbl"><span>Final Smash</span><span class="mnum">${s.fs} / ${s.maxFs}</span></div>
-    ${fsGauge(s)}
-    <div class="lbl"><span>Shield</span><span class="snum">${s.shield === null ? '?' : `${s.shield} / ${s.maxShield}`}</span></div>
+    <div class="lbl"><span>Shield</span><span class="snum">${s.shield} / ${s.maxShield}</span></div>
     ${shieldBar(s)}
-    <div class="lbl"><span>${esc(s.res.label || s.res.name)}</span><span class="rnum">${s.res.n} / ${s.res.max}</span></div>
-    ${resPips(s.res)}
-    ${s.monado ? monadoTiles(s.monado) : ''}
-    <div class="subTag">${s.shieldCost === null ? 'Shield: <b>hidden</b>' : `Next Shield costs <b>${s.shieldCost}</b>${s.shieldStreak ? ` (${s.shieldStreak} in a row)` : ''}`}</div>`}
+    <div class="subTag">Next Shield costs <b>${s.shieldCost}</b>${s.shieldStreak ? ` (${s.shieldStreak} in a row)` : ''}</div>
+    <div class="lbl"><span>Special</span></div>
+    ${spPanel(s.sp)}`}
     ${kitHTML(s, mine ? 'me' : 'opp')}`;
 }
 function drawSides(st) { $('#meSide').innerHTML = sideHTML(st.me, st.names[st.seat], !st.spectating); $('#oppSide').innerHTML = sideHTML(st.opp, st.names[1 - st.seat], false); }
@@ -294,26 +287,12 @@ function animateBars(el, from, to) {
   fill.style.width = pct + '%'; ghost.style.width = pct + '%';
   if (to.hp > from.hp) el.querySelector('.hp').classList.add('heal');
   el.querySelector('.hpnum').textContent = `${to.hp} / ${to.maxHp}`;
-  const bar = el.querySelector('.chakra');
-  if (bar && to.fs != null && from.fs != null) {
-    const fill = bar.querySelector('.cfill'); fill.style.width = (100 * to.fs / to.maxFs) + '%';
-    bar.classList.remove('gain', 'spent'); void bar.offsetWidth;
-    if (to.fs > from.fs) bar.classList.add('gain'); else if (to.fs < from.fs) bar.classList.add('spent');
-    bar.querySelectorAll('.dot').forEach((d, i) => { const on = i + 1 <= to.fs, was = d.classList.contains('on'); d.classList.toggle('on', on); if (on && !was) { d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); } });
-    bar.classList.toggle('full', to.fs >= to.maxFs); bar.classList.toggle('ready', to.fs >= to.maxFs);
-    el.querySelector('.mnum').textContent = `${to.fs} / ${to.maxFs}`;
-  }
   const sb = el.querySelector('.shieldBar');
   if (sb && to.shield != null && from.shield != null) {
     sb.querySelectorAll('i').forEach((d, i) => d.classList.toggle('on', i < to.shield));
     sb.classList.toggle('lowSh', to.shield <= 2);
     if (to.shield < from.shield) { sb.classList.remove('hit'); void sb.offsetWidth; sb.classList.add('hit'); }
     el.querySelector('.snum').textContent = `${to.shield} / ${to.maxShield}`;
-  }
-  const rb = el.querySelector('.resBar');
-  if (rb && from.res && to.res) {
-    rb.querySelectorAll('i').forEach((d, i) => { const on = i < to.res.n, was = d.classList.contains('on'); d.classList.toggle('on', on); if (on && !was) { d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); } });
-    el.querySelector('.rnum').textContent = `${to.res.n} / ${to.res.max}`;
   }
 }
 
@@ -322,7 +301,7 @@ function cardBack(el, locked) { const b = el.querySelector('.back'); b.innerHTML
 function cardFront(el, act, art, id) {
   const f = el.querySelector('.front');
   f.className = `face front ${act.type}`;
-  f.innerHTML = `${act.sig ? '<div class="sigTag">SIGNATURE</div>' : ''}<div class="faceWrap">${spr(art.img, art.fallback, 'pimg', frame(art.key || id, art.v || 'base', 'face'))}</div><div class="t">${esc(act.title)}</div><div class="s">${esc(act.sub)}</div>`;
+  f.innerHTML = `${act.sp ? '<div class="sigTag">SPECIAL</div>' : ''}<div class="faceWrap">${spr(art.img, art.fallback, 'pimg', frame(art.key || id, art.v || 'base', 'face'))}</div><div class="t">${esc(act.title)}</div><div class="s">${esc(act.sub)}</div>`;
 }
 function resetStage(st) {
   $('#resultBanner').classList.add('hidden'); document.querySelector('.cards').classList.remove('ended');
@@ -340,11 +319,14 @@ function burst(txt, cls = '') { const b = $('#burst'); b.textContent = txt; b.cl
 function drawControls(st) {
   $('#turn').textContent = st.over ? 'GAME!' : st.sd ? `SUDDEN DEATH · TURN ${st.turn}` : `TURN ${st.turn}`;
   const acts = st.over ? [] : st.actions;
-  $('#actions').innerHTML = acts.map((a, i) => `<button class="${a.type} ${a.kind} ${a.blocked ? 'blocked' : ''} ${a.rest ? 'rest' : ''}" data-i="${i}" ${st.waiting || a.blocked ? 'disabled' : ''}>
-      <span class="btnTitle">${actIcon(a.type)}${esc(a.title)}</span><small>${a.blocked ? `<span class="lockSmall">${ICON.lock}</span>` + esc(a.blocked) : esc(a.sub)}</small></button>`).join('');
-  document.querySelectorAll('#actions button').forEach(b => b.onclick = () => {
+  if (!st.canDetonate) detOn = false;
+  $('#actions').innerHTML = acts.map((a, i) => `<button class="${a.icon || a.type} ${a.kind} ${a.blocked ? 'blocked' : ''}" data-i="${i}" ${st.waiting || a.blocked ? 'disabled' : ''}>
+      <span class="btnTitle">${actIcon(a.icon || a.type)}${esc(a.title)}</span><small>${a.blocked ? `<span class="lockSmall">${ICON.lock}</span>` + esc(a.blocked) : esc(a.sub)}</small></button>`).join('')
+    + (st.canDetonate ? `<button class="detBtn ${detOn ? 'on' : ''}" id="detBtn" ${st.waiting ? 'disabled' : ''}><span class="btnTitle">${ICON.bomb}Detonate ${detOn ? 'ON' : 'OFF'}</span><small>Blows up the Remote Bomb after this exchange</small></button>` : '');
+  const db = $('#detBtn'); if (db) db.onclick = () => { detOn = !detOn; drawControls(st); };
+  document.querySelectorAll('#actions button[data-i]').forEach(b => b.onclick = () => {
     const a = acts[+b.dataset.i]; if (a.blocked) return;
-    socket.emit('act', { kind: a.kind, type: a.type, opt: a.opt, turn: st.turn });
+    socket.emit('act', { kind: a.kind, type: a.type, det: detOn && st.canDetonate, turn: st.turn }); detOn = false;
     document.querySelectorAll('#actions button').forEach(x => (x.disabled = true));
     cardBack($('#meCard'), true);
   });
@@ -373,8 +355,8 @@ function drawControls(st) {
   }
   $('#rematchBtn').textContent = st.rematch && st.rematch[st.seat] ? 'Waiting for rematch…' : 'Rematch';
 }
-const SKILL_LINE = /spends \d+ [A-Za-z' .!]+ on |FINAL SMASH/;
-const HL = /wins the exchange|CLASH|GAME!|TIE!|SUDDEN DEATH|SHIELD BREAK|dodges|shields /;
+const SKILL_LINE = / uses [^:]+\(/;
+const HL = /wins the exchange|CLASH|GAME!|TIE!|SUDDEN DEATH|SHIELD BREAK|blocks /;
 function drawLog(st, upTo) {
   const entries = st.log.filter(e => e.turn <= upTo);
   if (entries.length === logTurnsShown) return;
@@ -388,8 +370,8 @@ function drawLog(st, upTo) {
 async function playReveal(st) {
   animating = true;
   const rv = st.reveal, prev = shown || st;
-  const meB = { ...prev.me, hp: rv.before.hp[0], fs: rv.before.fs[0], shield: prev.me.shield === null ? null : rv.before.shield[0], art: rv.before.art[0], res: { ...st.me.res, n: rv.before.res[0] }, sd: prev.sd !== undefined ? !!prev.sd : st.me.sd };
-  const oppB = { ...prev.opp, hp: rv.before.hp[1], fs: rv.before.fs[1], shield: prev.opp.shield === null ? null : rv.before.shield[1], art: rv.before.art[1], res: { ...st.opp.res, n: rv.before.res[1] }, sd: prev.sd !== undefined ? !!prev.sd : st.opp.sd };
+  const meB = { ...prev.me, hp: rv.before.hp[0], shield: rv.before.shield[0], art: rv.before.art[0], sd: prev.sd !== undefined ? !!prev.sd : st.me.sd };
+  const oppB = { ...prev.opp, hp: rv.before.hp[1], shield: rv.before.shield[1], art: rv.before.art[1], sd: prev.sd !== undefined ? !!prev.sd : st.opp.sd };
   drawSides({ ...st, me: meB, opp: oppB });
   $('#turn').textContent = `TURN ${rv.turn}`;
   $('#actions').innerHTML = ''; $('#after').classList.add('hidden');
@@ -399,15 +381,15 @@ async function playReveal(st) {
   await wait(350);
   $('#meCard').classList.add('flipped'); $('#oppCard').classList.add('flipped');
   await wait(750);
-  if (rv.kind === 'win') {
+  if (rv.winner !== -1 && (rv.kind === 'win' || rv.kind === 'parry' || rv.kind === 'poke')) {
     const w = rv.winner === 'me' ? '#meSlot' : '#oppSlot', l = rv.winner === 'me' ? '#oppSlot' : '#meSlot';
     $(w).classList.add('win'); $(l).classList.add('lose');
     const wa = rv.acts[rv.winner === 'me' ? 0 : 1], la = rv.acts[rv.winner === 'me' ? 1 : 0];
-    burst(la.type === 'X' ? 'PUNISH!' : wa.type === 'U' ? 'PARRY!' : wa.type === 'T' && la.type === 'U' ? 'GRABBED!' : 'HIT!');
+    burst(rv.kind === 'parry' ? 'PARRY!' : rv.kind === 'poke' ? 'SHIELD POKE!' : la.type === 'X' ? 'PUNISH!' : wa.type === 'U' ? 'SHIELDED!' : wa.type === 'C' ? 'COUNTER!' : wa.type === 'R' ? 'REFLECTED!'
+      : (wa.type === 'T' || wa.type === 'H') && ['U', 'C', 'R'].includes(la.type) ? 'GRABBED!' : 'HIT!', rv.kind === 'parry' || rv.kind === 'poke' ? 'st' : '');
   } else if (rv.kind === 'clash') { $('#meSlot').classList.add('clash'); $('#oppSlot').classList.add('clash'); burst('CLASH!'); }
+  else if (rv.kind === 'block') burst('BLOCKED');
   else if (rv.kind === 'whiff') burst('WHIFF');
-  else if (rv.kind === 'dodge') { rv.acts.forEach((a, i) => { if (a.type === 'D') $(i ? '#oppSlot' : '#meSlot').classList.add('dodged'); }); burst('DODGE!', 'dg'); }
-  else if (rv.kind === 'fs') burst(rv.acts.find(a => a.type === 'FS').title.toUpperCase() + '!', 'st');
   await wait(1100);
   for (const a of rv.announce || []) { callout(a); await wait(1300); }
   animateBars($('#meSide'), meB, st.me); animateBars($('#oppSide'), oppB, st.opp);
@@ -441,7 +423,7 @@ async function tieSequence() {
   const rb = $('#resultBanner');
   rb.className = 'tie'; rb.querySelector('.rbTop').textContent = 'TIE!'; rb.querySelector('.rbWho').textContent = 'Both fighters are down';
   requestAnimationFrame(() => fitResult(rb)); await wait(1700);
-  rb.className = 'sd'; rb.querySelector('.rbTop').textContent = 'SUDDEN DEATH'; rb.querySelector('.rbWho').textContent = '1 HP · Smash, Grab or Shield';
+  rb.className = 'sd'; rb.querySelector('.rbTop').textContent = 'SUDDEN DEATH'; rb.querySelector('.rbWho').textContent = '1 HP · Strike, Grab or Shield';
   requestAnimationFrame(() => fitResult(rb)); await wait(2000);
   rb.className = 'hidden';
 }
@@ -454,10 +436,9 @@ function renderStats(st) {
     ['Hit damage dealt', p => p.dealt], ['Damage taken', p => p.hitTaken + p.otherTaken, null, true], ['HP healed', p => p.healed],
     ['Biggest hit', p => p.biggest, p => p.biggest ? `${p.biggestWith}, turn ${p.biggestTurn}` : ''],
     ['Exchanges won', p => p.wins, p => `${pct(p.wins, exch(p))} of turns`], ['Longest win streak', p => p.bestStreak],
-    ['Signature moves', p => p.skillUses, p => p.skillUses ? `${p.skillWins} won (${pct(p.skillWins, p.skillUses)})` : ''],
-    ['Final Smashes', p => p.fsUses, p => p.fsDamage ? `${p.fsDamage} damage` : ''],
-    ['Final Smash charge gained', p => p.fsGained], ['Shield meter spent', p => p.shieldSpent],
-    ['Dodges used', p => p.dodges], ['Shield breaks suffered', p => p.breaks, null, true],
+    ['Specials', p => p.spUses, p => p.spUses ? `${p.spWins} won (${pct(p.spWins, p.spUses)})` : ''],
+    ['Parries', p => p.parries], ['Shield Pokes', p => p.pokes], ['Shield meter spent', p => p.shieldSpent],
+    ['Shield breaks suffered', p => p.breaks, null, true],
   ];
   const statRows = rows.map(([label, f, sub, lowGood]) => {
     const a = f(P[me]), b = f(P[op]), m = Math.max(a, b, 1);
@@ -465,18 +446,17 @@ function renderStats(st) {
     const cell = (v, p, side) => `<div class="sv ${side}"><div class="sbar ${leads(v, side === 'l' ? b : a) ? 'lead' : ''}" style="width:${100 * v / m}%"></div><b>${v}</b>${sub && sub(p) ? `<small>${esc(sub(p))}</small>` : ''}</div>`;
     return `<div class="srow">${cell(a, P[me], 'l')}<div class="slabel">${label}</div>${cell(b, P[op], 'r')}</div>`;
   }).join('');
-  const mix = p => { const t = p.acts.S + p.acts.T + p.acts.U + p.skillUses + p.fsUses + p.dodges || 1;
+  const mix = p => { const t = p.acts.S + p.acts.T + p.acts.U + p.spUses || 1;
     const seg = (n, c, l) => n ? `<div class="mseg ${c}" style="flex:${n}" title="${l}: ${n}">${Math.round(100 * n / t) >= 12 ? l[0] : ''}</div>` : '';
-    return `<div class="mix">${seg(p.acts.S, 'S', 'Smash')}${seg(p.acts.T, 'T', 'Grab')}${seg(p.acts.U, 'U', 'Shield')}${seg(p.skillUses, 'SK', 'Signature')}${seg(p.fsUses, 'ST', 'Final Smash')}${seg(p.dodges, 'D', 'Dodge')}</div>
-      <div class="mixLegend">Smash ${p.acts.S} · Grab ${p.acts.T} · Shield ${p.acts.U} · Signature ${p.skillUses} · Final Smash ${p.fsUses} · Dodge ${p.dodges}</div>`; };
+    return `<div class="mix">${seg(p.acts.S, 'S', 'Strike')}${seg(p.acts.T, 'T', 'Grab')}${seg(p.acts.U, 'U', 'Shield')}${seg(p.spUses, 'SK', 'Special')}</div>
+      <div class="mixLegend">Strike ${p.acts.S} · Grab ${p.acts.T} · Shield ${p.acts.U} · Special ${p.spUses}</div>`; };
   const T = S.timeline, W = 640, H = 200, pad = 30, maxHp = Math.max(sides[0].maxHp, sides[1].maxHp);
   const x = i => pad + (W - pad - 10) * i / Math.max(1, T.length - 1), y = v => 10 + (H - 40) * (1 - v / maxHp);
   const line = (k, cls) => `<polyline class="${cls}" points="${T.map((t, i) => `${x(i)},${y(t.hp[k])}`).join(' ')}"/>`;
   const grid = [0, .25, .5, .75, 1].map(f => Math.round(f * maxHp)).map(v => `<line x1="${pad}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="2" y="${y(v) + 4}" class="gt">${v}</text>`).join('');
   const ticks = T.filter((_, i) => i % Math.ceil(T.length / 10) === 0).map(t => `<text x="${x(t.turn)}" y="${H - 8}" class="gt" text-anchor="middle">${t.turn}</text>`).join('');
   const mech = (p, s, n) => { const u = Object.entries(p.unique || {}).filter(([, v]) => v).sort((a, b) => b[1] - a[1]);
-    const rn = s.res && s.res.name ? s.res.name : 'Resource';
-    const flow = `<div class="mrow res"><span>${esc(rn)} gained</span><b>${p.resGained || 0}</b></div><div class="mrow res"><span>${esc(rn)} spent</span><b>${p.resSpent || 0}</b></div>`;
+    const flow = '';
     return `<div class="mech"><div class="mechHead">${face(s.art && s.art.key || s.id)}<div><div class="pname">${esc(n)}</div><b>${esc(s.name)}</b></div></div>${flow}${u.length ? u.map(([k, v]) => `<div class="mrow"><span>${esc(k)}</span><b>${v}</b></div>`).join('') : '<div class="small">No other special mechanics came into play.</div>'}</div>`; };
   $('#statsBody').innerHTML = `
     <div class="shead ${st.winner === me ? 'win' : st.winner === -1 ? '' : 'lose'}"><h2>${st.winner === -1 ? 'No contest' : st.winner === me ? 'Victory!' : 'Defeat'}</h2><span>${S.turns} turns</span></div>

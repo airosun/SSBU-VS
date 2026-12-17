@@ -22,14 +22,14 @@ app.get('/studio', (_, res) => res.sendFile(path.join(__dirname, 'public', 'stud
 app.get('/dex', (_, res) => res.sendFile(path.join(__dirname, 'public', 'dex.html')));
 
 const rooms = new Map();
-const newStats = () => ({ dealt: 0, hitTaken: 0, otherTaken: 0, healed: 0, biggest: 0, biggestWith: '', biggestTurn: 0, fsDamage: 0,
-  wins: 0, losses: 0, clashes: 0, whiffs: 0, acts: { S: 0, T: 0, U: 0 }, skillUses: 0, skillWins: 0, fsUses: 0, dodges: 0, breaks: 0,
-  fsGained: 0, shieldSpent: 0, resGained: 0, resSpent: 0, streak: 0, bestStreak: 0 });
+const newStats = () => ({ dealt: 0, hitTaken: 0, otherTaken: 0, healed: 0, biggest: 0, biggestWith: '', biggestTurn: 0,
+  wins: 0, losses: 0, clashes: 0, whiffs: 0, acts: { S: 0, T: 0, U: 0 }, spUses: 0, spWins: 0, breaks: 0, parries: 0, pokes: 0,
+  shieldSpent: 0, streak: 0, bestStreak: 0 });
 const code = () => { let c; do c = Math.random().toString(36).slice(2, 6).toUpperCase(); while (rooms.has(c)); return c; };
 const allowed = (r, id) => !!BY_ID[id];
 const randomPick = () => ROSTER[(Math.random() * ROSTER.length) | 0].id;
 // Random (and the CPU) also roll which Pokémon / which of Pyra and Mythra starts
-const randomStart = id => id === 'pt' ? (Math.random() * 3) | 0 : id === 'pyra' ? (Math.random() * 2) | 0 : 0;
+const randomStart = () => 0;
 
 // A PvP room starts in a lobby: everyone joins the line, the host begins, and the first two in line play.
 // Everyone else in the room spectates. A CPU room skips the lobby.
@@ -76,10 +76,10 @@ function toLobby(r) {
 const who = (g, names, i) => E.nameOf(g.p[0]) === E.nameOf(g.p[1]) ? `${names[i]}'s ${E.nameOf(g.p[i])}` : E.nameOf(g.p[i]);
 function start(r) {
   r.random.forEach((rnd, i) => { if (rnd && r.game) { r.picks[i] = randomPick(r); r.skins[i] = null; r.starts[i] = randomStart(r.picks[i]); } });   // a rematch re-rolls Random
-  r.game = E.newGame(BY_ID[r.picks[0]], BY_ID[r.picks[1]], (Math.random() * 2 ** 31) | 0, r.skins, r.starts);
+  r.game = E.newGame(BY_ID[r.picks[0]], BY_ID[r.picks[1]], (Math.random() * 2 ** 31) | 0, r.skins);
   r.pending = [null, null]; r.rematch = [false, false]; r.reveal = null;
   r.game.stats = [newStats(), newStats()];
-  r.timeline = [{ turn: 0, hp: r.game.p.map(p => p.hp), fs: r.game.p.map(p => p.fs) }];
+  r.timeline = [{ turn: 0, hp: r.game.p.map(p => p.hp) }];
   const names = r.seats.map(x => x.name);
   r.log = [{ turn: 0, lines: [`3… 2… 1… GO! ${who(r.game, names, 0)} vs ${who(r.game, names, 1)}`] }];
   r.phase = 'battle';
@@ -89,31 +89,29 @@ function tryResolve(r) {
   const g = r.game;
   if (r.cpu && !r.pending[1]) r.pending[1] = AI.chooseActions(g)[1];
   if (!r.pending[0] || !r.pending[1]) return push(r);
-  const acts = r.pending.map(a => ({ kind: a.kind, type: a.type, opt: a.opt }));
+  const acts = r.pending.map(a => ({ kind: a.kind, type: a.type, det: !!a.det }));
   const turn = g.T, names = r.seats.map(s => s.name);
-  const before = { hp: g.p.map(p => Math.max(0, p.hp)), fs: g.p.map(p => p.fs), shield: g.p.map(p => p.shield), res: g.p.map(p => p.res), art: g.p.map(p => art(p)) };
+  const before = { hp: g.p.map(p => Math.max(0, p.hp)), shield: g.p.map(p => p.shield), art: g.p.map(p => art(p)) };
   const labels = acts.map((a, i) => actLabel(g, i, a));
   g.events = []; g.announce = [];
   labels.forEach((l, i) => g.events.push(`${who(g, names, i)} chose ${l.title} (${l.sub}).`));
-  const spent = acts.map((a, i) => a.kind === 'basic' && a.type === 'U' ? E.shieldCost(g.p[i]) : 0), fsBefore = g.p.map(p => p.fs), stunBefore = g.p.map(p => p.stunT);
+  const spent = acts.map((a, i) => a.kind === 'basic' && a.type === 'U' ? E.shieldCost(g.p[i]) : 0), stunBefore = g.p.map(p => p.stunT);
   const out = E.resolve(g, acts);
-  // Hero's spell is only known once the turn resolves (Hocus Pocus rolls it), so his card is labelled afterwards
-  acts.forEach((a, i) => { if (a.kind === 'sig' && g.p[i].f.id === 'hero') labels[i] = actLabel(g, i, a); });
   acts.forEach((a, i) => {
     const st = g.stats[i];
     if (a.kind === 'basic') st.acts[a.type]++;
-    if (a.kind === 'sig') { st.skillUses++; if (out.winner === i) st.skillWins++; }
-    if (a.kind === 'fs') st.fsUses++;
-    if (a.kind === 'dodge') st.dodges++;
+    if (a.kind === 'sp') { st.spUses++; if (out.winner === i) st.spWins++; }
+    if (out.parried && out.winner === i) st.parries++;
+    if (out.poked && out.winner === i) st.pokes++;
     if (g.p[i].stunT > stunBefore[i] && g.p[i].stunWhy === 'Shield break') st.breaks++;
-    if (out.kind === 'win') { if (out.winner === i) { st.wins++; st.streak++; st.bestStreak = Math.max(st.bestStreak, st.streak); } else { st.losses++; st.streak = 0; } }
+    if (out.winner >= 0) { if (out.winner === i) { st.wins++; st.streak++; st.bestStreak = Math.max(st.bestStreak, st.streak); } else { st.losses++; st.streak = 0; } }
     else { st.streak = 0; if (out.kind === 'clash') st.clashes++; if (out.kind === 'whiff') st.whiffs++; }
-    st.shieldSpent += spent[i]; st.fsGained += Math.max(0, g.p[i].fs - (a.kind === 'fs' ? 0 : fsBefore[i]));
+    st.shieldSpent += spent[i];
   });
-  r.timeline.push({ turn, hp: g.p.map(p => Math.max(0, p.hp)), fs: g.p.map(p => p.fs) });
+  r.timeline.push({ turn, hp: g.p.map(p => Math.max(0, p.hp)) });
   for (let i = 0; i < 2; i++) {
     const p = g.p[i], dh = Math.max(0, p.hp) - before.hp[i];
-    g.events.push(`${E.nameOf(p)}: ${Math.max(0, p.hp)}/${p.maxHp} HP (${dh >= 0 ? '+' : ''}${dh}), Final Smash ${p.fs}/${p.maxFs}, Shield ${p.shield}/${p.maxShield}, Dodges ${p.dodges}.`);
+    g.events.push(`${E.nameOf(p)}: ${Math.max(0, p.hp)}/${p.maxHp} HP (${dh >= 0 ? '+' : ''}${dh}), Shield ${p.shield}/${p.maxShield}.`);
   }
   if (g.over) g.events.push(g.winner === -1 ? 'No contest.' : `GAME! ${who(g, names, g.winner)} wins!`);
   r.reveal = { turn, kind: out.kind, tie: !!out.tie, winner: out.winner, acts: labels, before, events: g.events, announce: g.announce };
@@ -195,7 +193,7 @@ io.on('connection', sock => {
     if (!room || !room.game || room.game.over || !a) return;
     const i = seat(); if (i < 0 || room.pending[i]) return;
     if (a.turn !== room.game.T) return;
-    const want = { kind: a.kind, type: a.type, opt: Number.isInteger(a.opt) ? a.opt : null };
+    const want = { kind: a.kind, type: a.type, det: !!a.det };
     const legal = E.legalActions(room.game, i).find(l => E.sameAct(l, want));
     if (!legal) return sock.emit('err', 'You can’t do that this turn.');
     room.pending[i] = legal;

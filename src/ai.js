@@ -1,21 +1,17 @@
 // CPU player: 1-turn lookahead payoff matrix, solved as a zero-sum game (fictitious play), then sampled.
 'use strict';
 const E = require('./engine');
-const FS_VALUE = 2.6;       // HP the CPU thinks 1 Final Smash charge is worth
-const RES_VALUE = 1.5;      // HP per sixth of a full resource bar
 const SHIELD_VALUE = 1.2;   // HP per point of Shield meter
-const DODGE_VALUE = 6;      // HP per Dodge left
+const CHARGE_VALUE = 3;     // HP per Giant Punch / Charge Shot stage
 
 function score(p, o, g) {
   if (g.sd) return p.hp > 0 ? 0 : -1;
-  let s = p.hp + FS_VALUE * p.fs + RES_VALUE * p.res / Math.max(1, p.maxRes) * 6 + SHIELD_VALUE * p.shield + DODGE_VALUE * p.dodges;
-  for (const b of p.burns) s -= b.x * b.left;
-  for (const b of p.pend) s -= b.x * 0.7;
-  for (const t of ['S', 'T', 'U']) if (E.locked(p, t, g.T)) s -= 3;
-  if (p.forced && p.forced.T >= g.T) s -= 4;
+  let s = p.hp + SHIELD_VALUE * p.shield + CHARGE_VALUE * p.charge;
   if (p.stunT >= g.T) s -= 10;
-  if (p.buff && p.buff.until >= g.T) s += 4;
-  if (p.fs >= p.maxFs) s += 8;                         // a Final Smash in hand
+  if (p.vulnT >= g.T) s -= 3;
+  if (p.copied) s += 4;
+  if (p.bomb === 'opp') s += 6; else if (p.bomb === 'self') s -= 3;
+  if (o.bomb === 'self') s -= 6; else if (o.bomb === 'opp') s += 3;
   return s;
 }
 function evaluate(g) {

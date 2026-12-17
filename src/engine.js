@@ -1,21 +1,38 @@
-// SSBU VS! core engine: Smash / Grab / Shield, a unique resource and Signature per fighter,
-// a Passive that boosts one basic action, a Shield meter, 3 Dodges and a Final Smash gauge that charges from losing.
+// SSBU VS! v5 core engine: four actions (Strike, Grab, Shield, Special), the action matchup chart from the rules sheet,
+// a Shield meter with Parry and Shield Poke rolls. Every Special is one of the 7 action types.
 'use strict';
 
 const RULES = {
   SHIELD_MAX: 6,          // everyone's Shield meter
-  SHIELD_MULT: 1.2,       // a winning Shield punishes the end lag for 1.2x ATK
+  SHIELD_MULT: 1.2,       // a Shield that beats a Strike punishes for 1.2x the Shielder's ATK
+  COUNTER_MULT: 1.5,      // a Counter that beats a Strike deals 1.5x the Counter user's ATK
+  REFLECT_MULT: 1.5,      // a Reflector that beats a Projectile sends it back for 1.5x its DMG
   SHIELD_REGEN: 1,        // Shield back per turn you don't Shield
-  DODGES: 3,              // per match, never refilled, never two turns in a row
-  FS_PER_LOSS: 1,         // Final Smash charge for each exchange you lose
-  FS_PER_BREAK: 1,        // ...and when your shield breaks
+  PARRY: 0.1,             // chance a Shielded Strike/Projectile is Parried (rolled first)
+  POKE: 0.1,              // chance a Shielded Strike/Projectile Shield Pokes (rolled if there was no Parry)
+  PROJ_CLOSE: 2,          // two Projectiles whose DMG are within this much of each other whiff
+  VULN: 1.25,             // Turned Around / Egg: damage taken next turn
   TURN_LIMIT: 60,         // then more HP wins; equal HP goes to Sudden Death
   SD_LIMIT: 300,          // safety stop for Sudden Death
 };
-// Smash beats Grab, Grab beats Shield, Shield beats Smash. 'X' = can't act (shield break / sleep).
-const S = 'S', T = 'T', U = 'U', X = 'X';
-const BEATS = { S: T, T: U, U: S };
-const TYPE = { S: 'Smash', T: 'Grab', U: 'Shield', FS: 'Final Smash', D: 'Dodge', X: 'Stunned' };
+// S Strike · T Grab · U Shield · P Projectile (a Strike) · H Tether (a Grab) · C Counter (a Shield) · R Reflector (a Shield) · X can't act
+const S = 'S', T = 'T', U = 'U', P = 'P', H = 'H', C = 'C', R = 'R', X = 'X';
+const TYPE = { S: 'Strike', T: 'Grab', U: 'Shield', P: 'Projectile', H: 'Tether', C: 'Counter', R: 'Reflector', X: 'Stunned' };
+const FAMILY = { S: S, P: S, T: T, H: T, U: U, C: U, R: U };
+const CODE = { Strike: S, Grab: T, Shield: U, Projectile: P, Tether: H, Counter: C, Reflector: R };
+
+// The rules sheet, read across (row = my action, column = theirs):
+// W I win · L I lose · Z whiff (nothing lands) · K clash (Strike vs Strike: both take half; Reflector vs Grab/Tether: the Reflector deals its DMG)
+// B I'm blocked by a Shield (nothing lands) · b I block it · ? Projectile rule (compare DMG)
+const CHART = {
+  S: { S: 'K', T: 'W', U: 'L', P: '?', H: 'W', C: 'L', R: 'W' },
+  T: { S: 'L', T: 'Z', U: 'W', P: 'L', H: 'L', C: 'W', R: 'K' },
+  U: { S: 'W', T: 'L', U: 'Z', P: 'b', H: 'L', C: 'Z', R: 'Z' },
+  P: { S: '?', T: 'W', U: 'B', P: '?', H: 'L', C: 'W', R: 'L' },
+  H: { S: 'L', T: 'W', U: 'W', P: 'W', H: 'Z', C: 'W', R: 'K' },
+  C: { S: 'W', T: 'L', U: 'Z', P: 'L', H: 'L', C: 'Z', R: 'Z' },
+  R: { S: 'L', T: 'K', U: 'Z', P: 'W', H: 'K', C: 'Z', R: 'Z' },
+};
 
 // ---------- RNG ----------
 function makeRng(seed) {
@@ -28,403 +45,264 @@ function emit(g, text) { if (g.events) g.events.push(text); }
 function announce(g, p, text) { if (!g.events) return; g.events.push('★ ' + text); (g.announce = g.announce || []).push({ side: g.p.indexOf(p), text }); }
 const nameOf = p => p.name || p.f.name;
 function stat(g, p) { return g && g.stats ? g.stats[g.p.indexOf(p)] : null; }
-function resFlow(g, p, d) { if (p.resSeen === undefined) p.resSeen = p.res; p.resSeen += d; const st = stat(g, p); if (!st || !d) return; if (d > 0) st.resGained = (st.resGained || 0) + d; else st.resSpent = (st.resSpent || 0) - d; }
-function resSync(g, p) { if (p.resSeen === undefined) p.resSeen = p.res; const d = p.res - p.resSeen; if (d) resFlow(g, p, d); }
 function ustat(g, p, key, n = 1) { const st = stat(g, p); if (!st || !n) return; st.unique = st.unique || {}; st.unique[key] = (st.unique[key] || 0) + n; }
 
 // ---------- players ----------
-// start: which form a multi-form fighter begins in (Pokémon Trainer: 0 Squirtle, 1 Ivysaur, 2 Charizard; Pyra/Mythra: 0 Pyra, 1 Mythra)
-function startMem(f, start) {
-  const n = f.id === 'pt' ? 3 : f.id === 'pyra' ? 2 : 0, k = n && Number.isInteger(start) && start >= 0 && start < n ? start : 0;
-  return f.id === 'pt' ? { poke: k } : f.id === 'pyra' ? { form: k } : {};
+function makePlayer(f, skin) {
+  const sk = skin && (f.skins || []).find(x => x.id === skin) || null;
+  return { f, skin: sk ? sk.id : null, name: sk && sk.display ? sk.display : f.name, hp: f.hp, maxHp: f.hp,
+    shield: RULES.SHIELD_MAX, maxShield: RULES.SHIELD_MAX, shieldStreak: 0, stunT: 0, stunWhy: '',
+    charge: 0,          // Giant Punch / Charge Shot stage
+    bomb: null,         // Remote Bomb: null (in hand), 'opp' (stuck on the opponent) or 'self' (thrown back)
+    copied: null,       // Kirby: the Special he inhaled
+    copyHits: 0,        // ...and how many times he has taken damage since
+    vulnT: 0, vulnWhy: '', // Turned Around / Egg: takes extra damage on turn vulnT
+    hist: [], dmgTurn: 0, healTurn: 0, hitTurn: false, mem: {} };
 }
-// each resource pip for this match: { c: color, c2?: second color (Dr. Mario's pills), i?: icon }.
-// A shuffled palette, and Dr. Mario's pill colors, are dealt fresh every game; a costume can recolor the bar (Inkling Boy).
-function pipColors(f, skin) {
-  const L = f.res.look || {}, n = f.res.max, rnd = k => (Math.random() * k) | 0;
-  if (L.pills) return Array.from({ length: n }, () => { const a = rnd(3); let b = rnd(3); while (b === a) b = rnd(3); return { c: L.pills[a], c2: L.pills[b] }; });
-  if (L.colors) {
-    const idx = L.colors.map((_, i) => i);
-    if (L.shuffle) for (let i = idx.length - 1; i > 0; i--) { const j = rnd(i + 1); [idx[i], idx[j]] = [idx[j], idx[i]]; }
-    return Array.from({ length: n }, (_, i) => { const k = idx[i % idx.length]; return { c: L.colors[k], i: L.icons ? L.icons[k] : L.icon || null }; });
-  }
-  const c = (L.skin && skin && L.skin[skin]) || L.color || '#f7c548';
-  return Array.from({ length: n }, (_, i) => ({ c, i: L.icons ? L.icons[i % L.icons.length] : L.icon || null }));
-}
-function makePlayer(f, skin, start) {
-  const r = f.res, sk = skin && (f.skins || []).find(x => x.id === skin) || null;
-  return { pips: pipColors(f, sk ? sk.id : null), f, skin: sk ? sk.id : null, name: sk && sk.display ? sk.display : f.name, hp: f.hp, maxHp: f.hp, fs: 0, maxFs: f.fs.gauge, shield: RULES.SHIELD_MAX, maxShield: RULES.SHIELD_MAX, shieldStreak: 0,
-    dodges: RULES.DODGES, lastDodge: -9, stunT: 0, stunWhy: '', res: r.start || 0, maxRes: r.max,
-    sigLock: 0, locks: {}, forced: null, burns: [], pend: [], buff: null, mem: startMem(f, start), hist: [], dmgTurn: 0, healTurn: 0, hitTurn: false };
-}
-function clonePlayer(p) {
-  return { ...p, locks: { ...p.locks }, forced: p.forced && { ...p.forced }, burns: p.burns.map(b => ({ ...b })), pend: p.pend.map(b => ({ ...b })),
-    buff: p.buff && { ...p.buff }, mem: { ...p.mem }, hist: p.hist.slice(-4), dmgTurn: 0, healTurn: 0, hitTurn: false };
-}
-function newGame(fA, fB, seed, skins = [], starts = []) {
-  const g = { T: 1, p: [makePlayer(fA, skins[0], starts[0]), makePlayer(fB, skins[1], starts[1])], rng: makeRng(seed), over: false, winner: null, sd: false };
-  for (const p of g.p) if (p.f.sig.init) p.f.sig.init(p, g);   // e.g. Hero's first Command Selection menu
-  return g;
+function clonePlayer(p) { return { ...p, hist: p.hist.slice(-4), mem: { ...p.mem }, dmgTurn: 0, healTurn: 0, hitTurn: false }; }
+function newGame(fA, fB, seed, skins = []) {
+  return { T: 1, p: [makePlayer(fA, skins[0]), makePlayer(fB, skins[1])], rng: makeRng(seed), over: false, winner: null, sd: false };
 }
 function cloneGame(g) { return { T: g.T, p: [clonePlayer(g.p[0]), clonePlayer(g.p[1])], rng: g.rng, over: g.over, winner: g.winner, sd: g.sd, sim: true }; }
 
-// ---------- resources & statuses ----------
-function gainFs(g, p, n, why) {
-  if (n <= 0 || p.hp <= 0 || g.sd) return;
-  const b = p.fs; p.fs = Math.min(p.maxFs, p.fs + n);
-  if (p.fs > b) emit(g, `${nameOf(p)} charges ${p.fs - b} Final Smash (${p.fs}/${p.maxFs})${why ? ` (${why})` : ''}.`);
-  if (p.fs >= p.maxFs && b < p.maxFs) announce(g, p, `${nameOf(p)}'s Final Smash is ready!`);
-}
-function drainFs(g, p, n, why) {
-  const t = Math.min(n, p.fs); if (!t) return 0; p.fs -= t;
-  emit(g, `${nameOf(p)} loses ${t} Final Smash charge${why ? ` (${why})` : ''}.`); return t;
-}
-function addRes(g, p, n, why) {
-  if (!n || p.hp <= 0) return;
-  resSync(g, p); const b = p.res; p.res = Math.max(0, Math.min(p.maxRes, p.res + n)); resFlow(g, p, p.res - b);
-  if (p.res !== b) emit(g, `${nameOf(p)} ${p.res > b ? 'gains' : 'loses'} ${Math.abs(p.res - b)} ${p.f.res.name}${why ? ` (${why})` : ''}: ${p.res}/${p.maxRes}.`);
-}
-function heal(g, p, n, why) {
-  if (p.hp <= 0 || n <= 0 || g.sd) return; const b = p.hp; p.hp = Math.min(p.maxHp, p.hp + n); p.healTurn = (p.healTurn || 0) + p.hp - b;
-  const st = stat(g, p); if (st) st.healed += p.hp - b;
-  if (p.hp > b) { emit(g, `${nameOf(p)} heals ${p.hp - b} HP${why ? ` (${why})` : ''}.`); if (why) ustat(g, p, `HP healed (${why})`, p.hp - b); }
-}
-// damage that isn't an exchange hit: Burn ticks, recoil, bombs. A Dodge turn takes none of it.
-function selfDmg(g, p, n, why, owner) {
-  if (n <= 0 || p.hp <= 0) return 0;
-  if (p.dodging) { emit(g, `${nameOf(p)} dodges the ${why} damage.`); return 0; }
-  p.hp -= n; p.dmgTurn += n; const st = stat(g, p); if (st) st.otherTaken += n;
-  if (owner && owner !== p) { ustat(g, owner, `${why} damage dealt`, n); const so = stat(g, owner); if (so) so.dealt += n; } else ustat(g, p, `${why} taken`, n);
-  emit(g, `${nameOf(p)} takes ${n} damage (${why}).`);
-  return n;
-}
-const DOT = { burn: ['Burned', 'Burn'], poison: ['Poisoned', 'Poison'], frozen: ['Frozen', 'Frozen'] };
-function burn(g, p, x, turns, owner, why, kind = 'burn') {
-  if (g.sd) return;
-  p.burns.push({ x, left: turns, start: g.T + 1, by: g.p.indexOf(owner), kind });
-  emit(g, `${nameOf(p)} is ${DOT[kind][0]}: ${x} damage at the end of the next ${turns > 1 ? turns + ' turns' : 'turn'}${why ? ` (${why})` : ''}.`);
-}
-// a delayed hit (bombs, Mechakoopa, Lloid): lands at the end of turn `at` unless a Dodge (or a listed action) stops it
-function delayed(g, p, x, at, owner, why, avoid = []) { if (!g.sd) p.pend.push({ x, at, by: g.p.indexOf(owner), why, avoid }); }
-function sealSig(g, p, turns, why) {
-  p.sigLock = Math.max(p.sigLock || 0, g.T + turns);
-  emit(g, `${nameOf(p)} can't use ${p.f.sig.name} for ${turns > 1 ? turns + ' turns' : 'next turn'}${why ? ` (${why})` : ''}.`);
-}
-// lock: can't pick any action of that type (basic or Signature) for N turns, starting next turn
-function lock(g, p, type, turns, why) {
-  if (g.sd) return;
-  const until = g.T + turns; p.locks[type] = Math.max(p.locks[type] || 0, until);
-  emit(g, `${nameOf(p)} can't ${type === U ? 'Shield' : type === S ? 'Smash' : 'Grab'} for ${turns > 1 ? turns + ' turns' : 'next turn'}${why ? ` (${why})` : ''}.`);
-}
-function force(g, p, type, why) {
-  if (g.sd) return;
-  p.forced = { type, T: g.T + 1 };
-  emit(g, `${nameOf(p)} must use ${TYPE[type]} again next turn${why ? ` (${why})` : ''}.`);
-}
-// can't act next turn (sleep, trapped, Shield Breaker); a shield break does this too
-// already can't act this turn or next (shield broken, asleep): more stuns or shield hits do nothing,
-// so one shield break / sleep never turns into two lost turns in a row
+// ---------- statuses ----------
 const dizzy = (g, p) => p.stunT >= g.T;
 function stun(g, p, why) {
-  if (g.sd && why !== 'Shield break') return false;
-  if (dizzy(g, p)) { emit(g, `${nameOf(p)} is already ${p.stunWhy === 'Asleep' ? 'asleep' : 'dizzy'}: ${why} has no extra effect.`); return false; }
+  if (dizzy(g, p)) { emit(g, `${nameOf(p)} is already dizzy: ${why} has no extra effect.`); return false; }
   p.stunT = g.T + 1; p.stunWhy = why;
   emit(g, `${nameOf(p)} can't act next turn (${why}).`);
   return true;
+}
+function breakShield(g, p) {
+  if (dizzy(g, p)) return;
+  p.shield = 0;
+  announce(g, p, `SHIELD BREAK! ${nameOf(p)} is dizzy!`);
+  stun(g, p, 'Shield break'); ustat(g, p, 'Shield breaks');
 }
 function shieldDmg(g, p, n, why) {
   if (n <= 0) return;
   if (dizzy(g, p)) { emit(g, `${nameOf(p)} is already shield broken: ${why || 'the hit'} does nothing to the Shield.`); return; }
   const b = p.shield; p.shield = Math.max(0, p.shield - n);
-  emit(g, `${nameOf(p)}'s Shield takes ${b - p.shield} damage${why ? ` (${why})` : ''}: ${p.shield}/${p.maxShield}.`);
-  if (p.shield <= 0) breakShield(g, p);
+  emit(g, `${nameOf(p)}'s Shield takes ${b - p.shield} extra damage${why ? ` (${why})` : ''}: ${p.shield}/${p.maxShield}.`);
+  if (p.shield <= 0) { p.mem.breakAfter = false; breakShield(g, p); }
 }
-function breakShield(g, p) {
-  if (dizzy(g, p)) return;
-  p.shield = 0; p.broken = true;
-  announce(g, p, `SHIELD BREAK! ${nameOf(p)} is dizzy!`);
-  stun(g, p, 'Shield break'); ustat(g, p, 'Shield breaks');
-  gainFs(g, p, RULES.FS_PER_BREAK, 'shield break');
+function shieldCost(p) { return 1 + p.shieldStreak; }
+function makeVuln(g, p, why) {
+  p.vulnT = g.T + 1; p.vulnWhy = why;
+  emit(g, `${nameOf(p)} is ${why}: takes ${Math.round((RULES.VULN - 1) * 100)}% more damage next turn.`);
 }
-const locked = (p, type, T_) => (p.locks[type] || 0) >= T_;
-function shieldCost(p) {
-  let c = 1 + p.shieldStreak;
-  const pa = p.f.passive;
-  if (pa.shieldCost) c = pa.shieldCost(p, c);
-  if (p.mem.freeShield) c = 0;
-  return Math.max(0, c);
+
+// ---------- Specials ----------
+// a fighter's current Special: Kirby's is whatever he has inhaled, otherwise his Inhale
+function specOf(p) { return p.copied || p.f.sp; }
+// the Special's DMG right now (charge stages)
+function spDmg(p, sp = specOf(p)) { return sp.stages ? sp.stages[Math.min(p.charge, sp.stages.length - 1)] : sp.dmg || 0; }
+const maxed = (p, sp) => !!(sp.stages && p.charge >= sp.stages.length - 1);
+function spReady(g, p) {
+  const sp = specOf(p);
+  if (g.sd) return 'Sudden Death';
+  if (sp.bomb && p.bomb) return 'Bomb already out';
+  return null;
+}
+// what an action actually is this turn: its type (Strike...Reflector) and how much it hits for
+function actOf(p, a) {
+  if (a.kind === 'stun') return { type: X, pow: 0, name: p.stunWhy || 'Stunned' };
+  if (a.kind === 'sp') { const sp = specOf(p); return { type: sp.type, pow: spDmg(p, sp), sp, name: sp.name }; }
+  if (a.type === U) return { type: U, pow: p.f.atk, name: 'Shield' };
+  if (a.type === S) return { type: S, pow: p.f.atk, name: p.f.strike };
+  const mult = p.f.grabMult || 1;
+  return { type: p.f.grab.type, pow: Math.round(p.f.atk * mult), name: p.f.grab.name };
 }
 
 // ---------- actions ----------
-// { kind: 'basic', type: S|T|U } · { kind: 'sig', type } · { kind: 'fs', type: 'FS' } · { kind: 'dodge', type: 'D' } · { kind: 'stun', type: 'X' }
-function sigOf(p, o) {
-  const s = p.f.sig;
-  if (s.copy) return p.mem.copied ? p.mem.copied : null;
-  return s;
-}
-function copyOf(s) {
-  return { name: s.name, type: s.type, beats: s.beats, losesTo: s.losesTo, safeFrom: s.safeFrom, sigSafeFrom: s.sigSafeFrom, loseReduce: s.loseReduce, text: s.text, copied: true,
-    bonus: s.copyBonus !== undefined ? s.copyBonus : s.bonus, onUse: s.copyOnUse || null, onWin: s.copyOnWin || s.onWin, onLose: s.onLose, clashImmune: s.clashImmune };
-}
-function sigReady(g, p, o) {
-  const s = p.f.sig;
-  if (p.res < s.cost) return `Needs ${s.cost} ${p.f.res.name}`;
-  if (s.needs) { const r = s.needs(p, g); if (r) return r; }
-  if ((p.sigLock || 0) >= g.T) return 'Sealed';
-  if (s.copy && !p.mem.copied) return 'Nothing copied';
-  return null;
-}
-function sigType(p, o) { const s = sigOf(p, o); return s ? s.type : p.f.sig.type; }
-function dodgeReady(g, p) {
-  if (g.sd) return 'Sudden Death';
-  if (p.dodges <= 0) return 'No Dodges left';
-  if (p.lastDodge === g.T - 1) return 'Not twice in a row';
-  return null;
-}
+// { kind: 'basic', type: S|T|U } · { kind: 'sp', type } · { kind: 'stun', type: 'X' }; det: true also detonates the Remote Bomb
 function legalActions(g, i) {
-  const p = g.p[i], o = g.p[1 - i], Tn = g.T, acts = [];
-  if (p.stunT === Tn) return [{ kind: 'stun', type: X }];
-  if (g.sd) return [S, T, U].map(t => ({ kind: 'basic', type: t }));
-  const canDodge = !dodgeReady(g, p);
-  if (p.forced && p.forced.T === Tn) {
-    acts.push({ kind: 'basic', type: p.forced.type });
-    if (canDodge) acts.push({ kind: 'dodge', type: 'D' });
-    return acts;
-  }
-  const all = [S, T, U].every(t => locked(p, t, Tn));
-  const ok = t => all || !locked(p, t, Tn);
-  for (const t of [S, T, U]) if (ok(t)) acts.push({ kind: 'basic', type: t });
-  const st = sigType(p, o);
-  if (!sigReady(g, p, o) && ok(st)) {
-    const opts = !p.f.sig.copy && sigOptions(p, g);
-    if (opts) opts.forEach((_, k) => { if (!(p.f.sig.optBlock && p.f.sig.optBlock(p, g, k))) acts.push({ kind: 'sig', type: st, opt: k }); });   // Shulk picks his Monado Art; Hero picks his menu spell or Hocus Pocus
-    else acts.push({ kind: 'sig', type: st });
-  }
-  if (p.fs >= p.maxFs) acts.push({ kind: 'fs', type: 'FS' });
-  if (canDodge) acts.push({ kind: 'dodge', type: 'D' });
-  if (!acts.length) acts.push({ kind: 'basic', type: S });
+  const p = g.p[i];
+  if (p.stunT === g.T) return [{ kind: 'stun', type: X }];
+  const acts = [S, T, U].map(t => ({ kind: 'basic', type: t }));
+  if (!spReady(g, p)) acts.push({ kind: 'sp', type: specOf(p).type });
+  if (p.bomb && !g.sd) for (const a of acts.slice()) acts.push({ ...a, det: true });
   return acts;
 }
-// a Signature with choices: a fixed list of names (Shulk) or a function of the fighter's state (Hero's menu)
-function sigOptions(p, g) { const o = p.f.sig.options; return !o ? null : typeof o === 'function' ? o(p, g) : o; }
-function sameAct(a, b) { return a.kind === b.kind && a.type === b.type && (a.opt ?? null) === (b.opt ?? null); }
+function sameAct(a, b) { return a.kind === b.kind && a.type === b.type && !!a.det === !!b.det; }
+const actName = (p, a) => actOf(p, a).name;
 
-// does action x beat action y? Signatures beat a basic action of their own type and can rewrite who they beat.
-function beats(x, xs, y, ys) {
-  // a fighter who can't act (shield broken, asleep...) loses to any action: Smash, Grab, Shield or a Signature
-  if (y.type === X) return x.type === S || x.type === T || x.type === U;
-  if (x.type === X) return false;
-  // "doesn't lose to": the matchup whiffs (or clashes) instead, so neither side deals damage
-  if (ys && ys.sigSafeFrom && x.kind === 'sig' && ys.sigSafeFrom.includes(x.type)) return false;
-  if (xs && xs.sigSafeFrom && y.kind === 'sig' && xs.sigSafeFrom.includes(y.type)) return false;
-  if (xs && xs.safeFrom && xs.safeFrom.includes(y.type)) return false;
-  if (ys && ys.losesTo && ys.losesTo.includes(x.type)) return true;
-  if (xs && xs.losesTo && xs.losesTo.includes(y.type)) return false;
-  if (ys && ys.beats && ys.beats.includes(x.type) && !(xs && xs.beats && xs.beats.includes(y.type))) return false;
-  if (ys && ys.safeFrom && ys.safeFrom.includes(x.type)) return false;
-  if (x.type === y.type) return x.kind === 'sig' && y.kind !== 'sig';
-  const list = xs && xs.beats ? xs.beats : [BEATS[x.type]];
-  return list.includes(y.type);
-}
-
-// ---------- hits ----------
-function hit(g, att, def, o) {
-  // o: { base, win, clash, fs, aAct, dAct, label, sig, dSig }
-  const c = { g, me: att, opp: def, act: o.aAct, oppAct: o.dAct, T: g.T, win: o.win, fs: o.fs };
-  const parts = [];
-  let d = o.base;
-  const add = (label, v) => { if (v) { d += v; parts.push(`${v > 0 ? '+' : '−'}${Math.abs(v)} ${label}`); } };
-  const fn = (v, ctx) => typeof v === 'function' ? v(ctx) || 0 : v || 0;
-  if (o.win) {
-    if (o.aAct.kind === 'sig' && o.sig) add(o.sig.name, fn(o.sig.bonus, c));
-    const pa = att.f.passive, rs = att.f.res;
-    if (pa.winBonus) add(pa.name, fn(pa.winBonus, c));
-    if (rs.winBonus) add(rs.name, fn(rs.winBonus, c));
-    if (att.buff && att.buff.until >= g.T) { add(att.buff.name, att.buff.bonus); if (att.buff.uses && --att.buff.uses <= 0) att.buff = null; }
-    if (att.mem.weaken) { add('Weakened', -att.mem.weaken); att.mem.weaken = 0; }
-    // crits (Hero) only on a regular basic attack of the listed type, never on a Signature
-    if (att.mem.crit && pa.crit && o.aAct.kind === 'basic' && (!pa.critType || o.aAct.type === pa.critType)) { const b = d; d = Math.ceil(d * pa.crit); parts.push(`×${pa.crit} critical (+${d - b})`); }
-  }
-  if (o.clash) {
-    const pa = att.f.passive;
-    if (pa.clashFull) add(pa.name, att.f.atk - d);
-  }
-  if (o.clash) {
-    const dp = def.f.passive, ds = o.dSig;
-    const imm = (dp.clashImmune && (typeof dp.clashImmune !== 'function' || dp.clashImmune(def))) || (ds && ds.clashImmune);
-    if (imm) { parts.push(`blocked by ${ds && ds.clashImmune ? ds.name : dp.name}`); d = 0; }
-    else if (dp.clashReduce) { const v = Math.min(d, dp.clashReduce); d -= v; parts.push(`−${v} ${dp.name}`); }
-  }
-  if (o.win && o.dSig && o.dSig.loseReduce) { const v = Math.min(Math.max(0, d), o.dSig.loseReduce); if (v) { d -= v; parts.push(`−${v} ${o.dSig.name}`); } }
-  if (!o.fs || true) {
-    const dp = def.f.passive, dr = def.f.res, ctx = { g, me: def, opp: att, act: o.dAct, oppAct: o.aAct, fs: o.fs, clash: o.clash, win: o.win };
-    for (const h of [dp, dr]) if (h.takeMod && d > 0) { const b = d; d = h.takeMod(ctx, d); if (d !== b) parts.push(`${d < b ? '−' : '+'}${Math.abs(b - d)} ${h.name}`); }
-    if ((def.mem.armorT || 0) === g.T && def.mem.armor && d > 0) { const v = Math.min(d, def.mem.armor); d -= v; parts.push(`−${v} armor`); }
-    if ((def.mem.guardT || 0) === g.T && def.mem.guard && d > 0) { const v = Math.min(d, def.mem.guard); d -= v; parts.push(`−${v} ${def.mem.guardName || 'guard'}`); }
-    if ((def.mem.inkUntil || 0) >= g.T && d > 0) { d += def.mem.ink; parts.push(`+${def.mem.ink} ink`); }
-  }
-  d = Math.max(0, Math.round(d));
-  if (def.dodging) { emit(g, `${nameOf(def)} dodges ${o.label}!`); return 0; }
+// ---------- damage ----------
+function hit(g, att, def, n, label) {
+  let d = Math.max(0, Math.round(n)); const parts = [];
+  if (def.vulnT === g.T && d > 0) { const b = d; d = Math.round(d * RULES.VULN); parts.push(`+${d - b} ${def.vulnWhy}`); }
   def.hp -= d; def.dmgTurn += d; if (d > 0) def.hitTurn = true;
+  if (d > 0 && def.copied) def.copyHits++;
   if (g.stats) {
-    const a = stat(g, att), b = stat(g, def); a.dealt += d; b.hitTaken += d;
-    if (d > a.biggest) { a.biggest = d; a.biggestWith = o.label; a.biggestTurn = g.T; }
-    if (o.fs) a.fsDamage += d;
+    const a = stat(g, att), b = stat(g, def);
+    if (att !== def) { a.dealt += d; b.hitTaken += d; if (d > a.biggest) { a.biggest = d; a.biggestWith = label; a.biggestTurn = g.T; } }
+    else b.otherTaken += d;
   }
-  emit(g, `${nameOf(att)}'s ${o.label} deals ${d} to ${nameOf(def)}${parts.length ? ` (${o.base} base ${parts.join(' ')})` : ''}.`);
-  if (d > 0 && def.f.res.onHitTaken) def.f.res.onHitTaken({ g, me: def, opp: att, dmg: d });
-  if (d > 0 && def.f.passive.onHitTaken) def.f.passive.onHitTaken({ g, me: def, opp: att, dmg: d });
+  emit(g, att === def ? `${nameOf(def)} takes ${d} from their own ${label}${parts.length ? ` (${parts.join(' ')})` : ''}.`
+    : `${nameOf(att)}'s ${label} deals ${d} to ${nameOf(def)}${parts.length ? ` (${Math.round(n)} base ${parts.join(' ')})` : ''}.`);
   return d;
 }
-// Jigglypuff's Smash becomes Rest while the opponent can't act (asleep or dizzy): that's when Rest's +20 applies
-const restUp = (g, p, o) => p.f.id === 'jiggly' && o && o.stunT === g.T;
-function smashName(g, p, o) { return g && restUp(g, p, o) ? 'Rest' : p.f.smash; }
-const actName = (p, a, o, g) => a.kind === 'fs' ? p.f.fs.name : a.kind === 'dodge' ? 'Dodge' : a.kind === 'stun' ? (p.stunWhy || 'Stunned')
-  : a.kind === 'sig' ? (sigOf(p, o) || p.f.sig).name : a.type === S ? smashName(g, p, o) : a.type === T ? 'Grab' : 'Shield';
+// what a winning action deals
+function winDmg(A, B) {
+  if (A.type === U) return A.p.f.atk * RULES.SHIELD_MULT;
+  if (A.type === C) return A.p.f.atk * RULES.COUNTER_MULT;
+  if (A.type === R) return B.type === P ? B.pow * RULES.REFLECT_MULT : A.pow;
+  return A.pow;
+}
 
 // ---------- resolve one turn ----------
+function relate(A, B) {
+  if (A.type === X && B.type === X) return 'Z';
+  if (B.type === X) return 'W';
+  if (A.type === X) return 'L';
+  // "doesn't lose to Strike" (Cape, Reflector): that matchup whiffs instead
+  if (A.sp && A.sp.safeVs && A.sp.safeVs.includes(B.type) && CHART[A.type][B.type] === 'L') return 'Z';
+  if (B.sp && B.sp.safeVs && B.sp.safeVs.includes(A.type) && CHART[B.type][A.type] === 'L') return 'Z';
+  const r = CHART[A.type][B.type];
+  if (r !== '?') return r;
+  if (A.type === P && B.type === S) return A.pow > B.pow ? 'W' : 'Z';
+  if (A.type === S && B.type === P) return B.pow > A.pow ? 'L' : 'Z';
+  // Projectile vs Projectile: close DMG whiffs, otherwise the bigger one wins
+  if (Math.abs(A.pow - B.pow) <= RULES.PROJ_CLOSE) return 'Z';
+  return A.pow > B.pow ? 'W' : 'L';
+}
+
 function resolve(g, acts) {
-  const Tn = g.T, P = g.p, res = ['tie', 'tie'], lost = [false, false];
+  const Tn = g.T, PL = g.p;
   acts = acts.map(a => ({ ...a }));
-  for (let i = 0; i < 2; i++) { P[i].dmgTurn = 0; P[i].healTurn = 0; P[i].hitTurn = false; P[i].dodging = false; P[i].shielding = false; P[i].broken = false; P[i].mem.crit = false; }
-  const sigs = [0, 1].map(i => acts[i].kind === 'sig' ? sigOf(P[i], P[1 - i]) : null);
-  // ---- pay costs ----
+  for (const p of PL) { p.dmgTurn = 0; p.healTurn = 0; p.hitTurn = false; p.shielding = false; }
+  // ---- Shield meter ----
   for (let i = 0; i < 2; i++) {
-    const p = P[i], o = P[1 - i], a = acts[i];
+    const p = PL[i], a = acts[i];
     if (a.kind === 'basic' && a.type === U) {
-      const c = shieldCost(p); p.mem.freeShield = false; p.shieldStreak++; p.shielding = true;
+      const c = shieldCost(p); p.shieldStreak++; p.shielding = true;
       p.shield -= c; emit(g, `${nameOf(p)} Shields (${c} Shield, ${Math.max(0, p.shield)}/${p.maxShield} left).`);
       if (p.shield <= 0) { p.shield = 0; p.mem.breakAfter = true; }
     } else p.shieldStreak = 0;
-    if (a.kind === 'sig') {
-      const own = p.f.sig, s = sigs[i], spent = own.spendAll ? p.res : own.cost;
-      resSync(g, p); p.res -= spent; resFlow(g, p, -spent); p.mem.sigSpent = spent;
-      emit(g, `${nameOf(p)} spends ${spent} ${p.f.res.name} on ${own.copy ? `${own.name}: ${s.name}` : s.name}.`);
-      if (own.copy) { ustat(g, p, 'Copied Signatures used'); p.mem.copied = null; }
-      if (s.onUse) s.onUse({ g, me: p, opp: o, act: a, oppAct: acts[1 - i], T: Tn });
+  }
+  const D = [0, 1].map(i => ({ ...actOf(PL[i], acts[i]), p: PL[i], o: PL[1 - i], a: acts[i], i }));
+  for (const d of D) if (d.sp) { emit(g, `${nameOf(d.p)} uses ${d.sp.name} (${TYPE[d.sp.type]}${d.pow ? `, ${d.pow} DMG` : ''}).`); ustat(g, d.p, `${d.sp.name} used`); }
+  let r = relate(D[0], D[1]), winner = -1, kind = 'whiff', note = '';
+  const conn = [false, false];      // did this side's Special land (deal damage)?
+  // ---- Shield vs Strike / Projectile: Parry first, then Shield Poke ----
+  const shieldI = [0, 1].find(i => D[i].a.kind === 'basic' && D[i].type === U && (D[1 - i].type === S || D[1 - i].type === P));
+  let parried = false, poked = false;
+  if (shieldI !== undefined) {
+    const sh = D[shieldI], at = D[1 - shieldI];
+    if (g.rng() < RULES.PARRY) parried = true;
+    else if (!sh.p.f.noPoke && g.rng() < RULES.POKE) poked = true;
+    else if (sh.p.f.noPoke && g.rng() < RULES.POKE) emit(g, `${sh.p.f.ability.name}: ${nameOf(sh.p)}'s Shield can't be poked!`);
+    if (parried) {
+      announce(g, sh.p, `PARRY! ${nameOf(sh.p)} parries ${at.name}!`); ustat(g, sh.p, 'Parries');
+      winner = shieldI; kind = 'parry';
+      if (at.type === P) hit(g, sh.p, at.p, at.pow, `parried ${at.name}`);
+      else { hit(g, sh.p, at.p, winDmg(sh, at), 'Shield punish'); stun(g, at.p, 'Parried'); }
+    } else if (poked) {
+      announce(g, at.p, `SHIELD POKE! ${at.name} gets through!`); ustat(g, at.p, 'Shield Pokes');
+      winner = 1 - shieldI; kind = 'poke';
+      hit(g, at.p, sh.p, at.pow, at.name); if (at.sp) conn[1 - shieldI] = true;
     }
-    if (a.kind === 'fs') { p.fs = 0; announce(g, p, `FINAL SMASH! ${p.f.fs.name}!`); }
-    if (a.kind === 'dodge') { p.dodges--; p.lastDodge = Tn; p.dodging = true; emit(g, `${nameOf(p)} Dodges (${p.dodges} left).`); ustat(g, p, 'Dodges used'); }
   }
-  // Hero's Critical Chance and similar per-turn rolls
-  for (const p of P) if (p.f.passive.crit && g.rng() < 1 / 8) p.mem.crit = true;
-  const [a0, a1] = acts;
-  let winner = -1, kind = 'none';
-  const dodge = [0, 1].filter(i => acts[i].kind === 'dodge');
-  if (dodge.length) {
-    kind = 'dodge';
-    for (const i of dodge) announce(g, P[i], `${nameOf(P[i])} dodges!`);
-    for (let i = 0; i < 2; i++) if (acts[i].kind === 'fs' && acts[1 - i].kind === 'dodge') emit(g, `${P[i].f.fs.name} misses: ${nameOf(P[1 - i])} dodged it.`);
-    for (let i = 0; i < 2; i++) if (acts[i].kind === 'fs' && acts[1 - i].kind !== 'dodge') fsHit(g, i, acts, lost);
-  } else if (a0.kind === 'fs' || a1.kind === 'fs') {
-    kind = 'fs';
-    for (const i of [0, 1]) if (acts[i].kind === 'fs') fsHit(g, i, acts, lost);
-  } else {
-    const w0 = beats(a0, sigs[0], a1, sigs[1]), w1 = beats(a1, sigs[1], a0, sigs[0]);
-    if (w0 && !w1) winner = 0; else if (w1 && !w0) winner = 1;
-    else kind = a0.type === S && a1.type === S ? 'clash' : 'whiff';
+  if (!parried && !poked) {
+    if (r === 'W') winner = 0; else if (r === 'L') winner = 1;
+    if (winner >= 0) {
+      const W = D[winner], L = D[1 - winner];
+      kind = 'win';
+      emit(g, `${W.name} beats ${L.name}: ${nameOf(W.p)} wins the exchange.`);
+      // a fully charged Strike that loses to a Shield takes no damage from it
+      const immune = W.type === U && L.sp && L.sp.maxNoPunish && maxed(L.p, L.sp);
+      if (immune) emit(g, `Full-charge ${L.name}: ${nameOf(L.p)} takes no punish from the Shield.`);
+      else hit(g, W.p, L.p, winDmg(W, L), W.type === U && W.a.kind === 'basic' ? 'Shield punish' : W.name);
+      if (W.sp) conn[winner] = true;
+    } else if (r === 'K') {
+      kind = 'clash';
+      if (D[0].type === S && D[1].type === S) {
+        emit(g, 'Strike vs Strike: CLASH!');
+        hit(g, D[0].p, D[1].p, D[0].pow / 2, 'clash'); hit(g, D[1].p, D[0].p, D[1].pow / 2, 'clash');
+      } else {
+        const Rf = D.find(d => d.type === R), Gb = D.find(d => d !== Rf);
+        emit(g, `${Rf.name} vs ${Gb.name}: CLASH!`);
+        hit(g, Rf.p, Gb.p, Rf.pow, Rf.name); if (Rf.sp) conn[Rf.i] = true;
+      }
+    } else if (r === 'B' || r === 'b') {
+      kind = 'block'; const sh = D[r === 'b' ? 0 : 1], at = D[r === 'b' ? 1 : 0];
+      emit(g, `${nameOf(sh.p)} blocks ${at.name}: no damage.`); note = 'block';
+    } else emit(g, `${D[0].name} vs ${D[1].name}: nothing lands.`);
   }
-  if (winner >= 0) {
-    kind = 'win';
-    const W = P[winner], L = P[1 - winner], wa = acts[winner], la = acts[1 - winner], ws = sigs[winner], ls = sigs[1 - winner];
-    res[winner] = 'win'; res[1 - winner] = 'lose'; lost[1 - winner] = true;
-    emit(g, `${actName(W, wa, L, g)} beats ${actName(L, la, W, g)}: ${nameOf(W)} wins the exchange.`);
-    const cW = { g, me: W, opp: L, act: wa, oppAct: la, T: Tn, win: true }, cL = { g, me: L, opp: W, act: la, oppAct: wa, T: Tn };
-    const mult = wa.type === U ? (W.f.passive.shieldMult || RULES.SHIELD_MULT) : 1;
-    const base = Math.ceil(W.f.atk * mult) - (wa.type === T && W.f.passive.grabPenalty ? W.f.passive.grabPenalty : 0);
-    const label = actName(W, wa, L, g) + (wa.type === U && wa.kind === 'basic' ? ' punish' : '');
-    hit(g, W, L, { base, win: true, aAct: wa, dAct: la, sig: ws, dSig: ls, label });
-    if (ws && ws.onWin) ws.onWin(cW);
-    if (ls && ls.onLose) ls.onLose(cL);
-    if (W.f.passive.onWin) W.f.passive.onWin(cW);
-    if (W.f.res.onWin) W.f.res.onWin(cW);
-    if (L.f.passive.onLose) L.f.passive.onLose(cL);
-    if (la.type === U && la.kind === 'basic') ustat(g, L, 'Shields grabbed');
-    if (wa.type === U && wa.kind === 'basic') ustat(g, W, 'Shield punishes');
-  } else if (kind === 'clash') {
-    emit(g, 'Smash vs Smash: CLASH!');
-    hit(g, P[0], P[1], { base: Math.floor(P[0].f.atk / 2), clash: true, aAct: a0, dAct: a1, dSig: sigs[1], label: 'clash' });
-    hit(g, P[1], P[0], { base: Math.floor(P[1].f.atk / 2), clash: true, aAct: a1, dAct: a0, dSig: sigs[0], label: 'clash' });
-  } else if (kind === 'whiff') emit(g, `${actName(P[0], a0, P[1])} vs ${actName(P[1], a1, P[0])}: nothing lands.`);
-  if (kind === 'clash' || kind === 'whiff') for (let i = 0; i < 2; i++) {
-    const p = P[i], c = { g, me: p, opp: P[1 - i], act: acts[i], oppAct: acts[1 - i], T: Tn, kind };
-    if (p.f.passive.onTie) p.f.passive.onTie(c);
-    if (sigs[i] && sigs[i].onTie) sigs[i].onTie(c);
+  // fully charged Strikes/Projectiles chip extra Shield when they hit a Shield (not on a Parry or a Shield Poke)
+  if (shieldI !== undefined && !parried && !poked) {
+    const at = D[1 - shieldI];
+    if (at.sp && at.sp.maxShieldDmg && maxed(at.p, at.sp)) shieldDmg(g, D[shieldI].p, at.sp.maxShieldDmg, `full-charge ${at.name}`);
   }
+  // ---- Special effects ----
+  for (const d of D) {
+    if (!d.sp) continue;
+    const won = winner === d.i, c = { g, me: d.p, opp: d.o, won, landed: conn[d.i], kind };
+    if (d.sp.onLand && conn[d.i]) d.sp.onLand(c);
+    if (d.sp.onWin && won) d.sp.onWin(c);
+    if (d.sp.stages) { if (d.p.charge) emit(g, `${nameOf(d.p)}'s ${d.sp.name} charge is used up.`); d.p.charge = 0; d.p.mem.usedCharge = true; }
+  }
+  // charge stages: every exchange win charges Giant Punch / Charge Shot (not on the turn it's used)
   for (let i = 0; i < 2; i++) {
-    const s = sigs[i], c = { g, me: P[i], opp: P[1 - i], act: acts[i], oppAct: acts[1 - i], T: Tn, res: res[i], kind };
-    if (s && s.after) s.after(c);
-  }
-  // ---- end of turn ----
-  for (let i = 0; i < 2; i++) {
-    const p = P[i];
-    for (const b of p.burns) if (b.start <= Tn && b.left > 0 && p.hp > 0) { selfDmg(g, p, b.x, DOT[b.kind || 'burn'][1], b.by >= 0 ? P[b.by] : null); b.left--; }
-    p.burns = p.burns.filter(b => b.left > 0);
-    for (const b of p.pend) if (b.at === Tn && p.hp > 0) {
-      if (b.avoid.includes(acts[i].type) && acts[i].kind !== 'fs') emit(g, `${nameOf(p)} avoids the ${b.why}.`);
-      else selfDmg(g, p, b.x, b.why, b.by >= 0 ? P[b.by] : null);
+    const p = PL[i], sp = specOf(p);
+    if (winner === i && sp.stages && !p.mem.usedCharge && p.charge < sp.stages.length - 1) {
+      p.charge++; emit(g, `${sp.name} charges: stage ${p.charge}/${sp.stages.length - 1} (${spDmg(p, sp)} DMG).`);
+      if (p.charge === sp.stages.length - 1) announce(g, p, `${sp.name} is fully charged!`);
     }
-    p.pend = p.pend.filter(b => b.at > Tn);
+    p.mem.usedCharge = false;
   }
+  // Remote Bomb: whoever loses the exchange ends up holding it
   for (let i = 0; i < 2; i++) {
-    const p = P[i], o = P[1 - i], c = { g, me: p, opp: o, act: acts[i], oppAct: acts[1 - i], T: Tn, res: res[i], hit: p.hitTurn, kind };
-    // a resource that fills on a timer doesn't charge on the turn its Signature spends it
-    const skipTimed = p.f.res.gain && p.f.res.gain.timed && acts[i].kind === 'sig';
-    if (p.hp > 0 && p.f.res.gain && !skipTimed) { const n = p.f.res.gain(c); if (n) addRes(g, p, n); }
-    if (p.hp > 0 && p.f.passive.onTurnEnd) p.f.passive.onTurnEnd(c);
-    if (p.hp > 0 && p.f.res.onTurnEnd) p.f.res.onTurnEnd(c);
-    if (p.buff && p.buff.until <= Tn) { emit(g, `${nameOf(p)}'s ${p.buff.name} ends.`); p.buff = null; }
-    // Shield meter: breaks if it ran dry, refills after the dizzy turn, otherwise +1 a turn without Shield
+    const p = PL[i];
+    if (!p.bomb || winner < 0) continue;
+    const holder = p.bomb === 'opp' ? 1 - i : i, loser = 1 - winner;
+    if (holder !== loser) { p.bomb = loser === i ? 'self' : 'opp'; emit(g, loser === i ? `${nameOf(PL[1 - i])} throws the Remote Bomb back at ${nameOf(p)}!` : `${nameOf(p)} throws the Remote Bomb back at ${nameOf(PL[1 - i])}!`); }
+  }
+  // Detonate: after the exchange, the bomb blows up on whoever holds it
+  for (let i = 0; i < 2; i++) {
+    const p = PL[i];
+    if (!acts[i].det || !p.bomb) continue;
+    const tgt = p.bomb === 'opp' ? PL[1 - i] : p, sp = p.f.sp.bomb ? p.f.sp : specOf(p);
+    announce(g, p, `DETONATE! ${tgt === p ? `${nameOf(p)} blows himself up!` : `The bomb goes off on ${nameOf(tgt)}!`}`);
+    hit(g, p, tgt, sp.blast || 12, 'Remote Bomb'); ustat(g, p, tgt === p ? 'Bombs blown up on self' : 'Bombs detonated on the opponent');
+    p.bomb = null;
+  }
+  // Kirby loses his copied Special after taking damage 3 times
+  for (const p of PL) if (p.copied && p.copyHits >= (p.f.sp.copyHits || 3)) {
+    emit(g, `${nameOf(p)} has taken ${p.copyHits} hits and loses ${p.copied.name}: back to ${p.f.sp.name}.`);
+    if (p.copied.bomb && p.bomb) { emit(g, 'His Remote Bomb fizzles out.'); p.bomb = null; }
+    if (p.copied.stages) p.charge = 0;
+    p.copied = null; p.copyHits = 0;
+  }
+  // ---- end of turn: Shield meter ----
+  for (let i = 0; i < 2; i++) {
+    const p = PL[i];
     if (p.mem.breakAfter) { p.mem.breakAfter = false; breakShield(g, p); }
     else if (p.stunT === Tn && acts[i].kind === 'stun') { p.shield = p.maxShield; emit(g, `${nameOf(p)} recovers: Shield refilled.`); }
     else if (!p.shielding && p.stunT <= Tn && p.shield < p.maxShield) p.shield = Math.min(p.maxShield, p.shield + RULES.SHIELD_REGEN);
-    p.hist.push({ kind: acts[i].kind, type: acts[i].type, res: res[i], T: Tn });
+    p.hist.push({ kind: acts[i].kind, type: acts[i].type, res: winner === i ? 'win' : winner < 0 ? 'tie' : 'lose', T: Tn });
     if (p.hist.length > 6) p.hist.shift();
   }
-  // comeback meter: losing an exchange (or eating a Final Smash) charges the Final Smash gauge
-  for (let i = 0; i < 2; i++) if (lost[i]) gainFs(g, P[i], RULES.FS_PER_LOSS);
-  for (let i = 0; i < 2; i++) { const p = P[i]; if (p.hp <= 0 && !g.sd && p.f.passive.onLethal) p.f.passive.onLethal({ g, me: p, opp: P[1 - i], T: Tn }); }
-  for (const p of P) resSync(g, p);
-  const ko0 = P[0].hp <= 0, ko1 = P[1].hp <= 0;
+  const ko0 = PL[0].hp <= 0, ko1 = PL[1].hp <= 0;
   let tie = false;
   if (ko0 || ko1) { if (ko0 && ko1) tie = true; else { g.over = true; g.winner = ko0 ? 1 : 0; } }
   g.T++;
   if (!g.over && !tie && !g.sd && g.T > RULES.TURN_LIMIT) {
     emit(g, 'Time! The fighter with more HP wins.');
-    if (P[0].hp === P[1].hp) tie = true; else { g.over = true; g.winner = P[0].hp > P[1].hp ? 0 : 1; }
+    if (PL[0].hp === PL[1].hp) tie = true; else { g.over = true; g.winner = PL[0].hp > PL[1].hp ? 0 : 1; }
   }
-  if (tie) {
-    if (g.sd && g.T > RULES.SD_LIMIT) { g.over = true; g.winner = -1; }
-    else suddenDeath(g);
-  }
-  return { winner, kind, tie };
+  if (tie) { if (g.sd && g.T > RULES.SD_LIMIT) { g.over = true; g.winner = -1; } else suddenDeath(g); }
+  return { winner, kind, tie, note, parried, poked };
 }
-function fsHit(g, i, acts, lost) {
-  const P = g.p, att = P[i], def = P[1 - i], da = acts[1 - i], fs = att.f.fs;
-  const c = { g, me: att, opp: def, act: acts[i], oppAct: da, T: g.T };
-  const base = typeof fs.dmg === 'function' ? fs.dmg(c) : fs.dmg;
-  if (da.kind === 'basic' && da.type === U) {
-    announce(g, def, `${nameOf(def)} shields ${fs.name}!`);
-    emit(g, `${fs.name} is blocked: no damage.`);
-    ustat(g, def, 'Final Smashes shielded');
-    if (fs.noBreak) emit(g, `${fs.name} doesn't break shields.`);
-    else if (def.f.passive.fsShieldProof) emit(g, `${def.f.passive.name}: the shield holds!`);
-    else { def.mem.breakAfter = false; breakShield(g, def); }
-    return;
-  }
-  hit(g, att, def, { base, fs: true, aAct: acts[i], dAct: da, label: fs.name });
-  lost[1 - i] = true;
-  if (fs.rider) fs.rider(c);
-}
-// TIE! Both fighters go to 1 HP and only Smash, Grab and Shield are allowed until someone wins outright.
+// TIE! Both fighters go to 1 HP and only Strike, Grab and Shield are allowed until someone wins outright.
 function suddenDeath(g) {
   g.sd = true; g.sdStart = g.T;
-  emit(g, 'TIE! SUDDEN DEATH: both fighters at 1 HP. Only Smash, Grab and Shield.');
+  emit(g, 'TIE! SUDDEN DEATH: both fighters at 1 HP. Only Strike, Grab and Shield.');
   for (const p of g.p) {
-    p.hp = 1; p.burns = []; p.pend = []; p.locks = {}; p.forced = null; p.buff = null; p.stunT = 0;
-    p.shield = p.maxShield; p.shieldStreak = 0; p.mem.breakAfter = false; p.mem.weaken = 0;
+    p.hp = 1; p.stunT = 0; p.vulnT = 0; p.bomb = null;
+    p.shield = p.maxShield; p.shieldStreak = 0; p.mem.breakAfter = false;
   }
 }
 
-module.exports = { sigOptions, smashName, copyOf, sealSig, DOT, RULES, S, T, U, X, BEATS, TYPE, makeRng, emit, announce, nameOf, ustat, gainFs, drainFs, addRes, heal, selfDmg, burn, delayed,
-  lock, force, stun, dizzy, shieldDmg, breakShield, locked, shieldCost, sigOf, sigReady, sigType, dodgeReady, newGame, cloneGame, legalActions, sameAct, beats, hit, actName, resolve };
+module.exports = { RULES, S, T, U, P, H, C, R, X, TYPE, FAMILY, CODE, CHART, makeRng, emit, announce, nameOf, ustat, stun, dizzy, shieldDmg, breakShield,
+  shieldCost, makeVuln, specOf, spDmg, maxed, spReady, actOf, newGame, cloneGame, legalActions, sameAct, hit, actName, relate, resolve };

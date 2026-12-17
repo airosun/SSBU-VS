@@ -46,9 +46,9 @@
 <main class="dex">
   <div class="dexBar">
     <input id="q" placeholder="Search name, resource, move…">
-    <select id="type"><option value="">All Signature types</option><option>Smash</option><option>Grab</option><option>Shield</option></select>
-    <select id="boost"><option value="">Any Passive</option><option value="Smash">Passive boosts Smash</option><option value="Grab">Passive boosts Grab</option><option value="Shield">Passive boosts Shield</option></select>
-    <select id="sort"><option value="roster">ID number</option><option value="name">Name</option><option value="hp">HP</option><option value="atk">ATK</option><option value="fs">Final Smash gauge</option></select>
+    <select id="type"><option value="">All Special types</option><option>Strike</option><option>Projectile</option><option>Grab</option><option>Tether</option><option>Shield</option><option>Counter</option><option>Reflector</option></select>
+    <select id="boost"><option value="">Any Ability</option><option value="yes">Has an Ability</option><option value="no">No Ability</option></select>
+    <select id="sort"><option value="roster">ID number</option><option value="name">Name</option><option value="hp">HP</option><option value="atk">ATK</option></select>
     <span class="dexCount" id="count"></span>
   </div>
   <div class="dexGrid" id="grid"></div>
@@ -57,22 +57,22 @@
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const TY = { Smash: 'S', Grab: 'T', Shield: 'U' };
+const TY = { Strike: 'S', Grab: 'T', Shield: 'U', Projectile: 'P', Tether: 'H', Counter: 'C', Reflector: 'R' };
 const typeTag = t => `<span class="tag ${TY[t] || esc(t)}">${esc(t)}</span>`;
 let KITS = [], ART = {}, shown = [];
 const costumes = k => [{ id: null, name: k.defaultSkin || 'Default' }, ...(k.skins || [])];
 const ck = (id, sk) => sk ? `${id}@${sk}` : id;
 const img = (id, cls = '') => { const a = ART[id]; return a ? `<img class="${cls}" src="${a.front}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ''; };
-const cost = k => k.signature.spendAll ? `all ${k.resource.name}` : k.signature.cost ? `${k.signature.cost} ${k.resource.name}` : 'free';
+const spDmg = sp => sp.stages ? `${sp.stages.join(' / ')} DMG` : sp.dmg ? `${sp.dmg} DMG` : '';
 function draw() {
   const q = $('#q').value.trim().toLowerCase(), t = $('#type').value, b = $('#boost').value, so = $('#sort').value;
-  shown = KITS.filter(k => (!t || k.signature.type === t) && (!b || k.passive.boosts === b) &&
-    (!q || [k.name, k.resource.name, k.signature.name, k.passive.name, k.finalSmash.name, k.smash].some(x => x.toLowerCase().includes(q))));
-  const key = { name: k => k.name, hp: k => -k.hp, atk: k => -k.atk, fs: k => -k.maxFs }[so];
+  shown = KITS.filter(k => (!t || k.special.type === t) && (!b || (b === 'yes') === !!k.ability) &&
+    (!q || [k.name, k.strike, k.grab.name, k.special.name, k.ability ? k.ability.name : ''].some(x => x.toLowerCase().includes(q))));
+  const key = { name: k => k.name, hp: k => -k.hp, atk: k => -k.atk }[so];
   if (key) shown.sort((x, y) => { const a = key(x), c = key(y); return typeof a === 'string' ? a.localeCompare(c) : a - c; });
   $('#count').textContent = `${shown.length} of ${KITS.length} fighters`;
   $('#grid').innerHTML = shown.map((k, i) => `<div class="dexCard" data-i="${i}"><div class="pic">${img(k.id)}</div><div class="dexNo">#${String(k.no).padStart(3, '0')}</div><h3>${esc(k.name)}</h3>
-    <div class="mini">${k.hp} HP · ${k.atk} ATK · ${k.maxFs} FS</div><div class="mini">${esc(k.signature.name)} ${typeTag(k.signature.type)}</div></div>`).join('');
+    <div class="mini">${k.hp} HP · ${k.atk} ATK</div><div class="mini">${esc(k.special.name)} ${typeTag(k.special.type)}</div></div>`).join('');
   document.querySelectorAll('.dexCard').forEach(c => c.onclick = () => open(+c.dataset.i));
 }
 function open(i, skin = null) {
@@ -81,12 +81,11 @@ function open(i, skin = null) {
   location.hash = k.id;
   $('#dPanel').innerHTML = `<div class="dHead"><h2><span class="dexNo">#${String(k.no).padStart(3, '0')}</span> ${esc(k.name)}</h2><button class="ghost" id="dClose">✕</button></div>
     <div class="dBody"><div><div class="dPic">${img(ck(k.id, cur.id))}</div>${cs.length > 1 ? `<div class="dCost"><span class="kt">Costume</span> ${esc(cur.name)}<div class="skinRow">${cs.map(c => `<button class="skinT ${c === cur ? 'on' : ''}" data-skin="${c.id || ''}" title="${esc(c.name)}"><span class="faceWrap">${img(ck(k.id, c.id), 'pimg')}</span></button>`).join('')}</div></div>` : ''}</div><div>
-      <div class="statline big"><span><b>${k.hp}</b> HP</span><span><b>${k.atk}</b> ATK</span><span><b>${k.maxFs}</b> FS gauge</span></div>
-      <div class="dRow"><b>${esc(k.resource.name)}</b><span class="kt">Resource · max ${k.resource.max}</span><div>${esc(k.resource.text)}</div></div>
-      <div class="dRow"><b>${esc(k.signature.name)}</b>${typeTag(k.signature.type)} <span class="kt">${esc(cost(k))}</span><div>${esc(k.signature.text)}</div></div>
-      <div class="dRow"><b>${esc(k.passive.name)}</b><span class="kt">Passive · ${esc(k.passive.boosts)}</span><div>${esc(k.passive.text)}</div></div>
-      <div class="dRow"><b>${esc(k.finalSmash.name)}</b><span class="tag FS">Final Smash</span> <span class="kt">${k.maxFs} charge</span><div>${esc(k.finalSmash.text)}</div></div>
-      <div class="dRow"><span class="kt">Smash attack</span>${esc(k.smash)}</div>
+      <div class="statline big"><span><b>${k.hp}</b> HP</span><span><b>${k.atk}</b> ATK</span></div>
+      <div class="dRow"><b>${esc(k.strike)}</b>${typeTag('Strike')} <span class="kt">${k.atk} DMG</span></div>
+      <div class="dRow"><b>${esc(k.grab.name)}</b>${typeTag(k.grab.type)} <span class="kt">${k.grab.dmg} DMG</span></div>
+      <div class="dRow"><b>${esc(k.special.name)}</b>${typeTag(k.special.type)} <span class="kt">Special · ${spDmg(k.special)}</span><div>${esc(k.special.text)}</div></div>
+      ${k.ability ? `<div class="dRow"><b>${esc(k.ability.name)}</b><span class="kt">Ability</span><div>${esc(k.ability.text)}</div></div>` : ''}
       <div class="dWr"><a href="/studio#${encodeURIComponent(ck(k.id, cur.id))}">Edit framing in the Studio</a></div>
     </div></div>
     <div class="dNav"><button class="ghost" id="dPrev" ${i ? '' : 'disabled'}>← Prev</button><button class="ghost" id="dNext" ${i < shown.length - 1 ? '' : 'disabled'}>Next →</button></div>`;

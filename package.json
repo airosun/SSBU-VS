@@ -1,7 +1,7 @@
 {
   "name": "ssbu-vs",
-  "version": "4.0.0",
-  "description": "SSBU VS!: Smash / Grab / Shield battler with the Super Smash Bros. Ultimate cast. Unique resources, Signatures, Passives, Shield meter, Dodges and Final Smashes",
+  "version": "5.0.0",
+  "description": "SSBU VS!: Strike / Grab / Shield / Special battler with the Super Smash Bros. Ultimate cast. Typed Specials (Projectile, Tether, Counter, Reflector), Abilities, Shield meter with Parry and Shield Poke",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
