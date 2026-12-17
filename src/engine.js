@@ -214,6 +214,8 @@ function resolve(g, acts) {
       if (immune) emit(g, `Full-charge ${L.name}: ${nameOf(L.p)} takes no punish from the Shield.`);
       else hit(g, W.p, L.p, winDmg(W, L), W.type === U && W.a.kind === 'basic' ? 'Shield punish' : W.name);
       if (W.sp) conn[winner] = true;
+      // a Reflector that loses to a Strike still chips the Striker for its own DMG (Cape still turns them around)
+      if (L.sp && L.sp.chipVs && L.sp.chipVs.includes(W.type) && L.pow > 0) { hit(g, L.p, W.p, L.pow, L.name); conn[L.i] = true; }
     } else if (r === 'K') {
       kind = 'clash';
       if (D[0].type === S && D[1].type === S) {
