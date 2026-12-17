@@ -172,7 +172,10 @@
    "copy": true,
    "copyHits": 4,
    "eats": 0.3,
-   "text": "Grab (10 DMG). On a win Kirby copies the opponent's Special and Inhale becomes it (same type, DMG and effects). After he takes damage 4 times (wins and clashes that hurt him), he loses it and it turns back into Inhale. Against a Projectile, Inhale eats it instead: the exchange whiffs and Kirby heals 30% of its DMG."
+   "text": "Grab (10 DMG). Beats regular Grabs instead of whiffing (still loses to Tethers). On a win Kirby copies the opponent's Special and Inhale becomes it (same type, DMG and effects). After he takes damage 4 times (wins and clashes that hurt him), he loses it and it turns back into Inhale. Against a Projectile, Inhale eats it instead: the exchange whiffs and Kirby heals 30% of its DMG.",
+   "winsVs": [
+    "Grab"
+   ]
   }
  },
  {
