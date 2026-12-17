@@ -27,7 +27,7 @@ function special(d) {
 
 const ROSTER = DATA.map((d, k) => ({
   id: d.id, no: k + 1, name: d.name, hp: d.hp, atk: d.atk, strike: d.strike,
-  grab: { name: d.grab.name, type: E.CODE[d.grab.type] }, grabMult: d.grabMult || 1, noPoke: !!d.noPoke,
+  grab: { name: d.grab.name, type: E.CODE[d.grab.type] }, grabMult: d.grabMult || (E.CODE[d.grab.type] === E.H ? E.RULES.TETHER_MULT : 1), noPoke: !!d.noPoke,
   ability: d.ability, sp: special(d.special),
   skins: (SKINS[d.id] || []).map(x => ({ id: x.id, name: x.name, display: x.display || null, key: `${d.id}@${x.id}` })), defaultSkin: (SKINS._defaults || {})[d.id] || 'Default',
 }));

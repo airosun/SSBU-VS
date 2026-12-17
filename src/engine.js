@@ -6,7 +6,8 @@ const RULES = {
   SHIELD_MAX: 6,          // everyone's Shield meter
   SHIELD_MULT: 1.2,       // a Shield that beats a Strike punishes for 1.2x the Shielder's ATK
   COUNTER_MULT: 1.5,      // a Counter that beats a Strike deals 1.5x the Counter user's ATK
-  REFLECT_MULT: 1.5,      // a Reflector that beats a Projectile sends it back for 1.5x its DMG
+  REFLECT_MULT: 1.5,
+  TETHER_MULT: 0.8,       // Tether Grabs deal 0.8x ATK (they beat almost everything)      // a Reflector that beats a Projectile sends it back for 1.5x its DMG
   SHIELD_REGEN: 1,        // Shield back per turn you don't Shield
   PARRY: 0.1,             // chance a Shielded Strike/Projectile is Parried (rolled first)
   POKE: 0.1,              // chance a Shielded Strike/Projectile Shield Pokes (rolled if there was no Parry)
