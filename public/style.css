@@ -734,3 +734,4 @@ img.ico.typeImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,
 /* white icons on same-color blocks */
 .tlCell.w { background: var(--tc); border-color: var(--tc); } .tlCell.w .ico { filter: none; }
 .tag .tagIco, .mseg .typeImg { filter: none; }
+.mseg { overflow: hidden; } .mseg .ico { width: 16px; height: 16px; } .mseg.noIco .ico { display: none; }

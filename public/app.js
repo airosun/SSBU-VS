@@ -457,7 +457,7 @@ function renderStats(st) {
   const TL = S.timeline.filter(t => t.acts);
   const MIXK = ['S', 'P', 'T', 'H', 'U', 'C', 'R', 'X'];
   const mix = k => { const c = {}; TL.forEach(t => { const y = t.acts[k].t; c[y] = (c[y] || 0) + 1; }); const tot = TL.length || 1;
-    const seg = y => c[y] ? `<div class="mseg ${y}" style="flex:${c[y]}" title="${TYPE[y]}: ${c[y]}">${100 * c[y] / tot >= 12 && ICONW[y] ? ICONW[y] : ''}</div>` : '';
+    const seg = y => c[y] ? `<div class="mseg ${y}" style="flex:${c[y]}" title="${TYPE[y]}: ${c[y]}">${ICONW[y] || ''}</div>` : '';
     return `<div class="mix">${MIXK.map(seg).join('')}</div><div class="mixLegend">${MIXK.filter(y => c[y]).map(y => `${TYPE[y]} ${c[y]}`).join(' · ')}</div>`; };
   const tlRow = (k, n) => `<div class="tlRow"><div class="tlName">${esc(n)}</div><div class="tlCells">${TL.map(t => {
     const a = t.acts[k], res = t.win === k ? 'w' : t.win === -1 || t.win === undefined ? 'd' : 'l';
@@ -482,6 +482,7 @@ function renderStats(st) {
     <h3 class="sh">Fighter mechanics</h3><div class="mechs">${[0, 1].map(i => mech(P[idx[i]], sides[i], names[i])).join('')}</div>
     <h3 class="sh">Action mix</h3><div class="mixes"><div><div class="small">${esc(names[0])}</div>${mix(me)}</div><div><div class="small">${esc(names[1])}</div>${mix(op)}</div></div>
     ${timeline}`;
+  requestAnimationFrame(() => document.querySelectorAll('#statsBody .mseg').forEach(m => m.classList.toggle('noIco', m.clientWidth < 20)));
 }
 
 // status tooltips: hover on desktop, tap on touch screens

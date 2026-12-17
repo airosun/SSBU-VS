@@ -13,7 +13,8 @@ const { view, actLabel, art } = require('./src/view');
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
-app.use(express.static(path.join(__dirname, 'public')));
+// always re-check pages, scripts, styles and icons so updates show up without a hard refresh
+app.use(express.static(path.join(__dirname, 'public'), { setHeaders: res => res.setHeader('Cache-Control', 'no-cache') }));
 app.get('/api/kits', (_, res) => res.json({ kits: KITS, art: ART, rules: E.RULES }));
 // Portrait Studio: /studio (page) and /api/portraits (saved framing). Saving needs STUDIO_KEY.
 const studioStore = require('./src/studio').mountStudio(app, new Set(Object.keys(ART)));
