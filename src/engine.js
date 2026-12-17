@@ -241,7 +241,10 @@ function resolve(g, acts) {
   if (shieldI !== undefined) {
     const sh = D[shieldI], at = D[1 - shieldI];
     const pc = pokeChance(sh.p.mem.shieldIn ?? sh.p.shield);
-    if (g.rng() < RULES.PARRY) parried = true;
+    // a stale Strike/Projectile is easier to read: its stale % is added to the Parry chance
+    const stalePct = 1 - staleMult(at.p, moveKey(at.a, at.p)), parryC = RULES.PARRY + stalePct;
+    if (stalePct > 0) emit(g, `${at.name} is predictable: ${Math.round(parryC * 1000) / 10}% Parry chance.`);
+    if (g.rng() < parryC) parried = true;
     else if (!sh.p.f.noPoke && g.rng() < pc) poked = true;
     else if (sh.p.f.noPoke && g.rng() < pc) emit(g, `${sh.p.f.ability.name}: ${nameOf(sh.p)}'s Shield can't be poked!`);
     if (parried) {

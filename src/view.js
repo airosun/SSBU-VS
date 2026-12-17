@@ -54,7 +54,7 @@ function actionList(g, i) {
     blocked: has({ kind: 'sp', type: sp.type }) ? null : E.spReady(g, p) || 'Unavailable' });
   for (const a of out) if (!a.blocked && !has(a)) a.blocked = 'Unavailable';
   // move staling: tell the player before they pick a stale move
-  for (const a of out) { const m = E.staleMult(p, E.moveKey(a, p)); if (m < 1) { a.stale = Math.round((1 - m) * 100); a.sub += ` · STALE −${a.stale}%`; } }
+  for (const a of out) { const m = E.staleMult(p, E.moveKey(a, p)); if (m < 1) { a.stale = Math.round((1 - m) * 100); a.sub += ` · STALE −${a.stale}%${E.FAMILY[a.type] === 'S' ? ` · +${a.stale}% Parry` : ''}`; } }
   return out;
 }
 
