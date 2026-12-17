@@ -390,6 +390,7 @@ async function playReveal(st) {
       : (wa.type === 'T' || wa.type === 'H') && ['U', 'C', 'R'].includes(la.type) ? 'GRABBED!' : 'HIT!', rv.kind === 'parry' || rv.kind === 'poke' ? 'st' : '');
   } else if (rv.kind === 'clash') { $('#meSlot').classList.add('clash'); $('#oppSlot').classList.add('clash'); burst('CLASH!'); }
   else if (rv.kind === 'block') burst('BLOCKED');
+  else if (rv.kind === 'eat') burst('GULP!', 'st');
   else if (rv.kind === 'whiff') burst('WHIFF');
   await wait(1100);
   for (const a of rv.announce || []) { callout(a); await wait(1300); }

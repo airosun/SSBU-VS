@@ -169,6 +169,8 @@ function relate(A, B) {
   // "doesn't lose to Strike" (Cape, Reflector): that matchup whiffs instead
   if (A.sp && A.sp.safeVs && A.sp.safeVs.includes(B.type) && CHART[A.type][B.type] === 'L') return 'Z';
   if (B.sp && B.sp.safeVs && B.sp.safeVs.includes(A.type) && CHART[B.type][A.type] === 'L') return 'Z';
+  // Inhale eats Projectiles: no one wins (whiff), Kirby heals afterwards
+  if ((A.sp && A.sp.eats && B.type === P) || (B.sp && B.sp.eats && A.type === P)) return 'Z';
   const r = CHART[A.type][B.type];
   if (r !== '?') return r;
   if (A.type === P && B.type === S) return A.pow > B.pow ? 'W' : 'Z';
@@ -244,7 +246,17 @@ function resolve(g, acts) {
     } else if (r === 'B' || r === 'b') {
       kind = 'block'; const sh = D[r === 'b' ? 0 : 1], at = D[r === 'b' ? 1 : 0];
       emit(g, `${nameOf(sh.p)} blocks ${at.name}: no damage.`); note = 'block';
-    } else emit(g, `${D[0].name} vs ${D[1].name}: nothing lands.`);
+    } else {
+      const eater = D.find(d => d.sp && d.sp.eats && D[1 - d.i].type === P);
+      if (eater) {
+        const pr = D[1 - eater.i], n = Math.min(eater.p.maxHp - eater.p.hp, Math.round(pr.pow * eater.sp.eats));
+        announce(g, eater.p, `${nameOf(eater.p)} eats ${pr.name}!`);
+        eater.p.hp += n; eater.p.healTurn += n; ustat(g, eater.p, 'Projectiles eaten');
+        if (g.stats) g.stats[eater.i].healed += n;
+        emit(g, `${eater.name} swallows ${pr.name}: whiff, ${nameOf(eater.p)} heals ${n} (${Math.round(eater.sp.eats * 100)}% of ${pr.pow}).`);
+        kind = 'eat';
+      } else emit(g, `${D[0].name} vs ${D[1].name}: nothing lands.`);
+    }
   }
   // fully charged Strikes/Projectiles chip extra Shield when they hit a Shield (not on a Parry or a Shield Poke)
   if (shieldI !== undefined && !parried && !poked) {
