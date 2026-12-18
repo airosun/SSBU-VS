@@ -757,7 +757,8 @@ img.ico.typeImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,
 img.ico.statusImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,.45)); }
 .spCharge.dur.nosferatu i.on { background: #4b1a7a; border-color: #6d2ab0; box-shadow: 0 0 5px #4b1a7a; }
 .limitBar { display: inline-block; width: 60px; height: 8px; border-radius: 4px; background: #0a0d15; border: 1px solid #5b6a88; vertical-align: middle; overflow: hidden; }
-.limitBar i { display: block; height: 100%; background: linear-gradient(90deg,#3f8cff,#8fd3ff); } .limitBar.full i { background: linear-gradient(90deg,#ffd23f,#ff8a3d); animation: fullPulse 1s infinite; }
+.limitBar i { display: block; height: 100%; background: #EBB3CF; } .limitBar.full i { background: #CEE2E1; animation: limitFull .8s steps(1, end) infinite; }
+@keyframes limitFull { 0% { background: #CEE2E1; box-shadow: 0 0 6px #CEE2E1; } 50% { background: #FEFE94; box-shadow: 0 0 6px #FEFE94; } }
 .spCharge.ink.orange i.on { background: #ff8a1f; border-color: #ff8a1f; box-shadow: 0 0 5px #ff8a1f; } .spCharge.ink.blue i.on { background: #2f8cff; border-color: #2f8cff; box-shadow: 0 0 5px #2f8cff; }
 .spCharge.surge i.on { background: #6ad1ff; border-color: #6ad1ff; }
 #actions .artBtn { border-color: #3fb7c8; background: #0e2a30; } #actions .artBtn.on { background: #3fb7c8; color: #04181c; box-shadow: 0 0 14px #3fb7c8; }
