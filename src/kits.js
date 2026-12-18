@@ -92,7 +92,11 @@ Object.assign(HOOKS, {
   limitcrossslash: { onUse: c => { c.me.limit = 0; E.announce(c.g, c.me, 'LIMIT CROSS SLASH!'); } },
   countersurge: { surge: true },
   witchtime: { onWin: c => { if (E.stun(c.g, c.opp, 'Slowed')) E.announce(c.g, c.me, 'WITCH TIME!'); E.makeVuln(c.g, c.opp, 'Weakened', 1, 3); } },
-  splatroller: { onWin: c => { if (E.stun(c.g, c.opp, 'Buried')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} is Buried!`); } },
+  // Bury can land on a fighter who is dizzy or paralyzed this turn (they stay stuck next turn), but never twice in a row
+  splatroller: { onWin: c => { const o = c.opp, T = c.g.T;
+    if (o.stunT === T && o.stunWhy === 'Buried') return E.emit(c.g, `${E.nameOf(o)} was just Buried: Splat Roller only deals damage.`);
+    if (o.stunT === T) { o.stunT = T + 1; o.stunWhy = 'Buried'; E.emit(c.g, `${E.nameOf(o)} can't act next turn (Buried).`); return E.announce(c.g, c.me, `${E.nameOf(o)} is Buried!`); }
+    if (E.stun(c.g, o, 'Buried')) E.announce(c.g, c.me, `${E.nameOf(o)} is Buried!`); } },
   straightlunge: { altWhen: p => p.power >= E.RULES.POWER_MAX, onUse: c => E.makeVuln(c.g, c.me, 'Weakened', 1, 2) },
   kouppercut: { onUse: c => { c.me.power = 0; c.me.mem.usedKO = true; E.announce(c.g, c.me, 'KO UPPERCUT!'); } },
   substitute: { onPick: c => { c.me.mem.halfLoss = 'Substitute'; } },

@@ -1646,7 +1646,7 @@
    "name": "Splat Roller",
    "type": "Grab",
    "dmg": 6,
-   "text": "Grab (6 DMG). On a win the opponent is Buried: they can't act next turn, and when they dig out all their Ink washes off."
+   "text": "Grab (6 DMG). On a win the opponent is Buried: they can't act next turn, and when they dig out all their Ink washes off. Works on a dizzy or paralyzed opponent too, but a fighter can't be Buried twice in a row (Splat Roller on a Buried opponent only deals damage)."
   }
  }
 ]
