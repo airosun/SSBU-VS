@@ -257,6 +257,11 @@ function spPanel(sp) {
   if (sp.stages) bits.push(`<span class="spCharge ${sp.maxed ? 'max' : ''}" title="Charge stage ${sp.charge}/${sp.stages}">${Array.from({ length: sp.stages }, (_, i) => `<i class="${i < sp.charge ? 'on' : ''}"></i>`).join('')}</span>`);
   if (sp.bomb) bits.push(`<span class="spNote ${sp.bomb === 'self' ? 'bad' : ''}">${ICON.bomb} ${esc(sp.bombName || 'Bomb')} ${sp.bomb === 'opp' ? 'on opponent' : 'on you!'}${sp.bombLeft ? ` · goes off in ${sp.bombLeft}` : ''}</span>`);
   if (sp.waft !== null && sp.waft !== undefined) bits.push(`<span class="spCharge waft ${sp.waft >= 10 ? 'max' : ''}" title="Waft ${sp.waft}/10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < sp.waft ? 'on' : ''}"></i>`).join('')}</span>`);
+  if (sp.aura) bits.push(`<span class="spNote" title="Aura: damage multiplier from HP lost">Aura ×${sp.aura.toFixed(2)}</span>`);
+  if (sp.luma) bits.push(sp.luma.hp > 0 ? `<span class="spNote" title="Luma's HP">Luma <span class="lumaBar"><i style="width:${100 * sp.luma.hp / sp.luma.max}%"></i></span> ${sp.luma.hp}/${sp.luma.max}</span>` : `<span class="spNote bad">Luma back in ${sp.luma.back} turn${sp.luma.back === 1 ? '' : 's'}</span>`);
+  if (sp.leaves) bits.push(`<span class="spNote" title="Leaf Shield leaves">${'🍃'.repeat(sp.leaves)} ${sp.leaves} leaves</span>`);
+  if (sp.pocket !== null && sp.pocket !== undefined) bits.push(`<span class="spNote">${sp.pocket ? `Pocket: ${esc(sp.pocket)}` : 'Pocket empty'}</span>`);
+  if (sp.buff) bits.push(`<span class="spNote" title="Deep Breathing">+25% damage · ${sp.buff} turn${sp.buff === 1 ? '' : 's'}</span>`);
   if (sp.pikmin) bits.push(`<span class="pikmin" title="Pikmin (lead first)">${sp.pikmin.length ? sp.pikmin.map((k, n) => `<i class="pk ${k} ${n ? '' : 'lead'}" title="${k}${n ? '' : ' (lead)'}"></i>`).join('') : '<small>No Pikmin!</small>'}</span>`);
   if (sp.nana !== null && sp.nana !== undefined) bits.push(`<span class="spNote ${sp.nana ? '' : 'bad'}">${ICON[sp.nana ? 'nana' : 'nanaKO']} ${sp.nana ? 'Nana in' : 'Popo alone · half damage'}</span>`);
   if (sp.alt) bits.push(`<span class="spNote">Opponent asleep!</span>`);

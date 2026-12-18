@@ -1088,5 +1088,178 @@
     "grabNone": "Toss Up"
    }
   }
+ },
+ {
+  "id": "lucario",
+  "name": "Lucario",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Bullet Punch",
+  "grab": {
+   "name": "Brick Break",
+   "type": "Grab"
+  },
+  "aura": true,
+  "ability": {
+   "name": "Aura",
+   "text": "Lucario hits harder the more HP he's missing: 0.67x damage at full HP, rising with every point lost, up to 1.67x at 35 HP or less. Affects all his damage, Aura Sphere included."
+  },
+  "special": {
+   "id": "aurasphere",
+   "name": "Aura Sphere",
+   "type": "Projectile",
+   "dmg": 11,
+   "aura": true,
+   "text": "Projectile (11 DMG before Aura: about 7 at full HP, up to 18 at 35 HP or less)."
+  }
+ },
+ {
+  "id": "rob",
+  "name": "R.O.B.",
+  "hp": 100,
+  "atk": 12,
+  "strike": "Robo Beam",
+  "grab": {
+   "name": "Robo Burner Slam",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "armrotor",
+   "name": "Arm Rotor",
+   "type": "Strike",
+   "dmg": 12,
+   "beatsProj": true,
+   "reflectMult": 1,
+   "text": "Strike (12 DMG). Also beats Projectiles, sending them back for the Projectile's own DMG (not Arm Rotor's)."
+  }
+ },
+ {
+  "id": "tlink",
+  "name": "Toon Link",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Two Part Slash",
+  "grab": {
+   "name": "Hookshot",
+   "type": "Tether"
+  },
+  "ability": null,
+  "special": {
+   "id": "herosbow",
+   "name": "Hero's Bow",
+   "type": "Projectile",
+   "dmg": 12,
+   "hits": 3,
+   "text": "Projectile (3 arrows of 4, 12 total). If it's reflected or parried, only the first arrow comes out and is sent back."
+  }
+ },
+ {
+  "id": "wolf",
+  "name": "Wolf",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Claw Slash",
+  "grab": {
+   "name": "Wolf Toss",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "wolfflash",
+   "name": "Wolf Flash",
+   "type": "Strike",
+   "dmg": 14,
+   "text": "Strike (14 DMG). 1 in 4 chance to Sweet Spot for 1.75x (25)."
+  }
+ },
+ {
+  "id": "villager",
+  "name": "Villager",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Sling Shot",
+  "grab": {
+   "name": "Net",
+   "type": "Grab"
+  },
+  "grabPockets": true,
+  "ability": {
+   "name": "Grab-Activated Pocket",
+   "text": "His Grab (Net) beats Projectiles: it catches them (no damage) and pockets them for Pocket."
+  },
+  "special": {
+   "id": "pocket",
+   "name": "Pocket",
+   "type": "Reflector",
+   "text": "Reflector. Absorbs a Projectile instead of reflecting it (no damage). Once a Projectile is pocketed (by Pocket or Net), Pocket becomes it (Pocket: [name], same DMG) and can be thrown at the opponent, then it's empty again. A new catch replaces what's in the Pocket."
+  }
+ },
+ {
+  "id": "megaman",
+  "name": "Mega Man",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Mega Buster",
+  "grab": {
+   "name": "Super Arm Throw",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "leafshield",
+   "name": "Leaf Shield",
+   "type": "Shield",
+   "text": "Shield. Using it surrounds Mega Man with 4 leaves: on every loss they absorb 1 damage each and he loses a leaf. While leaves are out it becomes Leaf Shield Throw.",
+   "alt": {
+    "id": "leafthrow",
+    "name": "Leaf Shield Throw",
+    "type": "Projectile",
+    "dmg": 8,
+    "text": "Projectile (8 DMG + 2 per leaf). Throws the leaves; they're gone."
+   }
+  }
+ },
+ {
+  "id": "wft",
+  "name": "Wii Fit Trainer",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Lunge",
+  "grab": {
+   "name": "Jump Set",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "deepbreathing",
+   "name": "Deep Breathing",
+   "type": "Shield",
+   "winDmg": 0,
+   "text": "Shield. On a win it does no damage, heals 4 and boosts all her damage by 25% for the next 3 turns. Can't be used while the boost is active."
+  }
+ },
+ {
+  "id": "rosa",
+  "name": "Rosalina & Luma",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Milky Way",
+  "grab": {
+   "name": "Satellite Throw",
+   "type": "Grab"
+  },
+  "luma": true,
+  "ability": {
+   "name": "Luma",
+   "text": "Luma has its own 15 HP. While Luma is out, damage from losing an exchange is split: Luma takes half (as much as it has left). When Luma is KO'd, a new one appears 3 turns later."
+  },
+  "special": {
+   "id": "lumashot",
+   "name": "Luma Shot",
+   "type": "Projectile",
+   "dmg": 9,
+   "text": "Projectile (9 DMG). Needs Luma. If it loses, Rosalina takes the full damage (no split). In a Projectile clash, Luma takes half the other Projectile's DMG."
+  }
  }
 ]

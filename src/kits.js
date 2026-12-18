@@ -77,6 +77,12 @@ Object.assign(HOOKS, {
   waft: { onUse: c => { c.me.waft = 0; E.announce(c.g, c.me, 'WAFT!'); } },
   ikecounter: { onWin: c => E.addDot(c.g, c.opp, c.me, 'Burn', 2, 2) },
   c4: { bomb: true, bonus: true },
+  wolfflash: { roll: (g, p) => g.rng() < 1 / 4 ? { dmg: Math.round(p.f.sp.dmg * 1.75), name: 'Sweet Spot', text: `SWEET SPOT! ${E.nameOf(p)}'s Wolf Flash hits clean for 1.75x!` } : { dmg: p.f.sp.dmg } },
+  pocket: { pocketSys: true, absorbs: true },
+  leafshield: { altWhen: p => p.leaves > 0, onUse: c => { c.me.leaves = 4; E.announce(c.g, c.me, 'Leaf Shield! 4 leaves spin up.'); } },
+  leafthrow: { leafThrow: true, onUse: c => { E.emit(c.g, `${E.nameOf(c.me)} throws the Leaf Shield (${c.me.leaves} leaves).`); c.me.leaves = 0; } },
+  deepbreathing: { buff: true, onWin: c => { E.heal(c.g, c.me, 4, 'Deep Breathing'); c.me.buffFrom = c.g.T + 1; c.me.buffT = c.g.T + 3; E.announce(c.g, c.me, `${E.nameOf(c.me)} breathes deep: +25% damage for 3 turns!`); } },
+  lumashot: { needsLuma: true, nocopy: true, onPick: c => { c.me.mem.noSplit = true; } },
   withdraw: { onWin: c => E.makeVuln(c.g, c.opp, 'Weakened', 1, 2) },
   pkfreeze: { onPick: c => E.makeVuln(c.g, c.me, 'Weakened', 1, 3, c.g.T, 2), onWin: c => { if (c.landed && E.stun(c.g, c.opp, 'Frozen')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} is frozen solid!`); } },
   // Pikmin Throw: the lead Pikmin is thrown (and gone); its effect happens when it lands
@@ -97,6 +103,7 @@ Object.assign(HOOKS, {
 });
 const JUDGE = { 1: { dmg: 2, recoil: 12 }, 2: { dmg: 4 }, 3: { dmg: 6, shield: 2 }, 4: { dmg: 8 }, 5: { dmg: 10 }, 6: { dmg: 10, burn: [1, 2] }, 7: { dmg: 14, heal: 4 }, 8: { dmg: 13, freeze: true }, 9: { dmg: 32 } };
 const SPECS = {};
+const POCKET_USE = c => { E.emit(c.g, `${E.nameOf(c.me)} empties the Pocket.`); c.me.pocket = null; };
 function special(d) {
   const key = d.key || d.id;
   if (SPECS[key]) return SPECS[key];   // Samus and Dark Samus share one Charge Shot
@@ -109,7 +116,7 @@ function fighter(d, k, base = d) {
   return {
   id: base.id, no: k + 1, name: base.name, hp: base.hp, atk: d.atk, strike: d.strike, formName: d.formName || null, artKey: d.artKey || null, pikminSys: d.pikminSys || null,
   grab: { name: d.grab.name, type: E.CODE[d.grab.type] }, grabMult: d.grabMult || (E.CODE[d.grab.type] === E.H ? E.RULES.TETHER_MULT : 1), noPoke: !!d.noPoke,
-  ability: d.ability, sp: special(d.special), float: !!d.float, toughGuy: !!d.toughGuy, nana: !!d.nana, tipper: d.tipper || 0, strikeRecoil: d.strikeRecoil || 0, grabRecoil: d.grabRecoil || 0,
+  ability: d.ability, sp: special(d.special), float: !!d.float, toughGuy: !!d.toughGuy, nana: !!d.nana, tipper: d.tipper || 0, strikeRecoil: d.strikeRecoil || 0, grabRecoil: d.grabRecoil || 0, aura: !!d.aura, grabPockets: !!d.grabPockets, luma: !!d.luma,
   skins: (SKINS[base.id] || []).map(x => ({ id: x.id, name: x.name, display: x.display || null, key: `${base.id}@${x.id}` })), defaultSkin: (SKINS._defaults || {})[base.id] || 'Default',
   };
 }

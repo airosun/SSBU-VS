@@ -745,3 +745,4 @@ img.ico.typeImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,
 .pk.lead { width: 15px; height: 15px; box-shadow: 0 0 6px #fff8; } .formHead { margin-top: 6px; font-weight: 800; color: #ffe08a; font-size: 12px; letter-spacing: .04em; }
 #actions .swapBtn { border-color: #ff5a5a; background: #2a1014; } #actions .swapBtn.on { background: #ff5a5a; color: #1b0505; box-shadow: 0 0 14px #ff5a5a; }
 .fx-poison .ico { color: #b44cff; }
+.lumaBar { display: inline-block; width: 46px; height: 7px; border-radius: 4px; background: #0a0d15; border: 1px solid #5b6a88; vertical-align: middle; overflow: hidden; } .lumaBar i { display: block; height: 100%; background: linear-gradient(90deg,#ffe96a,#ffd23f); }
