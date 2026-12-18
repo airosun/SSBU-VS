@@ -25,7 +25,7 @@ const RULES = {
   ARTS: { buster: { win: 4, weaken: 4 }, shield: { win: -4, loss: -4 }, speed: { win: -2 } },   // Shulk's Monado Arts
   ART_TURNS: 3, ART_COOLDOWN: 5,   // an Art lasts 3 turns and goes on a 5-turn cooldown (both counting the turn it's picked)
   CLOWN_CAR: 1 / 6,       // Bowser Jr.: chance a loss only deals half
-  LIMIT_DEALT: 2, LIMIT_TAKEN: 2.5, LIMIT_TURNS: 3,   // Cloud's Limit gauge: % per point dealt / taken; drains 3 turns after filling
+  LIMIT_DEALT: 1.5, LIMIT_TAKEN: 2, LIMIT_TURNS: 3,   // Cloud's Limit gauge: % per point dealt / taken; drains 3 turns after filling
   INK_MAX: 5, INK_EMPTY: 2, INK_REFILL: 2, INK_STACK: 2, INK_TURNS: 2,   // Inkling's Ink Tank and Ink on the opponent
   POCKET_MULT: 1.2,       // Villager throws a pocketed Projectile back for 1.2x its DMG
   BUFF_MULT: 1.25,        // Wii Fit Trainer's Deep Breathing

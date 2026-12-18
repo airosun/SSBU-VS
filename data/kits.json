@@ -1566,7 +1566,7 @@
   "limit": true,
   "ability": {
    "name": "Limit",
-   "text": "His Limit gauge fills 2% for every point of damage he deals and 2.5% for every point he takes. At 100% Cross Slash becomes Limit Cross Slash. The gauge empties when he uses it, or on its own 3 turns after filling."
+   "text": "His Limit gauge fills 1.5% for every point of damage he deals and 2% for every point he takes. At 100% Cross Slash becomes Limit Cross Slash. The gauge empties when he uses it, or on its own 3 turns after filling."
   },
   "special": {
    "id": "crossslash",
