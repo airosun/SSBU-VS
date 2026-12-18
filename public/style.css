@@ -764,3 +764,4 @@ img.ico.statusImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,
 #actions .artBtn.art-buster.on { background: #e8382f; border-color: #e8382f; color: #fff; } #actions .artBtn.art-shield.on { background: #f6d21e; border-color: #f6d21e; } #actions .artBtn.art-speed.on { background: #3fd0e6; }
 .fx-slowed .ico { color: #c9a8ff; } .fx-buried .ico { color: #b58a5a; } .fx-ink .ico { color: #ff8a1f; } .fx-powered .ico { color: #ffd23f; }
 .fx-artbuster .ico { color: #e8382f; } .fx-artshield .ico { color: #f6d21e; } .fx-artspeed .ico { color: #3fd0e6; }
+.fx-inkorange .ico, .fx-inkblue .ico { filter: none; }

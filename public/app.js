@@ -255,7 +255,8 @@ const EFX = ICON;
 const ICON_FILE = { S: 'Strike', T: 'Grab', U: 'Shield', P: 'Projectile', H: 'Tether', C: 'Counter', R: 'Reflector' };
 for (const [k, f] of Object.entries(ICON_FILE)) ICON[k] = `<img class="ico typeImg" src="/images/icons/${f}.png" alt="${f}" draggable="false">`;
 // your uploaded status icons (public/images/icons) replace the drawn ones
-const STATUS_FILE = { burn: 'Burn', poison: 'Poison', frozen: 'Frozen', bomb: 'Remote Bomb', c4: 'C4', dizzy: 'Dizzy', weak: 'Weakened', leaf: 'Leaf', paralyzed: 'Paralyzed', sleep: 'Sleep', flower: 'Flower', egg: 'Egg' };
+const STATUS_FILE = { burn: 'Burn', poison: 'Poison', frozen: 'Frozen', bomb: 'Remote Bomb', c4: 'C4', dizzy: 'Dizzy', weak: 'Weakened', leaf: 'Leaf', paralyzed: 'Paralyzed', sleep: 'Sleep', flower: 'Flower', egg: 'Egg',
+  slowed: 'Slowed', buried: 'Buried', inkorange: 'Ink (Orange)', inkblue: 'Ink (Blue)', artbuster: 'Buster Monado', artshield: 'Shield Monado', artspeed: 'Speed Monado', powered: 'Powered' };
 for (const [k, f] of Object.entries(STATUS_FILE)) ICON[k] = `<img class="ico statusImg" src="/images/icons/${encodeURIComponent(f)}.png" alt="${f}" draggable="false">`;
 const bombIcon = name => name === 'C4' ? ICON.c4 : ICON.bomb;
 // white versions, for when the icon sits on a block of its own color (tags, mix bar, won timeline cells)

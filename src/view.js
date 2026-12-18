@@ -15,7 +15,7 @@ function effectList(p, g) {
   const sid = p.stunWhy === 'Frozen' ? 'frozen' : p.stunWhy === 'Asleep' ? 'sleep' : p.stunWhy === 'Paralyzed' ? 'paralyzed' : p.stunWhy === 'Slowed' ? 'slowed' : p.stunWhy === 'Buried' ? 'buried' : 'dizzy';
   if (p.stunT === Tn) out.push({ id: sid, debuff: true, t: 1, tip: `${p.stunWhy || 'Stunned'}: can't act this turn.` });
   else if (p.stunT === Tn + 1) out.push({ id: sid, debuff: true, t: 1, tip: `${p.stunWhy || 'Stunned'}: can't act next turn.` });
-  { const n = p.inkStacks.filter(t => t >= Tn).length; if (n) out.push({ id: 'ink', debuff: true, n, tip: `Inked x${n}: takes ${2 * n} more damage from each hit.` }); }
+  { const n = p.inkStacks.filter(t => t >= Tn).length; if (n) out.push({ id: 'ink' + (p.inkColor || 'orange'), debuff: true, n, tip: `Inked x${n}: takes ${2 * n} more damage from each hit.` }); }
   if (p.art && p.art.to >= Tn) out.push({ id: 'art' + p.art.name, t: 1, n: p.art.to - Tn + 1, tip: `Monado ${p.art.name}: ${p.art.to - Tn + 1} turn${p.art.to - Tn ? 's' : ''} left.` });
   if (E.specOf(p).poweredBonus && p.powered) out.push({ id: 'powered', tip: `Next ${E.specOf(p).name} is powered up: +5 and Burns on a win.` });
   for (const d of p.dots) out.push({ id: d.name === 'Burn' ? 'burn' : d.name === 'Poison' ? 'poison' : 'flower', debuff: true, n: d.left, tip: `${d.name}: ${d.n} damage a turn, ${d.left} turn${d.left === 1 ? '' : 's'} left.` });

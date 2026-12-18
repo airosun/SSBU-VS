@@ -400,7 +400,7 @@ function resolve(g, acts) {
       if (W.p.artNow === 'buster' && L.p.hp > 0) makeVuln(g, L.p, 'Weakened', 1, RULES.ARTS.buster.weaken);
       // Duck Hunt's Short Gunman fires two shots: handled by hits on the roll
       // Inkling: Strike and Grab wins splatter Ink on the opponent
-      if (W.p.f.inkTank && W.a.kind === 'basic' && (W.type === S || FAMILY[W.type] === T)) { L.p.inkStacks.push(Tn + RULES.INK_TURNS); emit(g, `${nameOf(L.p)} is inked (+${RULES.INK_STACK} damage taken for ${RULES.INK_TURNS} turns).`); }
+      if (W.p.f.inkTank && W.a.kind === 'basic' && (W.type === S || FAMILY[W.type] === T)) { L.p.inkStacks.push(Tn + RULES.INK_TURNS); L.p.inkColor = W.p.skin === 'boy' ? 'blue' : 'orange'; emit(g, `${nameOf(L.p)} is inked (+${RULES.INK_STACK} damage taken for ${RULES.INK_TURNS} turns).`); }
       // Villager pockets a Projectile (with his Grab or Pocket)
       if ((W.pockets || (W.sp && W.sp.absorbs)) && L.type === P) {
         W.p.pocket = { id: 'pocketthrow', name: `Pocket: ${L.name}`, type: P, dmg: Math.round(L.pow * RULES.POCKET_MULT), pocketThrow: true, from: L.name, safeVs: [], chipVs: [], winsVs: [], text: `Throws the pocketed ${L.name} (${Math.round(L.pow * RULES.POCKET_MULT)} DMG).`,
