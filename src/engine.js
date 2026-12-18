@@ -223,7 +223,7 @@ function winDmg(A, B) {
   if (B.sp && B.sp.returnable && B.type === P && (A.type === S || (A.type === P && Math.abs(A.pow - B.pow) <= RULES.PROJ_CLOSE))) return B.pow;   // the Gordo is sent back: Dedede takes the Gordo's DMG
   if (A.sp && A.sp.beatsProj && B.type === P) return firstShot(B) * (A.sp.reflectMult || RULES.REFLECT_MULT) * A.k;
   if (A.sp && A.sp.winDmg !== undefined) return A.sp.winDmg;
-  if (A.pockets || (A.sp && A.sp.absorbs && B.type === P)) return 0;   // pocketed: no damage
+  if ((A.pockets || (A.sp && A.sp.absorbs)) && B.type === P) return 0;   // only a pocketed Projectile does no damage
   if (A.type === U) return atkOf(A.p) * RULES.SHIELD_MULT * A.k;
   if (A.type === C) return atkOf(A.p) * RULES.COUNTER_MULT * A.k;
   if (A.type === R) return B.type === P ? firstShot(B) * RULES.REFLECT_MULT * A.k : A.pow * A.k;
