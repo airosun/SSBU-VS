@@ -963,7 +963,7 @@
   "id": "lucas",
   "name": "Lucas",
   "hp": 100,
-  "atk": 11,
+  "atk": 10,
   "strike": "Stick Swing",
   "grab": {
    "name": "Rope Snake",
