@@ -21,6 +21,7 @@ const RULES = {
   TIPPER: 1 / 6,          // Marth: chance a Strike/Special win is a Tipper (his ATK becomes his tipperAtk for that hit)
   AURA_MIN: 0.66, AURA_STEP: 0.01347, AURA_MAX: 1.67,   // Lucario: damage multiplier by HP lost (0.66x at 100 HP, 1.67x at 25 HP)
   LUMA_HP: 15, LUMA_BACK: 3,  // Rosalina's Luma: HP, turns before a new one appears
+  POCKET_MULT: 1.2,       // Villager throws a pocketed Projectile back for 1.2x its DMG
   BUFF_MULT: 1.25,        // Wii Fit Trainer's Deep Breathing
   FLOAT_MULT: 0.85,       // Peach/Daisy Float: damage taken from Grabs
   NANA_AT: 0.25,          // Ice Climbers lose Nana at 25% HP
@@ -340,7 +341,7 @@ function resolve(g, acts) {
       }
       // Villager pockets a Projectile (with his Grab or Pocket)
       if ((W.pockets || (W.sp && W.sp.absorbs)) && L.type === P) {
-        W.p.pocket = { id: 'pocketthrow', name: `Pocket: ${L.name}`, type: P, dmg: Math.round(L.pow), pocketThrow: true, from: L.name, safeVs: [], chipVs: [], winsVs: [], text: `Throws the pocketed ${L.name} (${Math.round(L.pow)} DMG).`,
+        W.p.pocket = { id: 'pocketthrow', name: `Pocket: ${L.name}`, type: P, dmg: Math.round(L.pow * RULES.POCKET_MULT), pocketThrow: true, from: L.name, safeVs: [], chipVs: [], winsVs: [], text: `Throws the pocketed ${L.name} (${Math.round(L.pow * RULES.POCKET_MULT)} DMG).`,
           onUse: c => { emit(c.g, `${nameOf(c.me)} empties the Pocket.`); c.me.pocket = null; } };
         announce(g, W.p, `${nameOf(W.p)} pockets ${L.name}!`); ustat(g, W.p, 'Projectiles pocketed');
       }

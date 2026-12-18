@@ -1192,7 +1192,7 @@
    "id": "pocket",
    "name": "Pocket",
    "type": "Reflector",
-   "text": "Reflector. Absorbs a Projectile instead of reflecting it (no damage). Once a Projectile is pocketed (by Pocket or Net), Pocket becomes it (Pocket: [name], same DMG) and can be thrown at the opponent, then it's empty again. A new catch replaces what's in the Pocket."
+   "text": "Reflector. Absorbs a Projectile instead of reflecting it (no damage). Once a Projectile is pocketed (by Pocket or Net), Pocket becomes it (Pocket: [name], 1.2x its DMG) and can be thrown at the opponent, then it's empty again. A new catch replaces what's in the Pocket."
   }
  },
  {
