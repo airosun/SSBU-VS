@@ -9,7 +9,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 let KITS = [], BY = {}, ART = {}, PORT = {}, myPick = null, mySkin = null, myStart = 0;
 // VS CPU picks in two steps: your fighter, then the CPU's (cpuMine holds yours while you choose the opponent)
 let cpuRoom = false, cpuStep = 'me', cpuMine = null;
-let detOn = false, shown = null, lastStats = null, animating = false, queued = null, lastAnimTurn = 0, logTurnsShown = 0, hajime = false;
+let detOn = false, swapOn = false, shown = null, lastStats = null, animating = false, queued = null, lastAnimTurn = 0, logTurnsShown = 0, hajime = false;
 const TYPE_OF = { Strike: 'S', Grab: 'T', Shield: 'U', Projectile: 'P', Tether: 'H', Counter: 'C', Reflector: 'R' };
 
 const screens = ['home', 'room', 'select', 'battle'];
@@ -66,6 +66,7 @@ function resetBattle() { shown = null; queued = null; animating = false; lastAni
 // ---------- fighter select ----------
 const spDmgText = sp => sp.stages ? `${sp.stages.join(' / ')} DMG` : sp.dmg ? `${sp.dmg} DMG` : '';
 function kitRows(k) {
+  if (k.formKits) return k.formKits.map(fk => `<div class="formHead">${esc(fk.name)} · ${fk.atk} ATK</div>${kitRows({ ...fk, ability: null })}`).join('') + (k.ability ? `<div><b>${esc(k.ability.name)}</b> <span class="kt">Ability</span><div>${esc(k.ability.text)}</div></div>` : '');
   const sp = k.special;
   return `<div><b>${esc(k.strike)}</b> ${typeTag('Strike')} <span class="kt">${k.atk} DMG</span></div>
     <div><b>${esc(k.grab.name)}</b> ${typeTag(k.grab.type)} <span class="kt">${k.grab.dmg} DMG</span></div>
@@ -256,6 +257,7 @@ function spPanel(sp) {
   if (sp.stages) bits.push(`<span class="spCharge ${sp.maxed ? 'max' : ''}" title="Charge stage ${sp.charge}/${sp.stages}">${Array.from({ length: sp.stages }, (_, i) => `<i class="${i < sp.charge ? 'on' : ''}"></i>`).join('')}</span>`);
   if (sp.bomb) bits.push(`<span class="spNote ${sp.bomb === 'self' ? 'bad' : ''}">${ICON.bomb} ${esc(sp.bombName || 'Bomb')} ${sp.bomb === 'opp' ? 'on opponent' : 'on you!'}${sp.bombLeft ? ` · goes off in ${sp.bombLeft}` : ''}</span>`);
   if (sp.waft !== null && sp.waft !== undefined) bits.push(`<span class="spCharge waft ${sp.waft >= 10 ? 'max' : ''}" title="Waft ${sp.waft}/10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < sp.waft ? 'on' : ''}"></i>`).join('')}</span>`);
+  if (sp.pikmin) bits.push(`<span class="pikmin" title="Pikmin (lead first)">${sp.pikmin.length ? sp.pikmin.map((k, n) => `<i class="pk ${k} ${n ? '' : 'lead'}" title="${k}${n ? '' : ' (lead)'}"></i>`).join('') : '<small>No Pikmin!</small>'}</span>`);
   if (sp.nana !== null && sp.nana !== undefined) bits.push(`<span class="spNote ${sp.nana ? '' : 'bad'}">${ICON[sp.nana ? 'nana' : 'nanaKO']} ${sp.nana ? 'Nana in' : 'Popo alone · half damage'}</span>`);
   if (sp.alt) bits.push(`<span class="spNote">Opponent asleep!</span>`);
   if (sp.copied) bits.push(`<span class="spNote">${sp.copyStock ? `<img class="stockIco" src="${sp.copyStock}" alt="${esc(sp.copyFrom || '')}" title="Copied from ${esc(sp.copyFrom || '')}">` : ICON.copy} Copied · ${sp.copyLeft} hit${sp.copyLeft === 1 ? '' : 's'} left</span>`);
@@ -334,14 +336,17 @@ function drawControls(st) {
   $('#turn').textContent = st.over ? 'GAME!' : st.sd ? `SUDDEN DEATH · TURN ${st.turn}` : `TURN ${st.turn}`;
   const acts = st.over ? [] : st.actions;
   if (!st.canDetonate && !st.canPlant) detOn = false;
+  if (!st.canSwap) swapOn = false;
   $('#actions').innerHTML = acts.map((a, i) => `<button class="${a.icon || a.type} ${a.kind} ${a.blocked ? 'blocked' : ''} ${a.stale ? 'stale' : ''}" data-i="${i}" ${st.waiting || a.blocked ? 'disabled' : ''}>
       <span class="btnTitle">${actIcon(a.icon || a.type)}${esc(a.title)}</span><small>${a.blocked ? `<span class="lockSmall">${ICON.lock}</span>` + esc(a.blocked) : esc(a.sub)}</small></button>`).join('')
     + (st.canDetonate ? `<button class="detBtn ${detOn ? 'on' : ''}" id="detBtn" ${st.waiting ? 'disabled' : ''}><span class="btnTitle">${ICON.bomb}Detonate ${detOn ? 'ON' : 'OFF'}</span><small>Blows up the ${esc(st.bombName)} after this exchange</small></button>`
-      : st.canPlant ? `<button class="detBtn ${detOn ? 'on' : ''}" id="detBtn" ${st.waiting ? 'disabled' : ''}><span class="btnTitle">${ICON.bomb}Plant ${esc(st.bombName)} ${detOn ? 'ON' : 'OFF'}</span><small>Bonus action: sticks it on the opponent with your pick</small></button>` : '');
+      : st.canPlant ? `<button class="detBtn ${detOn ? 'on' : ''}" id="detBtn" ${st.waiting ? 'disabled' : ''}><span class="btnTitle">${ICON.bomb}Plant ${esc(st.bombName)} ${detOn ? 'ON' : 'OFF'}</span><small>Bonus action: sticks it on the opponent with your pick</small></button>` : '')
+    + (st.canSwap ? `<button class="detBtn swapBtn ${swapOn ? 'on' : ''}" id="swapBtn" ${st.waiting ? 'disabled' : ''}><span class="btnTitle">Switch → ${esc(st.nextForm)} ${swapOn ? 'ON' : 'OFF'}</span><small>Happens after this turn, with your pick</small></button>` : '');
   const db = $('#detBtn'); if (db) db.onclick = () => { detOn = !detOn; drawControls(st); };
+  const sb2 = $('#swapBtn'); if (sb2) sb2.onclick = () => { swapOn = !swapOn; drawControls(st); };
   document.querySelectorAll('#actions button[data-i]').forEach(b => b.onclick = () => {
     const a = acts[+b.dataset.i]; if (a.blocked) return;
-    socket.emit('act', { kind: a.kind, type: a.type, det: detOn && st.canDetonate, plant: detOn && st.canPlant, turn: st.turn }); detOn = false;
+    socket.emit('act', { kind: a.kind, type: a.type, v: a.v || 0, det: detOn && st.canDetonate, plant: detOn && st.canPlant, swap: swapOn && st.canSwap, turn: st.turn }); detOn = false; swapOn = false;
     document.querySelectorAll('#actions button').forEach(x => (x.disabled = true));
     cardBack($('#meCard'), true);
   });

@@ -30,7 +30,7 @@ const code = () => { let c; do c = Math.random().toString(36).slice(2, 6).toUppe
 const allowed = (r, id) => !!BY_ID[id];
 const randomPick = () => ROSTER[(Math.random() * ROSTER.length) | 0].id;
 // Random (and the CPU) also roll which Pokémon / which of Pyra and Mythra starts
-const randomStart = () => 0;
+const randomStart = id => BY_ID[id] && BY_ID[id].forms ? (Math.random() * BY_ID[id].forms.length) | 0 : 0;
 
 // A PvP room starts in a lobby: everyone joins the line, the host begins, and the first two in line play.
 // Everyone else in the room spectates. A CPU room skips the lobby.
@@ -77,7 +77,7 @@ function toLobby(r) {
 const who = (g, names, i) => E.nameOf(g.p[0]) === E.nameOf(g.p[1]) ? `${names[i]}'s ${E.nameOf(g.p[i])}` : E.nameOf(g.p[i]);
 function start(r) {
   r.random.forEach((rnd, i) => { if (rnd && r.game) { r.picks[i] = randomPick(r); r.skins[i] = null; r.starts[i] = randomStart(r.picks[i]); } });   // a rematch re-rolls Random
-  r.game = E.newGame(BY_ID[r.picks[0]], BY_ID[r.picks[1]], (Math.random() * 2 ** 31) | 0, r.skins);
+  r.game = E.newGame(BY_ID[r.picks[0]], BY_ID[r.picks[1]], (Math.random() * 2 ** 31) | 0, r.skins, r.starts);
   r.pending = [null, null]; r.rematch = [false, false]; r.reveal = null;
   r.game.stats = [newStats(), newStats()];
   r.timeline = [{ turn: 0, hp: r.game.p.map(p => p.hp) }];
@@ -90,7 +90,7 @@ function tryResolve(r) {
   const g = r.game;
   if (r.cpu && !r.pending[1]) r.pending[1] = AI.chooseActions(g)[1];
   if (!r.pending[0] || !r.pending[1]) return push(r);
-  const acts = r.pending.map(a => ({ kind: a.kind, type: a.type, det: !!a.det, plant: !!a.plant }));
+  const acts = r.pending.map(a => ({ kind: a.kind, type: a.type, det: !!a.det, plant: !!a.plant, swap: !!a.swap, v: a.v | 0 }));
   const turn = g.T, names = r.seats.map(s => s.name);
   const before = { hp: g.p.map(p => Math.max(0, p.hp)), shield: g.p.map(p => p.shield), art: g.p.map(p => art(p)) };
   const labels = acts.map((a, i) => actLabel(g, i, a));
@@ -200,7 +200,7 @@ io.on('connection', sock => {
     if (!room || !room.game || room.game.over || !a) return;
     const i = seat(); if (i < 0 || room.pending[i]) return;
     if (a.turn !== room.game.T) return;
-    const want = { kind: a.kind, type: a.type, det: !!a.det, plant: !!a.plant };
+    const want = { kind: a.kind, type: a.type, det: !!a.det, plant: !!a.plant, swap: !!a.swap, v: Number.isInteger(a.v) ? a.v : 0 };
     const legal = E.legalActions(room.game, i).find(l => E.sameAct(l, want));
     if (!legal) return sock.emit('err', 'You can’t do that this turn.');
     room.pending[i] = legal;

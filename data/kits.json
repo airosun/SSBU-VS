@@ -868,5 +868,204 @@
    "type": "Counter",
    "text": "Counter. Beats Strikes for 1.5x ATK (18) and Burns them (2 a turn, 2 turns). Loses to Grabs, Projectiles and Tethers."
   }
+ },
+ {
+  "id": "pt",
+  "name": "Pokémon Trainer",
+  "hp": 100,
+  "ability": {
+   "name": "Switch",
+   "text": "Pick Switch together with an action: after the turn, the next Pokémon comes out (always Squirtle > Ivysaur > Charizard > Squirtle). Can start as any of the three. One shared HP bar."
+  },
+  "forms": [
+   {
+    "formName": "Squirtle",
+    "artKey": "pt#squirtle",
+    "atk": 9,
+    "strike": "Bite",
+    "grab": {
+     "name": "Iron Head",
+     "type": "Grab"
+    },
+    "special": {
+     "id": "withdraw",
+     "name": "Withdraw",
+     "type": "Counter",
+     "text": "Counter. Beats Strikes for 1.5x ATK (14) and Weakens the opponent: they take 2 more damage from each hit next turn."
+    }
+   },
+   {
+    "formName": "Ivysaur",
+    "artKey": "pt#ivysaur",
+    "atk": 10,
+    "strike": "Vine Whip",
+    "grab": {
+     "name": "Take Down",
+     "type": "Tether"
+    },
+    "special": {
+     "id": "razorleaf",
+     "name": "Razor Leaf",
+     "type": "Projectile",
+     "dmg": 12,
+     "hits": 3,
+     "text": "Projectile (3 leaves of 4, 12 total). If it's reflected or parried, only one leaf is thrown and sent back."
+    }
+   },
+   {
+    "formName": "Charizard",
+    "artKey": "pt#charizard",
+    "atk": 13,
+    "strike": "Dragon Claw",
+    "grab": {
+     "name": "Fly",
+     "type": "Grab"
+    },
+    "special": {
+     "id": "flareblitz",
+     "name": "Flare Blitz",
+     "type": "Strike",
+     "dmg": 24,
+     "recoil": 0.2,
+     "text": "Strike (24 DMG). Charizard takes recoil every time it's used: 20% of its DMG (5)."
+    }
+   }
+  ]
+ },
+ {
+  "id": "diddy",
+  "name": "Diddy Kong",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Hand Clap",
+  "grab": {
+   "name": "Monkey Toss",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "monkeyflip",
+   "name": "Monkey Flip",
+   "type": "Grab",
+   "dmg": 12,
+   "variants": [
+    {
+     "id": "monkeykick",
+     "name": "Monkey Kick",
+     "type": "Strike",
+     "dmg": 12
+    }
+   ],
+   "text": "Two versions to pick from: Monkey Flip (Grab, 12 DMG) or Monkey Kick (Strike, 12 DMG). Both count as the same move for staling."
+  }
+ },
+ {
+  "id": "lucas",
+  "name": "Lucas",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Stick Swing",
+  "grab": {
+   "name": "Rope Snake",
+   "type": "Tether"
+  },
+  "ability": null,
+  "special": {
+   "id": "pkfreeze",
+   "name": "PK Freeze",
+   "type": "Projectile",
+   "dmg": 7,
+   "text": "Projectile (7 DMG). On a win the opponent is Frozen: they can't act next turn."
+  }
+ },
+ {
+  "id": "sonic",
+  "name": "Sonic",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Big Punch",
+  "grab": {
+   "name": "Spinning Gear",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "spindash",
+   "name": "Spin Dash",
+   "type": "Strike",
+   "dmg": 12,
+   "cleanClash": true,
+   "beatsWeakProj": true,
+   "text": "Strike (12 DMG). Wins clashes against any other Strike without taking damage. Also beats Projectiles that do less than 12."
+  }
+ },
+ {
+  "id": "dedede",
+  "name": "King Dedede",
+  "hp": 100,
+  "atk": 13,
+  "strike": "Hammer Slam",
+  "grab": {
+   "name": "Hammer Smack",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "gordo",
+   "name": "Gordo Throw",
+   "type": "Projectile",
+   "dmg": 12,
+   "returnable": true,
+   "text": "Projectile (12 DMG). Beats Strikes weaker than 12. A stronger Strike sends the Gordo back: King Dedede takes the Gordo's 12 instead of the Strike's damage."
+  }
+ },
+ {
+  "id": "olimar",
+  "name": "Olimar",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Pikmin Smack",
+  "grab": {
+   "name": "Launch",
+   "type": "Tether"
+  },
+  "pikminSys": {
+   "start": [
+    "red",
+    "yellow",
+    "blue"
+   ],
+   "order": [
+    "red",
+    "yellow",
+    "blue",
+    "white",
+    "purple"
+   ],
+   "without": 0.5,
+   "strike": "Pikmin Smack",
+   "strikeNone": "Chop",
+   "grab": "Launch",
+   "grabBlue": "Blast Off!",
+   "grabNone": "Toss Up"
+  },
+  "ability": {
+   "name": "Pikmin",
+   "text": "Up to 3 Pikmin; the first is the lead. Every win plucks one (Red > Yellow > Blue > White > Purple > Red; he starts with Red, Yellow, Blue). Every loss KOs the lead. With Pikmin his Grab is a Tether (Launch); a Blue lead makes it Blast Off! for 2x DMG, a Purple lead doubles his Strike. With no Pikmin his Strike (Chop) and Grab (Toss Up, a normal Grab) deal half."
+  },
+  "special": {
+   "id": "pikminthrow",
+   "name": "Pikmin Throw",
+   "type": "Projectile",
+   "dmg": 6,
+   "pikminDmg": {
+    "red": 6,
+    "yellow": 6,
+    "blue": 6,
+    "white": 6,
+    "purple": 11
+   },
+   "text": "Projectile. Throws the lead Pikmin (6 DMG, Purple 11); it's gone and the next one leads. When it lands: Red Burns (2 a turn, 2 turns), Yellow Weakens (+2 damage taken next turn), White Poisons (2 a turn, 4 turns). Needs at least one Pikmin."
+  }
  }
 ]

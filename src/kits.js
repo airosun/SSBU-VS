@@ -20,7 +20,7 @@ const HOOKS = {
   } },
   inhale: { onWin: c => {
     const sp = E.specOf(c.opp);
-    if (sp.copy || sp.bonus) return E.emit(c.g, `${E.nameOf(c.me)} inhales ${E.nameOf(c.opp)}, but there's nothing to copy.`);
+    if (sp.copy || sp.bonus || sp.nocopy) return E.emit(c.g, `${E.nameOf(c.me)} inhales ${E.nameOf(c.opp)}, but there's nothing to copy.`);
     c.me.copied = sp; c.me.copyHits = 0; c.me.charge = 0; c.me.waft = 0;
     // which stock icon to show: the exact fighter/form he inhaled (a copying Kirby passes on where his copy came from)
     c.me.copiedFrom = c.opp.copiedFrom && c.opp.copied ? c.opp.copiedFrom : E.stockName(c.opp);
@@ -76,6 +76,17 @@ Object.assign(HOOKS, {
   waft: { onUse: c => { c.me.waft = 0; E.announce(c.g, c.me, 'WAFT!'); } },
   ikecounter: { onWin: c => E.addDot(c.g, c.opp, c.me, 'Burn', 2, 2) },
   c4: { bomb: true, bonus: true },
+  withdraw: { onWin: c => E.makeVuln(c.g, c.opp, 'Weakened', 1, 2) },
+  pkfreeze: { onWin: c => { if (c.landed && E.stun(c.g, c.opp, 'Frozen')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} is frozen solid!`); } },
+  // Pikmin Throw: the lead Pikmin is thrown (and gone); its effect happens when it lands
+  pikminthrow: { nocopy: true, onUse: c => {
+    const k = c.me.pikmin && c.me.pikmin.shift(); c.me.mem.threw = true; if (!k) return;
+    E.emit(c.g, `${E.nameOf(c.me)} throws his ${k.charAt(0).toUpperCase() + k.slice(1)} Pikmin.`);
+    if (!c.landed) return;
+    if (k === 'red') E.addDot(c.g, c.opp, c.me, 'Burn', 2, 2);
+    if (k === 'yellow') E.makeVuln(c.g, c.opp, 'Weakened', 1, 2);
+    if (k === 'white') E.addDot(c.g, c.opp, c.me, 'Poison', 2, 4);
+  } },
   blizzard: { onWin: c => {
     if (c.me.nana) { if (E.stun(c.g, c.opp, 'Frozen')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} is frozen solid!`); }
     else E.makeVuln(c.g, c.opp, 'Weakened', E.RULES.WEAKEN);   // Popo alone: no Freeze, the cold Weakens instead
@@ -86,24 +97,38 @@ const SPECS = {};
 function special(d) {
   const key = d.key || d.id;
   if (SPECS[key]) return SPECS[key];   // Samus and Dark Samus share one Charge Shot
-  const sp = { ...d, alt: d.alt ? special(d.alt) : null, winsVs: (d.winsVs || []).map(t => E.CODE[t]), type: E.CODE[d.type], chipVs: (d.chipVs || []).map(t => E.CODE[t]), chargeOn: d.chargeOn ? d.chargeOn.map(t => E.CODE[t]) : null, safeVs: (d.safeVs || []).map(t => E.CODE[t]), ...(HOOKS[d.id] || {}) };
+  const sp = { ...d, alt: d.alt ? special(d.alt) : null, variants: d.variants ? d.variants.map(v => special({ key: (d.key || d.id) + ':' + v.id, ...v })) : null, winsVs: (d.winsVs || []).map(t => E.CODE[t]), type: E.CODE[d.type], chipVs: (d.chipVs || []).map(t => E.CODE[t]), chargeOn: d.chargeOn ? d.chargeOn.map(t => E.CODE[t]) : null, safeVs: (d.safeVs || []).map(t => E.CODE[t]), ...(HOOKS[d.id] || {}) };
   if (!sp.type) throw new Error('Unknown Special type ' + d.type);
   return (SPECS[key] = sp);
 }
 
-const ROSTER = DATA.map((d, k) => ({
-  id: d.id, no: k + 1, name: d.name, hp: d.hp, atk: d.atk, strike: d.strike,
+function fighter(d, k, base = d) {
+  return {
+  id: base.id, no: k + 1, name: base.name, hp: base.hp, atk: d.atk, strike: d.strike, formName: d.formName || null, artKey: d.artKey || null, pikminSys: d.pikminSys || null,
   grab: { name: d.grab.name, type: E.CODE[d.grab.type] }, grabMult: d.grabMult || (E.CODE[d.grab.type] === E.H ? E.RULES.TETHER_MULT : 1), noPoke: !!d.noPoke,
   ability: d.ability, sp: special(d.special), float: !!d.float, toughGuy: !!d.toughGuy, nana: !!d.nana, tipper: d.tipper || 0, strikeRecoil: d.strikeRecoil || 0, grabRecoil: d.grabRecoil || 0,
-  skins: (SKINS[d.id] || []).map(x => ({ id: x.id, name: x.name, display: x.display || null, key: `${d.id}@${x.id}` })), defaultSkin: (SKINS._defaults || {})[d.id] || 'Default',
-}));
+  skins: (SKINS[base.id] || []).map(x => ({ id: x.id, name: x.name, display: x.display || null, key: `${base.id}@${x.id}` })), defaultSkin: (SKINS._defaults || {})[base.id] || 'Default',
+  };
+}
+// Pokémon Trainer: one fighter per Pokémon (shared HP, name and costumes); the engine swaps between them
+const ROSTER = DATA.map((d, k) => {
+  if (!d.forms) return fighter(d, k);
+  const forms = d.forms.map(fd => fighter({ ...fd, ability: d.ability }, k, d));
+  forms.forEach(f => { f.forms = forms; });
+  return forms[0];
+});
 const BY_ID = Object.fromEntries(ROSTER.map(f => [f.id, f]));
 // what the client may see (text only, no hooks)
-const PUBLIC = ROSTER.map(f => ({
-  id: f.id, no: f.no, name: f.name, hp: f.hp, atk: f.atk, skins: f.skins, defaultSkin: f.defaultSkin, forms: null, battleArt: null,
-  strike: f.strike, grab: { name: f.grab.name, type: E.TYPE[f.grab.type], dmg: Math.round(f.atk * f.grabMult) },
-  ability: f.ability,
+const kitText = f => ({
+  atk: f.atk, strike: f.strike, grab: { name: f.grab.name, type: E.TYPE[f.grab.type], dmg: Math.round(f.atk * f.grabMult) },
   special: { name: f.sp.name, type: E.TYPE[f.sp.type], dmg: f.sp.dmg ?? null, stages: f.sp.stages || null, text: f.sp.text,
-    alt: f.sp.alt ? { name: f.sp.alt.name, type: E.TYPE[f.sp.alt.type], dmg: f.sp.alt.dmg ?? null } : null },
+    alt: f.sp.alt ? { name: f.sp.alt.name, type: E.TYPE[f.sp.alt.type], dmg: f.sp.alt.dmg ?? null } : null,
+    variants: f.sp.variants ? f.sp.variants.map(v => ({ name: v.name, type: E.TYPE[v.type], dmg: v.dmg ?? null })) : null },
+});
+const PUBLIC = ROSTER.map(f => ({
+  id: f.id, no: f.no, name: f.name, hp: f.hp, skins: f.skins, defaultSkin: f.defaultSkin, battleArt: null, ability: f.ability,
+  forms: f.forms ? f.forms.map(x => ({ name: x.formName, key: x.artKey })) : null,
+  formKits: f.forms ? f.forms.map(x => ({ name: x.formName, ...kitText(x) })) : null,
+  ...kitText(f),
 }));
 module.exports = { ROSTER, BY_ID, PUBLIC };

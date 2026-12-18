@@ -740,3 +740,8 @@ img.ico.typeImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,
 .pwrap.has-sleep .portrait { filter: brightness(.8) saturate(.7); } .pwrap.has-sleep::after { content: 'z z z'; position: absolute; top: 8%; right: 12%; color: #c9bfff; font-weight: 900; letter-spacing: .2em; text-shadow: 0 0 8px #000; animation: fullPulse 1.6s infinite; pointer-events: none; }
 .pwrap.has-flower { box-shadow: inset 0 -40px 34px -14px #ff8fc0aa; }
 .spCharge.waft i { width: 7px; height: 9px; } .spCharge.waft i.on { background: #b6d93a; border-color: #b6d93a; box-shadow: 0 0 5px #b6d93a; } .fx-paralyzed .ico { color: #ffe14a; }
+.pikmin { display: inline-flex; gap: 4px; align-items: center; } .pikmin .pk { width: 12px; height: 12px; border-radius: 50%; border: 1px solid #0008; display: inline-block; }
+.pk.red { background: #e8382f; } .pk.yellow { background: #f6d21e; } .pk.blue { background: #2f6fe8; } .pk.white { background: #f4f4f4; } .pk.purple { background: #7a3fd0; }
+.pk.lead { width: 15px; height: 15px; box-shadow: 0 0 6px #fff8; } .formHead { margin-top: 6px; font-weight: 800; color: #ffe08a; font-size: 12px; letter-spacing: .04em; }
+#actions .swapBtn { border-color: #ff5a5a; background: #2a1014; } #actions .swapBtn.on { background: #ff5a5a; color: #1b0505; box-shadow: 0 0 14px #ff5a5a; }
+.fx-poison .ico { color: #b44cff; }

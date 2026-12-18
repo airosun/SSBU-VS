@@ -6,7 +6,7 @@ const TYPE = E.TYPE;
 const stockUrl = n => n ? `/images/stocks/${encodeURIComponent(n)}.webp` : null;
 
 function art(p) {
-  const key = p.skin ? `${p.f.id}@${p.skin}` : p.f.id, a = ART[key] || ART[p.f.id] || {};
+  const key = p.f.artKey || (p.skin ? `${p.f.id}@${p.skin}` : p.f.id), a = ART[key] || ART[p.f.id] || {};
   return { img: a.front, v: 'base', key };
 }
 
@@ -15,10 +15,10 @@ function effectList(p, g) {
   const sid = p.stunWhy === 'Frozen' ? 'frozen' : p.stunWhy === 'Asleep' ? 'sleep' : p.stunWhy === 'Paralyzed' ? 'paralyzed' : 'dizzy';
   if (p.stunT === Tn) out.push({ id: sid, debuff: true, t: 1, tip: `${p.stunWhy || 'Stunned'}: can't act this turn.` });
   else if (p.stunT === Tn + 1) out.push({ id: sid, debuff: true, t: 1, tip: `${p.stunWhy || 'Stunned'}: can't act next turn.` });
-  for (const d of p.dots) out.push({ id: d.name === 'Burn' ? 'burn' : 'flower', debuff: true, n: d.left, tip: `${d.name}: ${d.n} damage a turn, ${d.left} turn${d.left === 1 ? '' : 's'} left.` });
+  for (const d of p.dots) out.push({ id: d.name === 'Burn' ? 'burn' : d.name === 'Poison' ? 'poison' : 'flower', debuff: true, n: d.left, tip: `${d.name}: ${d.n} damage a turn, ${d.left} turn${d.left === 1 ? '' : 's'} left.` });
   if (p.f.nana) out.push({ id: p.nana ? 'nana' : 'nanaKO', debuff: !p.nana, tip: p.nana ? 'Nana is in: Popo and Nana each hit for half, twice. Lost at 25% HP.' : "Nana is KO'd: Popo deals half damage." });
   if (p.vulnT === Tn) { const vid = p.vulnWhy === 'an Egg' ? 'egg' : p.vulnWhy === 'Weakened' ? 'weak' : 'turned', vname = p.vulnWhy === 'an Egg' ? 'Egg' : p.vulnWhy === 'Weakened' ? 'Weakened' : p.vulnWhy === 'Turned Around' ? 'Turned Around' : 'Drowsy';
-    out.push({ id: vid, debuff: true, t: 1, tip: `${vname}: takes ${Math.round(((p.vulnMult || E.RULES.VULN) - 1) * 100)}% more damage this turn.` }); }
+    out.push({ id: vid, debuff: true, t: 1, tip: `${vname}: takes ${p.vulnAdd ? `${p.vulnAdd} more damage from each hit` : `${Math.round(((p.vulnMult || E.RULES.VULN) - 1) * 100)}% more damage`} this turn.` }); }
   { const bn = E.specOf(p).bombName || p.f.sp.bombName || 'Remote Bomb', bl = E.specOf(p).blast || p.f.sp.blast || 12;
   if (p.bomb === 'opp') out.push({ id: 'bomb', tip: `${bn} stuck on the opponent: Detonate to blow it up (${bl}).` });
   if (p.bomb === 'self') out.push({ id: 'bomb', debuff: true, tip: `The ${bn} ended up on you! Win an exchange to send it back.` }); }
@@ -29,12 +29,12 @@ function effectList(p, g) {
 function spView(p, g) {
   const sp = E.specOf(p);
   return { name: sp.name, type: TYPE[sp.type], code: sp.type, dmg: E.spDmg(p, sp), copied: !!p.copied, copyLeft: p.copied ? (p.f.sp.copyHits || 3) - p.copyHits : null, copyStock: p.copied ? stockUrl(p.copiedFrom) : null, copyFrom: p.copied ? p.copiedFrom : null,
-    stages: sp.stages ? sp.stages.length - 1 : 0, charge: sp.stages ? p.charge : 0, maxed: E.maxed(p, sp), bomb: p.bomb, bombName: sp.bombName || null, bombLeft: p.bomb && sp.autoT ? sp.autoT - (g.T - p.bombT) : null, waft: p.f.sp.id === 'chomp' || (p.copied && p.copied.id === 'chomp') ? Math.min(10, p.waft) : null, nana: p.f.nana ? p.nana : null, alt: sp !== (p.copied || p.f.sp) };
+    stages: sp.stages ? sp.stages.length - 1 : 0, charge: sp.stages ? p.charge : 0, maxed: E.maxed(p, sp), pikmin: p.pikmin ? p.pikmin.slice() : null, form: p.form ? p.form.name : null, bomb: p.bomb, bombName: sp.bombName || null, bombLeft: p.bomb && sp.autoT ? sp.autoT - (g.T - p.bombT) : null, waft: p.f.sp.id === 'chomp' || (p.copied && p.copied.id === 'chomp') ? Math.min(10, p.waft) : null, nana: p.f.nana ? p.nana : null, alt: sp !== (p.copied || p.f.sp) };
 }
 function side(g, i, mine) {
   const p = g.p[i], f = p.f;
   return {
-    id: f.id, name: p.name, art: art(p), hp: Math.max(0, p.hp), maxHp: p.maxHp, dmgTurn: p.dmgTurn || 0, healTurn: p.healTurn || 0, atk: f.atk,
+    id: f.id, name: p.form ? `${p.name} · ${p.form.name}` : p.name, art: art(p), hp: Math.max(0, p.hp), maxHp: p.maxHp, dmgTurn: p.dmgTurn || 0, healTurn: p.healTurn || 0, atk: f.atk,
     shield: p.shield, maxShield: p.maxShield, shieldCost: E.shieldCost(p), shieldStreak: p.shieldStreak, poke: Math.round(E.pokeChance(p.shield) * 100), recent: mine ? p.recent.map(r => r.t) : null,   // your last 5 picks are only sent to you
     sp: spView(p, g), effects: effectList(p, g), sd: !!g.sd,
   };
@@ -45,14 +45,16 @@ function actionList(g, i) {
   const p = g.p[i], f = p.f, legal = E.legalActions(g, i), has = a => legal.some(l => E.sameAct(l, a));
   if (legal.length === 1 && legal[0].kind === 'stun') return [{ kind: 'stun', type: 'X', title: p.stunWhy === 'Shield break' ? 'Dizzy!' : p.stunWhy || 'Stunned', sub: "Can't act this turn" }];
   const out = [];
-  out.push({ kind: 'basic', type: 'S', title: f.strike, sub: `Strike · ${f.atk} DMG` });
-  const gd = Math.round(f.atk * f.grabMult);
-  out.push({ kind: 'basic', type: 'T', icon: f.grab.type, title: f.grab.name, sub: `${TYPE[f.grab.type]} · ${gd} DMG` });
+  const sA = E.actOf(p, { kind: 'basic', type: 'S' }), gA = E.actOf(p, { kind: 'basic', type: 'T' });
+  out.push({ kind: 'basic', type: 'S', title: sA.name, sub: `Strike · ${Math.round(sA.pow)} DMG` });
+  out.push({ kind: 'basic', type: 'T', icon: gA.type, title: gA.name, sub: `${TYPE[gA.type]} · ${Math.round(gA.pow)} DMG` });
   const sc = E.shieldCost(p), breaks = sc >= p.shield;
   out.push({ kind: 'basic', type: 'U', title: 'Shield', sub: `Shield · ${sc} Shield${breaks ? ' (breaks!)' : ''}` });
   const sp = E.specOf(p), d = E.spDmg(p, sp);
   if (!sp.bonus) out.push({ kind: 'sp', type: sp.type, title: sp.name, sub: `${p.copied ? 'Copied · ' : ''}${TYPE[sp.type]}${d ? ` · ${d} DMG` : ''}${sp.stages ? ` · stage ${p.charge}/${sp.stages.length - 1}` : ''}`,
     blocked: has({ kind: 'sp', type: sp.type }) ? null : E.spReady(g, p) || 'Unavailable' });
+  if (!sp.bonus) (sp.variants || []).forEach((v, k) => out.push({ kind: 'sp', type: v.type, v: k + 1, title: v.name, sub: `${TYPE[v.type]} · ${v.dmg} DMG`,
+    blocked: has({ kind: 'sp', type: v.type, v: k + 1 }) ? null : E.spReady(g, p) || 'Unavailable' }));
   for (const a of out) if (!a.blocked && !has(a)) a.blocked = 'Unavailable';
   // move staling: tell the player before they pick a stale move
   for (const a of out) { const m = E.staleMult(p, E.moveKey(a, p)); if (m < 1) { a.stale = Math.round((1 - m) * 100); a.sub += ` · STALE −${a.stale}%${E.FAMILY[a.type] === 'S' ? ` · +${a.stale}% Parry` : ''}`; } }
@@ -70,7 +72,8 @@ function view(g, seat, pending, reveal) {
   return {
     turn: g.T, over: g.over, winner: g.winner, seat, sd: !!g.sd, sdStart: g.sdStart || 0,
     me: side(g, seat, true), opp: side(g, 1 - seat, false),
-    actions: g.over ? [] : actionList(g, seat), canDetonate: !g.over && E.legalActions(g, seat).some(a => a.det), canPlant: !g.over && E.legalActions(g, seat).some(a => a.plant),
+    actions: g.over ? [] : actionList(g, seat), canDetonate: !g.over && E.legalActions(g, seat).some(a => a.det), canPlant: !g.over && E.legalActions(g, seat).some(a => a.plant), canSwap: !g.over && E.legalActions(g, seat).some(a => a.swap),
+    nextForm: g.p[seat].forms ? g.p[seat].forms[(g.p[seat].formI + 1) % g.p[seat].forms.length].formName : null,
     bombName: E.specOf(g.p[seat]).bombName || (g.p[seat].f.sp.bombName) || 'Remote Bomb',
     waiting: !!pending[seat], oppReady: !!pending[1 - seat], reveal: rv,
   };
@@ -79,7 +82,7 @@ function view(g, seat, pending, reveal) {
 function actLabel(g, i, a) {
   const p = g.p[i], A = E.actOf(p, a);
   if (a.kind === 'stun') return { title: p.stunWhy === 'Shield break' ? 'Dizzy!' : p.stunWhy || 'Stunned', sub: "Can't act", type: 'X' };
-  const det = (a.det ? ' + Detonate' : '') + (a.plant ? ' + C4' : '');
+  const det = (a.det ? ' + Detonate' : '') + (a.plant ? ' + C4' : '') + (a.swap ? ' + Switch' : '');
   if (a.kind === 'sp') return { title: A.name + det, sub: `Special · ${TYPE[A.type]}${A.pow ? ` · ${A.pow}` : ''}`, type: A.type, sp: true };
   return { title: A.name + det, sub: TYPE[A.type], type: A.type };
 }

@@ -53,14 +53,17 @@ function makeRng(seed) {
 function emit(g, text) { if (g.events) g.events.push(text); }
 function announce(g, p, text) { if (!g.events) return; g.events.push('★ ' + text); (g.announce = g.announce || []).push({ side: g.p.indexOf(p), text }); }
 const nameOf = p => p.name || p.f.name;
+const cap = w => w.charAt(0).toUpperCase() + w.slice(1);
 // stock icon name (public/images/stocks/<name>.webp): the active form if the fighter has forms (Pokémon Trainer's Pokémon, Pyra/Mythra), else the fighter
 const stockName = p => (p.form && p.form.name ? p.form.name : p.f.name).toLowerCase();
 function stat(g, p) { return g && g.stats ? g.stats[g.p.indexOf(p)] : null; }
 function ustat(g, p, key, n = 1) { const st = stat(g, p); if (!st || !n) return; st.unique = st.unique || {}; st.unique[key] = (st.unique[key] || 0) + n; }
 
 // ---------- players ----------
-function makePlayer(f, skin) {
+function makePlayer(f, skin, start = 0) {
   const sk = skin && (f.skins || []).find(x => x.id === skin) || null;
+  const forms = f.forms || null, fi = forms ? Math.max(0, Math.min(forms.length - 1, start | 0)) : 0;
+  if (forms) f = forms[fi];
   return { f, skin: sk ? sk.id : null, name: sk && sk.display ? sk.display : f.name, hp: f.hp, maxHp: f.hp,
     shield: RULES.SHIELD_MAX, maxShield: RULES.SHIELD_MAX, shieldStreak: 0, stunT: 0, stunWhy: '',
     charge: 0,          // Giant Punch / Charge Shot stage
@@ -74,11 +77,13 @@ function makePlayer(f, skin) {
     restReady: false,   // Jigglypuff: Sing becomes Rest while the opponent is asleep
     waft: 0,            // Wario: turns of Waft charge (Chomp becomes Waft when full)
     bombT: 0,           // turn a bomb was placed (Snake's C4 goes off on its own)
+    forms, formI: fi, form: forms ? { name: f.formName } : null,   // Pokémon Trainer: the active Pokémon
+    pikmin: f.pikminSys ? f.pikminSys.start.slice() : null, pluckI: f.pikminSys ? f.pikminSys.start.length : 0,   // Olimar: lead Pikmin first
     recent: [], hist: [], dmgTurn: 0, healTurn: 0, hitTurn: false, mem: {} };
 }
-function clonePlayer(p) { return { ...p, dots: p.dots.map(d => ({ ...d })), recent: p.recent.map(r => ({ ...r })), hist: p.hist.slice(-4), mem: { ...p.mem }, dmgTurn: 0, healTurn: 0, hitTurn: false }; }
-function newGame(fA, fB, seed, skins = []) {
-  return { T: 1, p: [makePlayer(fA, skins[0]), makePlayer(fB, skins[1])], rng: makeRng(seed), over: false, winner: null, sd: false };
+function clonePlayer(p) { return { ...p, pikmin: p.pikmin ? p.pikmin.slice() : null, form: p.form ? { ...p.form } : null, dots: p.dots.map(d => ({ ...d })), recent: p.recent.map(r => ({ ...r })), hist: p.hist.slice(-4), mem: { ...p.mem }, dmgTurn: 0, healTurn: 0, hitTurn: false }; }
+function newGame(fA, fB, seed, skins = [], starts = []) {
+  return { T: 1, p: [makePlayer(fA, skins[0], starts[0]), makePlayer(fB, skins[1], starts[1])], rng: makeRng(seed), over: false, winner: null, sd: false };
 }
 function cloneGame(g) { return { T: g.T, p: [clonePlayer(g.p[0]), clonePlayer(g.p[1])], rng: g.rng, over: g.over, winner: g.winner, sd: g.sd, sim: true }; }
 
@@ -121,27 +126,36 @@ function heal(g, p, n, why) {
   if (g.stats) g.stats[g.p.indexOf(p)].healed += d;
   emit(g, `${nameOf(p)} heals ${d}${why ? ` (${why})` : ''}.`); return d;
 }
-function makeVuln(g, p, why, mult = RULES.VULN) {
-  p.vulnT = g.T + 1; p.vulnWhy = why; p.vulnMult = mult;
-  emit(g, `${nameOf(p)} is ${why}: takes ${Math.round((mult - 1) * 100)}% more damage next turn.`);
+function makeVuln(g, p, why, mult = RULES.VULN, add = 0) {
+  p.vulnT = g.T + 1; p.vulnWhy = why; p.vulnMult = mult; p.vulnAdd = add;
+  emit(g, `${nameOf(p)} is ${why}: takes ${add ? `${add} more` : `${Math.round((mult - 1) * 100)}% more`} damage next turn.`);
 }
 
 // ---------- Specials ----------
 // a fighter's current Special: Kirby's is whatever he has inhaled, otherwise his Inhale
 function specOf(p) { const sp = p.copied || p.f.sp; return sp.alt && (sp.altWhen ? sp.altWhen(p) : p.restReady) ? sp.alt : sp; }
 // the Special's DMG right now (charge stages)
-function spDmg(p, sp = specOf(p)) { if (p.roll && p.roll.sp === sp) return p.roll.dmg; return sp.stages ? sp.stages[Math.min(p.charge, sp.stages.length - 1)] : sp.dmg || 0; }
+function spDmg(p, sp = specOf(p)) { if (p.roll && p.roll.sp === sp) return p.roll.dmg;
+  if (sp.pikminThrow) return p.pikmin && p.pikmin.length ? (sp.pikminDmg[p.pikmin[0]] || sp.dmg) : 0; return sp.stages ? sp.stages[Math.min(p.charge, sp.stages.length - 1)] : sp.dmg || 0; }
 const maxed = (p, sp) => !!(sp.stages && p.charge >= sp.stages.length - 1);
 function spReady(g, p) {
   const sp = specOf(p);
   if (g.sd) return 'Sudden Death';
   if (sp.bomb && p.bomb) return 'Bomb already out';
+  if (sp.pikminThrow && !(p.pikmin && p.pikmin.length)) return 'No Pikmin';
   return null;
 }
 // what an action actually is this turn: its type (Strike...Reflector) and how much it hits for
 function actOf(p, a) {
   if (a.kind === 'stun') return { type: X, pow: 0, name: p.stunWhy || 'Stunned' };
-  if (a.kind === 'sp') { const sp = specOf(p); return { type: sp.type, pow: spDmg(p, sp), sp, name: sp.name }; }
+  if (a.kind === 'sp') { let sp = specOf(p); if (a.v && sp.variants) sp = sp.variants[a.v - 1]; return { type: sp.type, pow: spDmg(p, sp), sp, name: sp.name }; }
+  if (p.f.pikminSys && a.type !== U) {
+    // Olimar: weaker without Pikmin; a Purple lead doubles his Strike, a Blue lead doubles his Grab; with any Pikmin his Grab is a Tether
+    const lead = p.pikmin && p.pikmin[0], P = p.f.pikminSys;
+    if (a.type === S) return { type: S, pow: p.f.atk * (!lead ? P.without : lead === 'purple' ? 2 : 1), name: lead ? P.strike : P.strikeNone };
+    if (!lead) return { type: T, pow: p.f.atk * P.without, name: P.grabNone };
+    return { type: H, pow: p.f.atk * RULES.TETHER_MULT * (lead === 'blue' ? 2 : 1), name: lead === 'blue' ? P.grabBlue : P.grab };
+  }
   if (a.type === U) return { type: U, pow: p.f.atk, name: 'Shield' };
   if (a.type === S) return { type: S, pow: p.f.atk, name: p.f.strike };
   const mult = p.f.grabMult || 1;
@@ -155,20 +169,22 @@ function legalActions(g, i) {
   if (p.stunT === g.T) return [{ kind: 'stun', type: X }];
   const acts = [S, T, U].map(t => ({ kind: 'basic', type: t }));
   const sp = specOf(p);
-  if (!sp.bonus && !spReady(g, p)) acts.push({ kind: 'sp', type: sp.type });
+  if (!sp.bonus && !spReady(g, p)) { acts.push({ kind: 'sp', type: sp.type }); (sp.variants || []).forEach((v, k) => acts.push({ kind: 'sp', type: v.type, v: k + 1 })); }
   // Snake's C4 is a bonus action picked together with a regular action: Plant it, then Detonate it
   if (sp.bonus && !p.bomb && !g.sd) for (const a of acts.slice()) acts.push({ ...a, plant: true });
   if (p.bomb && !g.sd) for (const a of acts.slice()) if (!a.plant) acts.push({ ...a, det: true });
+  // Pokémon Trainer: Switch is picked together with an action and happens after the turn
+  if (p.forms && !g.sd) for (const a of acts.slice()) acts.push({ ...a, swap: true });
   return acts;
 }
-function sameAct(a, b) { return a.kind === b.kind && a.type === b.type && !!a.det === !!b.det && !!a.plant === !!b.plant; }
+function sameAct(a, b) { return a.kind === b.kind && a.type === b.type && !!a.det === !!b.det && !!a.plant === !!b.plant && !!a.swap === !!b.swap && (a.v || 0) === (b.v || 0); }
 const actName = (p, a) => actOf(p, a).name;
 
 // ---------- damage ----------
 function hit(g, att, def, n, label, opts) {
   let d = Math.max(0, Math.round(n)); const parts = [];
   if (opts && opts.grab && def.f.float && d > 0) { const b = d; d = Math.round(d * RULES.FLOAT_MULT); if (b - d) parts.push(`-${b - d} ${def.f.ability.name}`); }
-  if (def.vulnT === g.T && d > 0) { const b = d; d = Math.round(d * (def.vulnMult || RULES.VULN)); parts.push(`+${d - b} ${def.vulnWhy}`); }
+  if (def.vulnT === g.T && d > 0) { const b = d; d = Math.round(d * (def.vulnMult || RULES.VULN)) + (def.vulnAdd || 0); parts.push(`+${d - b} ${def.vulnWhy}`); }
   def.hp -= d; def.dmgTurn += d; if (d > 0) def.hitTurn = true;
   if (d > 0 && def.copied && !(opts && opts.dot)) def.copyHits++;   // damage over time doesn't wear down Kirby's copy
   if (att !== def && !(opts && opts.dot) && g.dealtX) g.dealtX[g.p.indexOf(att)] += d;
@@ -185,6 +201,7 @@ function hit(g, att, def, n, label, opts) {
 // a multi-hit Projectile (Falco's Blaster) only has its first shot sent back
 const firstShot = d => d.sp && d.sp.hits ? d.pow / d.sp.hits : d.pow;
 function winDmg(A, B) {
+  if (B.sp && B.sp.returnable && B.type === P && A.type === S) return B.pow;   // the Gordo is sent back: Dedede takes the Gordo's DMG
   if (A.sp && A.sp.beatsProj && B.type === P) return firstShot(B) * RULES.REFLECT_MULT * A.k;
   if (A.sp && A.sp.winDmg !== undefined) return A.sp.winDmg;
   if (A.type === U) return A.p.f.atk * RULES.SHIELD_MULT * A.k;
@@ -206,9 +223,14 @@ function relate(A, B) {
   // Upperdash / Electroshock Arm: a Strike that beats Projectiles and sends them back
   if (A.sp && A.sp.beatsProj && B.type === P) return 'W';
   if (B.sp && B.sp.beatsProj && A.type === P) return 'L';
+  // Spin Dash beats weaker Projectiles; a Gordo loses to (and is sent back by) a stronger Strike
+  if (A.sp && A.sp.beatsWeakProj && B.type === P && B.pow < A.pow) return 'W';
+  if (B.sp && B.sp.beatsWeakProj && A.type === P && A.pow < B.pow) return 'L';
+  if (A.sp && A.sp.returnable && A.type === P && B.type === S && B.pow > A.pow) return 'L';
+  if (B.sp && B.sp.returnable && B.type === P && A.type === S && A.pow > B.pow) return 'W';
   // Warlock Punch wins any clash with another Strike; Falcon Punch loses any
   if (A.type === S && B.type === S) {
-    const wa = A.sp && A.sp.winClash, wb = B.sp && B.sp.winClash; if (wa && !wb) return 'W'; if (wb && !wa) return 'L';
+    const wa = A.sp && (A.sp.winClash || A.sp.cleanClash), wb = B.sp && (B.sp.winClash || B.sp.cleanClash); if (wa && !wb) return 'W'; if (wb && !wa) return 'L';
     const la = A.sp && A.sp.loseClash, lb = B.sp && B.sp.loseClash; if (la && !lb) return 'L'; if (lb && !la) return 'W';
   }
   // Flying Slam wins what would be a whiff against a Grab
@@ -294,7 +316,8 @@ function resolve(g, acts) {
       // Warlock Punch wins the clash but still takes the other Strike's full damage
       if (W.sp && W.sp.winClash && L.type === S) { emit(g, `${W.name} powers through ${L.name}, but ${nameOf(W.p)} takes the full hit.`); hit(g, L.p, W.p, L.pow * L.k, L.name); }
       if (W.sp) conn[winner] = true;
-      if ((W.type === R || (W.sp && W.sp.beatsProj)) && L.type === P) returned[1 - winner] = true;
+      if ((W.type === R || (W.sp && W.sp.beatsProj) || (L.sp && L.sp.returnable && W.type === S)) && L.type === P) returned[1 - winner] = true;
+      if (L.sp && L.sp.returnable && W.type === S && L.type === P) emit(g, `${W.name} sends the ${L.name.replace(/ Throw$/, '')} back at ${nameOf(L.p)}!`);
       // a Reflector that loses to a Strike still chips the Striker for its own DMG (Cape still turns them around)
       if (L.sp && L.sp.chipVs && L.sp.chipVs.includes(W.type) && L.pow > 0) { hit(g, L.p, W.p, L.pow * L.k, L.name); conn[L.i] = true; }
     } else if (r === 'K') {
@@ -386,6 +409,13 @@ function resolve(g, acts) {
     if (p.copied.stages) p.charge = 0;
     p.copied = null; p.copyHits = 0; p.copiedFrom = null;
   }
+  // Olimar's Pikmin: a win plucks one (up to 3); a loss KOs the lead (not on the turn he threw it)
+  for (let i = 0; i < 2; i++) {
+    const p = PL[i]; if (!p.pikmin) continue; const P = p.f.pikminSys;
+    if (winner === 1 - i && p.pikmin.length && !p.mem.threw) { const ko = p.pikmin.shift(); emit(g, `${nameOf(p)}'s ${cap(ko)} Pikmin is KO'd!`); }
+    if (winner === i && p.pikmin.length < 3) { const n = P.order[p.pluckI % P.order.length]; p.pluckI++; p.pikmin.push(n); emit(g, `${nameOf(p)} plucks a ${cap(n)} Pikmin.`); }
+    p.mem.threw = false;
+  }
   // recoil (Pichu): Strikes and Specials with recoil always cost a share of their DMG, hit or miss; his Grab only costs recoil on a win
   for (const d of D) {
     let n = 0;
@@ -419,6 +449,14 @@ function resolve(g, acts) {
     p.hist.push({ kind: acts[i].kind, type: acts[i].type, res: winner === i ? 'win' : winner < 0 ? 'tie' : 'lose', T: Tn });
     if (p.hist.length > 6) p.hist.shift();
   }
+  // Pokémon Trainer: Switch happens after the turn, always Squirtle > Ivysaur > Charizard > Squirtle
+  for (let i = 0; i < 2; i++) {
+    const p = PL[i];
+    if (!acts[i].swap || !p.forms || p.hp <= 0) continue;
+    const prev = p.f; p.formI = (p.formI + 1) % p.forms.length; p.f = p.forms[p.formI]; p.form = { name: p.f.formName };
+    p.charge = 0; p.mem.returnHit = null;
+    announce(g, p, `${prev.formName}, return! Go, ${p.f.formName}!`); ustat(g, p, 'Switches');
+  }
   const ko0 = PL[0].hp <= 0, ko1 = PL[1].hp <= 0;
   let tie = false;
   if (ko0 || ko1) { if (ko0 && ko1) tie = true; else { g.over = true; g.winner = ko0 ? 1 : 0; } }
@@ -437,7 +475,7 @@ function suddenDeath(g) {
   g.sd = true; g.sdStart = g.T;
   emit(g, 'TIE! SUDDEN DEATH: both fighters at 1 HP. Only Strike, Grab and Shield.');
   for (const p of g.p) {
-    p.hp = 1; p.stunT = 0; p.vulnT = 0; p.bomb = null; p.dots = []; p.restReady = false; p.mem.returnHit = null; p.waft = 0;
+    p.hp = 1; p.stunT = 0; p.vulnT = 0; p.bomb = null; if (p.pikmin) { p.pikmin = p.f.pikminSys.start.slice(); } p.dots = []; p.restReady = false; p.mem.returnHit = null; p.waft = 0;
     p.shield = p.maxShield; p.shieldStreak = 0; p.mem.breakAfter = false;
   }
 }
