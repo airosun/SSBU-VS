@@ -974,8 +974,8 @@
    "id": "pkfreeze",
    "name": "PK Freeze",
    "type": "Projectile",
-   "dmg": 7,
-   "text": "Projectile (7 DMG). On a win the opponent is Frozen: they can't act next turn. Using it Weakens Lucas: he takes 3 more damage from each hit that turn and the next."
+   "dmg": 5,
+   "text": "Projectile (5 DMG). On a win the opponent is Frozen: they can't act next turn. Using it Weakens Lucas: he takes 3 more damage from each hit that turn and the next."
   }
  },
  {
