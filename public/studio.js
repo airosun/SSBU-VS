@@ -139,7 +139,7 @@ async function save() {
   const k = $('#key').value.trim(); if (!k) { alert('Enter the password first.'); $('#key').focus(); return; }
   const id = cur, body = norm(DRAFT[id], id);
   $('#saveMsg').textContent = 'Saving…';
-  const r = await fetch('/api/portraits/' + id, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'x-studio-key': k }, body: JSON.stringify(body) }).catch(() => null);
+  const r = await fetch('/api/portraits/' + encodeURIComponent(id), { method: 'PUT', headers: { 'Content-Type': 'application/json', 'x-studio-key': k }, body: JSON.stringify(body) }).catch(() => null);
   const d = r ? await r.json().catch(() => ({})) : {};
   if (!r || !r.ok) { $('#saveMsg').textContent = d.error || 'Save failed'; return; }
   SAVED[id] = body; DRAFT[id] = JSON.parse(JSON.stringify(SAVED[id]));
