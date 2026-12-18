@@ -304,7 +304,8 @@ function resolve(g, acts) {
   for (const d of D) if (d.p.roll && d.p.roll.text) emit(g, d.p.roll.text);
   const RANK = { W: 3, K: 2, Z: 1, B: 1, b: 1, L: 0 };
   for (const d of D) if (d.sp && d.sp.dual) {
-    const o = D[1 - d.i], asC = relate({ ...d, type: C }, o), asR = relate({ ...d, type: R }, o);
+    // the barrier's Reflector side loses to Grabs and Tethers (no chip), so against those it's a loss either way: Counter
+    const o = D[1 - d.i], asC = relate({ ...d, type: C }, o), asR = FAMILY[o.type] === T ? 'L' : relate({ ...d, type: R }, o);
     d.type = RANK[asR] > RANK[asC] ? R : C; d.p.mem.role = TYPE[d.type];
     emit(g, `${d.name} acts as a ${TYPE[d.type]}.`);
   }
@@ -472,9 +473,9 @@ function resolve(g, acts) {
   for (let i = 0; i < 2; i++) {
     const p = PL[i]; if (!p.f.powerMeter) continue;
     if (p.mem.usedKO) { p.mem.usedKO = false; continue; }
-    if (p.power >= RULES.POWER_MAX && winner === 1 - i) { p.power = 0; announce(g, p, `${nameOf(p)} loses his chance: Power Meter emptied!`); continue; }
+    if (p.power >= RULES.POWER_MAX && winner === 1 - i && FAMILY[D[1 - i].type] === T) { p.power = 0; announce(g, p, `Caught by a Grab! ${nameOf(p)}'s Power Meter empties!`); continue; }
     const before = p.power;
-    if (winner === i) p.power += 2; else if ((winner === 1 - i || kind === 'clash') && p.dmgTurn > 0) p.power += 1;
+    if (winner === i) p.power += 2; else if (winner === 1 - i || (kind === 'clash' && p.dmgTurn > 0)) p.power += 1;
     p.power = Math.min(RULES.POWER_MAX, p.power);
     if (before < RULES.POWER_MAX && p.power >= RULES.POWER_MAX) announce(g, p, 'Power Meter full: KO Uppercut ready!');
   }

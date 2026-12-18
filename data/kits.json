@@ -1284,7 +1284,7 @@
   "powerMeter": true,
   "ability": {
    "name": "Power Meter",
-   "text": "Charges to 10: +2 on a win, +1 on a loss or clash that hurts him, nothing on a whiff. When full, Straight Lunge turns into KO Uppercut. If he loses while it's full, before using KO Uppercut, the meter empties. His Haymaker does 2 extra Shield damage when it hits a Shield; his Pummel does 7."
+   "text": "Charges to 10: +2 on a win, +1 on a loss or on a clash that hurts him, nothing on a whiff. When full, Straight Lunge turns into KO Uppercut. If a Grab or Tether beats him while it's full, before he uses KO Uppercut, the meter empties. His Haymaker does 2 extra Shield damage when it hits a Shield; his Pummel does 7."
   },
   "special": {
    "id": "straightlunge",
@@ -1337,7 +1337,7 @@
    "type": "Counter",
    "dmg": 5,
    "durability": 3,
-   "text": "Counter or Reflector, whichever does better against the opponent's pick (Counter if it's a tie); the reveal card shows which. As a Counter it beats Strikes for 1.5x ATK (17); as a Reflector it sends Projectiles back for 1.5x and deals 5 when it clashes with a Grab/Tether. 3 uses, then it needs 1 turn to recharge."
+   "text": "Counter or Reflector, whichever does better against the opponent's pick (Counter if it's a tie); the reveal card shows which. As a Counter it beats Strikes for 1.5x ATK (17); as a Reflector it sends Projectiles back for 1.5x. Loses to Grabs and Tethers. 3 uses, then it needs 1 turn to recharge."
   }
  },
  {
