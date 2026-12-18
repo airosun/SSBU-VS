@@ -1531,7 +1531,7 @@
    "name": "Hadoken",
    "type": "Projectile",
    "dmg": 9,
-   "text": "Projectile (9 DMG). After any win, the next Hadoken is powered up: +5 (14) and Burns on a win (2 damage, 1 turn)."
+   "text": "Projectile (9 DMG). Every Hadoken win powers up the next Hadoken: +5 (14) and Burns on a win (2 damage, 1 turn)."
   }
  },
  {
@@ -1550,7 +1550,7 @@
    "name": "Shoryuken",
    "type": "Strike",
    "dmg": 12,
-   "text": "Strike (12 DMG). After any win, the next Shoryuken is powered up: +5 (17) and Burns on a win (2 damage, 1 turn)."
+   "text": "Strike (12 DMG). Every Shoryuken win powers up the next Shoryuken: +5 (17) and Burns on a win (2 damage, 1 turn)."
   }
  },
  {
@@ -1600,7 +1600,7 @@
    "id": "countersurge",
    "name": "Counter Surge",
    "type": "Counter",
-   "text": "Counter. Beats Strikes for 1.5x ATK (17). Back-to-back Counter Surge wins hit harder: +0, then +2, then +4. Any other result resets the streak."
+   "text": "Counter. Beats Strikes for 1.5x ATK (17). Each Counter Surge win builds a streak for the next one: +0, then +2, then +4. Other moves in between keep the streak; only losing with Counter Surge resets it."
   }
  },
  {

@@ -530,10 +530,11 @@ function resolve(g, acts) {
   }
   // Bayonetta's Bullet Arts: every Strike adds 2 hits of 1, win or lose
   for (const d of D) if (d.p.f.bulletArts && d.a.kind === 'basic' && d.type === S && d.p.hp > 0) for (let h = 0; h < 2; h++) hit(g, d.p, d.o, 1, 'Bullet Arts');
-  // Ryu / Ken: any win powers up the next Hadoken / Shoryuken
-  for (let i = 0; i < 2; i++) { const p = PL[i], sp = specOf(p); if (sp.poweredBonus && winner === i && !p.powered) { p.powered = true; emit(g, `${nameOf(p)}'s next ${sp.name} is powered up!`); } }
+  // Ryu / Ken: a Hadoken / Shoryuken win powers up the next one
+  for (const d of D) if (d.sp && d.sp.poweredBonus && winner === d.i && !d.p.powered) { d.p.powered = true; emit(g, `${nameOf(d.p)}'s next ${d.sp.name} is powered up!`); }
   // Corrin: Counter Surge win streak
-  for (const d of D) if (d.p.f.sp.surge || (d.sp && d.sp.surge)) d.p.surge = d.sp && d.sp.surge && winner === d.i ? Math.min(2, d.p.surge + 1) : 0;
+  // the streak only grows on a Counter Surge win and only resets on a Counter Surge loss; other turns keep it
+  for (const d of D) if (d.sp && d.sp.surge) { if (winner === d.i) d.p.surge = Math.min(2, d.p.surge + 1); else if (winner === 1 - d.i) { if (d.p.surge) emit(g, `${nameOf(d.p)}'s Counter Surge streak is broken.`); d.p.surge = 0; } }
   // Mega Man loses a leaf on every loss
   for (let i = 0; i < 2; i++) if (winner === 1 - i && PL[i].leaves > 0) { PL[i].leaves--; emit(g, `${nameOf(PL[i])} loses a leaf (${PL[i].leaves} left).`); }
   for (const p of PL) p.mem.noSplit = false;
