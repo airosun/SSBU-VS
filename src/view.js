@@ -20,8 +20,8 @@ function effectList(p, g) {
   if (p.vulnT >= Tn && (p.vulnFrom || 0) <= Tn) { const vid = p.vulnWhy === 'an Egg' ? 'egg' : p.vulnWhy === 'Weakened' ? 'weak' : 'turned', vname = p.vulnWhy === 'an Egg' ? 'Egg' : p.vulnWhy === 'Weakened' ? 'Weakened' : p.vulnWhy === 'Turned Around' ? 'Turned Around' : 'Drowsy';
     out.push({ id: vid, debuff: true, t: 1, tip: `${vname}: takes ${p.vulnAdd ? `${p.vulnAdd} more damage from each hit` : `${Math.round(((p.vulnMult || E.RULES.VULN) - 1) * 100)}% more damage`} this turn.` }); }
   { const bn = E.specOf(p).bombName || p.f.sp.bombName || 'Remote Bomb', bl = E.specOf(p).blast || p.f.sp.blast || 12;
-  if (p.bomb === 'opp') out.push({ id: 'bomb', tip: `${bn} stuck on the opponent: Detonate to blow it up (${bl}).` });
-  if (p.bomb === 'self') out.push({ id: 'bomb', debuff: true, tip: `The ${bn} ended up on you! Win an exchange to send it back.` }); }
+  if (p.bomb === 'opp') out.push({ id: bn === 'C4' ? 'c4' : 'bomb', tip: `${bn} stuck on the opponent: Detonate to blow it up (${bl}).` });
+  if (p.bomb === 'self') out.push({ id: bn === 'C4' ? 'c4' : 'bomb', debuff: true, tip: `The ${bn} ended up on you! Win an exchange to send it back.` }); }
   if (p.copied) { const left = (p.f.sp.copyHits || 3) - p.copyHits; out.push({ id: 'copy', n: left, img: stockUrl(p.copiedFrom), tip: `Copy Ability: ${p.copied.name}. Lost after ${left} more hit${left === 1 ? '' : 's'}.` }); }
   return out;
 }

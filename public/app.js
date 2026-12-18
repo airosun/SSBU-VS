@@ -247,6 +247,10 @@ const EFX = ICON;
 // your uploaded action-type icons (public/images/icons) replace the drawn ones wherever an action type is shown
 const ICON_FILE = { S: 'Strike', T: 'Grab', U: 'Shield', P: 'Projectile', H: 'Tether', C: 'Counter', R: 'Reflector' };
 for (const [k, f] of Object.entries(ICON_FILE)) ICON[k] = `<img class="ico typeImg" src="/images/icons/${f}.png" alt="${f}" draggable="false">`;
+// your uploaded status icons (public/images/icons) replace the drawn ones
+const STATUS_FILE = { burn: 'Burn', poison: 'Poison', frozen: 'Frozen', bomb: 'Remote Bomb', c4: 'C4', dizzy: 'Dizzy', weak: 'Weakened', leaf: 'Leaf', paralyzed: 'Paralyzed', sleep: 'Sleep', flower: 'Flower', egg: 'Egg' };
+for (const [k, f] of Object.entries(STATUS_FILE)) ICON[k] = `<img class="ico statusImg" src="/images/icons/${encodeURIComponent(f)}.png" alt="${f}" draggable="false">`;
+const bombIcon = name => name === 'C4' ? ICON.c4 : ICON.bomb;
 // white versions, for when the icon sits on a block of its own color (tags, mix bar, won timeline cells)
 const ICONW = Object.fromEntries(Object.entries(ICON_FILE).map(([k, f]) => [k, `<img class="ico typeImg" src="/images/icons/${encodeURIComponent(f + ' white')}.png" alt="${f}" draggable="false">`]));
 const actIcon = t => `<span class="aico a-${t}">${ICON[t] || ''}</span>`;
@@ -257,7 +261,7 @@ const shieldBar = s => `<div class="shieldBar ${s.shield <= 2 ? 'lowSh' : ''}" t
 function spPanel(sp) {
   const bits = [];
   if (sp.stages) bits.push(`<span class="spCharge ${sp.maxed ? 'max' : ''}" title="Charge stage ${sp.charge}/${sp.stages}">${Array.from({ length: sp.stages }, (_, i) => `<i class="${i < sp.charge ? 'on' : ''}"></i>`).join('')}</span>`);
-  if (sp.bomb) bits.push(`<span class="spNote ${sp.bomb === 'self' ? 'bad' : ''}">${ICON.bomb} ${esc(sp.bombName || 'Bomb')} ${sp.bomb === 'opp' ? 'on opponent' : 'on you!'}${sp.bombLeft ? ` · goes off in ${sp.bombLeft}` : ''}</span>`);
+  if (sp.bomb) bits.push(`<span class="spNote ${sp.bomb === 'self' ? 'bad' : ''}">${bombIcon(sp.bombName)} ${esc(sp.bombName || 'Bomb')} ${sp.bomb === 'opp' ? 'on opponent' : 'on you!'}${sp.bombLeft ? ` · goes off in ${sp.bombLeft}` : ''}</span>`);
   if (sp.waft !== null && sp.waft !== undefined) bits.push(`<span class="spCharge waft ${sp.waft >= 10 ? 'max' : ''}" title="Waft ${sp.waft}/10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < sp.waft ? 'on' : ''}"></i>`).join('')}</span>`);
   if (sp.aura) bits.push(`<span class="spNote" title="Aura: damage multiplier from HP lost">Aura ×${sp.aura.toFixed(2)}</span>`);
   if (sp.luma) bits.push(sp.luma.hp > 0 ? `<span class="spNote" title="Luma's HP">Luma <span class="lumaBar"><i style="width:${100 * sp.luma.hp / sp.luma.max}%"></i></span> ${sp.luma.hp}/${sp.luma.max}</span>` : `<span class="spNote bad">Luma back in ${sp.luma.back} turn${sp.luma.back === 1 ? '' : 's'}</span>`);
@@ -350,8 +354,8 @@ function drawControls(st) {
   if (!st.canSwap) swapOn = false;
   $('#actions').innerHTML = acts.map((a, i) => `<button class="${a.icon || a.type} ${a.kind} ${a.blocked ? 'blocked' : ''} ${a.stale ? 'stale' : ''}" data-i="${i}" ${st.waiting || a.blocked ? 'disabled' : ''}>
       <span class="btnTitle">${actIcon(a.icon || a.type)}${esc(a.title)}</span><small>${a.blocked ? `<span class="lockSmall">${ICON.lock}</span>` + esc(a.blocked) : esc(a.sub)}</small></button>`).join('')
-    + (st.canDetonate ? `<button class="detBtn ${detOn ? 'on' : ''}" id="detBtn" ${st.waiting ? 'disabled' : ''}><span class="btnTitle">${ICON.bomb}Detonate ${detOn ? 'ON' : 'OFF'}</span><small>Blows up the ${esc(st.bombName)} after this exchange</small></button>`
-      : st.canPlant ? `<button class="detBtn ${detOn ? 'on' : ''}" id="detBtn" ${st.waiting ? 'disabled' : ''}><span class="btnTitle">${ICON.bomb}Plant ${esc(st.bombName)} ${detOn ? 'ON' : 'OFF'}</span><small>Bonus action: sticks it on the opponent with your pick</small></button>` : '')
+    + (st.canDetonate ? `<button class="detBtn ${detOn ? 'on' : ''}" id="detBtn" ${st.waiting ? 'disabled' : ''}><span class="btnTitle">${bombIcon(st.bombName)}Detonate ${detOn ? 'ON' : 'OFF'}</span><small>Blows up the ${esc(st.bombName)} after this exchange</small></button>`
+      : st.canPlant ? `<button class="detBtn ${detOn ? 'on' : ''}" id="detBtn" ${st.waiting ? 'disabled' : ''}><span class="btnTitle">${bombIcon(st.bombName)}Plant ${esc(st.bombName)} ${detOn ? 'ON' : 'OFF'}</span><small>Bonus action: sticks it on the opponent with your pick</small></button>` : '')
     + (st.canSwap ? `<button class="detBtn swapBtn ${swapOn ? 'on' : ''}" id="swapBtn" ${st.waiting ? 'disabled' : ''}><span class="btnTitle">Switch → ${esc(st.nextForm)} ${swapOn ? 'ON' : 'OFF'}</span><small>Happens after this turn, with your pick</small></button>` : '');
   const db = $('#detBtn'); if (db) db.onclick = () => { detOn = !detOn; drawControls(st); };
   const sb2 = $('#swapBtn'); if (sb2) sb2.onclick = () => { swapOn = !swapOn; drawControls(st); };
@@ -486,7 +490,7 @@ function renderStats(st) {
     return `<div class="mix">${MIXK.map(seg).join('')}</div><div class="mixLegend">${MIXK.filter(y => c[y]).map(y => `${TYPE[y]} ${c[y]}`).join(' · ')}</div>`; };
   const tlRow = (k, n) => `<div class="tlRow"><div class="tlName">${esc(n)}</div><div class="tlCells">${TL.map(t => {
     const a = t.acts[k], res = t.win === k ? 'w' : t.win === -1 || t.win === undefined ? 'd' : 'l';
-    return `<span class="tlCell ${res} ${a.sp ? 'sp' : ''} a-${a.t}" title="Turn ${t.turn}: ${esc(a.title)}${res === 'w' ? ' (won)' : res === 'l' ? ' (lost)' : ''}">${ICON[a.t] || '·'}${a.det ? `<i class="tlDet">${ICON.bomb}</i>` : ''}</span>`; }).join('')}</div></div>`;
+    return `<span class="tlCell ${res} ${a.sp ? 'sp' : ''} a-${a.t}" title="Turn ${t.turn}: ${esc(a.title)}${res === 'w' ? ' (won)' : res === 'l' ? ' (lost)' : ''}">${ICON[a.t] || '·'}${a.det ? `<i class="tlDet">${bombIcon(a.bomb)}</i>` : ''}</span>`; }).join('')}</div></div>`;
   const timeline = TL.length ? `<h3 class="sh">Action timeline</h3><div class="tlWrap"><div class="tlRow tlTurns"><div class="tlName"></div><div class="tlCells">${TL.map(t => `<span class="tlCell num">${t.turn}</span>`).join('')}</div></div>${tlRow(idx[0], names[0])}${tlRow(idx[1], names[1])}</div>
     <div class="small tlKey">Bright = won the exchange · dim = lost · plain = clash/whiff · gold ring = Special</div>` : '';
   const T = S.timeline, W = 640, H = 200, pad = 30, maxHp = Math.max(sides[0].maxHp, sides[1].maxHp);
