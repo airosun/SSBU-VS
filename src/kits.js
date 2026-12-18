@@ -22,6 +22,7 @@ const HOOKS = {
     const sp = E.specOf(c.opp);
     if (sp.copy || sp.bonus || sp.nocopy) return E.emit(c.g, `${E.nameOf(c.me)} inhales ${E.nameOf(c.opp)}, but there's nothing to copy.`);
     c.me.copied = sp; c.me.copyHits = 0; c.me.charge = 0; c.me.waft = 0;
+    if (sp.pikminThrow) { c.me.pikmin = []; c.me.pluckI = 0; E.emit(c.g, `${E.nameOf(c.me)} has no Pikmin yet: every win plucks one.`); }   // Kirby's own Pikmin, plucked from scratch
     // which stock icon to show: the exact fighter/form he inhaled (a copying Kirby passes on where his copy came from)
     c.me.copiedFrom = c.opp.copiedFrom && c.opp.copied ? c.opp.copiedFrom : E.stockName(c.opp);
     E.announce(c.g, c.me, `Copy Ability! ${E.nameOf(c.me)} gets ${sp.name}!`); E.ustat(c.g, c.me, 'Specials copied');
@@ -77,9 +78,11 @@ Object.assign(HOOKS, {
   ikecounter: { onWin: c => E.addDot(c.g, c.opp, c.me, 'Burn', 2, 2) },
   c4: { bomb: true, bonus: true },
   withdraw: { onWin: c => E.makeVuln(c.g, c.opp, 'Weakened', 1, 2) },
-  pkfreeze: { onWin: c => { if (c.landed && E.stun(c.g, c.opp, 'Frozen')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} is frozen solid!`); } },
+  pkfreeze: { onPick: c => E.makeVuln(c.g, c.me, 'Weakened', 1, 3, c.g.T, 2), onWin: c => { if (c.landed && E.stun(c.g, c.opp, 'Frozen')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} is frozen solid!`); } },
   // Pikmin Throw: the lead Pikmin is thrown (and gone); its effect happens when it lands
-  pikminthrow: { nocopy: true, onUse: c => {
+  monkeyflip: { onWin: c => E.makeVuln(c.g, c.opp, 'Weakened', 1, 2) },
+  monkeykick: { onWin: c => E.makeVuln(c.g, c.opp, 'Weakened', 1, 2) },
+  pikminthrow: { pikminThrow: true, onUse: c => {
     const k = c.me.pikmin && c.me.pikmin.shift(); c.me.mem.threw = true; if (!k) return;
     E.emit(c.g, `${E.nameOf(c.me)} throws his ${k.charAt(0).toUpperCase() + k.slice(1)} Pikmin.`);
     if (!c.landed) return;

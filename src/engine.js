@@ -126,9 +126,10 @@ function heal(g, p, n, why) {
   if (g.stats) g.stats[g.p.indexOf(p)].healed += d;
   emit(g, `${nameOf(p)} heals ${d}${why ? ` (${why})` : ''}.`); return d;
 }
-function makeVuln(g, p, why, mult = RULES.VULN, add = 0) {
-  p.vulnT = g.T + 1; p.vulnWhy = why; p.vulnMult = mult; p.vulnAdd = add;
-  emit(g, `${nameOf(p)} is ${why}: takes ${add ? `${add} more` : `${Math.round((mult - 1) * 100)}% more`} damage next turn.`);
+function makeVuln(g, p, why, mult = RULES.VULN, add = 0, from = g.T + 1, turns = 1) {
+  p.vulnFrom = from; p.vulnT = from + turns - 1; p.vulnWhy = why; p.vulnMult = mult; p.vulnAdd = add;
+  const when = from === g.T ? (turns > 1 ? 'this turn and next turn' : 'this turn') : (turns > 1 ? `for the next ${turns} turns` : 'next turn');
+  emit(g, `${nameOf(p)} is ${why}: takes ${add ? `${add} more` : `${Math.round((mult - 1) * 100)}% more`} damage ${when}.`);
 }
 
 // ---------- Specials ----------
@@ -184,7 +185,7 @@ const actName = (p, a) => actOf(p, a).name;
 function hit(g, att, def, n, label, opts) {
   let d = Math.max(0, Math.round(n)); const parts = [];
   if (opts && opts.grab && def.f.float && d > 0) { const b = d; d = Math.round(d * RULES.FLOAT_MULT); if (b - d) parts.push(`-${b - d} ${def.f.ability.name}`); }
-  if (def.vulnT === g.T && d > 0) { const b = d; d = Math.round(d * (def.vulnMult || RULES.VULN)) + (def.vulnAdd || 0); parts.push(`+${d - b} ${def.vulnWhy}`); }
+  if (def.vulnT >= g.T && (def.vulnFrom || 0) <= g.T && d > 0) { const b = d; d = Math.round(d * (def.vulnMult || RULES.VULN)) + (def.vulnAdd || 0); parts.push(`+${d - b} ${def.vulnWhy}`); }
   def.hp -= d; def.dmgTurn += d; if (d > 0) def.hitTurn = true;
   if (d > 0 && def.copied && !(opts && opts.dot)) def.copyHits++;   // damage over time doesn't wear down Kirby's copy
   if (att !== def && !(opts && opts.dot) && g.dealtX) g.dealtX[g.p.indexOf(att)] += d;
@@ -201,7 +202,7 @@ function hit(g, att, def, n, label, opts) {
 // a multi-hit Projectile (Falco's Blaster) only has its first shot sent back
 const firstShot = d => d.sp && d.sp.hits ? d.pow / d.sp.hits : d.pow;
 function winDmg(A, B) {
-  if (B.sp && B.sp.returnable && B.type === P && A.type === S) return B.pow;   // the Gordo is sent back: Dedede takes the Gordo's DMG
+  if (B.sp && B.sp.returnable && B.type === P && (A.type === S || (A.type === P && Math.abs(A.pow - B.pow) <= RULES.PROJ_CLOSE))) return B.pow;   // the Gordo is sent back: Dedede takes the Gordo's DMG
   if (A.sp && A.sp.beatsProj && B.type === P) return firstShot(B) * RULES.REFLECT_MULT * A.k;
   if (A.sp && A.sp.winDmg !== undefined) return A.sp.winDmg;
   if (A.type === U) return A.p.f.atk * RULES.SHIELD_MULT * A.k;
@@ -226,8 +227,9 @@ function relate(A, B) {
   // Spin Dash beats weaker Projectiles; a Gordo loses to (and is sent back by) a stronger Strike
   if (A.sp && A.sp.beatsWeakProj && B.type === P && B.pow < A.pow) return 'W';
   if (B.sp && B.sp.beatsWeakProj && A.type === P && A.pow < B.pow) return 'L';
-  if (A.sp && A.sp.returnable && A.type === P && B.type === S && B.pow > A.pow) return 'L';
-  if (B.sp && B.sp.returnable && B.type === P && A.type === S && A.pow > B.pow) return 'W';
+  const sentBack = (G, O) => G.sp && G.sp.returnable && G.type === P && ((O.type === S && O.pow >= (G.sp.returnAt || G.pow + 1)) || (O.type === P && !(O.sp && O.sp.returnable) && Math.abs(O.pow - G.pow) <= RULES.PROJ_CLOSE));
+  if (sentBack(A, B)) return 'L';
+  if (sentBack(B, A)) return 'W';
   // Warlock Punch wins any clash with another Strike; Falcon Punch loses any
   if (A.type === S && B.type === S) {
     const wa = A.sp && (A.sp.winClash || A.sp.cleanClash), wb = B.sp && (B.sp.winClash || B.sp.cleanClash); if (wa && !wb) return 'W'; if (wb && !wa) return 'L';
@@ -265,6 +267,7 @@ function resolve(g, acts) {
   // move staling: k is this pick's damage multiplier (matchups still compare the full DMG); Ice Climbers without Nana deal half
   const D = [0, 1].map(i => ({ ...actOf(PL[i], acts[i]), p: PL[i], o: PL[1 - i], a: acts[i], i, k: staleMult(PL[i], moveKey(acts[i], PL[i])) * (PL[i].f.nana && !PL[i].nana ? 0.5 : 1) }));
   for (const d of D) if (d.p.roll && d.p.roll.text) emit(g, d.p.roll.text);
+  for (const d of D) if (d.sp && d.sp.onPick) d.sp.onPick({ g, me: d.p, opp: d.o });
   for (const d of D) if (d.p.f.nana && d.a.kind !== 'stun') emit(g, d.p.nana ? `Popo and Nana both attack (2 hits of half).` : `Popo attacks alone (half damage).`);
   for (const d of D) if (staleMult(d.p, moveKey(d.a, d.p)) < 1) { emit(g, `${d.name} is stale (already ${staleCount(d.p, moveKey(d.a, d.p))} of the last ${RULES.STALE_WINDOW} picks): ${Math.round((1 - staleMult(d.p, moveKey(d.a, d.p))) * 100)}% less damage.`); ustat(g, d.p, 'Stale moves used'); }
   for (let i = 0; i < 2; i++) { const k = moveKey(acts[i], PL[i]); if (k) { PL[i].recent.push({ k, t: D[i].type }); if (PL[i].recent.length > RULES.STALE_WINDOW) PL[i].recent.shift(); } }
@@ -316,8 +319,9 @@ function resolve(g, acts) {
       // Warlock Punch wins the clash but still takes the other Strike's full damage
       if (W.sp && W.sp.winClash && L.type === S) { emit(g, `${W.name} powers through ${L.name}, but ${nameOf(W.p)} takes the full hit.`); hit(g, L.p, W.p, L.pow * L.k, L.name); }
       if (W.sp) conn[winner] = true;
-      if ((W.type === R || (W.sp && W.sp.beatsProj) || (L.sp && L.sp.returnable && W.type === S)) && L.type === P) returned[1 - winner] = true;
-      if (L.sp && L.sp.returnable && W.type === S && L.type === P) emit(g, `${W.name} sends the ${L.name.replace(/ Throw$/, '')} back at ${nameOf(L.p)}!`);
+      const gordoBack = L.sp && L.sp.returnable && L.type === P && (W.type === S || (W.type === P && Math.abs(W.pow - L.pow) <= RULES.PROJ_CLOSE));
+      if ((W.type === R || (W.sp && W.sp.beatsProj) || gordoBack) && L.type === P) returned[1 - winner] = true;
+      if (gordoBack) emit(g, `${W.name} sends the ${L.name.replace(/ Throw$/, '')} back at ${nameOf(L.p)}!`);
       // a Reflector that loses to a Strike still chips the Striker for its own DMG (Cape still turns them around)
       if (L.sp && L.sp.chipVs && L.sp.chipVs.includes(W.type) && L.pow > 0) { hit(g, L.p, W.p, L.pow * L.k, L.name); conn[L.i] = true; }
     } else if (r === 'K') {
@@ -407,11 +411,12 @@ function resolve(g, acts) {
     emit(g, `${nameOf(p)} has taken ${p.copyHits} hits and loses ${p.copied.name}: back to ${p.f.sp.name}.`);
     if (p.copied.bomb && p.bomb) { emit(g, 'His Remote Bomb fizzles out.'); p.bomb = null; }
     if (p.copied.stages) p.charge = 0;
+    if (p.copied.pikminThrow) p.pikmin = null;   // Kirby's Pikmin leave with the copy
     p.copied = null; p.copyHits = 0; p.copiedFrom = null;
   }
   // Olimar's Pikmin: a win plucks one (up to 3); a loss KOs the lead (not on the turn he threw it)
   for (let i = 0; i < 2; i++) {
-    const p = PL[i]; if (!p.pikmin) continue; const P = p.f.pikminSys;
+    const p = PL[i]; if (!p.pikmin) continue; const P = p.f.pikminSys || (p.copied && p.copied.pikminThrow ? p.copied.pikminSys : null); if (!P) continue;
     if (winner === 1 - i && p.pikmin.length && !p.mem.threw) { const ko = p.pikmin.shift(); emit(g, `${nameOf(p)}'s ${cap(ko)} Pikmin is KO'd!`); }
     if (winner === i && p.pikmin.length < 3) { const n = P.order[p.pluckI % P.order.length]; p.pluckI++; p.pikmin.push(n); emit(g, `${nameOf(p)} plucks a ${cap(n)} Pikmin.`); }
     p.mem.threw = false;
@@ -475,7 +480,7 @@ function suddenDeath(g) {
   g.sd = true; g.sdStart = g.T;
   emit(g, 'TIE! SUDDEN DEATH: both fighters at 1 HP. Only Strike, Grab and Shield.');
   for (const p of g.p) {
-    p.hp = 1; p.stunT = 0; p.vulnT = 0; p.bomb = null; if (p.pikmin) { p.pikmin = p.f.pikminSys.start.slice(); } p.dots = []; p.restReady = false; p.mem.returnHit = null; p.waft = 0;
+    p.hp = 1; p.stunT = 0; p.vulnT = 0; p.bomb = null; if (p.pikmin) { p.pikmin = p.f.pikminSys ? p.f.pikminSys.start.slice() : null; } p.dots = []; p.restReady = false; p.mem.returnHit = null; p.waft = 0;
     p.shield = p.maxShield; p.shieldStreak = 0; p.mem.breakAfter = false;
   }
 }

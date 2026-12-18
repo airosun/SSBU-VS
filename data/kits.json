@@ -956,7 +956,7 @@
      "dmg": 12
     }
    ],
-   "text": "Two versions to pick from: Monkey Flip (Grab, 12 DMG) or Monkey Kick (Strike, 12 DMG). Both count as the same move for staling."
+   "text": "Two versions to pick from: Monkey Flip (Grab, 12 DMG) or Monkey Kick (Strike, 12 DMG). Both count as the same move for staling. A win with either Weakens the opponent: they take 2 more damage from each hit next turn."
   }
  },
  {
@@ -975,7 +975,7 @@
    "name": "PK Freeze",
    "type": "Projectile",
    "dmg": 7,
-   "text": "Projectile (7 DMG). On a win the opponent is Frozen: they can't act next turn."
+   "text": "Projectile (7 DMG). On a win the opponent is Frozen: they can't act next turn. Using it Weakens Lucas: he takes 3 more damage from each hit that turn and the next."
   }
  },
  {
@@ -1016,7 +1016,8 @@
    "type": "Projectile",
    "dmg": 12,
    "returnable": true,
-   "text": "Projectile (12 DMG). Beats Strikes weaker than 12. A stronger Strike sends the Gordo back: King Dedede takes the Gordo's 12 instead of the Strike's damage."
+   "text": "Projectile (12 DMG). Beats Strikes of 10 or less. A Strike of 11 or more sends the Gordo back, and so does another Projectile close in DMG (within 2): King Dedede takes the Gordo's 12.",
+   "returnAt": 11
   }
  },
  {
@@ -1065,7 +1066,27 @@
     "white": 6,
     "purple": 11
    },
-   "text": "Projectile. Throws the lead Pikmin (6 DMG, Purple 11); it's gone and the next one leads. When it lands: Red Burns (2 a turn, 2 turns), Yellow Weakens (+2 damage taken next turn), White Poisons (2 a turn, 4 turns). Needs at least one Pikmin."
+   "text": "Projectile. Throws the lead Pikmin (6 DMG, Purple 11); it's gone and the next one leads. When it lands: Red Burns (2 a turn, 2 turns), Yellow Weakens (+2 damage taken next turn), White Poisons (2 a turn, 4 turns). Needs at least one Pikmin. Kirby can copy it: he starts with no Pikmin and plucks them in the same order, without Olimar's other Pikmin effects.",
+   "pikminSys": {
+    "start": [
+     "red",
+     "yellow",
+     "blue"
+    ],
+    "order": [
+     "red",
+     "yellow",
+     "blue",
+     "white",
+     "purple"
+    ],
+    "without": 0.5,
+    "strike": "Pikmin Smack",
+    "strikeNone": "Chop",
+    "grab": "Launch",
+    "grabBlue": "Blast Off!",
+    "grabNone": "Toss Up"
+   }
   }
  }
 ]

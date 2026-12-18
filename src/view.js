@@ -17,7 +17,7 @@ function effectList(p, g) {
   else if (p.stunT === Tn + 1) out.push({ id: sid, debuff: true, t: 1, tip: `${p.stunWhy || 'Stunned'}: can't act next turn.` });
   for (const d of p.dots) out.push({ id: d.name === 'Burn' ? 'burn' : d.name === 'Poison' ? 'poison' : 'flower', debuff: true, n: d.left, tip: `${d.name}: ${d.n} damage a turn, ${d.left} turn${d.left === 1 ? '' : 's'} left.` });
   if (p.f.nana) out.push({ id: p.nana ? 'nana' : 'nanaKO', debuff: !p.nana, tip: p.nana ? 'Nana is in: Popo and Nana each hit for half, twice. Lost at 25% HP.' : "Nana is KO'd: Popo deals half damage." });
-  if (p.vulnT === Tn) { const vid = p.vulnWhy === 'an Egg' ? 'egg' : p.vulnWhy === 'Weakened' ? 'weak' : 'turned', vname = p.vulnWhy === 'an Egg' ? 'Egg' : p.vulnWhy === 'Weakened' ? 'Weakened' : p.vulnWhy === 'Turned Around' ? 'Turned Around' : 'Drowsy';
+  if (p.vulnT >= Tn && (p.vulnFrom || 0) <= Tn) { const vid = p.vulnWhy === 'an Egg' ? 'egg' : p.vulnWhy === 'Weakened' ? 'weak' : 'turned', vname = p.vulnWhy === 'an Egg' ? 'Egg' : p.vulnWhy === 'Weakened' ? 'Weakened' : p.vulnWhy === 'Turned Around' ? 'Turned Around' : 'Drowsy';
     out.push({ id: vid, debuff: true, t: 1, tip: `${vname}: takes ${p.vulnAdd ? `${p.vulnAdd} more damage from each hit` : `${Math.round(((p.vulnMult || E.RULES.VULN) - 1) * 100)}% more damage`} this turn.` }); }
   { const bn = E.specOf(p).bombName || p.f.sp.bombName || 'Remote Bomb', bl = E.specOf(p).blast || p.f.sp.blast || 12;
   if (p.bomb === 'opp') out.push({ id: 'bomb', tip: `${bn} stuck on the opponent: Detonate to blow it up (${bl}).` });
