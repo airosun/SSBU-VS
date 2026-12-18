@@ -1102,7 +1102,7 @@
   "aura": true,
   "ability": {
    "name": "Aura",
-   "text": "Lucario hits harder the more HP he's missing: 0.67x damage at full HP, rising with every point lost, up to 1.67x at 35 HP or less. Affects all his damage, Aura Sphere included."
+   "text": "Lucario hits harder the more HP he's missing: 0.66x damage at full HP, rising with every point lost, up to 1.67x at 25 HP or less. Affects all his damage, Aura Sphere included."
   },
   "special": {
    "id": "aurasphere",
@@ -1110,7 +1110,7 @@
    "type": "Projectile",
    "dmg": 11,
    "aura": true,
-   "text": "Projectile (11 DMG before Aura: about 7 at full HP, up to 18 at 35 HP or less)."
+   "text": "Projectile (11 DMG before Aura: about 7 at full HP, up to 18 at 25 HP or less)."
   }
  },
  {
@@ -1259,7 +1259,14 @@
    "name": "Luma Shot",
    "type": "Projectile",
    "dmg": 9,
-   "text": "Projectile (9 DMG). Needs Luma. If it loses, Rosalina takes the full damage (no split). In a Projectile clash, Luma takes half the other Projectile's DMG."
+   "text": "Projectile (9 DMG). Needs Luma. If it loses, Rosalina takes the full damage (no split). In a Projectile clash, Luma takes half the other Projectile's DMG. Kirby copies it as Star Bits (same DMG, no Luma needed).",
+   "kirbyCopy": {
+    "id": "starbits",
+    "name": "Star Bits",
+    "type": "Projectile",
+    "dmg": 9,
+    "text": "Projectile (9 DMG). Kirby's copy of Luma Shot: no Luma needed, and no Luma split."
+   }
   }
  }
 ]

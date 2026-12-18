@@ -21,11 +21,11 @@ const HOOKS = {
   inhale: { onWin: c => {
     const sp = E.specOf(c.opp);
     if (sp.copy || sp.bonus || sp.nocopy) return E.emit(c.g, `${E.nameOf(c.me)} inhales ${E.nameOf(c.opp)}, but there's nothing to copy.`);
-    c.me.copied = sp; c.me.copyHits = 0; c.me.charge = 0; c.me.waft = 0;
+    c.me.copied = sp.kirbyCopy || sp; c.me.copyHits = 0;   // some Specials have their own Kirby version (Luma Shot → Star Bits) c.me.charge = 0; c.me.waft = 0;
     if (sp.pikminThrow) { c.me.pikmin = []; c.me.pluckI = 0; E.emit(c.g, `${E.nameOf(c.me)} has no Pikmin yet: every win plucks one.`); }   // Kirby's own Pikmin, plucked from scratch
     // which stock icon to show: the exact fighter/form he inhaled (a copying Kirby passes on where his copy came from)
     c.me.copiedFrom = c.opp.copiedFrom && c.opp.copied ? c.opp.copiedFrom : E.stockName(c.opp);
-    E.announce(c.g, c.me, `Copy Ability! ${E.nameOf(c.me)} gets ${sp.name}!`); E.ustat(c.g, c.me, 'Specials copied');
+    E.announce(c.g, c.me, `Copy Ability! ${E.nameOf(c.me)} gets ${c.me.copied.name}!`); E.ustat(c.g, c.me, 'Specials copied');
   } },
 };
 const VEGGIES = [ // Peach/Daisy's Vegetable pull: [name, chance %, DMG, breaks a Shield]
@@ -82,7 +82,7 @@ Object.assign(HOOKS, {
   leafshield: { altWhen: p => p.leaves > 0, onUse: c => { c.me.leaves = 4; E.announce(c.g, c.me, 'Leaf Shield! 4 leaves spin up.'); } },
   leafthrow: { leafThrow: true, onUse: c => { E.emit(c.g, `${E.nameOf(c.me)} throws the Leaf Shield (${c.me.leaves} leaves).`); c.me.leaves = 0; } },
   deepbreathing: { buff: true, onWin: c => { E.heal(c.g, c.me, 4, 'Deep Breathing'); c.me.buffFrom = c.g.T + 1; c.me.buffT = c.g.T + 3; E.announce(c.g, c.me, `${E.nameOf(c.me)} breathes deep: +25% damage for 3 turns!`); } },
-  lumashot: { needsLuma: true, nocopy: true, onPick: c => { c.me.mem.noSplit = true; } },
+  lumashot: { needsLuma: true, onPick: c => { c.me.mem.noSplit = true; } },
   withdraw: { onWin: c => E.makeVuln(c.g, c.opp, 'Weakened', 1, 2) },
   pkfreeze: { onPick: c => E.makeVuln(c.g, c.me, 'Weakened', 1, 3, c.g.T, 2), onWin: c => { if (c.landed && E.stun(c.g, c.opp, 'Frozen')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} is frozen solid!`); } },
   // Pikmin Throw: the lead Pikmin is thrown (and gone); its effect happens when it lands
@@ -107,7 +107,7 @@ const POCKET_USE = c => { E.emit(c.g, `${E.nameOf(c.me)} empties the Pocket.`); 
 function special(d) {
   const key = d.key || d.id;
   if (SPECS[key]) return SPECS[key];   // Samus and Dark Samus share one Charge Shot
-  const sp = { ...d, alt: d.alt ? special(d.alt) : null, variants: d.variants ? d.variants.map(v => special({ key: (d.key || d.id) + ':' + v.id, ...v })) : null, winsVs: (d.winsVs || []).map(t => E.CODE[t]), type: E.CODE[d.type], chipVs: (d.chipVs || []).map(t => E.CODE[t]), chargeOn: d.chargeOn ? d.chargeOn.map(t => E.CODE[t]) : null, safeVs: (d.safeVs || []).map(t => E.CODE[t]), ...(HOOKS[d.id] || {}) };
+  const sp = { ...d, kirbyCopy: d.kirbyCopy ? special(d.kirbyCopy) : null, alt: d.alt ? special(d.alt) : null, variants: d.variants ? d.variants.map(v => special({ key: (d.key || d.id) + ':' + v.id, ...v })) : null, winsVs: (d.winsVs || []).map(t => E.CODE[t]), type: E.CODE[d.type], chipVs: (d.chipVs || []).map(t => E.CODE[t]), chargeOn: d.chargeOn ? d.chargeOn.map(t => E.CODE[t]) : null, safeVs: (d.safeVs || []).map(t => E.CODE[t]), ...(HOOKS[d.id] || {}) };
   if (!sp.type) throw new Error('Unknown Special type ' + d.type);
   return (SPECS[key] = sp);
 }
