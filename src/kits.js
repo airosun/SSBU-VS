@@ -83,7 +83,7 @@ Object.assign(HOOKS, {
   barrier: { dual: true },
   galaxian: { onLand: c => E.makeVuln(c.g, c.opp, 'Weakened', 1, 2) },
   bell: { onLand: c => { if (E.stun(c.g, c.opp, 'Stunned')) E.announce(c.g, c.me, `Ding! ${E.nameOf(c.opp)} is stunned!`); } },
-  nosferatu: { onLand: c => { const dealt = c.g.dealtX ? c.g.dealtX[c.g.p.indexOf(c.me)] : 0; if (dealt > 0) E.heal(c.g, c.me, dealt, 'Nosferatu'); } },
+  nosferatu: { onLand: c => { const dealt = c.g.dealtX ? c.g.dealtX[c.g.p.indexOf(c.me)] : 0; if (dealt > 0) E.heal(c.g, c.me, Math.max(1, Math.round(dealt / 2)), 'Nosferatu'); } },   // heals back half what it dealt
   wolfflash: { roll: (g, p) => g.rng() < 1 / 4 ? { dmg: Math.round(p.f.sp.dmg * 1.75), name: 'Sweet Spot', text: `SWEET SPOT! ${E.nameOf(p)}'s Wolf Flash hits clean for 1.75x!` } : { dmg: p.f.sp.dmg } },
   pocket: { pocketSys: true, absorbs: true },
   leafshield: { altWhen: p => p.leaves > 0, onUse: c => { c.me.leaves = 4; E.announce(c.g, c.me, 'Leaf Shield! 4 leaves spin up.'); } },

@@ -1447,7 +1447,7 @@
    "type": "Grab",
    "dmg": 10,
    "durability": 3,
-   "text": "Grab (10 DMG). On a win Robin heals as much as it dealt. 3 uses, then it needs 1 turn to recharge."
+   "text": "Grab (10 DMG). On a win Robin heals half the damage it dealt. 3 uses, then it needs 1 turn to recharge."
   }
  }
 ]
