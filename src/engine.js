@@ -21,6 +21,7 @@ const RULES = {
   TIPPER: 1 / 6,          // Marth: chance a Strike/Special win is a Tipper (his ATK becomes his tipperAtk for that hit)
   AURA_MIN: 0.66, AURA_STEP: 0.01347, AURA_MAX: 1.67,   // Lucario: damage multiplier by HP lost (0.66x at 100 HP, 1.67x at 25 HP)
   LUMA_HP: 15, LUMA_BACK: 3,  // Rosalina's Luma: HP, turns before a new one appears
+  POWER_MAX: 10,          // Little Mac's Power Meter
   POCKET_MULT: 1.2,       // Villager throws a pocketed Projectile back for 1.2x its DMG
   BUFF_MULT: 1.25,        // Wii Fit Trainer's Deep Breathing
   FLOAT_MULT: 0.85,       // Peach/Daisy Float: damage taken from Grabs
@@ -85,6 +86,10 @@ function makePlayer(f, skin, start = 0) {
     leaves: 0,          // Mega Man's Leaf Shield
     pocket: null,       // Villager's pocketed Projectile
     buffFrom: 0, buffT: 0, // Wii Fit Trainer's damage buff
+    power: 0,           // Little Mac's Power Meter
+    dur: null, durBack: 0, // Special durability (Palutena's barrier, Robin's Nosferatu): uses left, turn it's back after wearing out
+    levin: f.levin ? f.levin.max : 0, levinBack: 0,   // Robin's Levin Sword
+    fruitSet: 0,        // Pac-Man: which Bonus Fruit set is on offer
     forms, formI: fi, form: forms ? { name: f.formName } : null,   // Pokémon Trainer: the active Pokémon
     pikmin: f.pikminSys ? f.pikminSys.start.slice() : null, pluckI: f.pikminSys ? f.pikminSys.start.length : 0,   // Olimar: lead Pikmin first
     recent: [], hist: [], dmgTurn: 0, healTurn: 0, hitTurn: false, mem: {} };
@@ -140,6 +145,10 @@ function makeVuln(g, p, why, mult = RULES.VULN, add = 0, from = g.T + 1, turns =
   emit(g, `${nameOf(p)} is ${why}: takes ${add ? `${add} more` : `${Math.round((mult - 1) * 100)}% more`} damage ${when}.`);
 }
 
+// uses left on a Special with durability (starts full)
+const durLeft = (p, sp) => p.dur === null || p.durFor !== sp.id ? sp.durability : p.dur;
+// a Special's pickable versions (Diddy's two; Pac-Man's 4 fruits, alternating sets every turn)
+const variantsOf = (p, sp) => sp.fruitSets ? sp.fruitSets[p.fruitSet % sp.fruitSets.length] : sp.variants || [];
 // Lucario's Aura: 0.67x at full HP, rising with every point of HP lost, up to 1.67x
 const auraMult = p => Math.min(RULES.AURA_MAX, RULES.AURA_MIN + RULES.AURA_STEP * Math.max(0, p.maxHp - p.hp));
 const atkOf = p => p.f.atk * (p.f.aura ? auraMult(p) : 1);
@@ -158,12 +167,13 @@ function spReady(g, p) {
   if (sp.pikminThrow && !(p.pikmin && p.pikmin.length)) return 'No Pikmin';
   if (sp.needsLuma && p.luma <= 0) return 'No Luma';
   if (sp.buff && p.buffT >= g.T) return 'Still buffed';
+  if (sp.durability && durLeft(p, sp) <= 0) return 'Recharging';
   return null;
 }
 // what an action actually is this turn: its type (Strike...Reflector) and how much it hits for
 function actOf(p, a) {
   if (a.kind === 'stun') return { type: X, pow: 0, name: p.stunWhy || 'Stunned' };
-  if (a.kind === 'sp') { let sp = specOf(p); if (a.v && sp.variants) sp = sp.variants[a.v - 1]; return { type: sp.type, pow: spDmg(p, sp) * (sp.aura ? auraMult(p) : 1), sp, name: sp.name }; }
+  if (a.kind === 'sp') { let sp = specOf(p); if (a.v && variantsOf(p, sp).length) sp = variantsOf(p, sp)[a.v - 1]; return { type: sp.type, pow: spDmg(p, sp) * (sp.aura ? auraMult(p) : 1), sp, name: sp.name }; }
   if (p.f.pikminSys && a.type !== U) {
     // Olimar: weaker without Pikmin; a Purple lead doubles his Strike, a Blue lead doubles his Grab; with any Pikmin his Grab is a Tether
     const lead = p.pikmin && p.pikmin[0], P = p.f.pikminSys;
@@ -172,7 +182,8 @@ function actOf(p, a) {
     return { type: H, pow: p.f.atk * RULES.TETHER_MULT * (lead === 'blue' ? 2 : 1), name: lead === 'blue' ? P.grabBlue : P.grab };
   }
   if (a.type === U) return { type: U, pow: atkOf(p), name: 'Shield' };
-  if (a.type === S) return { type: S, pow: atkOf(p), name: p.f.strike };
+  if (a.type === S) { if (p.f.levin) { const lv = p.levin > 0; return { type: S, pow: atkOf(p) + (lv ? p.f.levin.plus : -p.f.levin.minus), name: lv ? p.f.levin.name : p.f.levin.bronze }; }
+    return { type: S, pow: atkOf(p), name: p.f.strike }; }
   const mult = p.f.grabMult || 1;
   return { type: p.f.grab.type, pow: Math.round(atkOf(p) * mult), name: p.f.grab.name, pockets: !!p.f.grabPockets };
 }
@@ -184,7 +195,7 @@ function legalActions(g, i) {
   if (p.stunT === g.T) return [{ kind: 'stun', type: X }];
   const acts = [S, T, U].map(t => ({ kind: 'basic', type: t }));
   const sp = specOf(p);
-  if (!sp.bonus && !spReady(g, p)) { acts.push({ kind: 'sp', type: sp.type }); (sp.variants || []).forEach((v, k) => acts.push({ kind: 'sp', type: v.type, v: k + 1 })); }
+  if (!sp.bonus && !spReady(g, p)) { if (!sp.fruitSets) acts.push({ kind: 'sp', type: sp.type }); variantsOf(p, sp).forEach((v, k) => acts.push({ kind: 'sp', type: v.type, v: k + 1 })); }
   // Snake's C4 is a bonus action picked together with a regular action: Plant it, then Detonate it
   if (sp.bonus && !p.bomb && !g.sd) for (const a of acts.slice()) acts.push({ ...a, plant: true });
   if (p.bomb && !g.sd) for (const a of acts.slice()) if (!a.plant) acts.push({ ...a, det: true });
@@ -198,6 +209,7 @@ const actName = (p, a) => actOf(p, a).name;
 // ---------- damage ----------
 function hit(g, att, def, n, label, opts) {
   let d = Math.max(0, Math.round(n)); const parts = [];
+  if (opts && opts.loss && def.mem.halfLoss && d > 0) { const b = d; d = Math.round(d / 2); parts.push(`-${b - d} ${def.mem.halfLoss}`); }
   if (opts && opts.loss && def.leaves > 0 && d > 0) { const b = d; d = Math.max(0, d - def.leaves); parts.push(`-${b - d} Leaf Shield`); }
   if (opts && opts.loss && def.luma > 0 && !def.mem.noSplit && d > 0) {
     const l = Math.min(def.luma, Math.floor(d / 2)); def.luma -= l; d -= l; parts.push(`Luma takes ${l}`);
@@ -219,7 +231,7 @@ function hit(g, att, def, n, label, opts) {
 }
 // what a winning action deals
 // a multi-hit Projectile (Falco's Blaster) only has its first shot sent back
-const firstShot = d => d.sp && d.sp.hits ? d.pow / d.sp.hits : d.pow;
+const firstShot = d => d.sp && d.sp.hitList ? d.sp.hitList[0] * d.pow / d.sp.dmg : d.sp && d.sp.hits ? d.pow / d.sp.hits : d.pow;
 function winDmg(A, B) {
   if (B.sp && B.sp.returnable && B.type === P && (A.type === S || (A.type === P && Math.abs(A.pow - B.pow) <= RULES.PROJ_CLOSE))) return B.pow;   // the Gordo is sent back: Dedede takes the Gordo's DMG
   if (A.sp && A.sp.beatsProj && B.type === P) return firstShot(B) * (A.sp.reflectMult || RULES.REFLECT_MULT) * A.k;
@@ -290,6 +302,12 @@ function resolve(g, acts) {
   // move staling: k is this pick's damage multiplier (matchups still compare the full DMG); Ice Climbers without Nana deal half
   const D = [0, 1].map(i => ({ ...actOf(PL[i], acts[i]), p: PL[i], o: PL[1 - i], a: acts[i], i, k: staleMult(PL[i], moveKey(acts[i], PL[i])) * (PL[i].f.nana && !PL[i].nana ? 0.5 : 1) * (PL[i].buffT >= Tn && PL[i].buffFrom <= Tn ? RULES.BUFF_MULT : 1) }));
   for (const d of D) if (d.p.roll && d.p.roll.text) emit(g, d.p.roll.text);
+  const RANK = { W: 3, K: 2, Z: 1, B: 1, b: 1, L: 0 };
+  for (const d of D) if (d.sp && d.sp.dual) {
+    const o = D[1 - d.i], asC = relate({ ...d, type: C }, o), asR = relate({ ...d, type: R }, o);
+    d.type = RANK[asR] > RANK[asC] ? R : C; d.p.mem.role = TYPE[d.type];
+    emit(g, `${d.name} acts as a ${TYPE[d.type]}.`);
+  }
   for (const d of D) if (d.sp && d.sp.onPick) d.sp.onPick({ g, me: d.p, opp: d.o });
   for (const d of D) if (d.p.f.nana && d.a.kind !== 'stun') emit(g, d.p.nana ? `Popo and Nana both attack (2 hits of half).` : `Popo attacks alone (half damage).`);
   for (const d of D) if (staleMult(d.p, moveKey(d.a, d.p)) < 1) { emit(g, `${d.name} is stale (already ${staleCount(d.p, moveKey(d.a, d.p))} of the last ${RULES.STALE_WINDOW} picks): ${Math.round((1 - staleMult(d.p, moveKey(d.a, d.p))) * 100)}% less damage.`); ustat(g, d.p, 'Stale moves used'); }
@@ -336,7 +354,8 @@ function resolve(g, acts) {
         // Marth's Tipper: a Strike or Special win can hit for 1.25x
         if (W.p.f.tipper && (W.a.kind === 'sp' || (W.a.kind === 'basic' && W.type === S)) && g.rng() < RULES.TIPPER) { dm *= W.p.f.tipper / W.p.f.atk; announce(g, W.p, `TIPPER! (${W.p.f.tipper} ATK)`); ustat(g, W.p, 'Tippers'); }
         const label = W.type === U && W.a.kind === 'basic' ? 'Shield punish' : W.name;
-        if (W.sp && W.sp.hits > 1 && W.type === P) for (let h = 0; h < W.sp.hits; h++) hit(g, W.p, L.p, dm / W.sp.hits, `${label} (shot ${h + 1})`, { loss: true });
+        if (W.sp && W.sp.hitList && W.type === P) W.sp.hitList.forEach((n, h) => hit(g, W.p, L.p, dm * n / W.sp.dmg, `${label} (hit ${h + 1})`, { loss: true }));
+        else if (W.sp && W.sp.hits > 1 && W.type === P) for (let h = 0; h < W.sp.hits; h++) hit(g, W.p, L.p, dm / W.sp.hits, `${label} (hit ${h + 1})`, { loss: true });
         else hit(g, W.p, L.p, dm, label, { grab: FAMILY[W.type] === T, loss: true });
       }
       // Villager pockets a Projectile (with his Grab or Pocket)
@@ -397,6 +416,7 @@ function resolve(g, acts) {
     const at = D[1 - shieldI];
     if (at.sp && at.sp.maxShieldDmg && maxed(at.p, at.sp)) shieldDmg(g, D[shieldI].p, at.sp.maxShieldDmg, `full-charge ${at.name}`);
     if (at.sp && at.sp.shieldDmg) shieldDmg(g, D[shieldI].p, at.sp.shieldDmg, at.name);
+    if (!at.sp && at.type === S && at.p.f.strikeShieldDmg) shieldDmg(g, D[shieldI].p, at.p.f.strikeShieldDmg, at.name);
     // Shieldbreaker: Shield damage by charge stage; full charge breaks the Shield outright
     if (at.sp && at.sp.stageShield) { const v = at.sp.stageShield[Math.min(at.p.charge, at.sp.stageShield.length - 1)];
       if (v >= 99) { if (!dizzy(g, D[shieldI].p)) { announce(g, at.p, `${at.name} shatters the Shield!`); D[shieldI].p.mem.breakAfter = false; breakShield(g, D[shieldI].p); } }
@@ -447,6 +467,23 @@ function resolve(g, acts) {
     if (p.copied.stages) p.charge = 0;
     if (p.copied.pikminThrow) p.pikmin = null;   // Kirby's Pikmin leave with the copy
     p.copied = null; p.copyHits = 0; p.copiedFrom = null;
+  }
+  // Little Mac's Power Meter: +2 on a win, +1 on a loss or clash that hurt him; losing while it's full empties it
+  for (let i = 0; i < 2; i++) {
+    const p = PL[i]; if (!p.f.powerMeter) continue;
+    if (p.mem.usedKO) { p.mem.usedKO = false; continue; }
+    if (p.power >= RULES.POWER_MAX && winner === 1 - i) { p.power = 0; announce(g, p, `${nameOf(p)} loses his chance: Power Meter emptied!`); continue; }
+    const before = p.power;
+    if (winner === i) p.power += 2; else if ((winner === 1 - i || kind === 'clash') && p.dmgTurn > 0) p.power += 1;
+    p.power = Math.min(RULES.POWER_MAX, p.power);
+    if (before < RULES.POWER_MAX && p.power >= RULES.POWER_MAX) announce(g, p, 'Power Meter full: KO Uppercut ready!');
+  }
+  // Special durability (Palutena's barrier, Robin's Nosferatu) and Robin's Levin Sword wear down with use
+  for (let i = 0; i < 2; i++) {
+    const p = PL[i], d = D[i];
+    if (d.sp && d.sp.durability) { const left = durLeft(p, d.sp) - 1; p.dur = left; p.durFor = d.sp.id; emit(g, `${d.sp.name}: ${left} use${left === 1 ? '' : 's'} left.`); if (left <= 0) { p.durBack = Tn + 2; announce(g, p, `${d.sp.name} is worn out: back in 1 turn.`); } }
+    if (p.f.levin && acts[i].kind === 'basic' && acts[i].type === S && p.levin > 0) { p.levin--; if (p.levin <= 0) { p.levinBack = Tn + 2; announce(g, p, `The Levin Sword is out: Bronze Sword next turn.`); } }
+    p.mem.halfLoss = null;
   }
   // Mega Man loses a leaf on every loss
   for (let i = 0; i < 2; i++) if (winner === 1 - i && PL[i].leaves > 0) { PL[i].leaves--; emit(g, `${nameOf(PL[i])} loses a leaf (${PL[i].leaves} left).`); }
@@ -504,6 +541,7 @@ function resolve(g, acts) {
   if (ko0 || ko1) { if (ko0 && ko1) tie = true; else { g.over = true; g.winner = ko0 ? 1 : 0; } }
   g.T++;
   for (const p of PL) if (p.waft < 99) p.waft++;
+  for (const p of PL) { p.fruitSet++; if (p.dur !== null && p.dur <= 0 && g.T >= p.durBack) { p.dur = null; emit(g, `${nameOf(p)}'s Special is ready again.`); } if (p.f.levin && p.levin <= 0 && g.T >= p.levinBack) { p.levin = p.f.levin.max; announce(g, p, 'The Levin Sword is recharged!'); } }
   for (const p of PL) if (p.f.luma && p.luma <= 0 && g.T >= p.lumaBack) { p.luma = RULES.LUMA_HP; announce(g, p, 'A new Luma appears!'); }
   for (let i = 0; i < 2; i++) { PL[i].restReady = PL[1 - i].stunT === g.T && PL[1 - i].stunWhy === 'Asleep'; PL[i].lastRoll = PL[i].roll; PL[i].roll = null; }
   if (!g.over && !tie && !g.sd && g.T > RULES.TURN_LIMIT) {
@@ -523,5 +561,5 @@ function suddenDeath(g) {
   }
 }
 
-module.exports = { auraMult, atkOf, heal, addDot, FAMILY_OF: FAMILY, stockName, pokeChance, moveKey, staleCount, staleMult, RULES, S, T, U, P, H, C, R, X, TYPE, FAMILY, CODE, CHART, makeRng, emit, announce, nameOf, ustat, stun, dizzy, shieldDmg, breakShield,
+module.exports = { durLeft, variantsOf, auraMult, atkOf, heal, addDot, FAMILY_OF: FAMILY, stockName, pokeChance, moveKey, staleCount, staleMult, RULES, S, T, U, P, H, C, R, X, TYPE, FAMILY, CODE, CHART, makeRng, emit, announce, nameOf, ustat, stun, dizzy, shieldDmg, breakShield,
   shieldCost, makeVuln, specOf, spDmg, maxed, spReady, actOf, newGame, cloneGame, legalActions, sameAct, hit, actName, relate, resolve };

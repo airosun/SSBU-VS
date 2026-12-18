@@ -77,6 +77,13 @@ Object.assign(HOOKS, {
   waft: { onUse: c => { c.me.waft = 0; E.announce(c.g, c.me, 'WAFT!'); } },
   ikecounter: { onWin: c => E.addDot(c.g, c.opp, c.me, 'Burn', 2, 2) },
   c4: { bomb: true, bonus: true },
+  straightlunge: { altWhen: p => p.power >= E.RULES.POWER_MAX, onUse: c => E.makeVuln(c.g, c.me, 'Weakened', 1, 2) },
+  kouppercut: { onUse: c => { c.me.power = 0; c.me.mem.usedKO = true; E.announce(c.g, c.me, 'KO UPPERCUT!'); } },
+  substitute: { onPick: c => { c.me.mem.halfLoss = 'Substitute'; } },
+  barrier: { dual: true },
+  galaxian: { onLand: c => E.makeVuln(c.g, c.opp, 'Weakened', 1, 2) },
+  bell: { onLand: c => { if (E.stun(c.g, c.opp, 'Stunned')) E.announce(c.g, c.me, `Ding! ${E.nameOf(c.opp)} is stunned!`); } },
+  nosferatu: { onLand: c => { const dealt = c.g.dealtX ? c.g.dealtX[c.g.p.indexOf(c.me)] : 0; if (dealt > 0) E.heal(c.g, c.me, dealt, 'Nosferatu'); } },
   wolfflash: { roll: (g, p) => g.rng() < 1 / 4 ? { dmg: Math.round(p.f.sp.dmg * 1.75), name: 'Sweet Spot', text: `SWEET SPOT! ${E.nameOf(p)}'s Wolf Flash hits clean for 1.75x!` } : { dmg: p.f.sp.dmg } },
   pocket: { pocketSys: true, absorbs: true },
   leafshield: { altWhen: p => p.leaves > 0, onUse: c => { c.me.leaves = 4; E.announce(c.g, c.me, 'Leaf Shield! 4 leaves spin up.'); } },
@@ -107,7 +114,7 @@ const POCKET_USE = c => { E.emit(c.g, `${E.nameOf(c.me)} empties the Pocket.`); 
 function special(d) {
   const key = d.key || d.id;
   if (SPECS[key]) return SPECS[key];   // Samus and Dark Samus share one Charge Shot
-  const sp = { ...d, kirbyCopy: d.kirbyCopy ? special(d.kirbyCopy) : null, alt: d.alt ? special(d.alt) : null, variants: d.variants ? d.variants.map(v => special({ key: (d.key || d.id) + ':' + v.id, ...v })) : null, winsVs: (d.winsVs || []).map(t => E.CODE[t]), type: E.CODE[d.type], chipVs: (d.chipVs || []).map(t => E.CODE[t]), chargeOn: d.chargeOn ? d.chargeOn.map(t => E.CODE[t]) : null, safeVs: (d.safeVs || []).map(t => E.CODE[t]), ...(HOOKS[d.id] || {}) };
+  const sp = { ...d, fruitSets: d.fruitSets ? d.fruitSets.map((set, n) => set.map(v => special({ key: (d.key || d.id) + ':' + v.id, ...v }))) : null, kirbyCopy: d.kirbyCopy ? special(d.kirbyCopy) : null, alt: d.alt ? special(d.alt) : null, variants: d.variants ? d.variants.map(v => special({ key: (d.key || d.id) + ':' + v.id, ...v })) : null, winsVs: (d.winsVs || []).map(t => E.CODE[t]), type: E.CODE[d.type], chipVs: (d.chipVs || []).map(t => E.CODE[t]), chargeOn: d.chargeOn ? d.chargeOn.map(t => E.CODE[t]) : null, safeVs: (d.safeVs || []).map(t => E.CODE[t]), ...(HOOKS[d.id] || {}) };
   if (!sp.type) throw new Error('Unknown Special type ' + d.type);
   return (SPECS[key] = sp);
 }
@@ -116,7 +123,7 @@ function fighter(d, k, base = d) {
   return {
   id: base.id, no: k + 1, name: base.name, hp: base.hp, atk: d.atk, strike: d.strike, formName: d.formName || null, artKey: d.artKey || null, pikminSys: d.pikminSys || null,
   grab: { name: d.grab.name, type: E.CODE[d.grab.type] }, grabMult: d.grabMult || (E.CODE[d.grab.type] === E.H ? E.RULES.TETHER_MULT : 1), noPoke: !!d.noPoke,
-  ability: d.ability, sp: special(d.special), float: !!d.float, toughGuy: !!d.toughGuy, nana: !!d.nana, tipper: d.tipper || 0, strikeRecoil: d.strikeRecoil || 0, grabRecoil: d.grabRecoil || 0, aura: !!d.aura, grabPockets: !!d.grabPockets, luma: !!d.luma,
+  ability: d.ability, sp: special(d.special), float: !!d.float, toughGuy: !!d.toughGuy, nana: !!d.nana, tipper: d.tipper || 0, strikeRecoil: d.strikeRecoil || 0, grabRecoil: d.grabRecoil || 0, aura: !!d.aura, grabPockets: !!d.grabPockets, luma: !!d.luma, powerMeter: !!d.powerMeter, strikeShieldDmg: d.strikeShieldDmg || 0, levin: d.levin || null,
   skins: (SKINS[base.id] || []).map(x => ({ id: x.id, name: x.name, display: x.display || null, key: `${base.id}@${x.id}` })), defaultSkin: (SKINS._defaults || {})[base.id] || 'Default',
   };
 }
@@ -133,7 +140,8 @@ const kitText = f => ({
   atk: f.atk, strike: f.strike, grab: { name: f.grab.name, type: E.TYPE[f.grab.type], dmg: Math.round(f.atk * f.grabMult) },
   special: { name: f.sp.name, type: E.TYPE[f.sp.type], dmg: f.sp.dmg ?? null, stages: f.sp.stages || null, text: f.sp.text,
     alt: f.sp.alt ? { name: f.sp.alt.name, type: E.TYPE[f.sp.alt.type], dmg: f.sp.alt.dmg ?? null } : null,
-    variants: f.sp.variants ? f.sp.variants.map(v => ({ name: v.name, type: E.TYPE[v.type], dmg: v.dmg ?? null })) : null },
+    variants: f.sp.variants ? f.sp.variants.map(v => ({ name: v.name, type: E.TYPE[v.type], dmg: v.dmg ?? null })) : null,
+    fruitSets: f.sp.fruitSets ? f.sp.fruitSets.map(set => set.map(v => ({ name: v.name, dmg: v.dmg }))) : null },
 });
 const PUBLIC = ROSTER.map(f => ({
   id: f.id, no: f.no, name: f.name, hp: f.hp, skins: f.skins, defaultSkin: f.defaultSkin, battleArt: null, ability: f.ability,

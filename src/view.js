@@ -29,7 +29,7 @@ function effectList(p, g) {
 function spView(p, g) {
   const sp = E.specOf(p);
   return { name: sp.name, type: TYPE[sp.type], code: sp.type, dmg: E.spDmg(p, sp), copied: !!p.copied, copyLeft: p.copied ? (p.f.sp.copyHits || 3) - p.copyHits : null, copyStock: p.copied ? stockUrl(p.copiedFrom) : null, copyFrom: p.copied ? p.copiedFrom : null,
-    stages: sp.stages ? sp.stages.length - 1 : 0, charge: sp.stages ? p.charge : 0, maxed: E.maxed(p, sp), pikmin: p.pikmin ? p.pikmin.slice() : null, aura: p.f.aura ? Math.round(E.auraMult(p) * 100) / 100 : null, luma: p.f.luma ? { hp: p.luma, max: E.RULES.LUMA_HP, back: p.luma > 0 ? 0 : Math.max(0, p.lumaBack - g.T) } : null, leaves: p.leaves || 0, pocket: p.pocket ? p.pocket.from : (sp.pocketSys ? '' : null), buff: p.buffT >= g.T ? p.buffT - Math.max(g.T, p.buffFrom) + 1 : 0, form: p.form ? p.form.name : null, bomb: p.bomb, bombName: sp.bombName || null, bombLeft: p.bomb && sp.autoT ? sp.autoT - (g.T - p.bombT) : null, waft: p.f.sp.id === 'chomp' || (p.copied && p.copied.id === 'chomp') ? Math.min(10, p.waft) : null, nana: p.f.nana ? p.nana : null, alt: !!(p.restReady && sp !== (p.copied || p.f.sp) && !(p.copied || p.f.sp).altWhen) };   // only Sing → Rest (opponent asleep)
+    stages: sp.stages ? sp.stages.length - 1 : 0, charge: sp.stages ? p.charge : 0, maxed: E.maxed(p, sp), pikmin: p.pikmin ? p.pikmin.slice() : null, aura: p.f.aura ? Math.round(E.auraMult(p) * 100) / 100 : null, luma: p.f.luma ? { hp: p.luma, max: E.RULES.LUMA_HP, back: p.luma > 0 ? 0 : Math.max(0, p.lumaBack - g.T) } : null, leaves: p.leaves || 0, power: p.f.powerMeter ? p.power : null, powerMax: E.RULES.POWER_MAX, dur: sp.durability ? { left: E.durLeft(p, sp), max: sp.durability } : null, levin: p.f.levin ? { left: p.levin, max: p.f.levin.max } : null, fruitSet: sp.fruitSets ? (p.fruitSet % sp.fruitSets.length) + 1 : null, pocket: p.pocket ? p.pocket.from : (sp.pocketSys ? '' : null), buff: p.buffT >= g.T ? p.buffT - Math.max(g.T, p.buffFrom) + 1 : 0, form: p.form ? p.form.name : null, bomb: p.bomb, bombName: sp.bombName || null, bombLeft: p.bomb && sp.autoT ? sp.autoT - (g.T - p.bombT) : null, waft: p.f.sp.id === 'chomp' || (p.copied && p.copied.id === 'chomp') ? Math.min(10, p.waft) : null, nana: p.f.nana ? p.nana : null, alt: !!(p.restReady && sp !== (p.copied || p.f.sp) && !(p.copied || p.f.sp).altWhen) };   // only Sing → Rest (opponent asleep)
 }
 function side(g, i, mine) {
   const p = g.p[i], f = p.f;
@@ -51,9 +51,9 @@ function actionList(g, i) {
   const sc = E.shieldCost(p), breaks = sc >= p.shield;
   out.push({ kind: 'basic', type: 'U', title: 'Shield', sub: `Shield · ${sc} Shield${breaks ? ' (breaks!)' : ''}` });
   const sp = E.specOf(p), d = E.spDmg(p, sp);
-  if (!sp.bonus) out.push({ kind: 'sp', type: sp.type, title: sp.name, sub: `${p.copied ? 'Copied · ' : ''}${TYPE[sp.type]}${d ? ` · ${d} DMG` : ''}${sp.stages ? ` · stage ${p.charge}/${sp.stages.length - 1}` : ''}`,
+  if (!sp.bonus && !sp.fruitSets) out.push({ kind: 'sp', type: sp.type, title: sp.name, sub: `${p.copied ? 'Copied · ' : ''}${TYPE[sp.type]}${d ? ` · ${d} DMG` : ''}${sp.stages ? ` · stage ${p.charge}/${sp.stages.length - 1}` : ''}`,
     blocked: has({ kind: 'sp', type: sp.type }) ? null : E.spReady(g, p) || 'Unavailable' });
-  if (!sp.bonus) (sp.variants || []).forEach((v, k) => out.push({ kind: 'sp', type: v.type, v: k + 1, title: v.name, sub: `${TYPE[v.type]} · ${v.dmg} DMG`,
+  if (!sp.bonus) E.variantsOf(p, sp).forEach((v, k) => out.push({ kind: 'sp', type: v.type, v: k + 1, title: v.name, sub: `${sp.fruitSets ? 'Bonus Fruit · ' : ''}${TYPE[v.type]} · ${v.dmg} DMG`,
     blocked: has({ kind: 'sp', type: v.type, v: k + 1 }) ? null : E.spReady(g, p) || 'Unavailable' }));
   for (const a of out) if (!a.blocked && !has(a)) a.blocked = 'Unavailable';
   // move staling: tell the player before they pick a stale move

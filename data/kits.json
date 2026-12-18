@@ -1268,5 +1268,186 @@
     "text": "Projectile (9 DMG). Kirby's copy of Luma Shot: no Luma needed, and no Luma split."
    }
   }
+ },
+ {
+  "id": "mac",
+  "name": "Little Mac",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Haymaker",
+  "strikeShieldDmg": 2,
+  "grab": {
+   "name": "Pummel",
+   "type": "Grab"
+  },
+  "grabMult": 0.7,
+  "powerMeter": true,
+  "ability": {
+   "name": "Power Meter",
+   "text": "Charges to 10: +2 on a win, +1 on a loss or clash that hurts him, nothing on a whiff. When full, Straight Lunge turns into KO Uppercut. If he loses while it's full, before using KO Uppercut, the meter empties. His Haymaker does 2 extra Shield damage when it hits a Shield; his Pummel does 7."
+  },
+  "special": {
+   "id": "straightlunge",
+   "name": "Straight Lunge",
+   "type": "Strike",
+   "dmg": 14,
+   "text": "Strike (14 DMG). Using it Weakens Little Mac: he takes 2 more damage from each hit next turn. Becomes KO Uppercut when the Power Meter is full.",
+   "alt": {
+    "id": "kouppercut",
+    "name": "KO Uppercut",
+    "type": "Strike",
+    "dmg": 30,
+    "shieldDmg": 3,
+    "text": "Strike (30 DMG). 3 extra Shield damage. Empties the Power Meter whether it wins or not."
+   }
+  }
+ },
+ {
+  "id": "greninja",
+  "name": "Greninja",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Liquidation",
+  "grab": {
+   "name": "Night Slash",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "substitute",
+   "name": "Substitute",
+   "type": "Counter",
+   "text": "Counter. Beats Strikes for 1.5x ATK (15). If it loses, Greninja takes only half the damage."
+  }
+ },
+ {
+  "id": "palutena",
+  "name": "Palutena",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Pillar of Light",
+  "grab": {
+   "name": "Shield Bash",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "barrier",
+   "name": "Counter/Reflect Barrier",
+   "type": "Counter",
+   "dmg": 5,
+   "durability": 3,
+   "text": "Counter or Reflector, whichever does better against the opponent's pick (Counter if it's a tie); the reveal card shows which. As a Counter it beats Strikes for 1.5x ATK (17); as a Reflector it sends Projectiles back for 1.5x and deals 5 when it clashes with a Grab/Tether. 3 uses, then it needs 1 turn to recharge."
+  }
+ },
+ {
+  "id": "pacman",
+  "name": "Pac-Man",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Blinky",
+  "grab": {
+   "name": "Pac-Bite",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "bonusfruit",
+   "name": "Bonus Fruit",
+   "type": "Projectile",
+   "dmg": 0,
+   "fruitSets": [
+    [
+     {
+      "id": "cherry",
+      "name": "Cherry",
+      "type": "Projectile",
+      "dmg": 4,
+      "hits": 2
+     },
+     {
+      "id": "strawberry",
+      "name": "Strawberry",
+      "type": "Projectile",
+      "dmg": 6,
+      "hits": 3
+     },
+     {
+      "id": "orange",
+      "name": "Orange",
+      "type": "Projectile",
+      "dmg": 7
+     },
+     {
+      "id": "apple",
+      "name": "Apple",
+      "type": "Projectile",
+      "dmg": 9,
+      "hitList": [
+       7,
+       2
+      ]
+     }
+    ],
+    [
+     {
+      "id": "melon",
+      "name": "Melon",
+      "type": "Projectile",
+      "dmg": 12
+     },
+     {
+      "id": "galaxian",
+      "name": "Galaxian",
+      "type": "Projectile",
+      "dmg": 8,
+      "hits": 2
+     },
+     {
+      "id": "bell",
+      "name": "Bell",
+      "type": "Projectile",
+      "dmg": 7
+     },
+     {
+      "id": "key",
+      "name": "Key",
+      "type": "Projectile",
+      "dmg": 16
+     }
+    ]
+   ],
+   "text": "Projectile. Pick one of 4 fruits; the set alternates every turn. Set 1: Cherry (2 hits of 2), Strawberry (3 hits of 2), Orange (7), Apple (7 + 2). Set 2: Melon (12), Galaxian (2 hits of 4, Weakens +2 next turn), Bell (7, Stuns next turn), Key (16). All count as one move for staling."
+  }
+ },
+ {
+  "id": "robin",
+  "name": "Robin",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Levin Sword Strike",
+  "grab": {
+   "name": "Throw",
+   "type": "Grab"
+  },
+  "levin": {
+   "max": 3,
+   "plus": 3,
+   "minus": 3,
+   "name": "Levin Sword Strike",
+   "bronze": "Bronze Sword Strike"
+  },
+  "ability": {
+   "name": "Weapon Durability",
+   "text": "Every Strike uses up the Levin Sword (3 uses). Levin Sword Strike does ATK +3 (14); once it's out, Strike becomes Bronze Sword Strike for ATK -3 (8). The Levin Sword recharges fully 1 turn after it runs out."
+  },
+  "special": {
+   "id": "nosferatu",
+   "name": "Nosferatu",
+   "type": "Grab",
+   "dmg": 10,
+   "durability": 3,
+   "text": "Grab (10 DMG). On a win Robin heals as much as it dealt. 3 uses, then it needs 1 turn to recharge."
+  }
  }
 ]

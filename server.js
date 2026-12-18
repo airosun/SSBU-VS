@@ -100,6 +100,8 @@ function tryResolve(r) {
   const out = E.resolve(g, acts);
   // a Vegetable's pull is only known once it's plucked: put it on the reveal card, win or lose
   acts.forEach((a, i) => { const r = g.p[i].lastRoll; if (a.kind === 'sp' && r && r.sp.id === 'vegetable') { labels[i] = { ...labels[i], title: r.name, sub: `Vegetable · ${r.dmg} DMG${r.breaks ? ' · breaks Shields' : ''}` }; } });
+  // Palutena's barrier: its card shows the role it took
+  acts.forEach((a, i) => { const role = g.p[i].mem.role; if (a.kind === 'sp' && role) { labels[i] = { ...labels[i], title: `Barrier: ${role}`, sub: `Special · ${role}`, type: role === 'Reflector' ? 'R' : 'C' }; } g.p[i].mem.role = null; });
   // Mr. Game & Watch's Judge: the number rolled shows on his card
   acts.forEach((a, i) => { const r = g.p[i].lastRoll; if (a.kind === 'sp' && r && r.judge) { labels[i] = { ...labels[i], title: `Judge ${r.judge}!`, sub: `Special · Strike · ${r.dmg} DMG` }; } });
   // Luigi's Green Missile: a Misfire shows on his card too

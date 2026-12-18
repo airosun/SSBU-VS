@@ -119,7 +119,7 @@ function selInfo(l) {
   const mine = cpuMine && (cpuMine.random ? 'Random' : BY[cpuMine.id] ? BY[cpuMine.id].name : '');
   $('#lobbyInfo').innerHTML = cpuStep === 'me' ? '<b>1 / 2</b> · Choose your fighter.'
     : `<b>2 / 2</b> · Choose your opponent (you: <b>${esc(mine)}</b>) <button id="cpuBack" class="ghost small">Change my fighter</button>`;
-  $('#randomBtn').textContent = cpuStep === 'opp' ? '🎲 Random opponent' : '🎲 Random';
+  $('#randomBtn').textContent = cpuStep === 'opp' ? 'Random opponent' : 'Random';
   const b = $('#cpuBack'); if (b) b.onclick = () => { cpuStep = 'me'; const m = cpuMine; cpuMine = null; myPick = m && (m.random ? 'random' : m.id); mySkin = m && m.skin || null; myStart = m && m.start || 0; selInfo(); renderGrid(); };
 }
 function confirmPick(id, g, skin = null, start = 0) {
@@ -171,7 +171,7 @@ socket.on('lobby', l => {
   renderGrid();
   const others = l.players.map(p => p ? `${esc(p.name)}${p.picked ? ' ✓' : ''}` : '<i>waiting…</i>').join(' vs ');
   if (l.cpu) return selInfo();
-  $('#randomBtn').textContent = '🎲 Random';
+  $('#randomBtn').textContent = 'Random';
   $('#lobbyInfo').innerHTML = `Room <b>${l.code}</b> · ${others}${l.watching ? ` · ${l.watching} watching` : ''}`;
 });
 // the room lobby: who's in line, and (for spectators) the players choosing fighters
@@ -219,6 +219,8 @@ const ICON = {
   c4: svg('<rect x="4" y="7" width="16" height="11" rx="1.5" fill="currentColor"/><rect x="7" y="10" width="6" height="3" fill="#101521"/><circle cx="16.5" cy="11.5" r="1.3" fill="#ff4d4d"/>'),
   art: svg('<path fill="currentColor" d="M12 2l2.4 7.2H22l-6.1 4.5 2.3 7.3L12 16.5 5.8 21l2.3-7.3L2 9.2h7.6z"/>'),
   form: svg('<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>'),
+  leaf: svg('<path fill="currentColor" d="M20 3C11 3 5 7 4.5 14c-.2 2.4.6 4.4 1.6 5.6l1.2-1.4C6.6 17 6.2 15.6 6.4 14 7 9 11.5 6 18 5.2 17 11.6 14 16 9 17.4c1.5.9 3.6 1.2 5.4.6C19 16.6 21 11 20 3z"/>'),
+  die: svg('<rect x="3.5" y="3.5" width="17" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.6" fill="currentColor"/>'),
   paralyzed: svg('<path fill="currentColor" d="M13 2 5 13h5l-2 9 9-12h-5l3-8z"/>'),
   sleep: svg('<path fill="currentColor" d="M5 5h6v1.6L7.6 10H11v1.5H5V10l3.4-3.5H5zM13 11h5v1.3l-2.8 3H18V16.6h-5v-1.3l2.8-3H13zM17 3h4v1l-2.2 2.4H21V7.6h-4v-1L19.2 4.2H17z"/>'),
   flower: svg('<circle cx="12" cy="9" r="2.6" fill="#ffd23f"/><g fill="currentColor"><circle cx="12" cy="4.6" r="2.4"/><circle cx="16.4" cy="9" r="2.4"/><circle cx="12" cy="13.4" r="2.4"/><circle cx="7.6" cy="9" r="2.4"/></g><path d="M12 15v7M12 19c-2-2-4-2-5-1M12 18c2-2 4-2 5-1" stroke="#3fae4f" stroke-width="1.8" fill="none"/>'),
@@ -259,7 +261,11 @@ function spPanel(sp) {
   if (sp.waft !== null && sp.waft !== undefined) bits.push(`<span class="spCharge waft ${sp.waft >= 10 ? 'max' : ''}" title="Waft ${sp.waft}/10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < sp.waft ? 'on' : ''}"></i>`).join('')}</span>`);
   if (sp.aura) bits.push(`<span class="spNote" title="Aura: damage multiplier from HP lost">Aura ×${sp.aura.toFixed(2)}</span>`);
   if (sp.luma) bits.push(sp.luma.hp > 0 ? `<span class="spNote" title="Luma's HP">Luma <span class="lumaBar"><i style="width:${100 * sp.luma.hp / sp.luma.max}%"></i></span> ${sp.luma.hp}/${sp.luma.max}</span>` : `<span class="spNote bad">Luma back in ${sp.luma.back} turn${sp.luma.back === 1 ? '' : 's'}</span>`);
-  if (sp.leaves) bits.push(`<span class="spNote" title="Leaf Shield leaves">${'🍃'.repeat(sp.leaves)} ${sp.leaves} leaves</span>`);
+  if (sp.leaves) bits.push(`<span class="spNote leaves" title="Leaf Shield leaves">${ICON.leaf.repeat(sp.leaves)} ${sp.leaves} leaves</span>`);
+  if (sp.power !== null && sp.power !== undefined) bits.push(`<span class="spCharge power ${sp.power >= sp.powerMax ? 'max' : ''}" title="Power Meter ${sp.power}/${sp.powerMax}">${Array.from({ length: sp.powerMax }, (_, i) => `<i class="${i < sp.power ? 'on' : ''}"></i>`).join('')}</span>`);
+  if (sp.dur) bits.push(`<span class="spCharge dur" title="${sp.dur.left} of ${sp.dur.max} uses left">${Array.from({ length: sp.dur.max }, (_, i) => `<i class="${i < sp.dur.left ? 'on' : ''}"></i>`).join('')}${sp.dur.left <= 0 ? ' <small>recharging</small>' : ''}</span>`);
+  if (sp.levin) bits.push(`<span class="spNote ${sp.levin.left ? '' : 'bad'}" title="Levin Sword uses left">${sp.levin.left ? `Levin Sword ${sp.levin.left}/${sp.levin.max}` : 'Bronze Sword'}</span>`);
+  if (sp.fruitSet) bits.push(`<span class="spNote">Fruit set ${sp.fruitSet}</span>`);
   if (sp.pocket !== null && sp.pocket !== undefined) bits.push(`<span class="spNote">${sp.pocket ? `Pocket: ${esc(sp.pocket)}` : 'Pocket empty'}</span>`);
   if (sp.buff) bits.push(`<span class="spNote" title="Deep Breathing">+25% damage · ${sp.buff} turn${sp.buff === 1 ? '' : 's'}</span>`);
   if (sp.pikmin) bits.push(`<span class="pikmin" title="Pikmin (lead first)">${sp.pikmin.length ? sp.pikmin.map((k, n) => `<i class="pk ${k} ${n ? '' : 'lead'}" title="${k}${n ? '' : ' (lead)'}"></i>`).join('') : '<small>No Pikmin!</small>'}</span>`);
@@ -480,7 +486,7 @@ function renderStats(st) {
     return `<div class="mix">${MIXK.map(seg).join('')}</div><div class="mixLegend">${MIXK.filter(y => c[y]).map(y => `${TYPE[y]} ${c[y]}`).join(' · ')}</div>`; };
   const tlRow = (k, n) => `<div class="tlRow"><div class="tlName">${esc(n)}</div><div class="tlCells">${TL.map(t => {
     const a = t.acts[k], res = t.win === k ? 'w' : t.win === -1 || t.win === undefined ? 'd' : 'l';
-    return `<span class="tlCell ${res} ${a.sp ? 'sp' : ''} a-${a.t}" title="Turn ${t.turn}: ${esc(a.title)}${res === 'w' ? ' (won)' : res === 'l' ? ' (lost)' : ''}">${ICON[a.t] || '·'}${a.det ? '<i class="tlDet">💣</i>' : ''}</span>`; }).join('')}</div></div>`;
+    return `<span class="tlCell ${res} ${a.sp ? 'sp' : ''} a-${a.t}" title="Turn ${t.turn}: ${esc(a.title)}${res === 'w' ? ' (won)' : res === 'l' ? ' (lost)' : ''}">${ICON[a.t] || '·'}${a.det ? `<i class="tlDet">${ICON.bomb}</i>` : ''}</span>`; }).join('')}</div></div>`;
   const timeline = TL.length ? `<h3 class="sh">Action timeline</h3><div class="tlWrap"><div class="tlRow tlTurns"><div class="tlName"></div><div class="tlCells">${TL.map(t => `<span class="tlCell num">${t.turn}</span>`).join('')}</div></div>${tlRow(idx[0], names[0])}${tlRow(idx[1], names[1])}</div>
     <div class="small tlKey">Bright = won the exchange · dim = lost · plain = clash/whiff · gold ring = Special</div>` : '';
   const T = S.timeline, W = 640, H = 200, pad = 30, maxHp = Math.max(sides[0].maxHp, sides[1].maxHp);

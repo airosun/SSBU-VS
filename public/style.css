@@ -746,3 +746,11 @@ img.ico.typeImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,
 #actions .swapBtn { border-color: #ff5a5a; background: #2a1014; } #actions .swapBtn.on { background: #ff5a5a; color: #1b0505; box-shadow: 0 0 14px #ff5a5a; }
 .fx-poison .ico { color: #b44cff; }
 .lumaBar { display: inline-block; width: 46px; height: 7px; border-radius: 4px; background: #0a0d15; border: 1px solid #5b6a88; vertical-align: middle; overflow: hidden; } .lumaBar i { display: block; height: 100%; background: linear-gradient(90deg,#ffe96a,#ffd23f); }
+.spNote.leaves .ico { width: 13px; height: 13px; color: #5cc96b; margin-right: -2px; }
+.spCharge.power i { width: 8px; } .spCharge.power i.on { background: #ff6a3d; border-color: #ff6a3d; box-shadow: 0 0 5px #ff6a3d; }
+.spCharge.dur i.on { background: #8fd3ff; border-color: #8fd3ff; box-shadow: 0 0 5px #8fd3ff; } .spCharge.dur small { opacity: .7; margin-left: 4px; }
+.tlDet .ico { width: 11px; height: 11px; color: #ff8a3d; }
+/* the Random button's die is drawn in CSS-free SVG via a background so it shows on any screen */
+.randomBtn::before { content: ''; display: inline-block; width: 1em; height: 1em; margin-right: .4em; vertical-align: -.15em; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm1.5 4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm7 0a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM12 10.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM8.5 13.8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm7 0a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z'/></svg>") center/contain no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm1.5 4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm7 0a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM12 10.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM8.5 13.8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm7 0a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z'/></svg>") center/contain no-repeat; }
