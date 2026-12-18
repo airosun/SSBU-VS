@@ -9,7 +9,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 let KITS = [], BY = {}, ART = {}, PORT = {}, myPick = null, mySkin = null, myStart = 0;
 // VS CPU picks in two steps: your fighter, then the CPU's (cpuMine holds yours while you choose the opponent)
 let cpuRoom = false, cpuStep = 'me', cpuMine = null;
-let detOn = false, swapOn = false, shown = null, lastStats = null, animating = false, queued = null, lastAnimTurn = 0, logTurnsShown = 0, hajime = false;
+let detOn = false, swapOn = false, artOn = null, shown = null, lastStats = null, animating = false, queued = null, lastAnimTurn = 0, logTurnsShown = 0, hajime = false;
 const TYPE_OF = { Strike: 'S', Grab: 'T', Shield: 'U', Projectile: 'P', Tether: 'H', Counter: 'C', Reflector: 'R' };
 
 const screens = ['home', 'room', 'select', 'battle'];
@@ -221,6 +221,13 @@ const ICON = {
   form: svg('<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/>'),
   leaf: svg('<path fill="currentColor" d="M20 3C11 3 5 7 4.5 14c-.2 2.4.6 4.4 1.6 5.6l1.2-1.4C6.6 17 6.2 15.6 6.4 14 7 9 11.5 6 18 5.2 17 11.6 14 16 9 17.4c1.5.9 3.6 1.2 5.4.6C19 16.6 21 11 20 3z"/>'),
   die: svg('<rect x="3.5" y="3.5" width="17" height="17" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.6" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.6" fill="currentColor"/>'),
+  slowed: svg('<path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path fill="currentColor" d="M10 18h4l-2-2.5z"/>'),
+  buried: svg('<path fill="currentColor" d="M2 21c1.5-5 5-8 10-8s8.5 3 10 8z"/><path d="M12 3v7M9 7l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>'),
+  ink: svg('<path fill="currentColor" d="M12 2c2 4 6 7 6 11a6 6 0 0 1-12 0c0-4 4-7 6-11z"/><circle cx="19" cy="5" r="1.8" fill="currentColor"/><circle cx="5" cy="7" r="1.3" fill="currentColor"/>'),
+  artbuster: svg('<path fill="currentColor" d="M13.5 2 21 2v7.5L11 19.5l-2-2-2.5 2.5L4 22l-2-2 2-2.5L6.5 15l-2-2z"/>'),
+  artshield: svg('<path fill="currentColor" d="M12 2 20 5v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M12 6v11" stroke="#0008" stroke-width="2"/>'),
+  artspeed: svg('<path fill="currentColor" d="M3 5h4l6 7-6 7H3l6-7zM11 5h4l6 7-6 7h-4l6-7z"/>'),
+  powered: svg('<circle cx="12" cy="12" r="5" fill="currentColor"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M4.2 19.8 7 17M17 7l2.8-2.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'),
   paralyzed: svg('<path fill="currentColor" d="M13 2 5 13h5l-2 9 9-12h-5l3-8z"/>'),
   sleep: svg('<path fill="currentColor" d="M5 5h6v1.6L7.6 10H11v1.5H5V10l3.4-3.5H5zM13 11h5v1.3l-2.8 3H18V16.6h-5v-1.3l2.8-3H13zM17 3h4v1l-2.2 2.4H21V7.6h-4v-1L19.2 4.2H17z"/>'),
   flower: svg('<circle cx="12" cy="9" r="2.6" fill="#ffd23f"/><g fill="currentColor"><circle cx="12" cy="4.6" r="2.4"/><circle cx="16.4" cy="9" r="2.4"/><circle cx="12" cy="13.4" r="2.4"/><circle cx="7.6" cy="9" r="2.4"/></g><path d="M12 15v7M12 19c-2-2-4-2-5-1M12 18c2-2 4-2 5-1" stroke="#3fae4f" stroke-width="1.8" fill="none"/>'),
@@ -269,6 +276,11 @@ function spPanel(sp) {
   if (sp.power !== null && sp.power !== undefined) bits.push(`<span class="spCharge power ${sp.power >= sp.powerMax ? 'max' : ''}" title="Power Meter ${sp.power}/${sp.powerMax}">${Array.from({ length: sp.powerMax }, (_, i) => `<i class="${i < sp.power ? 'on' : ''}"></i>`).join('')}</span>`);
   if (sp.dur) bits.push(`<span class="spCharge dur ${esc(sp.dur.id || '')}" title="${sp.dur.left} of ${sp.dur.max} uses left">${Array.from({ length: sp.dur.max }, (_, i) => `<i class="${i < sp.dur.left ? 'on' : ''}"></i>`).join('')}${sp.dur.left <= 0 ? ' <small>recharging</small>' : ''}</span>`);
   if (sp.levin) bits.push(`<span class="spNote ${sp.levin.left ? '' : 'bad'}" title="Levin Sword uses left">${sp.levin.left ? `Levin Sword ${sp.levin.left}/${sp.levin.max}` : 'Bronze Sword'}</span>`);
+  if (sp.limit !== null && sp.limit !== undefined) bits.push(`<span class="spNote" title="Limit gauge">Limit <span class="limitBar ${sp.limit >= 100 ? 'full' : ''}"><i style="width:${sp.limit}%"></i></span> ${sp.limit}%</span>`);
+  if (sp.ink) bits.push(`<span class="spCharge ink ${sp.ink.color}" title="Ink ${sp.ink.n}/${sp.ink.max}">${Array.from({ length: sp.ink.max }, (_, i) => `<i class="${i < sp.ink.n ? 'on' : ''}"></i>`).join('')}${sp.ink.n ? '' : ' <small>empty: -2</small>'}</span>`);
+  if (sp.surge !== null && sp.surge !== undefined) bits.push(`<span class="spCharge surge" title="Counter Surge streak (+${2 * sp.surge} on the next win)">${[0, 1].map(i => `<i class="${i < sp.surge ? 'on' : ''}"></i>`).join('')} +${2 * sp.surge}</span>`);
+  if (sp.powered) bits.push(`<span class="spNote">${ICON.powered} Powered up</span>`);
+  if (sp.art) bits.push(`<span class="spNote">${ICON['art' + sp.art.name]} Monado ${sp.art.name} · ${sp.art.left}</span>`);
   if (sp.fruitSet) bits.push(`<span class="spNote">Fruit set ${sp.fruitSet}</span>`);
   if (sp.pocket !== null && sp.pocket !== undefined) bits.push(`<span class="spNote">${sp.pocket ? `Pocket: ${esc(sp.pocket)}` : 'Pocket empty'}</span>`);
   if (sp.buff) bits.push(`<span class="spNote" title="Deep Breathing">+25% damage · ${sp.buff} turn${sp.buff === 1 ? '' : 's'}</span>`);
@@ -352,16 +364,19 @@ function drawControls(st) {
   const acts = st.over ? [] : st.actions;
   if (!st.canDetonate && !st.canPlant) detOn = false;
   if (!st.canSwap) swapOn = false;
+  if (!st.arts || !st.arts.some(a => a.name === artOn && a.ready)) artOn = null;
   $('#actions').innerHTML = acts.map((a, i) => `<button class="${a.icon || a.type} ${a.kind} ${a.blocked ? 'blocked' : ''} ${a.stale ? 'stale' : ''}" data-i="${i}" ${st.waiting || a.blocked ? 'disabled' : ''}>
       <span class="btnTitle">${actIcon(a.icon || a.type)}${esc(a.title)}</span><small>${a.blocked ? `<span class="lockSmall">${ICON.lock}</span>` + esc(a.blocked) : esc(a.sub)}</small></button>`).join('')
     + (st.canDetonate ? `<button class="detBtn ${detOn ? 'on' : ''}" id="detBtn" ${st.waiting ? 'disabled' : ''}><span class="btnTitle">${bombIcon(st.bombName)}Detonate ${detOn ? 'ON' : 'OFF'}</span><small>Blows up the ${esc(st.bombName)} after this exchange</small></button>`
       : st.canPlant ? `<button class="detBtn ${detOn ? 'on' : ''}" id="detBtn" ${st.waiting ? 'disabled' : ''}><span class="btnTitle">${bombIcon(st.bombName)}Plant ${esc(st.bombName)} ${detOn ? 'ON' : 'OFF'}</span><small>Bonus action: sticks it on the opponent with your pick</small></button>` : '')
+    + (st.arts ? st.arts.map(a => `<button class="detBtn artBtn art-${a.name} ${artOn === a.name ? 'on' : ''}" data-art="${a.name}" ${st.waiting || !a.ready ? 'disabled' : ''}><span class="btnTitle">${ICON['art' + a.name]}${a.name.charAt(0).toUpperCase() + a.name.slice(1)}${a.active ? ' (active)' : ''}</span><small>${a.ready ? (artOn === a.name ? 'Picked: goes with your action' : 'Monado Art') : `Cooldown: ${a.cd} turn${a.cd === 1 ? '' : 's'}`}</small></button>`).join('') : '')
     + (st.canSwap ? `<button class="detBtn swapBtn ${swapOn ? 'on' : ''}" id="swapBtn" ${st.waiting ? 'disabled' : ''}><span class="btnTitle">Switch → ${esc(st.nextForm)} ${swapOn ? 'ON' : 'OFF'}</span><small>Happens after this turn, with your pick</small></button>` : '');
   const db = $('#detBtn'); if (db) db.onclick = () => { detOn = !detOn; drawControls(st); };
   const sb2 = $('#swapBtn'); if (sb2) sb2.onclick = () => { swapOn = !swapOn; drawControls(st); };
+  document.querySelectorAll('#actions .artBtn').forEach(b => b.onclick = () => { artOn = artOn === b.dataset.art ? null : b.dataset.art; drawControls(st); });
   document.querySelectorAll('#actions button[data-i]').forEach(b => b.onclick = () => {
     const a = acts[+b.dataset.i]; if (a.blocked) return;
-    socket.emit('act', { kind: a.kind, type: a.type, v: a.v || 0, det: detOn && st.canDetonate, plant: detOn && st.canPlant, swap: swapOn && st.canSwap, turn: st.turn }); detOn = false; swapOn = false;
+    socket.emit('act', { kind: a.kind, type: a.type, v: a.v || 0, det: detOn && st.canDetonate, plant: detOn && st.canPlant, swap: swapOn && st.canSwap, art: artOn, turn: st.turn }); detOn = false; swapOn = false; artOn = null;
     document.querySelectorAll('#actions button').forEach(x => (x.disabled = true));
     cardBack($('#meCard'), true);
   });

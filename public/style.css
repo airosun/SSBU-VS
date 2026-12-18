@@ -756,3 +756,11 @@ img.ico.typeImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,
   mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm1.5 4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm7 0a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM12 10.4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zM8.5 13.8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm7 0a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z'/></svg>") center/contain no-repeat; }
 img.ico.statusImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,0,.45)); }
 .spCharge.dur.nosferatu i.on { background: #4b1a7a; border-color: #6d2ab0; box-shadow: 0 0 5px #4b1a7a; }
+.limitBar { display: inline-block; width: 60px; height: 8px; border-radius: 4px; background: #0a0d15; border: 1px solid #5b6a88; vertical-align: middle; overflow: hidden; }
+.limitBar i { display: block; height: 100%; background: linear-gradient(90deg,#3f8cff,#8fd3ff); } .limitBar.full i { background: linear-gradient(90deg,#ffd23f,#ff8a3d); animation: fullPulse 1s infinite; }
+.spCharge.ink.orange i.on { background: #ff8a1f; border-color: #ff8a1f; box-shadow: 0 0 5px #ff8a1f; } .spCharge.ink.blue i.on { background: #2f8cff; border-color: #2f8cff; box-shadow: 0 0 5px #2f8cff; }
+.spCharge.surge i.on { background: #6ad1ff; border-color: #6ad1ff; }
+#actions .artBtn { border-color: #3fb7c8; background: #0e2a30; } #actions .artBtn.on { background: #3fb7c8; color: #04181c; box-shadow: 0 0 14px #3fb7c8; }
+#actions .artBtn.art-buster.on { background: #e8382f; border-color: #e8382f; color: #fff; } #actions .artBtn.art-shield.on { background: #f6d21e; border-color: #f6d21e; } #actions .artBtn.art-speed.on { background: #3fd0e6; }
+.fx-slowed .ico { color: #c9a8ff; } .fx-buried .ico { color: #b58a5a; } .fx-ink .ico { color: #ff8a1f; } .fx-powered .ico { color: #ffd23f; }
+.fx-artbuster .ico { color: #e8382f; } .fx-artshield .ico { color: #f6d21e; } .fx-artspeed .ico { color: #3fd0e6; }

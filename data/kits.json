@@ -1449,5 +1449,204 @@
    "durability": 3,
    "text": "Grab (10 DMG). On a win Robin heals half the damage it dealt. 3 uses, then it needs 1 turn to recharge."
   }
+ },
+ {
+  "id": "shulk",
+  "name": "Shulk",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Monado Slash",
+  "grab": {
+   "name": "Throw",
+   "type": "Grab"
+  },
+  "arts": true,
+  "ability": {
+   "name": "Monado Arts",
+   "text": "Pick an Art together with any action. Buster: wins +4 and Weaken the opponent (+4 damage taken next turn). Shield: losses take 4 less, wins deal 4 less. Speed: his Strikes win clashes and beat Projectiles, wins deal 2 less. An Art lasts 3 turns (counting the turn it's picked) and goes on a 5-turn cooldown. Picking another Art replaces the active one."
+  },
+  "special": {
+   "id": "vision",
+   "name": "Vision",
+   "type": "Counter",
+   "text": "Counter. Beats Strikes for 1.5x ATK (17). On a win there's a 1 in 3 chance of Reading the Future for 1.2x (20)."
+  }
+ },
+ {
+  "id": "bjr",
+  "name": "Bowser Jr.",
+  "hp": 100,
+  "atk": 12,
+  "strike": "Fork",
+  "grab": {
+   "name": "Back Drill",
+   "type": "Grab"
+  },
+  "clownCar": true,
+  "ability": {
+   "name": "Clown Car",
+   "text": "The Clown Car protects him: every loss has a 1 in 6 chance to deal only half damage."
+  },
+  "special": {
+   "id": "clowncardash",
+   "name": "Clown Car Dash",
+   "type": "Strike",
+   "dmg": 13,
+   "noClashDmg": true,
+   "text": "Strike (13 DMG). Takes no damage in a clash with another Strike."
+  }
+ },
+ {
+  "id": "duckhunt",
+  "name": "Duck Hunt",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Duck Peck",
+  "grab": {
+   "name": "Bite",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "wildgunman",
+   "name": "Wild Gunman",
+   "type": "Projectile",
+   "dmg": 10,
+   "text": "Projectile. Summons 1 of 5 Gunmen at random (never the same one twice in a row): Leader 10, Black Suit 9, Sombrero 11 + Burn (1 a turn, 2 turns), Short 2 shots of 4, Tall 8 + Weaken (+2 damage taken next turn)."
+  }
+ },
+ {
+  "id": "ryu",
+  "name": "Ryu",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Straight Punch",
+  "grab": {
+   "name": "Somersault Throw",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "hadoken",
+   "name": "Hadoken",
+   "type": "Projectile",
+   "dmg": 9,
+   "text": "Projectile (9 DMG). After any win, the next Hadoken is powered up: +5 (14) and Burns on a win (2 damage, 1 turn)."
+  }
+ },
+ {
+  "id": "ken",
+  "name": "Ken",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Ankle Kick",
+  "grab": {
+   "name": "Hell Wheel",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "shoryuken",
+   "name": "Shoryuken",
+   "type": "Strike",
+   "dmg": 12,
+   "text": "Strike (12 DMG). After any win, the next Shoryuken is powered up: +5 (17) and Burns on a win (2 damage, 1 turn)."
+  }
+ },
+ {
+  "id": "cloud",
+  "name": "Cloud",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Buster Slash",
+  "grab": {
+   "name": "Rocket Kick",
+   "type": "Grab"
+  },
+  "limit": true,
+  "ability": {
+   "name": "Limit",
+   "text": "His Limit gauge fills 2% for every point of damage he deals and 2.5% for every point he takes. At 100% Cross Slash becomes Limit Cross Slash. The gauge empties when he uses it, or on its own 3 turns after filling."
+  },
+  "special": {
+   "id": "crossslash",
+   "name": "Cross Slash",
+   "type": "Strike",
+   "dmg": 13,
+   "shieldDmg": 1,
+   "text": "Strike (13 DMG). 1 extra Shield damage. Becomes Limit Cross Slash at 100% Limit.",
+   "alt": {
+    "id": "limitcrossslash",
+    "name": "Limit Cross Slash",
+    "type": "Strike",
+    "dmg": 24,
+    "shieldDmg": 2,
+    "text": "Strike (24 DMG). 2 extra Shield damage. Empties the Limit gauge."
+   }
+  }
+ },
+ {
+  "id": "corrin",
+  "name": "Corrin",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Yato Saw",
+  "grab": {
+   "name": "Dragon Fang Wings",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "countersurge",
+   "name": "Counter Surge",
+   "type": "Counter",
+   "text": "Counter. Beats Strikes for 1.5x ATK (17). Back-to-back Counter Surge wins hit harder: +0, then +2, then +4. Any other result resets the streak."
+  }
+ },
+ {
+  "id": "bayo",
+  "name": "Bayonetta",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Umbran Straight",
+  "grab": {
+   "name": "Tetsuzanko",
+   "type": "Grab"
+  },
+  "bulletArts": true,
+  "ability": {
+   "name": "Bullet Arts",
+   "text": "Every Strike also fires 2 extra hits of 1 damage, win or lose."
+  },
+  "special": {
+   "id": "witchtime",
+   "name": "Witch Time",
+   "type": "Counter",
+   "winDmg": 0,
+   "text": "Counter. On a win it does no damage, but the opponent is Slowed (can't act next turn) and Weakened (+3 damage taken next turn)."
+  }
+ },
+ {
+  "id": "inkling",
+  "name": "Inkling",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Inkbrush",
+  "grab": {
+   "name": "Burst Shooter",
+   "type": "Grab"
+  },
+  "inkTank": true,
+  "ability": {
+   "name": "Ink Tank",
+   "text": "5 Ink. Every Strike and Grab uses 1; with the tank empty they do 2 less. Shielding refills 2. Every Strike or Grab win inks the opponent: each Ink adds 2 to the damage they take for 2 turns."
+  },
+  "special": {
+   "id": "splatroller",
+   "name": "Splat Roller",
+   "type": "Grab",
+   "dmg": 6,
+   "text": "Grab (6 DMG). On a win the opponent is Buried: they can't act next turn, and when they dig out all their Ink washes off."
+  }
  }
 ]

@@ -90,7 +90,7 @@ function tryResolve(r) {
   const g = r.game;
   if (r.cpu && !r.pending[1]) r.pending[1] = AI.chooseActions(g)[1];
   if (!r.pending[0] || !r.pending[1]) return push(r);
-  const acts = r.pending.map(a => ({ kind: a.kind, type: a.type, det: !!a.det, plant: !!a.plant, swap: !!a.swap, v: a.v | 0 }));
+  const acts = r.pending.map(a => ({ kind: a.kind, type: a.type, det: !!a.det, plant: !!a.plant, swap: !!a.swap, v: a.v | 0, art: a.art || null }));
   const turn = g.T, names = r.seats.map(s => s.name);
   const before = { hp: g.p.map(p => Math.max(0, p.hp)), shield: g.p.map(p => p.shield), art: g.p.map(p => art(p)) };
   const labels = acts.map((a, i) => actLabel(g, i, a));
@@ -102,6 +102,8 @@ function tryResolve(r) {
   acts.forEach((a, i) => { const r = g.p[i].lastRoll; if (a.kind === 'sp' && r && r.sp.id === 'vegetable') { labels[i] = { ...labels[i], title: r.name, sub: `Vegetable · ${r.dmg} DMG${r.breaks ? ' · breaks Shields' : ''}` }; } });
   // Palutena's barrier: its card shows the role it took
   acts.forEach((a, i) => { const role = g.p[i].mem.role; if (a.kind === 'sp' && role) { labels[i] = { ...labels[i], title: `Barrier: ${role}`, sub: `Special · ${role}`, type: role === 'Reflector' ? 'R' : 'C' }; } g.p[i].mem.role = null; });
+  // Duck Hunt's Wild Gunman: the Gunman summoned shows on the card
+  acts.forEach((a, i) => { const r = g.p[i].lastRoll; if (a.kind === 'sp' && r && r.gun) { labels[i] = { ...labels[i], title: `Gunman: ${r.name}`, sub: `Wild Gunman · ${r.hits ? `${r.hits} shots, ` : ''}${r.dmg} DMG` }; } });
   // Mr. Game & Watch's Judge: the number rolled shows on his card
   acts.forEach((a, i) => { const r = g.p[i].lastRoll; if (a.kind === 'sp' && r && r.judge) { labels[i] = { ...labels[i], title: `Judge ${r.judge}!`, sub: `Special · Strike · ${r.dmg} DMG` }; } });
   // Luigi's Green Missile: a Misfire shows on his card too
@@ -202,7 +204,7 @@ io.on('connection', sock => {
     if (!room || !room.game || room.game.over || !a) return;
     const i = seat(); if (i < 0 || room.pending[i]) return;
     if (a.turn !== room.game.T) return;
-    const want = { kind: a.kind, type: a.type, det: !!a.det, plant: !!a.plant, swap: !!a.swap, v: Number.isInteger(a.v) ? a.v : 0 };
+    const want = { kind: a.kind, type: a.type, det: !!a.det, plant: !!a.plant, swap: !!a.swap, v: Number.isInteger(a.v) ? a.v : 0, art: ['buster', 'shield', 'speed'].includes(a.art) ? a.art : null };
     const legal = E.legalActions(room.game, i).find(l => E.sameAct(l, want));
     if (!legal) return sock.emit('err', 'You can’t do that this turn.');
     room.pending[i] = legal;

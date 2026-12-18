@@ -22,6 +22,11 @@ const RULES = {
   AURA_MIN: 0.66, AURA_STEP: 0.01347, AURA_MAX: 1.67,   // Lucario: damage multiplier by HP lost (0.66x at 100 HP, 1.67x at 25 HP)
   LUMA_HP: 15, LUMA_BACK: 3,  // Rosalina's Luma: HP, turns before a new one appears
   POWER_MAX: 10,          // Little Mac's Power Meter
+  ARTS: { buster: { win: 4, weaken: 4 }, shield: { win: -4, loss: -4 }, speed: { win: -2 } },   // Shulk's Monado Arts
+  ART_TURNS: 3, ART_COOLDOWN: 5,   // an Art lasts 3 turns and goes on a 5-turn cooldown (both counting the turn it's picked)
+  CLOWN_CAR: 1 / 6,       // Bowser Jr.: chance a loss only deals half
+  LIMIT_DEALT: 2, LIMIT_TAKEN: 2.5, LIMIT_TURNS: 3,   // Cloud's Limit gauge: % per point dealt / taken; drains 3 turns after filling
+  INK_MAX: 5, INK_EMPTY: 2, INK_REFILL: 2, INK_STACK: 2, INK_TURNS: 2,   // Inkling's Ink Tank and Ink on the opponent
   POCKET_MULT: 1.2,       // Villager throws a pocketed Projectile back for 1.2x its DMG
   BUFF_MULT: 1.25,        // Wii Fit Trainer's Deep Breathing
   FLOAT_MULT: 0.85,       // Peach/Daisy Float: damage taken from Grabs
@@ -90,11 +95,16 @@ function makePlayer(f, skin, start = 0) {
     dur: null, durBack: 0, // Special durability (Palutena's barrier, Robin's Nosferatu): uses left, turn it's back after wearing out
     levin: f.levin ? f.levin.max : 0, levinBack: 0,   // Robin's Levin Sword
     fruitSet: 0,        // Pac-Man: which Bonus Fruit set is on offer
+    art: null, artCd: {}, // Shulk: active Monado Art { name, to }, and the turn each Art is ready again
+    powered: false,     // Ryu / Ken: next Hadoken / Shoryuken is powered up
+    limit: 0, limitFullT: 0, // Cloud's Limit gauge (0-100)
+    surge: 0,           // Corrin: Counter Surge win streak
+    ink: f.inkTank ? RULES.INK_MAX : 0, inkStacks: [],   // Inkling's Ink Tank; Ink stuck on this fighter (turn it wears off)
     forms, formI: fi, form: forms ? { name: f.formName } : null,   // Pokémon Trainer: the active Pokémon
     pikmin: f.pikminSys ? f.pikminSys.start.slice() : null, pluckI: f.pikminSys ? f.pikminSys.start.length : 0,   // Olimar: lead Pikmin first
     recent: [], hist: [], dmgTurn: 0, healTurn: 0, hitTurn: false, mem: {} };
 }
-function clonePlayer(p) { return { ...p, pikmin: p.pikmin ? p.pikmin.slice() : null, form: p.form ? { ...p.form } : null, dots: p.dots.map(d => ({ ...d })), recent: p.recent.map(r => ({ ...r })), hist: p.hist.slice(-4), mem: { ...p.mem }, dmgTurn: 0, healTurn: 0, hitTurn: false }; }
+function clonePlayer(p) { return { ...p, artCd: { ...p.artCd }, inkStacks: p.inkStacks.slice(), pikmin: p.pikmin ? p.pikmin.slice() : null, form: p.form ? { ...p.form } : null, dots: p.dots.map(d => ({ ...d })), recent: p.recent.map(r => ({ ...r })), hist: p.hist.slice(-4), mem: { ...p.mem }, dmgTurn: 0, healTurn: 0, hitTurn: false }; }
 function newGame(fA, fB, seed, skins = [], starts = []) {
   return { T: 1, p: [makePlayer(fA, skins[0], starts[0]), makePlayer(fB, skins[1], starts[1])], rng: makeRng(seed), over: false, winner: null, sd: false };
 }
@@ -158,7 +168,8 @@ function specOf(p) { const sp = p.copied || p.f.sp; if (sp.pocketSys && p.pocket
 // the Special's DMG right now (charge stages)
 function spDmg(p, sp = specOf(p)) { if (p.roll && p.roll.sp === sp) return p.roll.dmg;
   if (sp.pikminThrow) return p.pikmin && p.pikmin.length ? (sp.pikminDmg[p.pikmin[0]] || sp.dmg) : 0;
-  if (sp.leafThrow) return sp.dmg + 2 * p.leaves; return sp.stages ? sp.stages[Math.min(p.charge, sp.stages.length - 1)] : sp.dmg || 0; }
+  if (sp.leafThrow) return sp.dmg + 2 * p.leaves;
+  if (sp.poweredBonus && p.powered) return sp.dmg + sp.poweredBonus; return sp.stages ? sp.stages[Math.min(p.charge, sp.stages.length - 1)] : sp.dmg || 0; }
 const maxed = (p, sp) => !!(sp.stages && p.charge >= sp.stages.length - 1);
 function spReady(g, p) {
   const sp = specOf(p);
@@ -182,10 +193,12 @@ function actOf(p, a) {
     return { type: H, pow: p.f.atk * RULES.TETHER_MULT * (lead === 'blue' ? 2 : 1), name: lead === 'blue' ? P.grabBlue : P.grab };
   }
   if (a.type === U) return { type: U, pow: atkOf(p), name: 'Shield' };
+  const inkLess = p.f.inkTank && p.ink <= 0 ? RULES.INK_EMPTY : 0;
+  if (a.type === S && inkLess) return { type: S, pow: atkOf(p) - inkLess, name: p.f.strike };
   if (a.type === S) { if (p.f.levin) { const lv = p.levin > 0; return { type: S, pow: atkOf(p) + (lv ? p.f.levin.plus : -p.f.levin.minus), name: lv ? p.f.levin.name : p.f.levin.bronze }; }
     return { type: S, pow: atkOf(p), name: p.f.strike }; }
   const mult = p.f.grabMult || 1;
-  return { type: p.f.grab.type, pow: Math.round(atkOf(p) * mult), name: p.f.grab.name, pockets: !!p.f.grabPockets };
+  return { type: p.f.grab.type, pow: Math.round(atkOf(p) * mult) - inkLess, name: p.f.grab.name, pockets: !!p.f.grabPockets };
 }
 
 // ---------- actions ----------
@@ -199,16 +212,21 @@ function legalActions(g, i) {
   // Snake's C4 is a bonus action picked together with a regular action: Plant it, then Detonate it
   if (sp.bonus && !p.bomb && !g.sd) for (const a of acts.slice()) acts.push({ ...a, plant: true });
   if (p.bomb && !g.sd) for (const a of acts.slice()) if (!a.plant) acts.push({ ...a, det: true });
+  // Shulk: a Monado Art can be picked together with any action (one at a time, each on its own cooldown)
+  if (p.f.arts && !g.sd) for (const a of acts.slice()) for (const art of Object.keys(RULES.ARTS)) if ((p.artCd[art] || 0) <= g.T) acts.push({ ...a, art });
   // Pokémon Trainer: Switch is picked together with an action and happens after the turn
   if (p.forms && !g.sd) for (const a of acts.slice()) acts.push({ ...a, swap: true });
   return acts;
 }
-function sameAct(a, b) { return a.kind === b.kind && a.type === b.type && !!a.det === !!b.det && !!a.plant === !!b.plant && !!a.swap === !!b.swap && (a.v || 0) === (b.v || 0); }
+function sameAct(a, b) { return a.kind === b.kind && a.type === b.type && !!a.det === !!b.det && !!a.plant === !!b.plant && !!a.swap === !!b.swap && (a.v || 0) === (b.v || 0) && (a.art || null) === (b.art || null); }
 const actName = (p, a) => actOf(p, a).name;
 
 // ---------- damage ----------
 function hit(g, att, def, n, label, opts) {
   let d = Math.max(0, Math.round(n)); const parts = [];
+  if (opts && opts.loss && def.artNow === 'shield' && d > 0) { const b = d; d = Math.max(0, d - 4); parts.push(`-${b - d} Monado Shield`); }
+  if (opts && opts.loss && def.f.clownCar && d > 0 && g.rng() < RULES.CLOWN_CAR) { const b = d; d = Math.round(d / 2); parts.push(`-${b - d} Clown Car`); }
+  if (att !== def && !(opts && opts.dot) && d > 0) { const n = def.inkStacks.filter(t => t >= g.T).length; if (n) { d += RULES.INK_STACK * n; parts.push(`+${RULES.INK_STACK * n} Ink`); } }
   if (opts && opts.loss && def.mem.halfLoss && d > 0) { const b = d; d = Math.round(d / 2); parts.push(`-${b - d} ${def.mem.halfLoss}`); }
   if (opts && opts.loss && def.leaves > 0 && d > 0) { const b = d; d = Math.max(0, d - def.leaves); parts.push(`-${b - d} Leaf Shield`); }
   if (opts && opts.loss && def.luma > 0 && !def.mem.noSplit && d > 0) {
@@ -218,6 +236,8 @@ function hit(g, att, def, n, label, opts) {
   if (opts && opts.grab && def.f.float && d > 0) { const b = d; d = Math.round(d * RULES.FLOAT_MULT); if (b - d) parts.push(`-${b - d} ${def.f.ability.name}`); }
   if (def.vulnT >= g.T && (def.vulnFrom || 0) <= g.T && d > 0) { const b = d; d = Math.round(d * (def.vulnMult || RULES.VULN)) + (def.vulnAdd || 0); parts.push(`+${d - b} ${def.vulnWhy}`); }
   def.hp -= d; def.dmgTurn += d; if (d > 0) def.hitTurn = true;
+  // Cloud's Limit fills on damage dealt and taken
+  for (const [q, per] of [[att, RULES.LIMIT_DEALT], [def, RULES.LIMIT_TAKEN]]) if (q.f.limit && d > 0 && att !== def && q.limit < 100) { q.limit = Math.min(100, q.limit + per * d); if (q.limit >= 100) { q.limitFullT = g.T; announce(g, q, 'Limit Break! Limit Cross Slash is ready!'); } }
   if (d > 0 && def.copied && !(opts && opts.dot)) def.copyHits++;   // damage over time doesn't wear down Kirby's copy
   if (att !== def && !(opts && opts.dot) && g.dealtX) g.dealtX[g.p.indexOf(att)] += d;
   if (g.stats) {
@@ -238,7 +258,7 @@ function winDmg(A, B) {
   if (A.sp && A.sp.winDmg !== undefined) return A.sp.winDmg;
   if ((A.pockets || (A.sp && A.sp.absorbs)) && B.type === P) return 0;   // only a pocketed Projectile does no damage
   if (A.type === U) return atkOf(A.p) * RULES.SHIELD_MULT * A.k;
-  if (A.type === C) return atkOf(A.p) * RULES.COUNTER_MULT * A.k;
+  if (A.type === C) return (atkOf(A.p) * RULES.COUNTER_MULT + (A.sp && A.sp.surge ? 2 * A.p.surge : 0)) * A.k;
   if (A.type === R) return B.type === P ? firstShot(B) * RULES.REFLECT_MULT * A.k : A.pow * A.k;
   return A.pow * A.k;
 }
@@ -253,6 +273,10 @@ function relate(A, B) {
   if (B.sp && B.sp.safeVs && B.sp.safeVs.includes(A.type) && CHART[B.type][A.type] === 'L') return 'Z';
   // Inhale eats Projectiles: no one wins (whiff), Kirby heals afterwards
   if ((A.sp && A.sp.eats && B.type === P) || (B.sp && B.sp.eats && A.type === P)) return 'Z';
+  // Shulk's Speed Art: his Strikes win clashes and beat Projectiles
+  const fast = d => d.type === S && d.p && d.p.artNow === 'speed';
+  if (fast(A) && !fast(B) && (B.type === S || B.type === P)) return 'W';
+  if (fast(B) && !fast(A) && (A.type === S || A.type === P)) return 'L';
   // Villager's Grab catches Projectiles (pockets them)
   if (A.pockets && B.type === P) return 'W';
   if (B.pockets && A.type === P) return 'L';
@@ -295,6 +319,9 @@ function resolve(g, acts) {
       if (p.shield <= 0) { p.shield = 0; p.mem.breakAfter = true; }
     } else p.shieldStreak = 0;
   }
+  // Shulk picks a Monado Art: it lasts this turn and the next 2, and that Art goes on cooldown
+  for (let i = 0; i < 2; i++) { const p = PL[i], art = acts[i].art; if (art && p.f.arts) { p.art = { name: art, to: Tn + RULES.ART_TURNS - 1 }; p.artCd[art] = Tn + RULES.ART_COOLDOWN; announce(g, p, `Monado ${art.charAt(0).toUpperCase() + art.slice(1)}!`); ustat(g, p, 'Monado Arts'); } }
+  for (const p of PL) p.artNow = p.art && p.art.to >= Tn ? p.art.name : null;
   // Snake plants the C4 on the opponent before the exchange plays out
   for (let i = 0; i < 2; i++) { const p = PL[i]; if (acts[i].plant && !p.bomb) { p.bomb = 'opp'; p.bombT = Tn; announce(g, p, `${nameOf(p)} plants C4 on ${nameOf(PL[1 - i])}!`); ustat(g, p, 'C4 planted'); } }
   // random Specials roll before the exchange (Vegetable, Green Missile misfire, Judge)
@@ -310,6 +337,11 @@ function resolve(g, acts) {
     emit(g, `${d.name} acts as a ${TYPE[d.type]}.`);
   }
   for (const d of D) if (d.sp && d.sp.onPick) d.sp.onPick({ g, me: d.p, opp: d.o });
+  // Inkling: Strike and Grab use Ink (empty: -2 DMG, already counted), Shield refills 2
+  for (const d of D) if (d.p.f.inkTank && d.a.kind === 'basic') {
+    if (d.type === U) { const b = d.p.ink; d.p.ink = Math.min(RULES.INK_MAX, d.p.ink + RULES.INK_REFILL); if (d.p.ink > b) emit(g, `${nameOf(d.p)} refills Ink (${d.p.ink}/${RULES.INK_MAX}).`); }
+    else if (d.p.ink > 0) d.p.ink--; else emit(g, `${nameOf(d.p)} is out of Ink: ${d.name} does 2 less.`);
+  }
   for (const d of D) if (d.p.f.nana && d.a.kind !== 'stun') emit(g, d.p.nana ? `Popo and Nana both attack (2 hits of half).` : `Popo attacks alone (half damage).`);
   for (const d of D) if (staleMult(d.p, moveKey(d.a, d.p)) < 1) { emit(g, `${d.name} is stale (already ${staleCount(d.p, moveKey(d.a, d.p))} of the last ${RULES.STALE_WINDOW} picks): ${Math.round((1 - staleMult(d.p, moveKey(d.a, d.p))) * 100)}% less damage.`); ustat(g, d.p, 'Stale moves used'); }
   for (let i = 0; i < 2; i++) { const k = moveKey(acts[i], PL[i]); if (k) { PL[i].recent.push({ k, t: D[i].type }); if (PL[i].recent.length > RULES.STALE_WINDOW) PL[i].recent.shift(); } }
@@ -354,11 +386,21 @@ function resolve(g, acts) {
         let dm = winDmg(W, L);
         // Marth's Tipper: a Strike or Special win can hit for 1.25x
         if (W.p.f.tipper && (W.a.kind === 'sp' || (W.a.kind === 'basic' && W.type === S)) && g.rng() < RULES.TIPPER) { dm *= W.p.f.tipper / W.p.f.atk; announce(g, W.p, `TIPPER! (${W.p.f.tipper} ATK)`); ustat(g, W.p, 'Tippers'); }
+        // Monado Arts change win damage (Buster +4, Shield -4, Speed -2)
+        if (W.p.artNow) { const m = RULES.ARTS[W.p.artNow].win || 0; if (m) { dm = Math.max(0, dm + m); emit(g, `Monado ${W.p.artNow}: ${m > 0 ? '+' : ''}${m} damage.`); } }
+        // Vision: 1 in 3 wins read the future for 1.2x
+        if (W.sp && W.sp.crit && g.rng() < W.sp.crit.chance) { dm *= W.sp.crit.mult; announce(g, W.p, `${W.sp.crit.name}!`); }
         const label = W.type === U && W.a.kind === 'basic' ? 'Shield punish' : W.name;
-        if (W.sp && W.sp.hitList && W.type === P) W.sp.hitList.forEach((n, h) => hit(g, W.p, L.p, dm * n / W.sp.dmg, `${label} (hit ${h + 1})`, { loss: true }));
+        const rh = W.p.roll && W.p.roll.sp === W.sp ? W.p.roll.hits : 0;
+        if (rh > 1) for (let h = 0; h < rh; h++) hit(g, W.p, L.p, dm / rh, `${label} (shot ${h + 1})`, { loss: true });
+        else if (W.sp && W.sp.hitList && W.type === P) W.sp.hitList.forEach((n, h) => hit(g, W.p, L.p, dm * n / W.sp.dmg, `${label} (hit ${h + 1})`, { loss: true }));
         else if (W.sp && W.sp.hits > 1 && W.type === P) for (let h = 0; h < W.sp.hits; h++) hit(g, W.p, L.p, dm / W.sp.hits, `${label} (hit ${h + 1})`, { loss: true });
         else hit(g, W.p, L.p, dm, label, { grab: FAMILY[W.type] === T, loss: true });
       }
+      if (W.p.artNow === 'buster' && L.p.hp > 0) makeVuln(g, L.p, 'Weakened', 1, RULES.ARTS.buster.weaken);
+      // Duck Hunt's Short Gunman fires two shots: handled by hits on the roll
+      // Inkling: Strike and Grab wins splatter Ink on the opponent
+      if (W.p.f.inkTank && W.a.kind === 'basic' && (W.type === S || FAMILY[W.type] === T)) { L.p.inkStacks.push(Tn + RULES.INK_TURNS); emit(g, `${nameOf(L.p)} is inked (+${RULES.INK_STACK} damage taken for ${RULES.INK_TURNS} turns).`); }
       // Villager pockets a Projectile (with his Grab or Pocket)
       if ((W.pockets || (W.sp && W.sp.absorbs)) && L.type === P) {
         W.p.pocket = { id: 'pocketthrow', name: `Pocket: ${L.name}`, type: P, dmg: Math.round(L.pow * RULES.POCKET_MULT), pocketThrow: true, from: L.name, safeVs: [], chipVs: [], winsVs: [], text: `Throws the pocketed ${L.name} (${Math.round(L.pow * RULES.POCKET_MULT)} DMG).`,
@@ -385,7 +427,7 @@ function resolve(g, acts) {
           if (B.sp) conn[B.i] = true;
         } else {
           emit(g, 'Strike vs Strike: CLASH!');
-          hit(g, D[0].p, D[1].p, D[0].pow * D[0].k / 2, 'clash'); hit(g, D[1].p, D[0].p, D[1].pow * D[1].k / 2, 'clash');
+          for (const [x, y] of [[D[0], D[1]], [D[1], D[0]]]) { if (y.sp && y.sp.noClashDmg) emit(g, `${y.name} takes no damage in the clash.`); else hit(g, x.p, y.p, x.pow * x.k / 2, 'clash'); }
         }
       } else {
         const Rf = D.find(d => d.type === R), Gb = D.find(d => d !== Rf);
@@ -486,6 +528,12 @@ function resolve(g, acts) {
     if (p.f.levin && acts[i].kind === 'basic' && acts[i].type === S && p.levin > 0) { p.levin--; if (p.levin <= 0) { p.levinBack = Tn + 2; announce(g, p, `The Levin Sword is out: Bronze Sword next turn.`); } }
     p.mem.halfLoss = null;
   }
+  // Bayonetta's Bullet Arts: every Strike adds 2 hits of 1, win or lose
+  for (const d of D) if (d.p.f.bulletArts && d.a.kind === 'basic' && d.type === S && d.p.hp > 0) for (let h = 0; h < 2; h++) hit(g, d.p, d.o, 1, 'Bullet Arts');
+  // Ryu / Ken: any win powers up the next Hadoken / Shoryuken
+  for (let i = 0; i < 2; i++) { const p = PL[i], sp = specOf(p); if (sp.poweredBonus && winner === i && !p.powered) { p.powered = true; emit(g, `${nameOf(p)}'s next ${sp.name} is powered up!`); } }
+  // Corrin: Counter Surge win streak
+  for (const d of D) if (d.p.f.sp.surge || (d.sp && d.sp.surge)) d.p.surge = d.sp && d.sp.surge && winner === d.i ? Math.min(2, d.p.surge + 1) : 0;
   // Mega Man loses a leaf on every loss
   for (let i = 0; i < 2; i++) if (winner === 1 - i && PL[i].leaves > 0) { PL[i].leaves--; emit(g, `${nameOf(PL[i])} loses a leaf (${PL[i].leaves} left).`); }
   for (const p of PL) p.mem.noSplit = false;
@@ -542,6 +590,12 @@ function resolve(g, acts) {
   if (ko0 || ko1) { if (ko0 && ko1) tie = true; else { g.over = true; g.winner = ko0 ? 1 : 0; } }
   g.T++;
   for (const p of PL) if (p.waft < 99) p.waft++;
+  for (const p of PL) {
+    if (p.f.limit && p.limit >= 100 && Tn - p.limitFullT >= RULES.LIMIT_TURNS) { p.limit = 0; announce(g, p, 'The Limit fades.'); }
+    if (p.stunT === Tn && p.stunWhy === 'Buried' && p.inkStacks.length) { p.inkStacks = []; emit(g, `${nameOf(p)} digs out: all Ink washed off.`); }
+    p.inkStacks = p.inkStacks.filter(t => t >= g.T);
+    if (p.art && p.art.to < g.T) p.art = null;
+  }
   for (const p of PL) { p.fruitSet++; if (p.dur !== null && p.dur <= 0 && g.T >= p.durBack) { p.dur = null; emit(g, `${nameOf(p)}'s Special is ready again.`); } if (p.f.levin && p.levin <= 0 && g.T >= p.levinBack) { p.levin = p.f.levin.max; announce(g, p, 'The Levin Sword is recharged!'); } }
   for (const p of PL) if (p.f.luma && p.luma <= 0 && g.T >= p.lumaBack) { p.luma = RULES.LUMA_HP; announce(g, p, 'A new Luma appears!'); }
   for (let i = 0; i < 2; i++) { PL[i].restReady = PL[1 - i].stunT === g.T && PL[1 - i].stunWhy === 'Asleep'; PL[i].lastRoll = PL[i].roll; PL[i].roll = null; }

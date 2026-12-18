@@ -12,9 +12,12 @@ function art(p) {
 
 function effectList(p, g) {
   const Tn = g.T, out = [];
-  const sid = p.stunWhy === 'Frozen' ? 'frozen' : p.stunWhy === 'Asleep' ? 'sleep' : p.stunWhy === 'Paralyzed' ? 'paralyzed' : 'dizzy';
+  const sid = p.stunWhy === 'Frozen' ? 'frozen' : p.stunWhy === 'Asleep' ? 'sleep' : p.stunWhy === 'Paralyzed' ? 'paralyzed' : p.stunWhy === 'Slowed' ? 'slowed' : p.stunWhy === 'Buried' ? 'buried' : 'dizzy';
   if (p.stunT === Tn) out.push({ id: sid, debuff: true, t: 1, tip: `${p.stunWhy || 'Stunned'}: can't act this turn.` });
   else if (p.stunT === Tn + 1) out.push({ id: sid, debuff: true, t: 1, tip: `${p.stunWhy || 'Stunned'}: can't act next turn.` });
+  { const n = p.inkStacks.filter(t => t >= Tn).length; if (n) out.push({ id: 'ink', debuff: true, n, tip: `Inked x${n}: takes ${2 * n} more damage from each hit.` }); }
+  if (p.art && p.art.to >= Tn) out.push({ id: 'art' + p.art.name, t: 1, n: p.art.to - Tn + 1, tip: `Monado ${p.art.name}: ${p.art.to - Tn + 1} turn${p.art.to - Tn ? 's' : ''} left.` });
+  if (E.specOf(p).poweredBonus && p.powered) out.push({ id: 'powered', tip: `Next ${E.specOf(p).name} is powered up: +5 and Burns on a win.` });
   for (const d of p.dots) out.push({ id: d.name === 'Burn' ? 'burn' : d.name === 'Poison' ? 'poison' : 'flower', debuff: true, n: d.left, tip: `${d.name}: ${d.n} damage a turn, ${d.left} turn${d.left === 1 ? '' : 's'} left.` });
   if (p.f.nana) out.push({ id: p.nana ? 'nana' : 'nanaKO', debuff: !p.nana, tip: p.nana ? 'Nana is in: Popo and Nana each hit for half, twice. Lost at 25% HP.' : "Nana is KO'd: Popo deals half damage." });
   if (p.vulnT >= Tn && (p.vulnFrom || 0) <= Tn) { const vid = p.vulnWhy === 'an Egg' ? 'egg' : p.vulnWhy === 'Weakened' ? 'weak' : 'turned', vname = p.vulnWhy === 'an Egg' ? 'Egg' : p.vulnWhy === 'Weakened' ? 'Weakened' : p.vulnWhy === 'Turned Around' ? 'Turned Around' : 'Drowsy';
@@ -29,7 +32,7 @@ function effectList(p, g) {
 function spView(p, g) {
   const sp = E.specOf(p);
   return { name: sp.name, type: TYPE[sp.type], code: sp.type, dmg: E.spDmg(p, sp), copied: !!p.copied, copyLeft: p.copied ? (p.f.sp.copyHits || 3) - p.copyHits : null, copyStock: p.copied ? stockUrl(p.copiedFrom) : null, copyFrom: p.copied ? p.copiedFrom : null,
-    stages: sp.stages ? sp.stages.length - 1 : 0, charge: sp.stages ? p.charge : 0, maxed: E.maxed(p, sp), pikmin: p.pikmin ? p.pikmin.slice() : null, aura: p.f.aura ? Math.round(E.auraMult(p) * 100) / 100 : null, luma: p.f.luma ? { hp: p.luma, max: E.RULES.LUMA_HP, back: p.luma > 0 ? 0 : Math.max(0, p.lumaBack - g.T) } : null, leaves: p.leaves || 0, power: p.f.powerMeter ? p.power : null, powerMax: E.RULES.POWER_MAX, dur: sp.durability ? { left: E.durLeft(p, sp), max: sp.durability, id: sp.id } : null, levin: p.f.levin ? { left: p.levin, max: p.f.levin.max } : null, fruitSet: sp.fruitSets ? (p.fruitSet % sp.fruitSets.length) + 1 : null, pocket: p.pocket ? p.pocket.from : (sp.pocketSys ? '' : null), buff: p.buffT >= g.T ? p.buffT - Math.max(g.T, p.buffFrom) + 1 : 0, form: p.form ? p.form.name : null, bomb: p.bomb, bombName: sp.bombName || null, bombLeft: p.bomb && sp.autoT ? sp.autoT - (g.T - p.bombT) : null, waft: p.f.sp.id === 'chomp' || (p.copied && p.copied.id === 'chomp') ? Math.min(10, p.waft) : null, nana: p.f.nana ? p.nana : null, alt: !!(p.restReady && sp !== (p.copied || p.f.sp) && !(p.copied || p.f.sp).altWhen) };   // only Sing → Rest (opponent asleep)
+    stages: sp.stages ? sp.stages.length - 1 : 0, charge: sp.stages ? p.charge : 0, maxed: E.maxed(p, sp), pikmin: p.pikmin ? p.pikmin.slice() : null, aura: p.f.aura ? Math.round(E.auraMult(p) * 100) / 100 : null, luma: p.f.luma ? { hp: p.luma, max: E.RULES.LUMA_HP, back: p.luma > 0 ? 0 : Math.max(0, p.lumaBack - g.T) } : null, leaves: p.leaves || 0, power: p.f.powerMeter ? p.power : null, powerMax: E.RULES.POWER_MAX, dur: sp.durability ? { left: E.durLeft(p, sp), max: sp.durability, id: sp.id } : null, levin: p.f.levin ? { left: p.levin, max: p.f.levin.max } : null, limit: p.f.limit ? Math.floor(p.limit) : null, ink: p.f.inkTank ? { n: p.ink, max: E.RULES.INK_MAX, color: p.skin === 'boy' ? 'blue' : 'orange' } : null, surge: (p.f.sp.surge || sp.surge) ? p.surge : null, powered: sp.poweredBonus ? p.powered : null, art: p.art && p.art.to >= g.T ? { name: p.art.name, left: p.art.to - g.T + 1 } : null, fruitSet: sp.fruitSets ? (p.fruitSet % sp.fruitSets.length) + 1 : null, pocket: p.pocket ? p.pocket.from : (sp.pocketSys ? '' : null), buff: p.buffT >= g.T ? p.buffT - Math.max(g.T, p.buffFrom) + 1 : 0, form: p.form ? p.form.name : null, bomb: p.bomb, bombName: sp.bombName || null, bombLeft: p.bomb && sp.autoT ? sp.autoT - (g.T - p.bombT) : null, waft: p.f.sp.id === 'chomp' || (p.copied && p.copied.id === 'chomp') ? Math.min(10, p.waft) : null, nana: p.f.nana ? p.nana : null, alt: !!(p.restReady && sp !== (p.copied || p.f.sp) && !(p.copied || p.f.sp).altWhen) };   // only Sing → Rest (opponent asleep)
 }
 function side(g, i, mine) {
   const p = g.p[i], f = p.f;
@@ -73,6 +76,7 @@ function view(g, seat, pending, reveal) {
     turn: g.T, over: g.over, winner: g.winner, seat, sd: !!g.sd, sdStart: g.sdStart || 0,
     me: side(g, seat, true), opp: side(g, 1 - seat, false),
     actions: g.over ? [] : actionList(g, seat), canDetonate: !g.over && E.legalActions(g, seat).some(a => a.det), canPlant: !g.over && E.legalActions(g, seat).some(a => a.plant), canSwap: !g.over && E.legalActions(g, seat).some(a => a.swap),
+    arts: g.p[seat].f.arts && !g.sd ? ['buster', 'shield', 'speed'].map(n => ({ name: n, ready: (g.p[seat].artCd[n] || 0) <= g.T, cd: Math.max(0, (g.p[seat].artCd[n] || 0) - g.T), active: !!(g.p[seat].art && g.p[seat].art.name === n && g.p[seat].art.to >= g.T) })) : null,
     nextForm: g.p[seat].forms ? g.p[seat].forms[(g.p[seat].formI + 1) % g.p[seat].forms.length].formName : null,
     bombName: E.specOf(g.p[seat]).bombName || (g.p[seat].f.sp.bombName) || 'Remote Bomb',
     waiting: !!pending[seat], oppReady: !!pending[1 - seat], reveal: rv,
@@ -82,7 +86,7 @@ function view(g, seat, pending, reveal) {
 function actLabel(g, i, a) {
   const p = g.p[i], A = E.actOf(p, a);
   if (a.kind === 'stun') return { title: p.stunWhy === 'Shield break' ? 'Dizzy!' : p.stunWhy || 'Stunned', sub: "Can't act", type: 'X' };
-  const det = (a.det ? ' + Detonate' : '') + (a.plant ? ' + C4' : '') + (a.swap ? ' + Switch' : '');
+  const det = (a.det ? ' + Detonate' : '') + (a.plant ? ' + C4' : '') + (a.swap ? ' + Switch' : '') + (a.art ? ` + ${a.art.charAt(0).toUpperCase() + a.art.slice(1)}` : '');
   if (a.kind === 'sp') return { title: A.name + det, sub: `Special · ${TYPE[A.type]}${A.pow ? ` · ${A.pow}` : ''}`, type: A.type, sp: true };
   return { title: A.name + det, sub: TYPE[A.type], type: A.type };
 }

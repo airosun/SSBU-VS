@@ -77,6 +77,22 @@ Object.assign(HOOKS, {
   waft: { onUse: c => { c.me.waft = 0; E.announce(c.g, c.me, 'WAFT!'); } },
   ikecounter: { onWin: c => E.addDot(c.g, c.opp, c.me, 'Burn', 2, 2) },
   c4: { bomb: true, bonus: true },
+  vision: { crit: { chance: 1 / 3, mult: 1.2, name: 'Reading the Future' } },
+  wildgunman: { roll: (g, p) => {
+    const opts = GUNMEN.filter(x => x.id !== p.mem.lastGunman), G = opts[Math.floor(g.rng() * opts.length)];
+    p.mem.lastGunman = G.id;
+    return { dmg: G.dmg, name: G.name, hits: G.hits || 0, gun: G.id, text: `${E.nameOf(p)} summons the ${G.name} gunman (${G.hits ? `${G.hits} shots, ${G.dmg} total` : `${G.dmg} DMG`})!` };
+  }, onLand: c => { const r = c.me.roll; if (!r) return;
+    if (r.gun === 'sombrero') E.addDot(c.g, c.opp, c.me, 'Burn', 1, 2);
+    if (r.gun === 'tall') E.makeVuln(c.g, c.opp, 'Weakened', 1, 2); } },
+  // Ryu / Ken: a powered Hadoken / Shoryuken Burns on a win, then the power is spent
+  hadoken: { poweredBonus: 5, onUse: c => { if (c.me.powered && c.won && c.landed) E.addDot(c.g, c.opp, c.me, 'Burn', 2, 1); if (c.me.powered) E.emit(c.g, 'The power-up is spent.'); c.me.powered = false; } },
+  shoryuken: { poweredBonus: 5, onUse: c => { if (c.me.powered && c.won && c.landed) E.addDot(c.g, c.opp, c.me, 'Burn', 2, 1); if (c.me.powered) E.emit(c.g, 'The power-up is spent.'); c.me.powered = false; } },
+  crossslash: { altWhen: p => p.limit >= 100 },
+  limitcrossslash: { onUse: c => { c.me.limit = 0; E.announce(c.g, c.me, 'LIMIT CROSS SLASH!'); } },
+  countersurge: { surge: true },
+  witchtime: { onWin: c => { if (E.stun(c.g, c.opp, 'Slowed')) E.announce(c.g, c.me, 'WITCH TIME!'); E.makeVuln(c.g, c.opp, 'Weakened', 1, 3); } },
+  splatroller: { onWin: c => { if (E.stun(c.g, c.opp, 'Buried')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} is Buried!`); } },
   straightlunge: { altWhen: p => p.power >= E.RULES.POWER_MAX, onUse: c => E.makeVuln(c.g, c.me, 'Weakened', 1, 2) },
   kouppercut: { onUse: c => { c.me.power = 0; c.me.mem.usedKO = true; E.announce(c.g, c.me, 'KO UPPERCUT!'); } },
   substitute: { onPick: c => { c.me.mem.halfLoss = 'Substitute'; } },
@@ -109,6 +125,7 @@ Object.assign(HOOKS, {
   } },
 });
 const JUDGE = { 1: { dmg: 2, recoil: 12 }, 2: { dmg: 4 }, 3: { dmg: 6, shield: 2 }, 4: { dmg: 8 }, 5: { dmg: 10 }, 6: { dmg: 10, burn: [1, 2] }, 7: { dmg: 14, heal: 4 }, 8: { dmg: 13, freeze: true }, 9: { dmg: 32 } };
+const GUNMEN = [{ id: 'leader', name: 'Leader', dmg: 10 }, { id: 'blacksuit', name: 'Black Suit', dmg: 9 }, { id: 'sombrero', name: 'Sombrero', dmg: 11 }, { id: 'short', name: 'Short', dmg: 8, hits: 2 }, { id: 'tall', name: 'Tall', dmg: 8 }];
 const SPECS = {};
 const POCKET_USE = c => { E.emit(c.g, `${E.nameOf(c.me)} empties the Pocket.`); c.me.pocket = null; };
 function special(d) {
@@ -123,7 +140,7 @@ function fighter(d, k, base = d) {
   return {
   id: base.id, no: k + 1, name: base.name, hp: base.hp, atk: d.atk, strike: d.strike, formName: d.formName || null, artKey: d.artKey || null, pikminSys: d.pikminSys || null,
   grab: { name: d.grab.name, type: E.CODE[d.grab.type] }, grabMult: d.grabMult || (E.CODE[d.grab.type] === E.H ? E.RULES.TETHER_MULT : 1), noPoke: !!d.noPoke,
-  ability: d.ability, sp: special(d.special), float: !!d.float, toughGuy: !!d.toughGuy, nana: !!d.nana, tipper: d.tipper || 0, strikeRecoil: d.strikeRecoil || 0, grabRecoil: d.grabRecoil || 0, aura: !!d.aura, grabPockets: !!d.grabPockets, luma: !!d.luma, powerMeter: !!d.powerMeter, strikeShieldDmg: d.strikeShieldDmg || 0, levin: d.levin || null,
+  ability: d.ability, sp: special(d.special), float: !!d.float, toughGuy: !!d.toughGuy, nana: !!d.nana, tipper: d.tipper || 0, strikeRecoil: d.strikeRecoil || 0, grabRecoil: d.grabRecoil || 0, aura: !!d.aura, grabPockets: !!d.grabPockets, luma: !!d.luma, powerMeter: !!d.powerMeter, strikeShieldDmg: d.strikeShieldDmg || 0, levin: d.levin || null, arts: !!d.arts, clownCar: !!d.clownCar, limit: !!d.limit, bulletArts: !!d.bulletArts, inkTank: !!d.inkTank,
   skins: (SKINS[base.id] || []).map(x => ({ id: x.id, name: x.name, display: x.display || null, key: `${base.id}@${x.id}` })), defaultSkin: (SKINS._defaults || {})[base.id] || 'Default',
   };
 }
