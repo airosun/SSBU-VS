@@ -18,7 +18,7 @@
    "chipVs": [
     "Strike"
    ],
-   "text": "Reflector (4 DMG). Reflects Projectiles for 1.5x their DMG. Loses to Strikes but still deals its 4 to the Striker. Deals 4 in a [[Clash]] with a Grab or Tether. Whenever Cape deals damage, the opponent is [[Turned Around]]."
+   "text": "Reflector (4 DMG). Reflects Projectiles for 1.5x their DMG. Loses to Strikes but still deals its 4 to the Striker. Deals 4 in a [[Clash]] with a Grab or Tether. Whenever Cape deals DMG, the opponent is [[Turned Around]]."
   }
  },
  {
@@ -162,7 +162,7 @@
   },
   "ability": {
    "name": "Copy Ability",
-   "text": "Inhale [[Copied|copies]] the opponent's Special. He loses it after taking damage 4 times (DMG over time doesn't count)."
+   "text": "Inhale [[Copied|copies]] the opponent's Special. He loses it after taking DMG 4 times (DMG over time doesn't count)."
   },
   "special": {
    "id": "inhale",
@@ -996,7 +996,7 @@
    "dmg": 12,
    "cleanClash": true,
    "beatsWeakProj": true,
-   "text": "Strike (12 DMG). Wins every [[Clash]] with another Strike without taking damage. Beats Projectiles under 12 DMG."
+   "text": "Strike (12 DMG). Wins every [[Clash]] with another Strike without taking DMG. Beats Projectiles under 12 DMG."
   }
  },
  {
@@ -1493,7 +1493,7 @@
    "type": "Strike",
    "dmg": 13,
    "noClashDmg": true,
-   "text": "Strike (13 DMG). Takes no damage in a [[Clash]] with another Strike."
+   "text": "Strike (13 DMG). Takes no DMG in a [[Clash]] with another Strike."
   }
  },
  {
@@ -1623,7 +1623,7 @@
    "name": "Witch Time",
    "type": "Counter",
    "winDmg": 0,
-   "text": "Counter. No DMG. On a win, the opponent is [[Slowed]] and [[Weakened]] (+3 next turn). Loses to Grabs, Tethers and Projectiles."
+   "text": "Counter. Beats Strikes but deals no DMG. On a win, the opponent is [[Slowed]] and [[Weakened]] (+3 next turn). Loses to Grabs, Tethers and Projectiles."
   }
  },
  {
@@ -1774,7 +1774,7 @@
    "type": "Counter",
    "winDmg": 6,
    "revengeSet": true,
-   "text": "Counter (6 DMG). On a win, Incineroar gets [[Revenge]]. Loses to Grabs, Tethers and Projectiles."
+   "text": "Counter. Beats Strikes for 6 DMG. On a win, Incineroar gets [[Revenge]]. Loses to Grabs, Tethers and Projectiles."
   }
  },
  {
@@ -1818,7 +1818,7 @@
    "type": "Counter",
    "winDmg": 5,
    "rebelGuard": true,
-   "text": "Counter (5 DMG). On a win, absorbs the beaten attack: +2.5% Rebellion per point of DMG it would have done. Loses to Grabs, Tethers and Projectiles. Becomes Tetrakarn / Makarakarn while [[Arsène]] is out.",
+   "text": "Counter. Beats Strikes for 5 DMG. On a win, it absorbs the beaten attack: +2.5% Rebellion per point of DMG it would have done. Loses to Grabs, Tethers and Projectiles. Becomes Tetrakarn / Makarakarn while [[Arsène]] is out.",
    "alt": {
     "id": "tetrakarn",
     "name": "Tetrakarn / Makarakarn",
@@ -2058,7 +2058,7 @@
    "noClashDmg": true,
    "durability": 5,
    "noRecharge": true,
-   "text": "Strike (20 DMG). Takes no damage in a [[Clash]] with another Strike. Only 5 uses per match."
+   "text": "Strike (20 DMG). Takes no DMG in a [[Clash]] with another Strike. 5 uses per match; they don't recharge."
   }
  },
  {
@@ -2073,7 +2073,7 @@
   },
   "ability": {
    "name": "Super Special Moves",
-   "text": "Once his HP falls to 35 or lower, Terry enters [[GO! Mode]] for the rest of the match: Power Dunk becomes Buster Wolf."
+   "text": "Once his HP drops to 35 or lower, Terry enters [[GO! Mode]] for the rest of the match: Power Dunk becomes Buster Wolf."
   },
   "special": {
    "id": "powerdunk",
@@ -2167,7 +2167,7 @@
      "name": "Dragon Punch",
      "type": "Strike",
      "dmg": 12,
-     "text": "Strike (12 DMG). Can be [[Powered Up]] by Powered-up Dragon."
+     "text": "Strike (12 DMG). Her ability can leave it [[Powered Up]]."
     },
     {
      "id": "ramrampunch",
@@ -2246,7 +2246,7 @@
    "whiffVs": [
     "Projectile"
    ],
-   "text": "Counter. Beats Strikes and Tethers for 1.5x ATK (15). Blocks Projectiles: no reflect, but he takes no DMG. Loses to Grabs."
+   "text": "Counter. Beats Strikes and Tethers for 1.5x ATK (15). Blocks Projectiles: neither side takes DMG. Loses to Grabs."
   },
   "winged": true
  },
@@ -2319,7 +2319,7 @@
    "type": "Strike",
    "dmg": 12,
    "winDmg": 6,
-   "text": "Strike (12 DMG in a [[Clash]], 6 on a win). On a win, the opponent is [[Paralyzed]]."
+   "text": "Strike (12 DMG). On a win it deals only 6, but the opponent is [[Paralyzed]]."
   },
   "rage": true,
   "rageGrab": "Heaven's Door"
