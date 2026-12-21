@@ -269,7 +269,7 @@ const STATUS_FILE = { burn: 'Burn', poison: 'Poison', frozen: 'Frozen', bomb: 'R
   slowed: 'Slowed', buried: 'Buried', inkorange: 'Ink (Orange)', inkblue: 'Ink (Blue)', artbuster: 'Buster Monado', artshield: 'Shield Monado', artspeed: 'Speed Monado', powered: 'Powered' };
 for (const [k, f] of Object.entries(STATUS_FILE)) ICON[k] = `<img class="ico statusImg" src="/images/icons/${encodeURIComponent(f)}.png" alt="${f}" draggable="false">`;
 // uploads named with their own file extension
-const STATUS_IMG = { arsene: 'arsene.webp', invincible: 'invincible.webp', invisible: 'invisible.webp', mega: 'mega-mushroom.webp', mini: 'mini-mushroom.webp', oomph: 'oomph.png', psyche: 'psyche_up.png' };
+const STATUS_IMG = { arsene: 'arsene.webp', invincible: 'invincible.webp', invisible: 'invisible.webp', mega: 'mega-mushroom.webp', mini: 'mini-mushroom.webp', oomph: 'oomph.png', psyche: 'psyche_up.png', bounce: 'bounce.png' };
 for (const [k, f] of Object.entries(STATUS_IMG)) ICON[k] = `<img class="ico statusImg" src="/images/icons/${encodeURIComponent(f)}" alt="${k}" draggable="false">`;
 const bombIcon = name => name === 'C4' ? ICON.c4 : ICON.bomb;
 // white versions, for when the icon sits on a block of its own color (tags, mix bar, won timeline cells)
