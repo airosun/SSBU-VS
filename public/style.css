@@ -827,3 +827,5 @@ img.ico.statusImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,
 .mineLog { grid-column: 1 / -1; font-size: 12.5px; color: #c9d1e3; background: #0e1322; border: 1px solid #2b3550; border-radius: 8px; padding: 6px 10px; display: grid; gap: 3px; }
 .mineLog div { display: flex; align-items: center; gap: 6px; } .mineLog div:first-child { color: #c8f07a; font-weight: 600; }
 .goNote { color: #ffe81a; font-weight: 800; } .goNote .ico { width: 26px; height: 18px; vertical-align: -4px; }
+.statusImg[src*='pickaxe'], .statusImg[src*='empty.png'], .statusImg[src*='wood.webp'], .statusImg[src*='stone.webp'], .statusImg[src*='iron.webp'], .statusImg[src*='gold.webp'], .statusImg[src*='diamond.webp'], .statusImg[src*='crafting'] { image-rendering: pixelated; }
+.goNote .statusImg { width: 22px; height: 19px; }
