@@ -268,6 +268,9 @@ for (const [k, f] of Object.entries(ICON_FILE)) ICON[k] = `<img class="ico typeI
 const STATUS_FILE = { burn: 'Burn', poison: 'Poison', frozen: 'Frozen', bomb: 'Remote Bomb', c4: 'C4', dizzy: 'Dizzy', weak: 'Weakened', leaf: 'Leaf', paralyzed: 'Paralyzed', sleep: 'Sleep', flower: 'Flower', egg: 'Egg',
   slowed: 'Slowed', buried: 'Buried', inkorange: 'Ink (Orange)', inkblue: 'Ink (Blue)', artbuster: 'Buster Monado', artshield: 'Shield Monado', artspeed: 'Speed Monado', powered: 'Powered' };
 for (const [k, f] of Object.entries(STATUS_FILE)) ICON[k] = `<img class="ico statusImg" src="/images/icons/${encodeURIComponent(f)}.png" alt="${f}" draggable="false">`;
+// uploads named with their own file extension
+const STATUS_IMG = { arsene: 'arsene.webp', invincible: 'invincible.webp', invisible: 'invisible.webp', mega: 'mega-mushroom.webp', mini: 'mini-mushroom.webp', oomph: 'oomph.png', psyche: 'psyche_up.png' };
+for (const [k, f] of Object.entries(STATUS_IMG)) ICON[k] = `<img class="ico statusImg" src="/images/icons/${encodeURIComponent(f)}" alt="${k}" draggable="false">`;
 const bombIcon = name => name === 'C4' ? ICON.c4 : ICON.bomb;
 // white versions, for when the icon sits on a block of its own color (tags, mix bar, won timeline cells)
 const ICONW = Object.fromEntries(Object.entries(ICON_FILE).map(([k, f]) => [k, `<img class="ico typeImg" src="/images/icons/${encodeURIComponent(f + ' white')}.png" alt="${f}" draggable="false">`]));
