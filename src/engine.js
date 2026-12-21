@@ -31,7 +31,7 @@ const RULES = {
   BUFF_MULT: 1.25,        // Wii Fit Trainer's Deep Breathing
   FLOAT_MULT: 0.85,       // Peach/Daisy Float: damage taken from Grabs
   NANA_AT: 0.25,          // Ice Climbers lose Nana at 25% HP
-  MP_MAX: 100, MP_PER_DMG: 1.5, MP_TAKEN: 1,   // Hero's MP: spells cost MP; Strike restores 1.5 per point dealt
+  MP_MAX: 100, MP_PER_DMG: 1, MP_TAKEN: 0.5,   // Hero's MP: spells cost MP; Strike restores 1.5 per point dealt
   BELLY_MAX: 15, BELLY_REFILL: 3,  // King K. Rool's Belly Armor
   REBEL_TURN: 10, REBEL_TAKEN: 1, REBEL_DEALT: 0.5, REBEL_GUARD: 2.5, ARSENE_DRAIN: 25, ARSENE_TAKEN: 1, ARSENE_MULT: 1.2,   // Joker's Rebellion Gauge and Arsène
   REVENGE_MULT: 1.8,       // Incineroar's Revenge Power Up

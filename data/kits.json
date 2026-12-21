@@ -1847,7 +1847,7 @@
   },
   "ability": {
    "name": "MP Gauge",
-   "text": "Spells cost MP (100 max, starts full). Strike restores 1.5 MP per point of damage it deals, and he gains 1 MP per point of damage he takes."
+   "text": "Spells cost MP (100 max, starts full). Strike restores 1 MP per point of damage it deals, and he gains 0.5 MP per point of damage he takes."
   },
   "special": {
    "id": "commandselection",
