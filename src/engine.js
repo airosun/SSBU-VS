@@ -272,7 +272,7 @@ function hit(g, att, def, n, label, opts) {
   // Joker's Rebellion fills on damage taken; while Arsène is out it drains instead
   if (att.f.rebel && !att.arsene && d > 0 && att !== def) att.rebel = Math.min(100, att.rebel + RULES.REBEL_DEALT * d);   // ...and half as much on damage dealt
   if (def.f.rebel && d > 0 && att !== def) def.rebel = def.arsene ? Math.max(0, def.rebel - RULES.ARSENE_TAKEN * d) : Math.min(100, def.rebel + RULES.REBEL_TAKEN * d);
-  if (def.f.mpSys && d > 0 && att !== def && def.mp < RULES.MP_MAX) { const b = def.mp; def.mp = Math.min(RULES.MP_MAX, def.mp + Math.round(RULES.MP_TAKEN * d)); parts.push(`+${def.mp - b} MP`); }   // Hero gains 1 MP per point taken
+  let mpGain = 0; if (def.f.mpSys && d > 0 && att !== def && def.mp < RULES.MP_MAX) { const b = def.mp; def.mp = Math.min(RULES.MP_MAX, def.mp + Math.round(RULES.MP_TAKEN * d)); mpGain = def.mp - b; }   // Hero gains 1 MP per point taken
   if (d > 0 && def.copied && !(opts && opts.dot)) def.copyHits++;   // damage over time doesn't wear down Kirby's copy
   if (att !== def && !(opts && opts.dot) && g.dealtX) g.dealtX[g.p.indexOf(att)] += d;
   if (g.stats) {
@@ -282,6 +282,7 @@ function hit(g, att, def, n, label, opts) {
   }
   emit(g, att === def ? `${nameOf(def)} takes ${d} from their own ${label}${parts.length ? ` (${parts.join(' ')})` : ''}.`
     : `${nameOf(att)}'s ${label} deals ${d} to ${nameOf(def)}${parts.length ? ` (${Math.round(n)} base ${parts.join(' ')})` : ''}.`);
+  if (mpGain) emit(g, `${nameOf(def)} gains ${mpGain} MP from the hit (${def.mp}).`);
   return d;
 }
 // what a winning action deals
