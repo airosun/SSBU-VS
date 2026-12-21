@@ -105,7 +105,7 @@ function tryResolve(r) {
   // Invisible: the card says it was random
   acts.forEach((a, i) => { if (a.rand) labels[i] = { ...labels[i], title: `Invisible: ${labels[i].title}`, sub: `Random · ${labels[i].sub}` }; });
   // Hero's Hocus Pocus: the card shows what it rolled
-  acts.forEach((a, i) => { const r = g.p[i].lastRoll; if (a.kind === 'sp' && r && r.hocus) { const sp = r.spell; labels[i] = { ...labels[i], title: `Hocus Pocus: ${r.name}`, sub: sp ? `Became ${sp.name} · ${E.TYPE[sp.type]}${sp.dmg ? ` · ${sp.mpBurst ? '' : sp.dmg}` : ''}`.replace(/ · $/, '') : 'Shield · effect on a win', type: sp ? sp.type : 'U' }; } });
+  acts.forEach((a, i) => { const r = g.p[i].lastRoll; if (a.kind === 'sp' && r && r.hocus) { const sp = r.spell; labels[i] = { ...labels[i], title: `Hocus Pocus: ${r.name}`, sub: sp ? `Became ${sp.name} · ${E.TYPE[sp.type]}${sp.dmg ? ` · ${sp.mpBurst ? '' : sp.dmg}` : ''}`.replace(/ · $/, '') : 'Hocus Pocus effect', type: sp ? sp.type : 'U' }; } });
   // Duck Hunt's Wild Gunman: the Gunman summoned shows on the card
   acts.forEach((a, i) => { const r = g.p[i].lastRoll; if (a.kind === 'sp' && r && r.gun) { labels[i] = { ...labels[i], title: `Gunman: ${r.name}`, sub: `Wild Gunman · ${r.hits ? `${r.hits} shots, ` : ''}${r.dmg} DMG` }; } });
   // Mr. Game & Watch's Judge: the number rolled shows on his card

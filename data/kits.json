@@ -2001,7 +2001,7 @@
      "mp": 14,
      "odds": 16,
      "dmg": 0,
-     "text": "Reflects Projectiles (1.5x). Loses to Strike with no chip damage."
+     "text": "Reflects Projectiles (1.5x). Loses to Strike with no chip damage. Win or lose, Hero is covered by Bounce for the next 2 turns: a Projectile that beats him is reflected back (1.5x)."
     },
     {
      "id": "heal",
@@ -2019,7 +2019,7 @@
      "mp": 4,
      "odds": 3,
      "winDmg": 0,
-     "text": "Rolls a random effect. Almost half the time it becomes another spell (never Hocus Pocus) and plays as that spell. Otherwise it plays as a Shield and the effect happens on a win: good (Mega Mushroom, Invincible, MP Charge), bad (Timer, MP Drain, Poison, Sleep, Mini Mushroom, Flower) or Invisible."
+     "text": "Rolls a random effect. Almost half the time it becomes another spell (never Hocus Pocus) and plays as that spell. Otherwise it plays as a Shield and the effect happens whether it wins or not: good (Mega Mushroom, Invincible, MP Charge), bad (Timer, MP Drain, Poison, Sleep, Mini Mushroom, Flower) or Invisible."
     }
    ],
    "text": "Opens a menu of 4 spells, re-rolled every turn using relative odds (Bang and Kaboom never appear together, nor Sizz and Sizzle). Pick one you have the MP for. Kirby's copy is Bang (14 DMG), with no MP cost.",

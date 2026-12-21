@@ -154,15 +154,17 @@ Object.assign(HOOKS, {
   kamikazee: { onUse: c => { E.announce(c.g, c.me, `KAMIKAZEE! ${E.nameOf(c.me)} goes down with it!`); c.me.hp = 0; (c.g.kami = c.g.kami || []).push(c.g.p.indexOf(c.me)); } },
   oomph: { onWin: c => { c.me.oomphFrom = c.g.T + 1; c.me.oomphT = c.g.T + E.RULES.OOMPH_TURNS; E.announce(c.g, c.me, `Oomph! Powered Up for ${E.RULES.OOMPH_TURNS} turns.`); } },
   psycheup: { onWin: c => { if (c.me.psyche) return E.emit(c.g, 'Already Psyched Up: no extra effect.'); c.me.psyche = true; E.announce(c.g, c.me, 'Psyche Up! The next Strike win does 1.5x.'); } },
+  bounce: { onUse: c => { c.me.bounceFrom = c.g.T + 1; c.me.bounceT = c.g.T + 2; E.emit(c.g, `${E.nameOf(c.me)} is covered by Bounce: Projectiles that beat him in the next 2 turns are reflected.`); } },
   heal: { onWin: c => E.heal(c.g, c.me, 11, 'Heal') },
   hocuspocus: { hocus: true,
     roll: (g, p) => {
       let r = g.rng() * 100; const h = HOCUS.find(x => (r -= x[2]) < 0) || HOCUS[HOCUS.length - 1];
       if (h[0] === 'spell') { const sp = p.f.sp, x = weightedSpell(g, sp.spells.filter(v => v.id !== 'hocuspocus')), spell = sp.spellById[x.id];
         return { dmg: 0, spell, name: spell.name, hocus: true, text: `Hocus Pocus turns into ${spell.name}!` }; }
-      return { dmg: 0, effect: h[0], name: h[1], hocus: true, text: `Hocus Pocus rolls ${h[1]} (happens if it wins).` };
+      return { dmg: 0, effect: h[0], name: h[1], hocus: true, text: `Hocus Pocus rolls ${h[1]} (happens win or lose).` };
     },
-    onWin: c => { const r = c.me.roll; if (!r || !r.effect) return; const g = c.g, me = c.me, T = g.T;
+    // effects happen whatever the exchange did (win, loss, whiff or block); a rolled spell plays as that spell instead
+    onUse: c => { const r = c.me.roll; if (!r || !r.effect) return; const g = c.g, me = c.me, T = g.T;
       E.announce(g, me, `Hocus Pocus: ${r.name}!`); E.ustat(g, me, 'Hocus Pocus effects');
       if (r.effect === 'mega') me.size = { add: E.RULES.SIZE_ADD, from: T + 1, to: T + E.RULES.SIZE_TURNS, name: 'Mega Mushroom' };
       if (r.effect === 'mini') me.size = { add: -E.RULES.SIZE_ADD, from: T + 1, to: T + E.RULES.SIZE_TURNS, name: 'Mini Mushroom' };

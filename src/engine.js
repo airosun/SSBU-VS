@@ -111,7 +111,7 @@ function makePlayer(f, skin, start = 0) {
     belly: f.belly ? RULES.BELLY_MAX : 0,       // King K. Rool's Belly Armor
     rebel: 0, arsene: false,                    // Joker's Rebellion Gauge and Arsène
     revenge: false,                             // Incineroar: next win is Powered Up
-    oomphFrom: 0, oomphT: 0, psyche: false, size: null, invincFrom: 0, invincT: 0,   // Hero's buffs (Oomph, Psyche Up, Mega/Mini Mushroom, Invincible)
+    oomphFrom: 0, oomphT: 0, psyche: false, bounceFrom: 0, bounceT: 0, size: null, invincFrom: 0, invincT: 0,   // Hero's buffs (Oomph, Psyche Up, Mega/Mini Mushroom, Invincible)
     oppFrac: 1,                                 // the opponent's HP share (Ridley's Space Pirate Rush)
     recent: [], hist: [], dmgTurn: 0, healTurn: 0, hitTurn: false, mem: {} };
 }
@@ -355,6 +355,12 @@ function relate(A, B) {
 function invisActs(g, acts) {
   return acts.map(a => { if (g.invisT !== g.T || a.kind === 'stun' || a.rand) return { ...a }; return { kind: 'basic', type: [S, T, U][Math.floor(g.rng() * 3)], rand: true }; });
 }
+// Hero's Bounce effect: for 2 turns after Bounce, a Projectile that beats him is reflected back (1.5x) instead of hitting him
+function bounceBack(g, W, L) {
+  if (W.type !== P || !(L.p.bounceT >= g.T && L.p.bounceFrom <= g.T)) return false;
+  announce(g, L.p, `Bounce! ${W.name} is reflected back!`);
+  hit(g, L.p, W.p, firstShot(W) * RULES.REFLECT_MULT * W.k, `reflected ${W.name}`); return true;
+}
 function resolve(g, acts) {
   const Tn = g.T, PL = g.p;
   acts = invisActs(g, acts);
@@ -408,7 +414,7 @@ function resolve(g, acts) {
   // ---- Shield vs Strike / Projectile: Parry first, then Shield Poke ----
   const pierce = d => d.sp && d.sp.unblockable;   // Kamikazee: no Parry or Shield Poke roll (Hatchet Man still gets both)
   const shieldI = [0, 1].find(i => D[i].a.kind === 'basic' && D[i].type === U && (D[1 - i].type === S || D[1 - i].type === P) && !pierce(D[1 - i]));
-  let parried = false, poked = false;
+  let parried = false, poked = false, bounced = false;
   if (shieldI !== undefined) {
     const sh = D[shieldI], at = D[1 - shieldI];
     const pc = pokeChance(sh.p.mem.shieldIn ?? sh.p.shield);
@@ -426,7 +432,8 @@ function resolve(g, acts) {
     } else if (poked) {
       announce(g, at.p, `SHIELD POKE! ${at.name} gets through!`); ustat(g, at.p, 'Shield Pokes');
       winner = 1 - shieldI; kind = 'poke';
-      hit(g, at.p, sh.p, at.pow * at.k, at.name, { loss: true }); if (at.sp) conn[1 - shieldI] = true;
+      if (bounceBack(g, at, sh)) returned[1 - shieldI] = true;
+      else { hit(g, at.p, sh.p, at.pow * at.k, at.name, { loss: true }); if (at.sp) conn[1 - shieldI] = true; }
     }
   }
   if (!parried && !poked) {
@@ -438,6 +445,7 @@ function resolve(g, acts) {
       // a fully charged Strike that loses to a Shield takes no damage from it
       const immune = W.type === U && L.sp && L.sp.maxNoPunish && maxed(L.p, L.sp);
       if (immune) emit(g, `Full-charge ${L.name}: ${nameOf(L.p)} takes no punish from the Shield.`);
+      else if (bounceBack(g, W, L)) bounced = true;
       else if (winDmg(W, L) > 0) {
         let dm = winDmg(W, L);
         // Marth's Tipper: a Strike or Special win can hit for 1.25x
@@ -470,7 +478,8 @@ function resolve(g, acts) {
       }
       // Warlock Punch wins the clash but still takes the other Strike's full damage
       if (W.sp && W.sp.winClash && L.type === S) { emit(g, `${W.name} powers through ${L.name}, but ${nameOf(W.p)} takes the full hit.`); hit(g, L.p, W.p, L.pow * L.k, L.name); }
-      if (W.sp) conn[winner] = true;
+      if (W.sp && !bounced) conn[winner] = true;
+      if (bounced) returned[winner] = true;
       const gordoBack = L.sp && L.sp.returnable && L.type === P && (W.type === S || (W.type === P && Math.abs(W.pow - L.pow) <= RULES.PROJ_CLOSE));
       if (((W.type === R && !(W.sp && W.sp.absorbs)) || (W.sp && W.sp.beatsProj) || gordoBack) && L.type === P) returned[1 - winner] = true;   // absorbing (Pocket) doesn't send it back
       if (gordoBack) emit(g, `${W.name} sends the ${L.name.replace(/ Throw$/, '')} back at ${nameOf(L.p)}!`);

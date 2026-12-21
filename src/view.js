@@ -32,6 +32,7 @@ function effectList(p, g) {
   if (p.size && p.size.to >= Tn) out.push({ id: p.size.add > 0 ? 'mega' : 'mini', debuff: p.size.add < 0, n: p.size.to - Math.max(Tn, p.size.from) + 1, tip: `${p.size.name}: wins do ${p.size.add > 0 ? '+' : ''}${p.size.add} damage.` });
   if (p.invincT >= Tn) out.push({ id: 'invincible', n: p.invincT - Math.max(Tn, p.invincFrom) + 1, tip: 'Invincible: the next loss does no damage.' });
   if (p.oomphT >= Tn) out.push({ id: 'oomph', n: p.oomphT - Math.max(Tn, p.oomphFrom) + 1, tip: 'Oomph: 1.1x damage and +1 Shield damage.' });
+  if (p.bounceT >= Tn) out.push({ id: 'R', n: p.bounceT - Math.max(Tn, p.bounceFrom) + 1, tip: 'Bounce: a Projectile that beats you is reflected back (1.5x).' });
   if (p.psyche) out.push({ id: 'psyche', tip: 'Psyche Up: the next Strike win does 1.5x damage; +1 Shield damage until then.' });
   if (p.revenge) out.push({ id: 'revenge', tip: 'Revenge: the next win does 1.8x damage. Lost to a Grab or Tether.' });
   if (p.arsene) out.push({ id: 'arsene', n: Math.ceil(p.rebel / E.RULES.ARSENE_DRAIN), tip: `Arsène is out: Arsène Dagger Slash (1.2x) and Tetrakarn / Makarakarn. Gauge ${Math.ceil(p.rebel)}%: drains 25% a turn and 1% per point of damage taken.` });
