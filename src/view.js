@@ -6,7 +6,9 @@ const TYPE = E.TYPE;
 const stockUrl = n => n ? `/images/stocks/${encodeURIComponent(n)}.webp` : null;
 
 function art(p) {
-  const key = p.f.artKey || (p.skin ? `${p.f.id}@${p.skin}` : p.f.id), a = ART[key] || ART[p.f.id] || {};
+  let key = p.f.artKey || (p.skin ? `${p.f.id}@${p.skin}` : p.f.id);
+  if (p.arsene && ART[key + '#arsene']) key += '#arsene';   // Joker with Arsène out
+  const a = ART[key] || ART[p.f.id] || {};
   return { img: a.front, v: 'base', key };
 }
 
@@ -25,14 +27,22 @@ function effectList(p, g) {
   { const bn = E.specOf(p).bombName || p.f.sp.bombName || 'Remote Bomb', bl = E.specOf(p).blast || p.f.sp.blast || 12;
   if (p.bomb === 'opp') out.push({ id: bn === 'C4' ? 'c4' : 'bomb', tip: `${bn} stuck on the opponent: Detonate to blow it up (${bl}).` });
   if (p.bomb === 'self') out.push({ id: bn === 'C4' ? 'c4' : 'bomb', debuff: true, tip: `The ${bn} ended up on you! Win an exchange to send it back.` }); }
+  if (g.invisT === Tn) out.push({ id: 'invisible', tip: 'Invisible: this turn your action is picked at random (Strike, Grab or Shield).' });
+  else if (g.invisT === Tn + 1) out.push({ id: 'invisible', tip: 'Invisible: next turn both fighters act at random (Strike, Grab or Shield).' });
+  if (p.size && p.size.to >= Tn) out.push({ id: p.size.add > 0 ? 'mega' : 'mini', debuff: p.size.add < 0, n: p.size.to - Math.max(Tn, p.size.from) + 1, tip: `${p.size.name}: wins do ${p.size.add > 0 ? '+' : ''}${p.size.add} damage.` });
+  if (p.invincT >= Tn) out.push({ id: 'invincible', n: p.invincT - Math.max(Tn, p.invincFrom) + 1, tip: 'Invincible: the next loss does no damage.' });
+  if (p.oomphT >= Tn) out.push({ id: 'oomph', n: p.oomphT - Math.max(Tn, p.oomphFrom) + 1, tip: 'Oomph: 1.1x damage and +1 Shield damage.' });
+  if (p.psyche) out.push({ id: 'psyche', tip: 'Psyche Up: the next Strike win does 1.5x damage; +1 Shield damage until then.' });
+  if (p.revenge) out.push({ id: 'revenge', tip: 'Revenge: the next win does 1.8x damage. Lost to a Grab or Tether.' });
+  if (p.arsene) out.push({ id: 'arsene', n: p.arseneTo - Tn + 1, tip: `Arsène is out: Arsène Dagger Slash (1.2x) and Tetrakarn / Makarakarn. ${p.arseneTo - Tn + 1} turn${p.arseneTo - Tn ? 's' : ''} left.` });
   if (p.copied) { const left = (p.f.sp.copyHits || 3) - p.copyHits; out.push({ id: 'copy', n: left, img: stockUrl(p.copiedFrom), tip: `Copy Ability: ${p.copied.name}. Lost after ${left} more hit${left === 1 ? '' : 's'}.` }); }
   return out;
 }
 // the Special's live status for the side panel (charge stages, bomb, copy)
 function spView(p, g) {
   const sp = E.specOf(p);
-  return { name: sp.name, type: TYPE[sp.type], code: sp.type, dmg: E.spDmg(p, sp), copied: !!p.copied, copyLeft: p.copied ? (p.f.sp.copyHits || 3) - p.copyHits : null, copyStock: p.copied ? stockUrl(p.copiedFrom) : null, copyFrom: p.copied ? p.copiedFrom : null,
-    stages: sp.stages ? sp.stages.length - 1 : 0, charge: sp.stages ? p.charge : 0, maxed: E.maxed(p, sp), pikmin: p.pikmin ? p.pikmin.slice() : null, aura: p.f.aura ? Math.round(E.auraMult(p) * 100) / 100 : null, luma: p.f.luma ? { hp: p.luma, max: E.RULES.LUMA_HP, back: p.luma > 0 ? 0 : Math.max(0, p.lumaBack - g.T) } : null, leaves: p.leaves || 0, power: p.f.powerMeter ? p.power : null, powerMax: E.RULES.POWER_MAX, dur: sp.durability ? { left: E.durLeft(p, sp), max: sp.durability, id: sp.id } : null, levin: p.f.levin ? { left: p.levin, max: p.f.levin.max } : null, limit: p.f.limit ? Math.floor(p.limit) : null, ink: p.f.inkTank ? { n: p.ink, max: E.RULES.INK_MAX, color: p.skin === 'boy' ? 'blue' : 'orange' } : null, surge: (p.f.sp.surge || sp.surge) ? p.surge : null, powered: sp.poweredBonus ? p.powered : null, art: p.art && p.art.to >= g.T ? { name: p.art.name, left: p.art.to - g.T + 1 } : null, fruitSet: sp.fruitSets ? (p.fruitSet % sp.fruitSets.length) + 1 : null, pocket: p.pocket ? p.pocket.from : (sp.pocketSys ? '' : null), buff: p.buffT >= g.T ? p.buffT - Math.max(g.T, p.buffFrom) + 1 : 0, form: p.form ? p.form.name : null, bomb: p.bomb, bombName: sp.bombName || null, bombLeft: p.bomb && sp.autoT ? sp.autoT - (g.T - p.bombT) : null, waft: p.f.sp.id === 'chomp' || (p.copied && p.copied.id === 'chomp') ? Math.min(10, p.waft) : null, nana: p.f.nana ? p.nana : null, alt: !!(p.restReady && sp !== (p.copied || p.f.sp) && !(p.copied || p.f.sp).altWhen) };   // only Sing → Rest (opponent asleep)
+  return { name: sp.name, type: sp.menuSys ? '???' : TYPE[sp.type], code: sp.menuSys ? 'cmd' : sp.type, dmg: E.spDmg(p, sp), copied: !!p.copied, copyLeft: p.copied ? (p.f.sp.copyHits || 3) - p.copyHits : null, copyStock: p.copied ? stockUrl(p.copiedFrom) : null, copyFrom: p.copied ? p.copiedFrom : null,
+    stages: sp.stages ? sp.stages.length - 1 : 0, charge: sp.stages ? p.charge : 0, maxed: E.maxed(p, sp), pikmin: p.pikmin ? p.pikmin.slice() : null, aura: p.f.aura ? Math.round(E.auraMult(p) * 100) / 100 : null, luma: p.f.luma ? { hp: p.luma, max: E.RULES.LUMA_HP, back: p.luma > 0 ? 0 : Math.max(0, p.lumaBack - g.T) } : null, leaves: p.leaves || 0, power: p.f.powerMeter ? p.power : null, powerMax: E.RULES.POWER_MAX, dur: sp.durability ? { left: E.durLeft(p, sp), max: sp.durability, id: sp.id } : null, levin: p.f.levin ? { left: p.levin, max: p.f.levin.max } : null, limit: p.f.limit ? Math.floor(p.limit) : null, ink: p.f.inkTank ? { n: p.ink, max: E.RULES.INK_MAX, color: p.skin === 'boy' ? 'blue' : 'orange' } : null, surge: (p.f.sp.surge || sp.surge) ? p.surge : null, mp: p.f.mpSys ? { n: p.mp, max: E.RULES.MP_MAX } : null, belly: p.f.belly ? { n: p.belly, max: E.RULES.BELLY_MAX } : null, rebel: p.f.rebel ? { n: Math.floor(p.rebel), arsene: p.arsene ? p.arseneTo - g.T + 1 : 0 } : null, revenge: p.revenge || null, powered: sp.poweredBonus ? p.powered : null, art: p.art && p.art.to >= g.T ? { name: p.art.name, left: p.art.to - g.T + 1 } : null, fruitSet: sp.fruitSets ? (p.fruitSet % sp.fruitSets.length) + 1 : null, pocket: p.pocket ? p.pocket.from : (sp.pocketSys ? '' : null), buff: p.buffT >= g.T ? p.buffT - Math.max(g.T, p.buffFrom) + 1 : 0, form: p.form ? p.form.name : null, bomb: p.bomb, bombName: sp.bombName || null, bombLeft: p.bomb && sp.autoT ? sp.autoT - (g.T - p.bombT) : null, waft: p.f.sp.id === 'chomp' || (p.copied && p.copied.id === 'chomp') ? Math.min(10, p.waft) : null, nana: p.f.nana ? p.nana : null, alt: !!(p.restReady && sp !== (p.copied || p.f.sp) && !(p.copied || p.f.sp).altWhen) };   // only Sing → Rest (opponent asleep)
 }
 function side(g, i, mine) {
   const p = g.p[i], f = p.f;
@@ -54,13 +64,21 @@ function actionList(g, i) {
   const sc = E.shieldCost(p), breaks = sc >= p.shield;
   out.push({ kind: 'basic', type: 'U', title: 'Shield', sub: `Shield · ${sc} Shield${breaks ? ' (breaks!)' : ''}` });
   const sp = E.specOf(p), d = E.spDmg(p, sp);
-  if (!sp.bonus && !sp.fruitSets) out.push({ kind: 'sp', type: sp.type, title: sp.name, sub: `${p.copied ? 'Copied · ' : ''}${TYPE[sp.type]}${d ? ` · ${d} DMG` : ''}${sp.stages ? ` · stage ${p.charge}/${sp.stages.length - 1}` : ''}`,
+  // Hero: one Command Selection button that opens this turn's 4 spells (only sent to him)
+  if (sp.menuSys) { const blockedAll = E.spReady(g, p);
+    const options = E.variantsOf(p, sp).map((v, k) => ({ kind: 'sp', type: v.type, v: k + 1, title: v.name, mp: v.mp === 'all' ? 'All' : v.mp, text: v.text,
+      sub: `${TYPE[v.type]}${v.mpBurst ? ` · ${Math.round(v.mpBurst * p.mp)} DMG` : v.dmg ? ` · ${v.dmg} DMG` : ''} · ${v.mp === 'all' ? 'all' : v.mp} MP`,
+      blocked: blockedAll || (has({ kind: 'sp', type: v.type, v: k + 1 }) ? null : 'Not enough MP') }));
+    for (const o of options) { const m = E.staleMult(p, 'sp:' + E.variantsOf(p, sp)[o.v - 1].id); if (m < 1) { o.stale = Math.round((1 - m) * 100); o.sub += ` · STALE −${o.stale}%`; } }
+    out.push({ kind: 'menu', type: 'sp', icon: 'cmd', title: sp.name, sub: `Choose 1 of 4 spells · ${p.mp} MP`, options, blocked: blockedAll || (options.some(o => !o.blocked) ? null : 'Not enough MP') });
+  }
+  if (!sp.bonus && !sp.fruitSets && !sp.menuSys) out.push({ kind: 'sp', type: sp.type, title: sp.name, sub: `${p.copied ? 'Copied · ' : ''}${TYPE[sp.type]}${d ? ` · ${d} DMG` : ''}${sp.stages ? ` · stage ${p.charge}/${sp.stages.length - 1}` : ''}`,
     blocked: has({ kind: 'sp', type: sp.type }) ? null : E.spReady(g, p) || 'Unavailable' });
-  if (!sp.bonus) E.variantsOf(p, sp).forEach((v, k) => out.push({ kind: 'sp', type: v.type, v: k + 1, title: v.name, sub: `${sp.fruitSets ? 'Bonus Fruit · ' : ''}${TYPE[v.type]} · ${v.dmg} DMG`,
+  if (!sp.bonus && !sp.menuSys) E.variantsOf(p, sp).forEach((v, k) => out.push({ kind: 'sp', type: v.type, v: k + 1, title: v.name, sub: `${sp.fruitSets ? 'Bonus Fruit · ' : ''}${TYPE[v.type]} · ${v.dmg} DMG`,
     blocked: has({ kind: 'sp', type: v.type, v: k + 1 }) ? null : E.spReady(g, p) || 'Unavailable' }));
-  for (const a of out) if (!a.blocked && !has(a)) a.blocked = 'Unavailable';
+  for (const a of out) if (!a.blocked && a.kind !== 'menu' && !has(a)) a.blocked = 'Unavailable';
   // move staling: tell the player before they pick a stale move
-  for (const a of out) { const m = E.staleMult(p, E.moveKey(a, p)); if (m < 1) { a.stale = Math.round((1 - m) * 100); a.sub += ` · STALE −${a.stale}%${E.FAMILY[a.type] === 'S' ? ` · +${a.stale}% Parry` : ''}`; } }
+  for (const a of out) { if (a.kind === 'menu') continue; const m = E.staleMult(p, E.moveKey(a, p)); if (m < 1) { a.stale = Math.round((1 - m) * 100); a.sub += ` · STALE −${a.stale}%${E.FAMILY[a.type] === 'S' ? ` · +${a.stale}% Parry` : ''}`; } }
   return out;
 }
 
@@ -79,6 +97,7 @@ function view(g, seat, pending, reveal) {
     arts: g.p[seat].f.arts && !g.sd ? ['buster', 'shield', 'speed'].map(n => ({ name: n, ready: (g.p[seat].artCd[n] || 0) <= g.T, cd: Math.max(0, (g.p[seat].artCd[n] || 0) - g.T), active: !!(g.p[seat].art && g.p[seat].art.name === n && g.p[seat].art.to >= g.T) })) : null,
     nextForm: g.p[seat].forms ? g.p[seat].forms[(g.p[seat].formI + 1) % g.p[seat].forms.length].formName : null,
     bombName: E.specOf(g.p[seat]).bombName || (g.p[seat].f.sp.bombName) || 'Remote Bomb',
+    invisible: g.invisT === g.T,
     waiting: !!pending[seat], oppReady: !!pending[1 - seat], reveal: rv,
   };
 }
@@ -87,6 +106,7 @@ function actLabel(g, i, a) {
   const p = g.p[i], A = E.actOf(p, a);
   if (a.kind === 'stun') return { title: p.stunWhy === 'Shield break' ? 'Dizzy!' : p.stunWhy || 'Stunned', sub: "Can't act", type: 'X' };
   const det = (a.det ? ' + Detonate' : '') + (a.plant ? ' + C4' : '') + (a.swap ? ' + Switch' : '') + (a.art ? ` + ${a.art.charAt(0).toUpperCase() + a.art.slice(1)}` : '');
+  if (a.kind === 'sp' && p.f.mpSys) return { title: A.name + det, sub: `Command Selection · ${TYPE[A.type]}${A.pow ? ` · ${Math.round(A.pow)}` : ''}`, type: A.type, sp: true };
   if (a.kind === 'sp') return { title: A.name + det, sub: `Special · ${TYPE[A.type]}${A.pow ? ` · ${A.pow}` : ''}`, type: A.type, sp: true };
   return { title: A.name + det, sub: TYPE[A.type], type: A.type };
 }

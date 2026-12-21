@@ -766,3 +766,32 @@ img.ico.statusImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,
 .fx-slowed .ico { color: #c9a8ff; } .fx-buried .ico { color: #b58a5a; } .fx-ink .ico { color: #ff8a1f; } .fx-powered .ico { color: #ffd23f; }
 .fx-artbuster .ico { color: #e8382f; } .fx-artshield .ico { color: #f6d21e; } .fx-artspeed .ico { color: #3fd0e6; }
 .fx-inkorange .ico, .fx-inkblue .ico { filter: none; }
+
+/* Ridley to Hero */
+.mpBar { display: inline-block; width: 70px; height: 8px; border-radius: 4px; background: #0a0d15; border: 1px solid #3a5f9e; vertical-align: middle; overflow: hidden; }
+.mpBar i { display: block; height: 100%; background: linear-gradient(90deg, #1f5fff, #4fa3ff); }
+.mpNote { color: #9cc7ff; font-weight: 700; }
+.bellyBar, .rebelBar { display: inline-block; width: 60px; height: 8px; border-radius: 4px; background: #0a0d15; border: 1px solid #5b6a88; vertical-align: middle; overflow: hidden; }
+.bellyBar i { display: block; height: 100%; background: linear-gradient(90deg, #c98a1d, #ffd34d); }
+.rebelBar i { display: block; height: 100%; background: linear-gradient(90deg, #8a0f1f, #ff2d4a); }
+.arseneNote { color: #ff5a6e; font-weight: 700; }
+#actions button.cmd { --tc: #8b5cf6; border-color: var(--tc); background: color-mix(in srgb, var(--tc) 22%, #0d111b); }
+.a-cmd .ico { color: #c4b5fd; }
+.cmdOpt { --tc: var(--S); } .cmdOpt.T { --tc: var(--T); } .cmdOpt.U { --tc: var(--U); } .cmdOpt.P { --tc: var(--P); } .cmdOpt.H { --tc: var(--H); } .cmdOpt.C { --tc: var(--C); } .cmdOpt.R { --tc: var(--R); }
+.cmdOpt { background: color-mix(in srgb, var(--tc) 18%, #141a28) !important; border-color: var(--tc) !important; }
+.cmdDlg { max-width: 560px; width: calc(100vw - 32px); background: #141a28; color: #e8ecf5; border: 2px solid #8b5cf6; border-radius: 14px; padding: 16px; }
+.cmdDlg::backdrop { background: rgba(4, 6, 12, .7); }
+.cmdDlg h3 { margin: 0 0 6px; display: flex; align-items: center; gap: 8px; }
+.cmdDlg h3 .ico { width: 22px; height: 22px; color: #c4b5fd; }
+.cmdMp { color: #9cc7ff; font-weight: 700; margin-bottom: 12px; }
+.cmdGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 480px) { .cmdGrid { grid-template-columns: 1fr; } }
+.cmdOpt { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; text-align: left; padding: 10px 12px; border-radius: 10px; border: 2px solid var(--S); background: #1c2335; color: inherit; cursor: pointer; }
+.cmdOpt.T { border-color: var(--T); } .cmdOpt.U { border-color: var(--U); } .cmdOpt.P { border-color: var(--P); } .cmdOpt.H { border-color: var(--H); } .cmdOpt.C { border-color: var(--C); } .cmdOpt.R { border-color: var(--R); }
+.cmdOpt:hover:not(:disabled) { background: #263049; }
+.cmdOpt.blocked { opacity: .45; cursor: not-allowed; }
+.cmdOpt .btnTitle { display: flex; align-items: center; gap: 6px; width: 100%; font-weight: 700; }
+.cmdCost { margin-left: auto; color: #9cc7ff; font-size: .85em; }
+.cmdText { font-size: .8em; opacity: .75; }
+.cmdHint { margin-top: 10px; font-size: .85em; opacity: .7; text-align: center; }
+.spellList { margin: 6px 0 0 10px; display: grid; gap: 4px; font-size: .92em; }

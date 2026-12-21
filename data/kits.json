@@ -1648,5 +1648,388 @@
    "dmg": 6,
    "text": "Grab (6 DMG). On a win the opponent is Buried: they can't act next turn, and when they dig out all their Ink washes off. Works on a dizzy or paralyzed opponent too, but a fighter can't be Buried twice in a row (Splat Roller on a Buried opponent only deals damage)."
   }
+ },
+ {
+  "id": "ridley",
+  "name": "Ridley",
+  "hp": 100,
+  "atk": 12,
+  "strike": "Tail Spear",
+  "grab": {
+   "name": "Backbone Breaker",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "spacepirate",
+   "name": "Space Pirate Rush",
+   "type": "Grab",
+   "dmg": 12,
+   "pirateRush": true,
+   "text": "Grab. Hits harder the less HP the opponent has left: 12 + (1 - their HP / their max HP) x 8 (12 at full HP, 20 at 0)."
+  }
+ },
+ {
+  "id": "simon",
+  "name": "Simon",
+  "hp": 100,
+  "atk": 12,
+  "strike": "Bat Killer",
+  "grab": {
+   "name": "Swing Throw",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "holywater",
+   "name": "Holy Water",
+   "type": "Projectile",
+   "dmg": 9,
+   "text": "Projectile (9 DMG). On a win the opponent Burns: 3 damage a turn for 2 turns."
+  }
+ },
+ {
+  "id": "richter",
+  "name": "Richter",
+  "hp": 100,
+  "atk": 12,
+  "strike": "Bat Killer",
+  "grab": {
+   "name": "Swing Throw",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "holywater",
+   "name": "Holy Water",
+   "type": "Projectile",
+   "dmg": 9,
+   "text": "Projectile (9 DMG). On a win the opponent Burns: 3 damage a turn for 2 turns."
+  }
+ },
+ {
+  "id": "krool",
+  "name": "King K. Rool",
+  "hp": 100,
+  "atk": 13,
+  "strike": "Dynamite Punch",
+  "grab": {
+   "name": "Piledriver",
+   "type": "Grab"
+  },
+  "ability": {
+   "name": "Belly Super Armor",
+   "text": "Belly Armor (15 HP). When he uses Strike and loses or clashes, half the damage he takes goes to the armor instead of his HP. Every win restores 3 armor. If the armor runs out he's dizzy (like a Shield break) and it refills when he recovers."
+  },
+  "special": {
+   "id": "gutcheck",
+   "name": "Gut Check",
+   "type": "Counter",
+   "gutCheck": true,
+   "text": "Counter. Beats Strikes for 1.5x ATK (20). If it loses to a Projectile, Belly Armor kicks in (half the damage goes to the armor)."
+  },
+  "belly": true
+ },
+ {
+  "id": "isabelle",
+  "name": "Isabelle",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Toy Hammer",
+  "grab": {
+   "name": "Net Throw",
+   "type": "Grab"
+  },
+  "ability": {
+   "name": "Grab-Activated Pocket",
+   "text": "Her Grab (Net Throw) beats Projectiles: it catches them (no damage) and pockets them."
+  },
+  "special": {
+   "id": "fishingrod",
+   "name": "Fishing Rod",
+   "type": "Tether",
+   "pocketSys": true,
+   "absorbs": true,
+   "whiffVs": [
+    "Shield"
+   ],
+   "text": "Tether. Whiffs on Shield. Beats Projectiles and pockets them (no damage). Once a Projectile is pocketed (by Fishing Rod or Net Throw), Fishing Rod becomes Pocket: [name], a Projectile that throws it back for 1.2x its DMG."
+  },
+  "grabPockets": true
+ },
+ {
+  "id": "incin",
+  "name": "Incineroar",
+  "hp": 100,
+  "atk": 12,
+  "strike": "Cross Chop",
+  "grab": {
+   "name": "Fling",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "revenge",
+   "name": "Revenge",
+   "type": "Counter",
+   "winDmg": 6,
+   "revengeSet": true,
+   "text": "Counter. On a win deals 6 and Powers Up his next win (1.8x DMG). The Power Up stays until he uses it or loses to a Grab or Tether."
+  }
+ },
+ {
+  "id": "plant",
+  "name": "Piranha Plant",
+  "hp": 100,
+  "atk": 12,
+  "strike": "Prickly Swing",
+  "grab": {
+   "name": "Chomp",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "ptooie",
+   "name": "Ptooie",
+   "type": "Projectile",
+   "dmg": 12,
+   "shieldDmg": 1,
+   "clashStrike": true,
+   "text": "Projectile (12 DMG). +1 Shield DMG. Clashes with Strikes: both take full damage."
+  }
+ },
+ {
+  "id": "joker",
+  "name": "Joker",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Dagger Slash",
+  "grab": {
+   "name": "Toss",
+   "type": "Grab"
+  },
+  "ability": {
+   "name": "Rebellion Gauge",
+   "text": "Fills 1% every turn, 1% per point of damage taken, and 2.5% per point absorbed by Rebel's Guard. When full, Arsène fights with him for 4 turns: Strike becomes Arsène Dagger Slash (1.2x DMG) and Rebel's Guard becomes Tetrakarn / Makarakarn. Then Arsène leaves and the gauge starts over."
+  },
+  "special": {
+   "id": "rebelsguard",
+   "name": "Rebel's Guard",
+   "type": "Counter",
+   "winDmg": 5,
+   "rebelGuard": true,
+   "text": "Counter. On a win deals 5 and absorbs the attack it beat: +2.5% Rebellion per point of damage that attack would have done. Becomes Tetrakarn / Makarakarn while Arsène is out.",
+   "alt": {
+    "id": "tetrakarn",
+    "name": "Tetrakarn / Makarakarn",
+    "type": "Counter",
+    "dual": true,
+    "karn": 1.2,
+    "roleNames": {
+     "Counter": "Tetrakarn",
+     "Reflector": "Makarakarn"
+    },
+    "text": "Becomes whichever does better against the opponent's move: Tetrakarn (Counter) against Strikes, Makarakarn (Reflector) against Projectiles, and Tetrakarn when both would lose (Grabs, Tethers). Both do 1.2x the normal Counter / Reflector damage."
+   }
+  },
+  "rebel": true,
+  "arseneStrike": "Arsène Dagger Slash"
+ },
+ {
+  "id": "hero",
+  "name": "Hero",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Supreme Sword of Light Slash",
+  "grab": {
+   "name": "Two-Handed Toss",
+   "type": "Grab"
+  },
+  "ability": {
+   "name": "MP Gauge",
+   "text": "Spells cost MP (100 max, starts full). Strike restores 1.5 MP per point of damage it deals."
+  },
+  "special": {
+   "id": "commandselection",
+   "name": "Command Selection",
+   "type": "Projectile",
+   "menuSys": true,
+   "nocopy": true,
+   "spells": [
+    {
+     "id": "bang",
+     "name": "Bang",
+     "type": "Projectile",
+     "mp": 9,
+     "odds": 16,
+     "dmg": 14,
+     "excl": "kaboom",
+     "text": "14 DMG."
+    },
+    {
+     "id": "kaboom",
+     "name": "Kaboom",
+     "type": "Projectile",
+     "mp": 37,
+     "odds": 20,
+     "dmg": 26,
+     "excl": "bang",
+     "text": "26 DMG."
+    },
+    {
+     "id": "sizz",
+     "name": "Sizz",
+     "type": "Projectile",
+     "mp": 8,
+     "odds": 16,
+     "dmg": 12,
+     "excl": "sizzle",
+     "text": "12 DMG."
+    },
+    {
+     "id": "sizzle",
+     "name": "Sizzle",
+     "type": "Projectile",
+     "mp": 20,
+     "odds": 20,
+     "dmg": 22,
+     "excl": "sizz",
+     "text": "22 DMG."
+    },
+    {
+     "id": "flameslash",
+     "name": "Flame Slash",
+     "type": "Strike",
+     "mp": 12,
+     "odds": 18,
+     "dmg": 22,
+     "text": "22 DMG. Burns on a win (2 damage a turn for 3 turns)."
+    },
+    {
+     "id": "kacrackle",
+     "name": "Kacrackle Slash",
+     "type": "Strike",
+     "mp": 11,
+     "odds": 18,
+     "dmg": 17,
+     "text": "17 DMG. Freezes the opponent on a win (can't act next turn)."
+    },
+    {
+     "id": "hatchetman",
+     "name": "Hatchet Man",
+     "type": "Strike",
+     "mp": 15,
+     "odds": 18,
+     "dmg": 35,
+     "beatsVs": [
+      "Shield"
+     ],
+     "losesVs": [
+      "Grab",
+      "Tether"
+     ],
+     "text": "35 DMG. Beats Shield and breaks it instantly. Loses to Grab."
+    },
+    {
+     "id": "snooze",
+     "name": "Snooze",
+     "type": "Projectile",
+     "mp": 16,
+     "odds": 17,
+     "dmg": 0,
+     "text": "No DMG. Puts the opponent to Sleep on a win."
+    },
+    {
+     "id": "whack",
+     "name": "Whack",
+     "type": "Projectile",
+     "mp": 10,
+     "odds": 8,
+     "dmg": 1,
+     "text": "1 DMG. On a win against an opponent at 30 HP or less: 1 in 6 chance to KO instantly."
+    },
+    {
+     "id": "thwack",
+     "name": "Thwack",
+     "type": "Strike",
+     "mp": 30,
+     "odds": 12,
+     "dmg": 3,
+     "text": "3 DMG. On a win against an opponent at 40 HP or less: 1 in 6 chance to KO instantly."
+    },
+    {
+     "id": "kamikazee",
+     "name": "Kamikazee",
+     "type": "Strike",
+     "mp": 1,
+     "odds": 5,
+     "dmg": 50,
+     "unblockable": true,
+     "text": "50 DMG and can't be defended against, but KOs Hero. Hero is KO'd first, so he loses even if it KOs the opponent."
+    },
+    {
+     "id": "magicburst",
+     "name": "Magic Burst",
+     "type": "Strike",
+     "mp": "all",
+     "odds": 5,
+     "dmg": 0,
+     "mpBurst": 0.4,
+     "text": "Uses all remaining MP: 0.4 DMG per MP."
+    },
+    {
+     "id": "oomph",
+     "name": "Oomph",
+     "type": "Shield",
+     "mp": 16,
+     "odds": 16,
+     "winDmg": 0,
+     "text": "No DMG. On a win: Powered Up for the next 3 turns (1.1x DMG, +1 Shield DMG). Doesn't stack with another Oomph."
+    },
+    {
+     "id": "psycheup",
+     "name": "Psyche Up",
+     "type": "Shield",
+     "mp": 14,
+     "odds": 16,
+     "winDmg": 0,
+     "text": "No DMG. On a win: the next Strike win does 1.5x DMG, and Strikes do +1 Shield DMG until then. Stacks with Oomph, not with another Psyche Up."
+    },
+    {
+     "id": "bounce",
+     "name": "Bounce",
+     "type": "Reflector",
+     "mp": 14,
+     "odds": 16,
+     "dmg": 0,
+     "text": "Reflects Projectiles (1.5x). Loses to Strike with no chip damage."
+    },
+    {
+     "id": "heal",
+     "name": "Heal",
+     "type": "Shield",
+     "mp": 7,
+     "odds": 7,
+     "winDmg": 0,
+     "text": "No DMG. Heals 11 on a win."
+    },
+    {
+     "id": "hocuspocus",
+     "name": "Hocus Pocus",
+     "type": "Shield",
+     "mp": 4,
+     "odds": 3,
+     "winDmg": 0,
+     "text": "Rolls a random effect. Almost half the time it becomes another spell (never Hocus Pocus) and plays as that spell. Otherwise it plays as a Shield and the effect happens on a win: good (Mega Mushroom, Invincible, MP Charge), bad (Timer, MP Drain, Poison, Sleep, Mini Mushroom, Flower) or Invisible."
+    }
+   ],
+   "text": "Opens a menu of 4 spells, re-rolled every turn using relative odds (Bang and Kaboom never appear together, nor Sizz and Sizzle). Pick one you have the MP for."
+  },
+  "mpSys": true,
+  "strikes": {
+   "erdrick": "Sword of Kings Slash",
+   "solo": "Zenithian Sword Slash",
+   "eight": "Dragovian King Sword Slash"
+  }
  }
 ]

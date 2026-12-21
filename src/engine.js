@@ -31,6 +31,11 @@ const RULES = {
   BUFF_MULT: 1.25,        // Wii Fit Trainer's Deep Breathing
   FLOAT_MULT: 0.85,       // Peach/Daisy Float: damage taken from Grabs
   NANA_AT: 0.25,          // Ice Climbers lose Nana at 25% HP
+  MP_MAX: 100, MP_PER_DMG: 1.5,   // Hero's MP: spells cost MP; Strike restores 1.5 per point dealt
+  BELLY_MAX: 15, BELLY_REFILL: 3,  // King K. Rool's Belly Armor
+  REBEL_TURN: 1, REBEL_TAKEN: 1, REBEL_GUARD: 2.5, ARSENE_TURNS: 4, ARSENE_MULT: 1.2,   // Joker's Rebellion Gauge and Arsène
+  REVENGE_MULT: 1.8,       // Incineroar's Revenge Power Up
+  OOMPH_MULT: 1.1, OOMPH_TURNS: 3, PSYCHE_MULT: 1.5, SIZE_ADD: 3, SIZE_TURNS: 2, INVINC_TURNS: 3,   // Hero's buffs and Hocus Pocus
   TURN_LIMIT: 60,         // then more HP wins; equal HP goes to Sudden Death
   SD_LIMIT: 300,          // safety stop for Sudden Death
 };
@@ -102,13 +107,30 @@ function makePlayer(f, skin, start = 0) {
     ink: f.inkTank ? RULES.INK_MAX : 0, inkStacks: [],   // Inkling's Ink Tank; Ink stuck on this fighter (turn it wears off)
     forms, formI: fi, form: forms ? { name: f.formName } : null,   // Pokémon Trainer: the active Pokémon
     pikmin: f.pikminSys ? f.pikminSys.start.slice() : null, pluckI: f.pikminSys ? f.pikminSys.start.length : 0,   // Olimar: lead Pikmin first
+    mp: f.mpSys ? RULES.MP_MAX : 0, menu: [],   // Hero: MP and this turn's 4 spells
+    belly: f.belly ? RULES.BELLY_MAX : 0,       // King K. Rool's Belly Armor
+    rebel: 0, arsene: false, arseneTo: 0,       // Joker's Rebellion Gauge and Arsène
+    revenge: false,                             // Incineroar: next win is Powered Up
+    oomphFrom: 0, oomphT: 0, psyche: false, size: null, invincFrom: 0, invincT: 0,   // Hero's buffs (Oomph, Psyche Up, Mega/Mini Mushroom, Invincible)
+    oppFrac: 1,                                 // the opponent's HP share (Ridley's Space Pirate Rush)
     recent: [], hist: [], dmgTurn: 0, healTurn: 0, hitTurn: false, mem: {} };
 }
-function clonePlayer(p) { return { ...p, artCd: { ...p.artCd }, inkStacks: p.inkStacks.slice(), pikmin: p.pikmin ? p.pikmin.slice() : null, form: p.form ? { ...p.form } : null, dots: p.dots.map(d => ({ ...d })), recent: p.recent.map(r => ({ ...r })), hist: p.hist.slice(-4), mem: { ...p.mem }, dmgTurn: 0, healTurn: 0, hitTurn: false }; }
+function clonePlayer(p) { return { ...p, menu: p.menu.slice(), size: p.size ? { ...p.size } : null, artCd: { ...p.artCd }, inkStacks: p.inkStacks.slice(), pikmin: p.pikmin ? p.pikmin.slice() : null, form: p.form ? { ...p.form } : null, dots: p.dots.map(d => ({ ...d })), recent: p.recent.map(r => ({ ...r })), hist: p.hist.slice(-4), mem: { ...p.mem }, dmgTurn: 0, healTurn: 0, hitTurn: false }; }
 function newGame(fA, fB, seed, skins = [], starts = []) {
-  return { T: 1, p: [makePlayer(fA, skins[0], starts[0]), makePlayer(fB, skins[1], starts[1])], rng: makeRng(seed), over: false, winner: null, sd: false };
+  const g = { T: 1, p: [makePlayer(fA, skins[0], starts[0]), makePlayer(fB, skins[1], starts[1])], rng: makeRng(seed), over: false, winner: null, sd: false, invisT: 0 };
+  for (const p of g.p) if (p.f.mpSys) rollMenu(g, p);
+  return g;
 }
-function cloneGame(g) { return { T: g.T, p: [clonePlayer(g.p[0]), clonePlayer(g.p[1])], rng: g.rng, over: g.over, winner: g.winner, sd: g.sd, sim: true }; }
+function cloneGame(g) { return { T: g.T, p: [clonePlayer(g.p[0]), clonePlayer(g.p[1])], rng: g.rng, over: g.over, winner: g.winner, sd: g.sd, invisT: g.invisT, sim: true }; }
+// Hero's Command Selection: 4 spells by relative odds, no repeats, Bang/Kaboom and Sizz/Sizzle never together
+function weighted(g, list) { const tot = list.reduce((a, x) => a + x.odds, 0); let r = g.rng() * tot; for (const x of list) if ((r -= x.odds) < 0) return x; return list[list.length - 1]; }
+function rollMenu(g, p) {
+  const all = p.f.sp.spells, out = [];
+  while (out.length < 4) { const pool = all.filter(x => !out.includes(x.id) && !out.includes(x.excl)); if (!pool.length) break; out.push(weighted(g, pool).id); }
+  p.menu = out;
+}
+const spellCost = (p, v) => v.mp === 'all' ? p.mp : v.mp || 0;
+const canCast = (p, v) => v.mp === 'all' ? p.mp > 0 : p.mp >= (v.mp || 0);
 
 // ---------- statuses ----------
 const dizzy = (g, p) => p.stunT >= g.T;
@@ -135,7 +157,7 @@ function shieldCost(p) { return 1 + p.shieldStreak; }
 function pokeChance(level) { for (const [min, c] of RULES.POKE) if (level >= min) return c; return RULES.POKE[RULES.POKE.length - 1][1]; }
 // move staling: the last STALE_WINDOW picks (Strike / Grab / Shield / Special) are remembered
 // each Special that can change into another (Sing → Rest, Kirby's copies) stales on its own
-const moveKey = (a, p) => a.kind === 'sp' ? 'sp:' + (p ? specOf(p).id : '') : a.kind === 'basic' ? a.type : null;
+const moveKey = (a, p) => a.kind === 'sp' ? 'sp:' + (p ? (specOf(p).menuSys && a.v ? chosenSp(p, a).id : specOf(p).id) : '') : a.kind === 'basic' ? a.type : null;
 function staleCount(p, key) { return key ? p.recent.filter(r => r.k === key).length : 0; }
 // how much a move deals if picked now: stale only if it's ALREADY in STALE_AT of the last STALE_WINDOW picks (3 → -15%, 4 → -30%, 5 → -45%)
 function staleMult(p, key) { const n = staleCount(p, key); return n >= RULES.STALE_AT ? Math.max(0, 1 - RULES.STALE_STEP * (n - RULES.STALE_AT + 1)) : 1; }
@@ -158,7 +180,9 @@ function makeVuln(g, p, why, mult = RULES.VULN, add = 0, from = g.T + 1, turns =
 // uses left on a Special with durability (starts full)
 const durLeft = (p, sp) => p.dur === null || p.durFor !== sp.id ? sp.durability : p.dur;
 // a Special's pickable versions (Diddy's two; Pac-Man's 4 fruits, alternating sets every turn)
-const variantsOf = (p, sp) => sp.fruitSets ? sp.fruitSets[p.fruitSet % sp.fruitSets.length] : sp.variants || [];
+const variantsOf = (p, sp) => sp.menuSys ? p.menu.map(id => sp.spellById[id]) : sp.fruitSets ? sp.fruitSets[p.fruitSet % sp.fruitSets.length] : sp.variants || [];
+// the Special actually picked: a variant / spell, or the Special itself
+const chosenSp = (p, a) => { const sp = specOf(p); return a.v && variantsOf(p, sp).length ? variantsOf(p, sp)[a.v - 1] : sp; };
 // Lucario's Aura: 0.67x at full HP, rising with every point of HP lost, up to 1.67x
 const auraMult = p => Math.min(RULES.AURA_MAX, RULES.AURA_MIN + RULES.AURA_STEP * Math.max(0, p.maxHp - p.hp));
 const atkOf = p => p.f.atk * (p.f.aura ? auraMult(p) : 1);
@@ -169,6 +193,8 @@ function specOf(p) { const sp = p.copied || p.f.sp; if (sp.pocketSys && p.pocket
 function spDmg(p, sp = specOf(p)) { if (p.roll && p.roll.sp === sp) return p.roll.dmg;
   if (sp.pikminThrow) return p.pikmin && p.pikmin.length ? (sp.pikminDmg[p.pikmin[0]] || sp.dmg) : 0;
   if (sp.leafThrow) return sp.dmg + 2 * p.leaves;
+  if (sp.pirateRush) return Math.round(12 + (1 - p.oppFrac) * 8);
+  if (sp.mpBurst) return Math.round(sp.mpBurst * p.mp);
   if (sp.poweredBonus && p.powered) return sp.dmg + sp.poweredBonus; return sp.stages ? sp.stages[Math.min(p.charge, sp.stages.length - 1)] : sp.dmg || 0; }
 const maxed = (p, sp) => !!(sp.stages && p.charge >= sp.stages.length - 1);
 function spReady(g, p) {
@@ -184,7 +210,7 @@ function spReady(g, p) {
 // what an action actually is this turn: its type (Strike...Reflector) and how much it hits for
 function actOf(p, a) {
   if (a.kind === 'stun') return { type: X, pow: 0, name: p.stunWhy || 'Stunned' };
-  if (a.kind === 'sp') { let sp = specOf(p); if (a.v && variantsOf(p, sp).length) sp = variantsOf(p, sp)[a.v - 1]; return { type: sp.type, pow: spDmg(p, sp) * (sp.aura ? auraMult(p) : 1), sp, name: sp.name }; }
+  if (a.kind === 'sp') { let sp = chosenSp(p, a); if (sp.hocus && p.roll && p.roll.sp === sp && p.roll.spell) sp = p.roll.spell; return { type: sp.type, pow: spDmg(p, sp) * (sp.aura ? auraMult(p) : 1), sp, name: sp.name }; }
   if (p.f.pikminSys && a.type !== U) {
     // Olimar: weaker without Pikmin; a Purple lead doubles his Strike, a Blue lead doubles his Grab; with any Pikmin his Grab is a Tether
     const lead = p.pikmin && p.pikmin[0], P = p.f.pikminSys;
@@ -196,7 +222,8 @@ function actOf(p, a) {
   const inkLess = p.f.inkTank && p.ink <= 0 ? RULES.INK_EMPTY : 0;
   if (a.type === S && inkLess) return { type: S, pow: atkOf(p) - inkLess, name: p.f.strike };
   if (a.type === S) { if (p.f.levin) { const lv = p.levin > 0; return { type: S, pow: atkOf(p) + (lv ? p.f.levin.plus : -p.f.levin.minus), name: lv ? p.f.levin.name : p.f.levin.bronze }; }
-    return { type: S, pow: atkOf(p), name: p.f.strike }; }
+    if (p.arsene) return { type: S, pow: atkOf(p) * RULES.ARSENE_MULT, name: p.f.arseneStrike };
+    return { type: S, pow: atkOf(p), name: (p.f.strikes && p.f.strikes[p.skin]) || p.f.strike }; }
   const mult = p.f.grabMult || 1;
   return { type: p.f.grab.type, pow: Math.round(atkOf(p) * mult) - inkLess, name: p.f.grab.name, pockets: !!p.f.grabPockets };
 }
@@ -207,8 +234,9 @@ function legalActions(g, i) {
   const p = g.p[i];
   if (p.stunT === g.T) return [{ kind: 'stun', type: X }];
   const acts = [S, T, U].map(t => ({ kind: 'basic', type: t }));
+  if (g.invisT === g.T) return acts;   // Invisible: the action is picked at random from these three
   const sp = specOf(p);
-  if (!sp.bonus && !spReady(g, p)) { if (!sp.fruitSets) acts.push({ kind: 'sp', type: sp.type }); variantsOf(p, sp).forEach((v, k) => acts.push({ kind: 'sp', type: v.type, v: k + 1 })); }
+  if (!sp.bonus && !spReady(g, p)) { if (!sp.fruitSets && !sp.menuSys) acts.push({ kind: 'sp', type: sp.type }); variantsOf(p, sp).forEach((v, k) => { if (!sp.menuSys || canCast(p, v)) acts.push({ kind: 'sp', type: v.type, v: k + 1 }); }); }
   // Snake's C4 is a bonus action picked together with a regular action: Plant it, then Detonate it
   if (sp.bonus && !p.bomb && !g.sd) for (const a of acts.slice()) acts.push({ ...a, plant: true });
   if (p.bomb && !g.sd) for (const a of acts.slice()) if (!a.plant) acts.push({ ...a, det: true });
@@ -224,6 +252,7 @@ const actName = (p, a) => actOf(p, a).name;
 // ---------- damage ----------
 function hit(g, att, def, n, label, opts) {
   let d = Math.max(0, Math.round(n)); const parts = [];
+  if (opts && opts.loss && def.invincT >= g.T && def.invincFrom <= g.T && d > 0) { parts.push(`-${d} Invincible`); d = 0; def.invincT = 0; emit(g, `${nameOf(def)} is Invincible: the hit does nothing (used up).`); }
   if (opts && opts.loss && def.artNow === 'shield' && d > 0) { const b = d; d = Math.max(0, d - 4); parts.push(`-${b - d} Monado Shield`); }
   if (opts && opts.loss && def.f.clownCar && d > 0 && g.rng() < RULES.CLOWN_CAR) { const b = d; d = Math.round(d / 2); parts.push(`-${b - d} Clown Car`); }
   if (att !== def && !(opts && opts.dot) && d > 0) { const n = def.inkStacks.filter(t => t >= g.T).length; if (n) { d += RULES.INK_STACK * n; parts.push(`+${RULES.INK_STACK * n} Ink`); } }
@@ -235,9 +264,12 @@ function hit(g, att, def, n, label, opts) {
   }
   if (opts && opts.grab && def.f.float && d > 0) { const b = d; d = Math.round(d * RULES.FLOAT_MULT); if (b - d) parts.push(`-${b - d} ${def.f.ability.name}`); }
   if (def.vulnT >= g.T && (def.vulnFrom || 0) <= g.T && d > 0) { const b = d; d = Math.round(d * (def.vulnMult || RULES.VULN)) + (def.vulnAdd || 0); parts.push(`+${d - b} ${def.vulnWhy}`); }
+  // King K. Rool's Belly Armor: while it's up (he Strikes, or Gut Check loses to a Projectile) it takes half of each hit
+  if (def.mem.bellyOn && def.belly > 0 && att !== def && !(opts && opts.dot) && d > 0) { const a = Math.min(def.belly, Math.round(d / 2)); def.belly -= a; d -= a; parts.push(`Belly Armor takes ${a}`); if (def.belly <= 0) def.mem.bellyBreak = true; }
   def.hp -= d; def.dmgTurn += d; if (d > 0) def.hitTurn = true;
   // Cloud's Limit fills on damage dealt and taken
   for (const [q, per] of [[att, RULES.LIMIT_DEALT], [def, RULES.LIMIT_TAKEN]]) if (q.f.limit && d > 0 && att !== def && q.limit < 100) { q.limit = Math.min(100, q.limit + per * d); if (q.limit >= 100) { q.limitFullT = g.T; announce(g, q, 'Limit Break! Limit Cross Slash is ready!'); } }
+  if (def.f.rebel && !def.arsene && d > 0 && att !== def) def.rebel = Math.min(100, def.rebel + RULES.REBEL_TAKEN * d);   // Joker's Rebellion fills on damage taken
   if (d > 0 && def.copied && !(opts && opts.dot)) def.copyHits++;   // damage over time doesn't wear down Kirby's copy
   if (att !== def && !(opts && opts.dot) && g.dealtX) g.dealtX[g.p.indexOf(att)] += d;
   if (g.stats) {
@@ -258,16 +290,25 @@ function winDmg(A, B) {
   if (A.sp && A.sp.winDmg !== undefined) return A.sp.winDmg;
   if ((A.pockets || (A.sp && A.sp.absorbs)) && B.type === P) return 0;   // only a pocketed Projectile does no damage
   if (A.type === U) return atkOf(A.p) * RULES.SHIELD_MULT * A.k;
-  if (A.type === C) return (atkOf(A.p) * RULES.COUNTER_MULT + (A.sp && A.sp.surge ? 2 * A.p.surge : 0)) * A.k;
-  if (A.type === R) return B.type === P ? firstShot(B) * RULES.REFLECT_MULT * A.k : A.pow * A.k;
+  const karn = A.sp && A.sp.karn ? A.sp.karn : 1;   // Tetrakarn / Makarakarn: 1.2x
+  if (A.type === C) return (atkOf(A.p) * RULES.COUNTER_MULT + (A.sp && A.sp.surge ? 2 * A.p.surge : 0)) * A.k * karn;
+  if (A.type === R) return B.type === P ? firstShot(B) * RULES.REFLECT_MULT * A.k * karn : A.pow * A.k;
   return A.pow * A.k;
 }
 
 // ---------- resolve one turn ----------
 function relate(A, B) {
+  // Kamikazee can't be defended against (two at once: both go down)
+  const unb = d => d.sp && d.sp.unblockable;
+  if (unb(A) && unb(B)) return 'Z'; if (unb(A)) return 'W'; if (unb(B)) return 'L';
   if (A.type === X && B.type === X) return 'Z';
   if (B.type === X) return 'W';
   if (A.type === X) return 'L';
+  // moves that always beat / lose to / whiff on a type (Hatchet Man beats Shield and loses to Grabs; Fishing Rod whiffs on Shield)
+  const has = (d, k, t) => d.sp && d.sp[k] && d.sp[k].includes(t);
+  if (has(A, 'beatsVs', B.type) || has(B, 'losesVs', A.type)) return 'W';
+  if (has(B, 'beatsVs', A.type) || has(A, 'losesVs', B.type)) return 'L';
+  if (has(A, 'whiffVs', B.type) || has(B, 'whiffVs', A.type)) return 'Z';
   // "doesn't lose to Strike" (Cape, Reflector): that matchup whiffs instead
   if (A.sp && A.sp.safeVs && A.sp.safeVs.includes(B.type) && CHART[A.type][B.type] === 'L') return 'Z';
   if (B.sp && B.sp.safeVs && B.sp.safeVs.includes(A.type) && CHART[B.type][A.type] === 'L') return 'Z';
@@ -297,6 +338,8 @@ function relate(A, B) {
   // Flying Slam wins what would be a whiff against a Grab
   if (A.sp && A.sp.winsVs && A.sp.winsVs.includes(B.type) && CHART[A.type][B.type] === 'Z' && !(B.sp && B.sp.winsVs && B.sp.winsVs.includes(A.type))) return 'W';
   if (B.sp && B.sp.winsVs && B.sp.winsVs.includes(A.type) && CHART[B.type][A.type] === 'Z' && !(A.sp && A.sp.winsVs && A.sp.winsVs.includes(B.type))) return 'L';
+  // Ptooie clashes with Strikes (both take full damage)
+  if ((A.sp && A.sp.clashStrike && A.type === P && B.type === S) || (B.sp && B.sp.clashStrike && B.type === P && A.type === S)) return 'K';
   const r = CHART[A.type][B.type];
   if (r !== '?') return r;
   if (A.type === P && B.type === S) return A.pow > B.pow ? 'W' : 'Z';
@@ -306,9 +349,14 @@ function relate(A, B) {
   return A.pow > B.pow ? 'W' : 'L';
 }
 
+// Invisible (Hocus Pocus): this turn both sides get a random Strike, Grab or Shield (done once; the server calls it first for the reveal)
+function invisActs(g, acts) {
+  return acts.map(a => { if (g.invisT !== g.T || a.kind === 'stun' || a.rand) return { ...a }; return { kind: 'basic', type: [S, T, U][Math.floor(g.rng() * 3)], rand: true }; });
+}
 function resolve(g, acts) {
   const Tn = g.T, PL = g.p;
-  acts = acts.map(a => ({ ...a }));
+  acts = invisActs(g, acts);
+  for (let i = 0; i < 2; i++) PL[i].oppFrac = Math.max(0, PL[1 - i].hp) / PL[1 - i].maxHp;
   for (const p of PL) { p.dmgTurn = 0; p.healTurn = 0; p.hitTurn = false; p.shielding = false; }
   // ---- Shield meter ----
   for (let i = 0; i < 2; i++) {
@@ -325,16 +373,21 @@ function resolve(g, acts) {
   // Snake plants the C4 on the opponent before the exchange plays out
   for (let i = 0; i < 2; i++) { const p = PL[i]; if (acts[i].plant && !p.bomb) { p.bomb = 'opp'; p.bombT = Tn; announce(g, p, `${nameOf(p)} plants C4 on ${nameOf(PL[1 - i])}!`); ustat(g, p, 'C4 planted'); } }
   // random Specials roll before the exchange (Vegetable, Green Missile misfire, Judge)
-  for (let i = 0; i < 2; i++) { const p = PL[i]; p.roll = null; if (acts[i].kind === 'sp') { const sp = specOf(p); if (sp.roll) p.roll = { sp, ...sp.roll(g, p) }; } }
+  for (let i = 0; i < 2; i++) { const p = PL[i]; p.roll = null; if (acts[i].kind === 'sp') { const sp = chosenSp(p, acts[i]); if (sp.roll) p.roll = { sp, ...sp.roll(g, p) }; } }
   // move staling: k is this pick's damage multiplier (matchups still compare the full DMG); Ice Climbers without Nana deal half
   const D = [0, 1].map(i => ({ ...actOf(PL[i], acts[i]), p: PL[i], o: PL[1 - i], a: acts[i], i, k: staleMult(PL[i], moveKey(acts[i], PL[i])) * (PL[i].f.nana && !PL[i].nana ? 0.5 : 1) * (PL[i].buffT >= Tn && PL[i].buffFrom <= Tn ? RULES.BUFF_MULT : 1) }));
   for (const d of D) if (d.p.roll && d.p.roll.text) emit(g, d.p.roll.text);
+  // Hero pays the picked spell's MP (Magic Burst, even from Hocus Pocus, uses it all)
+  for (const d of D) if (d.p.f.mpSys && d.a.kind === 'sp') { const pick = chosenSp(d.p, d.a), cost = d.sp && d.sp.mpBurst ? d.p.mp : spellCost(d.p, pick); d.p.mp = Math.max(0, d.p.mp - cost); emit(g, `${nameOf(d.p)} spends ${cost} MP (${d.p.mp} left).`); }
+  // King K. Rool's Belly Armor is up when he Strikes, or when Gut Check loses to a Projectile
+  for (const d of D) if (d.p.f.belly) d.p.mem.bellyOn = (d.a.kind === 'basic' && d.type === S) || !!(d.sp && d.sp.gutCheck && D[1 - d.i].type === P);
   const RANK = { W: 3, K: 2, Z: 1, B: 1, b: 1, L: 0 };
   for (const d of D) if (d.sp && d.sp.dual) {
     // the barrier's Reflector side loses to Grabs and Tethers (no chip), so against those it's a loss either way: Counter
     const o = D[1 - d.i], asC = relate({ ...d, type: C }, o), asR = FAMILY[o.type] === T ? 'L' : relate({ ...d, type: R }, o);
     d.type = RANK[asR] > RANK[asC] ? R : C; d.p.mem.role = TYPE[d.type];
-    emit(g, `${d.name} acts as a ${TYPE[d.type]}.`);
+    if (d.sp.roleNames) { d.name = d.sp.roleNames[TYPE[d.type]]; d.p.mem.roleName = d.name; }
+    emit(g, `${d.sp.name} acts as a ${TYPE[d.type]}${d.sp.roleNames ? ` (${d.name})` : ''}.`);
   }
   for (const d of D) if (d.sp && d.sp.onPick) d.sp.onPick({ g, me: d.p, opp: d.o });
   // Inkling: Strike and Grab use Ink (empty: -2 DMG, already counted), Shield refills 2
@@ -351,7 +404,8 @@ function resolve(g, acts) {
   const conn = [false, false];      // did this side's Special land (deal damage)?
   const returned = [false, false];  // was this side's Projectile sent back at them (Parry / Reflector)?
   // ---- Shield vs Strike / Projectile: Parry first, then Shield Poke ----
-  const shieldI = [0, 1].find(i => D[i].a.kind === 'basic' && D[i].type === U && (D[1 - i].type === S || D[1 - i].type === P));
+  const pierce = d => d.sp && (d.sp.unblockable || (d.sp.beatsVs || []).includes(U));   // Kamikazee / Hatchet Man: no Parry or Shield Poke roll
+  const shieldI = [0, 1].find(i => D[i].a.kind === 'basic' && D[i].type === U && (D[1 - i].type === S || D[1 - i].type === P) && !pierce(D[1 - i]));
   let parried = false, poked = false;
   if (shieldI !== undefined) {
     const sh = D[shieldI], at = D[1 - shieldI];
@@ -388,6 +442,11 @@ function resolve(g, acts) {
         if (W.p.f.tipper && (W.a.kind === 'sp' || (W.a.kind === 'basic' && W.type === S)) && g.rng() < RULES.TIPPER) { dm *= W.p.f.tipper / W.p.f.atk; announce(g, W.p, `TIPPER! (${W.p.f.tipper} ATK)`); ustat(g, W.p, 'Tippers'); }
         // Monado Arts change win damage (Buster +4, Shield -4, Speed -2)
         if (W.p.artNow) { const m = RULES.ARTS[W.p.artNow].win || 0; if (m) { dm = Math.max(0, dm + m); emit(g, `Monado ${W.p.artNow}: ${m > 0 ? '+' : ''}${m} damage.`); } }
+        // Incineroar's Revenge Power Up (not on the Revenge win itself); Hero's Oomph, Psyche Up, Mega / Mini Mushroom
+        if (W.p.revenge && !(W.sp && W.sp.revengeSet)) { dm *= RULES.REVENGE_MULT; W.p.revenge = false; announce(g, W.p, `Revenge! ${RULES.REVENGE_MULT}x damage!`); }
+        if (W.p.oomphT >= Tn && W.p.oomphFrom <= Tn) { dm *= RULES.OOMPH_MULT; emit(g, `Oomph: ${RULES.OOMPH_MULT}x damage.`); }
+        if (W.p.psyche && FAMILY[W.type] === S) { dm *= RULES.PSYCHE_MULT; W.p.psyche = false; announce(g, W.p, `Psyche Up: ${RULES.PSYCHE_MULT}x damage!`); }
+        if (W.p.size && W.p.size.from <= Tn && W.p.size.to >= Tn) { dm = Math.max(0, dm + W.p.size.add); emit(g, `${W.p.size.name}: ${W.p.size.add > 0 ? '+' : ''}${W.p.size.add} damage.`); }
         // Vision: 1 in 3 wins read the future for 1.2x
         if (W.sp && W.sp.crit && g.rng() < W.sp.crit.chance) { dm *= W.sp.crit.mult; announce(g, W.p, `${W.sp.crit.name}!`); }
         const label = W.type === U && W.a.kind === 'basic' ? 'Shield punish' : W.name;
@@ -395,7 +454,7 @@ function resolve(g, acts) {
         if (rh > 1) for (let h = 0; h < rh; h++) hit(g, W.p, L.p, dm / rh, `${label} (shot ${h + 1})`, { loss: true });
         else if (W.sp && W.sp.hitList && W.type === P) W.sp.hitList.forEach((n, h) => hit(g, W.p, L.p, dm * n / W.sp.dmg, `${label} (hit ${h + 1})`, { loss: true }));
         else if (W.sp && W.sp.hits > 1 && W.type === P) for (let h = 0; h < W.sp.hits; h++) hit(g, W.p, L.p, dm / W.sp.hits, `${label} (hit ${h + 1})`, { loss: true });
-        else hit(g, W.p, L.p, dm, label, { grab: FAMILY[W.type] === T, loss: true });
+        else hit(g, W.p, L.p, dm, label, { grab: FAMILY[W.type] === T, loss: !(W.sp && W.sp.unblockable) });
       }
       if (W.p.artNow === 'buster' && L.p.hp > 0) makeVuln(g, L.p, 'Weakened', 1, RULES.ARTS.buster.weaken);
       // Duck Hunt's Short Gunman fires two shots: handled by hits on the roll
@@ -417,7 +476,11 @@ function resolve(g, acts) {
       if (L.sp && L.sp.chipVs && L.sp.chipVs.includes(W.type) && L.pow > 0) { hit(g, L.p, W.p, L.pow * L.k, L.name); conn[L.i] = true; }
     } else if (r === 'K') {
       kind = 'clash';
-      if (D[0].type === S && D[1].type === S) {
+      if (D.some(d => d.sp && d.sp.clashStrike && d.type === P)) {
+        emit(g, `${D[0].name} vs ${D[1].name}: CLASH! Both take full damage.`);
+        for (const [x, y] of [[D[0], D[1]], [D[1], D[0]]]) hit(g, x.p, y.p, x.pow * x.k, x.name);
+        for (const d of D) if (d.sp) conn[d.i] = true;
+      } else if (D[0].type === S && D[1].type === S) {
         const tg = D.filter(d => d.p.f.toughGuy);
         if (tg.length === 1) {
           // Tough Guy: Bowser wins Strike clashes, takes the half but deals full
@@ -460,6 +523,8 @@ function resolve(g, acts) {
     if (at.sp && at.sp.maxShieldDmg && maxed(at.p, at.sp)) shieldDmg(g, D[shieldI].p, at.sp.maxShieldDmg, `full-charge ${at.name}`);
     if (at.sp && at.sp.shieldDmg) shieldDmg(g, D[shieldI].p, at.sp.shieldDmg, at.name);
     if (!at.sp && at.type === S && at.p.f.strikeShieldDmg) shieldDmg(g, D[shieldI].p, at.p.f.strikeShieldDmg, at.name);
+    if (at.p.oomphT >= Tn && at.p.oomphFrom <= Tn) shieldDmg(g, D[shieldI].p, 1, 'Oomph');
+    if (at.p.psyche) shieldDmg(g, D[shieldI].p, 1, 'Psyche Up');
     // Shieldbreaker: Shield damage by charge stage; full charge breaks the Shield outright
     if (at.sp && at.sp.stageShield) { const v = at.sp.stageShield[Math.min(at.p.charge, at.sp.stageShield.length - 1)];
       if (v >= 99) { if (!dizzy(g, D[shieldI].p)) { announce(g, at.p, `${at.name} shatters the Shield!`); D[shieldI].p.mem.breakAfter = false; breakShield(g, D[shieldI].p); } }
@@ -469,7 +534,7 @@ function resolve(g, acts) {
   // ---- Special effects ----
   for (const d of D) {
     if (!d.sp) continue;
-    const won = winner === d.i, c = { g, me: d.p, opp: d.o, won, lost: winner === 1 - d.i, landed: conn[d.i], returned: returned[d.i], kind, pow: d.pow * d.k, name: d.name };
+    const o = D[1 - d.i], won = winner === d.i, c = { g, me: d.p, opp: d.o, won, lost: winner === 1 - d.i, landed: conn[d.i], returned: returned[d.i], kind, pow: d.pow * d.k, name: d.name, oppType: o.type, oppPow: o.pow * o.k, oppName: o.name };
     if (d.sp.onUse) d.sp.onUse(c);
     if (d.sp.onLand && conn[d.i]) d.sp.onLand(c);
     if (d.sp.onWin && won) d.sp.onWin(c);
@@ -553,6 +618,15 @@ function resolve(g, acts) {
     else if (d.a.kind === 'basic' && FAMILY[d.type] === T && d.p.f.grabRecoil && winner === d.i) n = g.dealtX[d.i] * d.p.f.grabRecoil;
     if (n > 0) hit(g, d.p, d.p, Math.max(1, Math.round(n)), 'recoil');
   }
+  // King K. Rool: Belly Armor breaks into a stun; every win restores 3
+  for (let i = 0; i < 2; i++) { const p = PL[i]; if (!p.f.belly) continue;
+    if (p.mem.bellyBreak) { p.mem.bellyBreak = false; announce(g, p, `BELLY ARMOR BREAK! ${nameOf(p)} is dizzy!`); stun(g, p, 'Belly Armor break'); }
+    else if (winner === i && p.belly < RULES.BELLY_MAX) { p.belly = Math.min(RULES.BELLY_MAX, p.belly + RULES.BELLY_REFILL); emit(g, `${nameOf(p)}'s Belly Armor: ${p.belly}/${RULES.BELLY_MAX}.`); }
+    p.mem.bellyOn = false; }
+  // Incineroar loses his Revenge Power Up to a Grab / Tether
+  for (let i = 0; i < 2; i++) if (PL[i].revenge && winner === 1 - i && FAMILY[D[1 - i].type] === T && !(D[i].sp && D[i].sp.revengeSet && winner === i)) { PL[i].revenge = false; emit(g, `${nameOf(PL[i])}'s Revenge Power Up is lost.`); }
+  // Hero: Strike restores MP (1.5 per point dealt)
+  for (const d of D) if (d.p.f.mpSys && d.a.kind === 'basic' && d.type === S && g.dealtX[d.i] > 0 && d.p.mp < RULES.MP_MAX) { const b = d.p.mp; d.p.mp = Math.min(RULES.MP_MAX, d.p.mp + Math.round(RULES.MP_PER_DMG * g.dealtX[d.i])); emit(g, `${nameOf(d.p)} restores ${d.p.mp - b} MP (${d.p.mp}).`); }
   // returning hits (Young Link's Boomerang): lands on its own unless the opponent Shields this turn
   for (let i = 0; i < 2; i++) {
     const p = PL[i], rh = p.mem.returnHit;
@@ -573,7 +647,7 @@ function resolve(g, acts) {
   for (let i = 0; i < 2; i++) {
     const p = PL[i];
     if (p.mem.breakAfter) { p.mem.breakAfter = false; breakShield(g, p); }
-    else if (p.stunT === Tn && acts[i].kind === 'stun') { p.shield = p.maxShield; emit(g, `${nameOf(p)} recovers: Shield refilled.`); }
+    else if (p.stunT === Tn && acts[i].kind === 'stun') { p.shield = p.maxShield; emit(g, `${nameOf(p)} recovers: Shield refilled.`); if (p.f.belly && p.belly <= 0) { p.belly = RULES.BELLY_MAX; emit(g, `${nameOf(p)}'s Belly Armor is back.`); } }
     else if (!p.shielding && p.stunT <= Tn && p.shield < p.maxShield) p.shield = Math.min(p.maxShield, p.shield + RULES.SHIELD_REGEN);
     p.hist.push({ kind: acts[i].kind, type: acts[i].type, res: winner === i ? 'win' : winner < 0 ? 'tie' : 'lose', T: Tn });
     if (p.hist.length > 6) p.hist.shift();
@@ -588,7 +662,12 @@ function resolve(g, acts) {
   }
   const ko0 = PL[0].hp <= 0, ko1 = PL[1].hp <= 0;
   let tie = false;
-  if (ko0 || ko1) { if (ko0 && ko1) tie = true; else { g.over = true; g.winner = ko0 ? 1 : 0; } }
+  // Kamikazee KOs Hero first: he loses even if the opponent goes down too
+  if (g.kami && g.kami.length === 1) { g.over = true; g.winner = 1 - g.kami[0]; }
+  else if (ko0 || ko1) { if (ko0 && ko1) tie = true; else { g.over = true; g.winner = ko0 ? 1 : 0; } }
+  g.kami = null;
+  // Joker: the Rebellion Gauge fills 1% a turn; when full, Arsène fights with him for 4 turns
+  for (const p of PL) if (p.f.rebel && !p.arsene && p.hp > 0) { p.rebel = Math.min(100, p.rebel + RULES.REBEL_TURN); if (p.rebel >= 100) { p.arsene = true; p.arseneTo = Tn + RULES.ARSENE_TURNS; announce(g, p, `Arsène! ${nameOf(p)}'s Persona answers the call!`); } }
   g.T++;
   for (const p of PL) if (p.waft < 99) p.waft++;
   for (const p of PL) {
@@ -596,9 +675,13 @@ function resolve(g, acts) {
     if (p.stunT === Tn && p.stunWhy === 'Buried' && p.inkStacks.length) { p.inkStacks = []; emit(g, `${nameOf(p)} digs out: all Ink washed off.`); }
     p.inkStacks = p.inkStacks.filter(t => t >= g.T);
     if (p.art && p.art.to < g.T) p.art = null;
+    if (p.arsene && p.arseneTo < g.T) { p.arsene = false; p.rebel = 0; announce(g, p, 'Arsène fades away. The Rebellion Gauge starts over.'); }
+    if (p.size && p.size.to < g.T) p.size = null;
+    if (p.f.mpSys) rollMenu(g, p);   // Hero's next menu
   }
   for (const p of PL) { p.fruitSet++; if (p.dur !== null && p.dur <= 0 && g.T >= p.durBack) { p.dur = null; emit(g, `${nameOf(p)}'s Special is ready again.`); } if (p.f.levin && p.levin <= 0 && g.T >= p.levinBack) { p.levin = p.f.levin.max; announce(g, p, 'The Levin Sword is recharged!'); } }
   for (const p of PL) if (p.f.luma && p.luma <= 0 && g.T >= p.lumaBack) { p.luma = RULES.LUMA_HP; announce(g, p, 'A new Luma appears!'); }
+  for (let i = 0; i < 2; i++) PL[i].oppFrac = Math.max(0, PL[1 - i].hp) / PL[1 - i].maxHp;
   for (let i = 0; i < 2; i++) { PL[i].restReady = PL[1 - i].stunT === g.T && PL[1 - i].stunWhy === 'Asleep'; PL[i].lastRoll = PL[i].roll; PL[i].roll = null; }
   if (!g.over && !tie && !g.sd && g.T > RULES.TURN_LIMIT) {
     emit(g, 'Time! The fighter with more HP wins.');
@@ -618,4 +701,4 @@ function suddenDeath(g) {
 }
 
 module.exports = { durLeft, variantsOf, auraMult, atkOf, heal, addDot, FAMILY_OF: FAMILY, stockName, pokeChance, moveKey, staleCount, staleMult, RULES, S, T, U, P, H, C, R, X, TYPE, FAMILY, CODE, CHART, makeRng, emit, announce, nameOf, ustat, stun, dizzy, shieldDmg, breakShield,
-  shieldCost, makeVuln, specOf, spDmg, maxed, spReady, actOf, newGame, cloneGame, legalActions, sameAct, hit, actName, relate, resolve };
+  shieldCost, makeVuln, invisActs, chosenSp, canCast, spellCost, rollMenu, specOf, spDmg, maxed, spReady, actOf, newGame, cloneGame, legalActions, sameAct, hit, actName, relate, resolve };

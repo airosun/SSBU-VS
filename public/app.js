@@ -71,7 +71,7 @@ function kitRows(k) {
   return `<div><b>${esc(k.strike)}</b> ${typeTag('Strike')} <span class="kt">${k.atk} DMG</span></div>
     <div><b>${esc(k.grab.name)}</b> ${typeTag(k.grab.type)} <span class="kt">${k.grab.dmg} DMG</span></div>
     <div><b>Shield</b> ${typeTag('Shield')} <span class="kt">punishes for ${Math.round(k.atk * 1.2)}</span></div>
-    <div><b>${esc(sp.name)}</b> ${typeTag(sp.type)} <span class="kt">Special · ${spDmgText(sp)}</span><div>${esc(sp.text)}</div></div>
+    <div><b>${esc(sp.name)}</b> ${typeTag(sp.type)} <span class="kt">Special · ${spDmgText(sp)}</span><div>${esc(sp.text)}</div>${sp.spells ? `<div class="spellList">${sp.spells.map(v => `<div><b>${esc(v.name)}</b> ${typeTag(v.type)} <span class="kt">${v.mp === 'all' ? 'All' : v.mp} MP · odds ${v.odds}</span><div>${esc(v.text)}</div></div>`).join('')}</div>` : ''}</div>
     ${k.ability ? `<div><b>${esc(k.ability.name)}</b> <span class="kt">Ability</span><div>${esc(k.ability.text)}</div></div>` : ''}`;
 }
 function kitBlock(k) { return `<div class="kit">${kitRows(k)}</div>`; }
@@ -238,6 +238,16 @@ const ICON = {
   forced: svg('<g fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="2.4"/><circle cx="12" cy="12" r="5.6"/><circle cx="12" cy="12" r="9"/><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9 4.9 19.1"/></g>'),
   sealed: svg('<path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 12.5c.8 0 1.2-.6 1-1.2-.3-1-1.6-1.3-2.4-.6-1.2 1-.8 3 .6 3.6 2 .8 4.1-.8 4-3-.1-2.9-3-4.6-5.6-3.6-3.3 1.3-4 5.6-1.6 8 2.8 2.9 8 2 9.4-1.8"/>'),
   lock: svg('<rect x="5" y="10.5" width="14" height="10.5" rx="2" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="15.2" r="1.6" fill="#1b120c"/><path d="M12 15.8v2.4" stroke="#1b120c" stroke-width="1.6"/>', 'lockIco'),
+  // Ridley to Hero (placeholders until you make real ones)
+  cmd: svg('<rect x="4" y="3" width="16" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 8h8M8 12h8M8 16h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path fill="currentColor" d="M5.6 6.6 7.4 8 5.6 9.4z"/>'),
+  invisible: svg('<path d="M12 4c-4 0-6 3-6 7v9l2-1.6 2 1.6 2-1.6 2 1.6 2-1.6 2 1.6v-9c0-4-2-7-6-7z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2.4 1.8"/><circle cx="9.5" cy="10.5" r="1.3" fill="currentColor"/><circle cx="14.5" cy="10.5" r="1.3" fill="currentColor"/>'),
+  mega: svg('<path fill="currentColor" d="M3 12a9 7 0 0 1 18 0z"/><circle cx="8" cy="8.5" r="1.8" fill="#fff"/><circle cx="14.5" cy="7.5" r="2.2" fill="#fff"/><path fill="#f4e3c3" d="M8 12h8v6a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2z"/><path d="M18.5 2.5v4M16.5 4.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'),
+  mini: svg('<path fill="currentColor" d="M7 14a5 4 0 0 1 10 0z"/><circle cx="10" cy="12" r="1" fill="#fff"/><circle cx="13.5" cy="11.5" r="1.2" fill="#fff"/><path fill="#f4e3c3" d="M10 14h4v3.5a1.2 1.2 0 0 1-1.2 1.2h-1.6a1.2 1.2 0 0 1-1.2-1.2z"/><path d="M16.5 4.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'),
+  invincible: svg('<path fill="currentColor" d="M12 2.5 19.5 5.5v5.8c0 4.6-3.2 8.3-7.5 10.2-4.3-1.9-7.5-5.6-7.5-10.2V5.5z" opacity=".35"/><path d="M12 2.5 19.5 5.5v5.8c0 4.6-3.2 8.3-7.5 10.2-4.3-1.9-7.5-5.6-7.5-10.2V5.5z" fill="none" stroke="currentColor" stroke-width="1.6"/><path fill="currentColor" d="m12 7 1.4 2.9 3.2.4-2.3 2.2.6 3.1L12 14.1l-2.9 1.5.6-3.1-2.3-2.2 3.2-.4z"/>'),
+  oomph: svg('<path fill="currentColor" d="M6.5 11.5V8.6a1.4 1.4 0 0 1 2.8 0v-.8a1.4 1.4 0 0 1 2.8 0v.4a1.4 1.4 0 0 1 2.8 0v.9a1.4 1.4 0 0 1 2.6.7v4.4c0 3.6-2.4 6.3-5.8 6.3h-1.1c-2.6 0-4.6-1.5-5.4-3.9l-1-3a1.5 1.5 0 0 1 2.3-1.6z"/><path d="M5 5.5 3 3.5M12 4V1.5M19 5.5l2-2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'),
+  psyche: svg('<circle cx="12" cy="12" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v3.5M12 18v3.5M2.5 12H6M18 12h3.5M5.3 5.3l2.4 2.4M16.3 16.3l2.4 2.4M5.3 18.7l2.4-2.4M16.3 7.7l2.4-2.4"/></g>'),
+  revenge: svg('<path fill="currentColor" d="M12 2c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-1.6.7-2.7 1.6-3.6C9.8 9 11 9.6 11.6 8.5 12.6 6.5 11.5 4 12 2z"/><path fill="currentColor" opacity=".55" d="M6 13c-1.5 1.4-2 3-2 4.5C4 20 7.6 22 12 22s8-2 8-4.5c0-1.5-.5-3.1-2-4.5.2 3.3-2.6 6-6 6s-6.2-2.7-6-6z"/>'),
+  arsene: svg('<path fill="currentColor" d="M12 2 9.5 6.5 4 5l2 5-3 2 3 2-2 5 5.5-1.5L12 22l2.5-4.5L20 19l-2-5 3-2-3-2 2-5-5.5 1.5z" opacity=".35"/><path fill="currentColor" d="M8.5 10.5c1.2-1 2.2-1 3.5 0 1.3-1 2.3-1 3.5 0-.5 2-1.8 3-3.5 3s-3-1-3.5-3z"/><path d="M12 13.5V17" stroke="currentColor" stroke-width="1.6"/>'),
   // basic actions
   S: svg('<path fill="currentColor" d="M7.5 9.2V6.8a1.6 1.6 0 0 1 3.2 0v-.9a1.6 1.6 0 0 1 3.2 0v.6a1.6 1.6 0 0 1 3.2 0v1a1.6 1.6 0 0 1 3 .8v5.2c0 4.1-2.7 7-6.6 7h-1.3c-3 0-5.3-1.7-6.2-4.4L4.6 12a1.7 1.7 0 0 1 2.9-1.7z"/><path d="M10.7 7v3.4M13.9 6.5v3.9M17.1 7.5v3" stroke="#1b120c" stroke-width="1" opacity=".55"/>'),
   T: svg('<path fill="currentColor" d="M5.5 13.2V8.4a1.5 1.5 0 0 1 3 0v3.2h.4V5.8a1.5 1.5 0 0 1 3 0v5.8h.4V5a1.5 1.5 0 0 1 3 0v6.6h.4V7.2a1.5 1.5 0 0 1 3 0v7.4c0 4-2.8 6.9-6.6 6.9h-1c-2.6 0-4.4-1.2-5.6-3.4l-2-3.8a1.4 1.4 0 0 1 2.3-1.5z"/>'),
@@ -280,6 +290,10 @@ function spPanel(sp) {
   if (sp.limit !== null && sp.limit !== undefined) bits.push(`<span class="spNote" title="Limit gauge">Limit <span class="limitBar ${sp.limit >= 100 ? 'full' : ''}"><i style="width:${sp.limit}%"></i></span> ${sp.limit}%</span>`);
   if (sp.ink) bits.push(`<span class="spCharge ink ${sp.ink.color}" title="Ink ${sp.ink.n}/${sp.ink.max}">${Array.from({ length: sp.ink.max }, (_, i) => `<i class="${i < sp.ink.n ? 'on' : ''}"></i>`).join('')}${sp.ink.n ? '' : ' <small>empty: -2</small>'}</span>`);
   if (sp.surge !== null && sp.surge !== undefined) bits.push(`<span class="spCharge surge" title="Counter Surge streak (+${2 * sp.surge} on the next win)">${[0, 1].map(i => `<i class="${i < sp.surge ? 'on' : ''}"></i>`).join('')} +${2 * sp.surge}</span>`);
+  if (sp.mp) bits.push(`<span class="spNote mpNote" title="MP ${sp.mp.n}/${sp.mp.max}"><span class="mpBar"><i style="width:${100 * sp.mp.n / sp.mp.max}%"></i></span> ${sp.mp.n} MP</span>`);
+  if (sp.belly) bits.push(`<span class="spNote ${sp.belly.n ? '' : 'bad'}" title="Belly Armor">Belly Armor <span class="bellyBar"><i style="width:${100 * sp.belly.n / sp.belly.max}%"></i></span> ${sp.belly.n}/${sp.belly.max}</span>`);
+  if (sp.rebel) bits.push(sp.rebel.arsene ? `<span class="spNote arseneNote">${ICON.arsene} Arsène · ${sp.rebel.arsene} turn${sp.rebel.arsene === 1 ? '' : 's'}</span>` : `<span class="spNote" title="Rebellion Gauge">Rebellion <span class="rebelBar"><i style="width:${sp.rebel.n}%"></i></span> ${sp.rebel.n}%</span>`);
+  if (sp.revenge) bits.push(`<span class="spNote">${ICON.revenge} Revenge ready (1.8x)</span>`);
   if (sp.powered) bits.push(`<span class="spNote">${ICON.powered} Powered up</span>`);
   if (sp.art) bits.push(`<span class="spNote">${ICON['art' + sp.art.name]} Monado ${sp.art.name} · ${sp.art.left}</span>`);
   if (sp.fruitSet) bits.push(`<span class="spNote">Fruit set ${sp.fruitSet}</span>`);
@@ -353,6 +367,18 @@ function resetStage(st) {
   cardBack($('#meCard'), !!st.waiting); cardBack($('#oppCard'), !!st.oppReady);
   $('#burst').className = ''; $('#burst').textContent = '';
 }
+// Hero's Command Selection: a window with this turn's 4 spells; one of them has to be picked
+function commandMenu(a, st, send) {
+  let d = $('#cmdDlg');
+  if (!d) { d = document.createElement('dialog'); d.id = 'cmdDlg'; d.className = 'cmdDlg'; document.body.appendChild(d); d.addEventListener('cancel', e => e.preventDefault()); }
+  const mp = st.me.sp.mp ? st.me.sp.mp.n : 0;
+  d.innerHTML = `<h3>${ICON.cmd} Command Selection</h3><div class="cmdMp"><span class="mpBar"><i style="width:${mp}%"></i></span> ${mp} MP</div>
+    <div class="cmdGrid">${a.options.map((o, k) => `<button class="cmdOpt ${o.type} ${o.blocked ? 'blocked' : ''} ${o.stale ? 'stale' : ''}" data-k="${k}" ${o.blocked ? 'disabled' : ''}>
+      <span class="btnTitle">${actIcon(o.type)}${esc(o.title)}<span class="cmdCost">${esc(o.mp)} MP</span></span><small>${o.blocked ? `<span class="lockSmall">${ICON.lock}</span>${esc(o.blocked)}` : esc(o.sub)}</small><span class="cmdText">${esc(o.text)}</span></button>`).join('')}</div>
+    <div class="cmdHint">Pick one of the four.</div>`;
+  d.querySelectorAll('.cmdOpt').forEach(b => b.onclick = () => { const o = a.options[+b.dataset.k]; if (o.blocked) return; d.close(); send(o); });
+  d.showModal();
+}
 function callout(a) {
   const c = document.createElement('div'); c.className = 'callout ' + a.side; c.textContent = a.text;
   $(a.side === 'me' ? '#meSide' : '#oppSide').appendChild(c); setTimeout(() => c.remove(), 2600);
@@ -375,19 +401,26 @@ function drawControls(st) {
   const db = $('#detBtn'); if (db) db.onclick = () => { detOn = !detOn; drawControls(st); };
   const sb2 = $('#swapBtn'); if (sb2) sb2.onclick = () => { swapOn = !swapOn; drawControls(st); };
   document.querySelectorAll('#actions .artBtn').forEach(b => b.onclick = () => { artOn = artOn === b.dataset.art ? null : b.dataset.art; drawControls(st); });
+  const send = a => {
+    socket.emit('act', { kind: a.kind, type: a.type, v: a.v || 0, det: detOn && st.canDetonate, plant: detOn && st.canPlant, swap: swapOn && st.canSwap, art: artOn, turn: st.turn }); detOn = false; swapOn = false; artOn = null;
+    document.querySelectorAll('#actions button').forEach(x => (x.disabled = true));
+    cardBack($('#meCard'), true);
+  };
   document.querySelectorAll('#actions button[data-i]').forEach(b => b.onclick = () => {
     const a = acts[+b.dataset.i]; if (a.blocked) return;
+    if (a.kind === 'menu') return commandMenu(a, st, send);
     socket.emit('act', { kind: a.kind, type: a.type, v: a.v || 0, det: detOn && st.canDetonate, plant: detOn && st.canPlant, swap: swapOn && st.canSwap, art: artOn, turn: st.turn }); detOn = false; swapOn = false; artOn = null;
     document.querySelectorAll('#actions button').forEach(x => (x.disabled = true));
     cardBack($('#meCard'), true);
   });
   const spec = !!st.spectating;
+  if (st.waiting || st.over) { const cd = $('#cmdDlg'); if (cd && cd.open) cd.close(); }
   $('#actions').classList.toggle('hidden', spec);
   if (spec) $('#status').innerHTML = `<span class="specBadge">Spectating</span>` + esc(st.over ? (st.winner === -1 ? 'No contest.' : `${st.names[st.winner]} wins!`)
     : `${st.names[0]} vs ${st.names[1]}` + (st.waiting && st.oppReady ? '' : st.waiting ? ` · ${st.names[0]} locked in` : st.oppReady ? ` · ${st.names[1]} locked in` : ''));
   else $('#status').textContent = st.over ? (st.winner === -1 ? 'No contest.' : st.winner === st.seat ? 'Victory!' : 'Defeat.')
     : st.away && st.away[1 - st.seat] ? `${st.names[1 - st.seat]} disconnected — holding their spot for a few minutes…`
-    : st.waiting ? 'Locked in — waiting for your opponent…' : st.oppReady ? 'Your opponent has locked in.' : 'Choose your action.';
+    : st.waiting ? 'Locked in — waiting for your opponent…' : st.invisible ? 'Invisible! Whatever you pick, your action is random (Strike, Grab or Shield).' : st.oppReady ? 'Your opponent has locked in.' : 'Choose your action.';
   $('#after').classList.toggle('hidden', !st.over);
   $('#leaveBtn').classList.toggle('hidden', !!st.over && !spec);
   $('#leaveBtn').textContent = spec || !st.cpu ? '⟵ Leave room' : '⟵ Leave match';

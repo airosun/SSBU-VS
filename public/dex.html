@@ -86,7 +86,7 @@ function open(i, skin = null) {
       ${(k.formKits || [k]).map(fk => `${k.formKits ? `<div class="dRow formHead">${esc(fk.name)} · ${fk.atk} ATK</div>` : ''}
       <div class="dRow"><b>${esc(fk.strike)}</b>${typeTag('Strike')} <span class="kt">${fk.atk} DMG</span></div>
       <div class="dRow"><b>${esc(fk.grab.name)}</b>${typeTag(fk.grab.type)} <span class="kt">${fk.grab.dmg} DMG</span></div>
-      <div class="dRow"><b>${esc(fk.special.name)}</b>${typeTag(fk.special.type)}${(fk.special.variants || []).map(v => ` / <b>${esc(v.name)}</b>${typeTag(v.type)}`).join('')} <span class="kt">Special · ${spDmg(fk.special)}</span><div>${esc(fk.special.text)}</div></div>`).join('')}
+      <div class="dRow"><b>${esc(fk.special.name)}</b>${typeTag(fk.special.type)}${(fk.special.variants || []).map(v => ` / <b>${esc(v.name)}</b>${typeTag(v.type)}`).join('')} <span class="kt">Special · ${spDmg(fk.special)}</span><div>${esc(fk.special.text)}</div>${fk.special.spells ? `<div class="spellList">${fk.special.spells.map(v => `<div><b>${esc(v.name)}</b>${typeTag(v.type)} <span class="kt">${v.dmg ? v.dmg + ' DMG · ' : ''}${v.mp === 'all' ? 'All' : v.mp} MP · odds ${v.odds}</span><div>${esc(v.text)}</div></div>`).join('')}</div>` : ''}</div>`).join('')}
       ${k.ability ? `<div class="dRow"><b>${esc(k.ability.name)}</b><span class="kt">Ability</span><div>${esc(k.ability.text)}</div></div>` : ''}
       <div class="dWr"><a href="/studio#${encodeURIComponent(ck(k.id, cur.id))}">Edit framing in the Studio</a></div>
     </div></div>

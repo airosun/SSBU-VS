@@ -10,6 +10,7 @@ function score(p, o, g) {
   if (p.stunT >= g.T) s -= 10;
   if (p.vulnT >= g.T) s -= 3;
   if (p.copied) s += 4;
+  s += 0.12 * (p.mp || 0) + 0.5 * (p.belly || 0) + 0.08 * (p.rebel || 0) + (p.arsene ? 6 : 0) + (p.revenge ? 5 : 0) + (p.psyche ? 3 : 0) + (p.oomphT >= g.T ? 3 : 0);
   if (p.bomb === 'opp') s += 6; else if (p.bomb === 'self') s -= 3;
   if (o.bomb === 'self') s -= 6; else if (o.bomb === 'opp') s += 3;
   return s;

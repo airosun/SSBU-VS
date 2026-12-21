@@ -128,6 +128,55 @@ Object.assign(HOOKS, {
     else E.makeVuln(c.g, c.opp, 'Weakened', E.RULES.WEAKEN);   // Popo alone: no Freeze, the cold Weakens instead
   } },
 });
+// ---------- Ridley to Hero ----------
+const sleepOpp = (c, by) => {   // like Sing: a fighter who can't act this turn is still put to sleep for next turn
+  if (c.opp.stunT === c.g.T) { c.opp.stunT = c.g.T + 1; c.opp.stunWhy = 'Asleep'; E.emit(c.g, `${E.nameOf(c.opp)} can't act next turn (Asleep).`); E.announce(c.g, c.me, `${E.nameOf(c.opp)} falls asleep!`); }
+  else if (E.stun(c.g, c.opp, 'Asleep')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} falls asleep!`);
+};
+const instaKO = (c, hp, name) => { if (c.opp.hp > 0 && c.opp.hp <= hp) { if (c.g.rng() < 1 / 6) { c.opp.hp = 0; E.announce(c.g, c.me, `${name}! ${E.nameOf(c.opp)} is KO'd instantly!`); E.ustat(c.g, c.me, `${name} KOs`); } else E.emit(c.g, `${name} fails to KO (1 in 6).`); } };
+const HOCUS = [ // Hocus Pocus rolls: [id, name, chance %, good/bad]
+  ['mega', 'Mega Mushroom', 4.88], ['invincible', 'Invincible', 1.22], ['mpcharge', 'MP Charge', 3.96],
+  ['timer', 'Timer', 6.1], ['mpdrain', 'MP Drain', 6.1], ['poison', 'Poison', 6.1], ['sleep', 'Sleep', 6.1], ['mini', 'Mini Mushroom', 5.49], ['flower', 'Flower', 6.1],
+  ['invisible', 'Invisible', 6.1], ['spell', 'a spell', 47.85]];
+Object.assign(HOOKS, {
+  holywater: { onWin: c => { if (c.landed) E.addDot(c.g, c.opp, c.me, 'Burn', 3, 2); } },
+  revenge: { onWin: c => { if (!c.me.revenge) { c.me.revenge = true; E.announce(c.g, c.me, `Revenge! ${E.nameOf(c.me)}'s next win is Powered Up (1.8x)!`); } } },
+  rebelsguard: { altWhen: p => p.arsene, onWin: c => { if (!c.me.f.rebel || c.me.arsene) return; const n = c.oppPow * E.RULES.REBEL_GUARD; c.me.rebel = Math.min(100, c.me.rebel + n);
+    E.emit(c.g, `Rebel's Guard absorbs ${c.oppName}: +${Math.round(n * 10) / 10}% Rebellion (${Math.floor(c.me.rebel)}%).`); } },
+  tetrakarn: { dual: true },
+  // Hero's spells
+  flameslash: { onWin: c => { if (c.landed) E.addDot(c.g, c.opp, c.me, 'Burn', 2, 3); } },
+  kacrackle: { onWin: c => { if (E.stun(c.g, c.opp, 'Frozen')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} is frozen solid!`); } },
+  hatchetman: { onWin: c => { if (c.oppType === E.U && !E.dizzy(c.g, c.opp)) { E.announce(c.g, c.me, `Hatchet Man shatters the Shield!`); c.opp.mem.breakAfter = false; E.breakShield(c.g, c.opp); } } },
+  snooze: { onWin: c => sleepOpp(c) },
+  whack: { onWin: c => instaKO(c, 30, 'Whack') },
+  thwack: { onWin: c => instaKO(c, 40, 'Thwack') },
+  kamikazee: { onUse: c => { E.announce(c.g, c.me, `KAMIKAZEE! ${E.nameOf(c.me)} goes down with it!`); c.me.hp = 0; (c.g.kami = c.g.kami || []).push(c.g.p.indexOf(c.me)); } },
+  oomph: { onWin: c => { c.me.oomphFrom = c.g.T + 1; c.me.oomphT = c.g.T + E.RULES.OOMPH_TURNS; E.announce(c.g, c.me, `Oomph! Powered Up for ${E.RULES.OOMPH_TURNS} turns.`); } },
+  psycheup: { onWin: c => { if (c.me.psyche) return E.emit(c.g, 'Already Psyched Up: no extra effect.'); c.me.psyche = true; E.announce(c.g, c.me, 'Psyche Up! The next Strike win does 1.5x.'); } },
+  heal: { onWin: c => E.heal(c.g, c.me, 11, 'Heal') },
+  hocuspocus: { hocus: true,
+    roll: (g, p) => {
+      let r = g.rng() * 100; const h = HOCUS.find(x => (r -= x[2]) < 0) || HOCUS[HOCUS.length - 1];
+      if (h[0] === 'spell') { const sp = p.f.sp, x = weightedSpell(g, sp.spells.filter(v => v.id !== 'hocuspocus')), spell = sp.spellById[x.id];
+        return { dmg: 0, spell, name: spell.name, hocus: true, text: `Hocus Pocus turns into ${spell.name}!` }; }
+      return { dmg: 0, effect: h[0], name: h[1], hocus: true, text: `Hocus Pocus rolls ${h[1]} (happens if it wins).` };
+    },
+    onWin: c => { const r = c.me.roll; if (!r || !r.effect) return; const g = c.g, me = c.me, T = g.T;
+      E.announce(g, me, `Hocus Pocus: ${r.name}!`); E.ustat(g, me, 'Hocus Pocus effects');
+      if (r.effect === 'mega') me.size = { add: E.RULES.SIZE_ADD, from: T + 1, to: T + E.RULES.SIZE_TURNS, name: 'Mega Mushroom' };
+      if (r.effect === 'mini') me.size = { add: -E.RULES.SIZE_ADD, from: T + 1, to: T + E.RULES.SIZE_TURNS, name: 'Mini Mushroom' };
+      if (r.effect === 'invincible') { me.invincFrom = T + 1; me.invincT = T + E.RULES.INVINC_TURNS; }
+      if (r.effect === 'mpcharge') { me.mp = E.RULES.MP_MAX; E.emit(g, `MP fully restored (${me.mp}).`); }
+      if (r.effect === 'mpdrain') { me.mp = 0; E.emit(g, 'All MP drained.'); }
+      if (r.effect === 'timer') E.makeVuln(g, me, 'Weakened', 1, 3, T + 1, 2);
+      if (r.effect === 'poison') E.addDot(g, me, me, 'Poison', 3, 2);
+      if (r.effect === 'sleep') E.stun(g, me, 'Asleep');
+      if (r.effect === 'flower') E.addDot(g, me, me, 'Flower', 2, 2);
+      if (r.effect === 'invisible') { g.invisT = T + 1; E.emit(g, 'Next turn both fighters act at random (Strike, Grab or Shield).'); }
+    } },
+});
+function weightedSpell(g, list) { const tot = list.reduce((a, x) => a + x.odds, 0); let r = g.rng() * tot; for (const x of list) if ((r -= x.odds) < 0) return x; return list[list.length - 1]; }
 const JUDGE = { 1: { dmg: 2, recoil: 12 }, 2: { dmg: 4 }, 3: { dmg: 6, shield: 2 }, 4: { dmg: 8 }, 5: { dmg: 10 }, 6: { dmg: 10, burn: [1, 2] }, 7: { dmg: 14, heal: 4 }, 8: { dmg: 13, freeze: true }, 9: { dmg: 32 } };
 const GUNMEN = [{ id: 'leader', name: 'Leader', dmg: 10 }, { id: 'blacksuit', name: 'Black Suit', dmg: 9 }, { id: 'sombrero', name: 'Sombrero', dmg: 11 }, { id: 'short', name: 'Short', dmg: 8, hits: 2 }, { id: 'tall', name: 'Tall', dmg: 8 }];
 const SPECS = {};
@@ -135,7 +184,7 @@ const POCKET_USE = c => { E.emit(c.g, `${E.nameOf(c.me)} empties the Pocket.`); 
 function special(d) {
   const key = d.key || d.id;
   if (SPECS[key]) return SPECS[key];   // Samus and Dark Samus share one Charge Shot
-  const sp = { ...d, fruitSets: d.fruitSets ? d.fruitSets.map((set, n) => set.map(v => special({ key: (d.key || d.id) + ':' + v.id, ...v }))) : null, kirbyCopy: d.kirbyCopy ? special(d.kirbyCopy) : null, alt: d.alt ? special(d.alt) : null, variants: d.variants ? d.variants.map(v => special({ key: (d.key || d.id) + ':' + v.id, ...v })) : null, winsVs: (d.winsVs || []).map(t => E.CODE[t]), type: E.CODE[d.type], chipVs: (d.chipVs || []).map(t => E.CODE[t]), chargeOn: d.chargeOn ? d.chargeOn.map(t => E.CODE[t]) : null, safeVs: (d.safeVs || []).map(t => E.CODE[t]), ...(HOOKS[d.id] || {}) };
+  const sp = { ...d, fruitSets: d.fruitSets ? d.fruitSets.map((set, n) => set.map(v => special({ key: (d.key || d.id) + ':' + v.id, ...v }))) : null, kirbyCopy: d.kirbyCopy ? special(d.kirbyCopy) : null, alt: d.alt ? special(d.alt) : null, variants: d.variants ? d.variants.map(v => special({ key: (d.key || d.id) + ':' + v.id, ...v })) : null, spellById: d.spells ? Object.fromEntries(d.spells.map(v => [v.id, special(v)])) : null, beatsVs: (d.beatsVs || []).map(t => E.CODE[t]), losesVs: (d.losesVs || []).map(t => E.CODE[t]), whiffVs: (d.whiffVs || []).map(t => E.CODE[t]), winsVs: (d.winsVs || []).map(t => E.CODE[t]), type: E.CODE[d.type], chipVs: (d.chipVs || []).map(t => E.CODE[t]), chargeOn: d.chargeOn ? d.chargeOn.map(t => E.CODE[t]) : null, safeVs: (d.safeVs || []).map(t => E.CODE[t]), ...(HOOKS[d.id] || {}) };
   if (!sp.type) throw new Error('Unknown Special type ' + d.type);
   return (SPECS[key] = sp);
 }
@@ -144,7 +193,7 @@ function fighter(d, k, base = d) {
   return {
   id: base.id, no: k + 1, name: base.name, hp: base.hp, atk: d.atk, strike: d.strike, formName: d.formName || null, artKey: d.artKey || null, pikminSys: d.pikminSys || null,
   grab: { name: d.grab.name, type: E.CODE[d.grab.type] }, grabMult: d.grabMult || (E.CODE[d.grab.type] === E.H ? E.RULES.TETHER_MULT : 1), noPoke: !!d.noPoke,
-  ability: d.ability, sp: special(d.special), float: !!d.float, toughGuy: !!d.toughGuy, nana: !!d.nana, tipper: d.tipper || 0, strikeRecoil: d.strikeRecoil || 0, grabRecoil: d.grabRecoil || 0, aura: !!d.aura, grabPockets: !!d.grabPockets, luma: !!d.luma, powerMeter: !!d.powerMeter, strikeShieldDmg: d.strikeShieldDmg || 0, levin: d.levin || null, arts: !!d.arts, clownCar: !!d.clownCar, limit: !!d.limit, bulletArts: !!d.bulletArts, inkTank: !!d.inkTank,
+  ability: d.ability, sp: special(d.special), float: !!d.float, toughGuy: !!d.toughGuy, nana: !!d.nana, tipper: d.tipper || 0, strikeRecoil: d.strikeRecoil || 0, grabRecoil: d.grabRecoil || 0, aura: !!d.aura, grabPockets: !!d.grabPockets, luma: !!d.luma, powerMeter: !!d.powerMeter, strikeShieldDmg: d.strikeShieldDmg || 0, levin: d.levin || null, arts: !!d.arts, clownCar: !!d.clownCar, limit: !!d.limit, bulletArts: !!d.bulletArts, inkTank: !!d.inkTank, belly: !!d.belly, rebel: !!d.rebel, arseneStrike: d.arseneStrike || null, mpSys: !!d.mpSys, strikes: d.strikes || null,
   skins: (SKINS[base.id] || []).map(x => ({ id: x.id, name: x.name, display: x.display || null, key: `${base.id}@${x.id}` })), defaultSkin: (SKINS._defaults || {})[base.id] || 'Default',
   };
 }
@@ -159,10 +208,11 @@ const BY_ID = Object.fromEntries(ROSTER.map(f => [f.id, f]));
 // what the client may see (text only, no hooks)
 const kitText = f => ({
   atk: f.atk, strike: f.strike, grab: { name: f.grab.name, type: E.TYPE[f.grab.type], dmg: Math.round(f.atk * f.grabMult) },
-  special: { name: f.sp.name, type: E.TYPE[f.sp.type], dmg: f.sp.dmg ?? null, stages: f.sp.stages || null, text: f.sp.text,
+  special: { name: f.sp.name, type: f.sp.menuSys ? '???' : E.TYPE[f.sp.type], dmg: f.sp.dmg ?? null, stages: f.sp.stages || null, text: f.sp.text,
     alt: f.sp.alt ? { name: f.sp.alt.name, type: E.TYPE[f.sp.alt.type], dmg: f.sp.alt.dmg ?? null } : null,
     variants: f.sp.variants ? f.sp.variants.map(v => ({ name: v.name, type: E.TYPE[v.type], dmg: v.dmg ?? null })) : null,
-    fruitSets: f.sp.fruitSets ? f.sp.fruitSets.map(set => set.map(v => ({ name: v.name, dmg: v.dmg }))) : null },
+    fruitSets: f.sp.fruitSets ? f.sp.fruitSets.map(set => set.map(v => ({ name: v.name, dmg: v.dmg }))) : null,
+    spells: f.sp.spells ? f.sp.spells.map(v => ({ name: v.name, type: E.TYPE[E.CODE[v.type]], dmg: v.dmg ?? null, mp: v.mp, odds: v.odds, text: v.text })) : null },
 });
 const PUBLIC = ROSTER.map(f => ({
   id: f.id, no: f.no, name: f.name, hp: f.hp, skins: f.skins, defaultSkin: f.defaultSkin, battleArt: null, ability: f.ability,
