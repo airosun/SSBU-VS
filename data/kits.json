@@ -2256,7 +2256,7 @@
   "hp": 100,
   "ability": {
    "name": "Switch",
-   "text": "Pick Switch together with an action: after the turn the other one comes out (Pyra > Mythra > Pyra). Can start as either. One shared HP bar. Mythra's Foresight: when she Shields a Strike or Projectile, 1 in 6 chance the opponent is [[Weakened]] (+2 next turn)."
+   "text": "Pick Switch together with an action: after the turn the other one comes out (Pyra > Mythra > Pyra). Can start as either. One shared HP bar. Mythra's Foresight: when she Shields a Strike or Projectile and it isn't [[Parry|parried]], 1 in 6 chance the opponent is [[Weakened]] (+2 next turn)."
   },
   "forms": [
    {
@@ -2311,7 +2311,7 @@
   },
   "ability": {
    "name": "Rage",
-   "text": "Once his HP drops to 35 or lower, Kazuya enters [[Rage Drive]] for the rest of the match: Double Face Kick becomes Heaven's Door."
+   "text": "Once his HP drops to 35 or lower, Kazuya enters [[Rage Drive]]: Double Face Kick becomes Heaven's Door. It ends after 5 losses and only happens once a match."
   },
   "special": {
    "id": "ewgf",

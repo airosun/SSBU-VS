@@ -42,7 +42,7 @@ const RULES = {
   NO_TOOL_MULT: 0.8, MINE_MAX: 10, MINE_MAX_FIST: 5, MINE_WEAR: 0.5, STRIKE_WEAR: 1, INV_MAX: 5,
   MINE_ORDER: 'wood stone iron wood iron stone iron wood stone wood stone iron gold wood iron iron iron wood stone diamond wood iron iron stone iron stone gold wood iron iron stone iron stone wood iron wood stone gold wood iron stone diamond stone wood stone iron wood iron wood iron gold wood iron iron wood iron iron stone gold iron stone diamond wood iron iron stone gold iron stone gold'.split(' '),
   GO_HP: 35,              // Terry's GO! Mode (also Sephiroth's Winged Form and Kazuya's Rage)
-  WINGED_MULT: 1.2, WINGED_DEALT: 50, RAGE_GRAB: 2, FORESIGHT: 1 / 6,
+  WINGED_MULT: 1.2, WINGED_DEALT: 50, RAGE_GRAB: 2, RAGE_LOSSES: 5, FORESIGHT: 1 / 6,
   DRAGON_BONUS: 4, DRAGON_LOSSES: 3,   // Min Min's Powered-up Dragon
   TURN_LIMIT: 60,         // then more HP wins; equal HP goes to Sudden Death
   SD_LIMIT: 300,          // safety stop for Sudden Death
@@ -124,7 +124,7 @@ function makePlayer(f, skin, start = 0) {
     tool: f.craft ? 'wood' : null, toolDur: f.craft ? RULES.MATS.wood.dur : 0, inv: [], mineI: 0, minedT: 0, minedN: 0,   // Steve
     goMode: false,                              // Terry
     winged: false, wingedUsed: false, wingedDealt: 0,   // Sephiroth
-    rage: false,                                // Kazuya
+    rage: false, rageUsed: false, rageLosses: 0,   // Kazuya
     arm: 0, dragonUp: false, dragonLosses: 0,   // Min Min
     failBoost: false,                           // Byleth's Failnaught
     recent: [], hist: [], dmgTurn: 0, healTurn: 0, hitTurn: false, mem: {} };
@@ -694,10 +694,12 @@ function resolve(g, acts) {
     p.mem.bellyOn = false; }
   // Incineroar loses his Revenge Power Up to a Grab / Tether
   for (let i = 0; i < 2; i++) if (PL[i].revenge && winner === 1 - i && FAMILY[D[1 - i].type] === T && !(D[i].sp && D[i].sp.revengeSet && winner === i)) { PL[i].revenge = false; emit(g, `${nameOf(PL[i])}'s Revenge Power Up is lost.`); }
+  // Kazuya: Rage Drive ends after 5 losses (once a match)
+  for (let i = 0; i < 2; i++) { const p = PL[i]; if (p.rage && winner === 1 - i && ++p.rageLosses >= RULES.RAGE_LOSSES) { p.rage = false; announce(g, p, `Rage Drive ends (${RULES.RAGE_LOSSES} losses).`); } }
   // Sora: Magic moves to the next spell after every use
   for (const d of D) if (d.sp && d.sp.cycleNext) { const base = d.p.copied || d.p.f.sp; if (base.arms) { d.p.arm = (d.p.arm + 1) % base.arms.length; emit(g, `${nameOf(d.p)}'s Magic is now ${base.arms[d.p.arm].name}.`); } }
-  // Mythra's Foresight: Shielding a Strike or Projectile has a 1 in 6 chance to leave the opponent Weakened
-  for (const d of D) if (d.p.f.foresight && d.a.kind === 'basic' && d.type === U && FAMILY[D[1 - d.i].type] === S && g.rng() < RULES.FORESIGHT) { announce(g, d.p, 'Foresight!'); makeVuln(g, d.o, 'Weakened', 1, 2, Tn + 1, 1); }
+  // Mythra's Foresight: Shielding a Strike or Projectile has a 1 in 6 chance to leave the opponent Weakened (rolled after the Parry roll; not on a Parry)
+  for (const d of D) if (!parried && d.p.f.foresight && d.a.kind === 'basic' && d.type === U && FAMILY[D[1 - d.i].type] === S && g.rng() < RULES.FORESIGHT) { announce(g, d.p, 'Foresight!'); makeVuln(g, d.o, 'Weakened', 1, 2, Tn + 1, 1); }
   // Steve: every Strike wears his tool by 1
   for (const d of D) if (d.p.f.craft && d.a.kind === 'basic' && d.type === S && d.p.tool) wearTool(g, d.p, RULES.STRIKE_WEAR);
   // Min Min: a Grab / Tether win with the Dragon ARM powers up her next Dragon Punch win; 3 losses first and it's gone
@@ -752,7 +754,7 @@ function resolve(g, acts) {
   for (const p of PL) { if (p.hp <= 0) continue;
     if (p.winged && p.wingedDealt >= RULES.WINGED_DEALT) { p.winged = false; announce(g, p, 'Winged Form fades.'); }
     if (p.f.winged && !p.wingedUsed && p.hp <= RULES.GO_HP) { p.winged = true; p.wingedUsed = true; p.wingedDealt = 0; announce(g, p, 'Winged Form! 1.2x damage until he deals 50.'); }
-    if (p.f.rage && !p.rage && p.hp <= RULES.GO_HP) { p.rage = true; announce(g, p, "Rage Drive! Double Face Kick becomes Heaven's Door!"); } }
+    if (p.f.rage && !p.rageUsed && p.hp <= RULES.GO_HP) { p.rage = true; p.rageUsed = true; p.rageLosses = 0; announce(g, p, "Rage Drive! Double Face Kick becomes Heaven's Door!"); } }
   // Terry: GO! Mode at 35 HP or less, for the rest of the match
   for (const p of PL) if (p.f.sp.alt && p.f.sp.alt.id === 'busterwolf' && !p.goMode && p.hp > 0 && p.hp <= RULES.GO_HP) { p.goMode = true; announce(g, p, 'GO! Power Dunk becomes Buster Wolf!'); }
   // Joker: the Rebellion Gauge fills 1% a turn; when full Arsène comes out, and the gauge drains 25% a turn (and 1% per point taken) until he leaves

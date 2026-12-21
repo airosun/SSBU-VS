@@ -177,7 +177,7 @@
  {
   "term": "Rage Drive",
   "kind": "Status",
-  "def": "Kazuya at 35 HP or less: Double Face Kick becomes Heaven's Door (2x damage, and it beats regular Grabs instead of whiffing) for the rest of the match."
+  "def": "Kazuya at 35 HP or less: Double Face Kick becomes Heaven's Door (2x damage, and it beats regular Grabs instead of whiffing). Ends after 5 losses; once a match."
  },
  {
   "term": "Recoil",
