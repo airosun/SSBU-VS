@@ -10,8 +10,8 @@ const RULES = {
   TETHER_MULT: 0.8,       // Tether Grabs deal 0.8x ATK (they beat almost everything)      // a Reflector that beats a Projectile sends it back for 1.5x its DMG
   SHIELD_REGEN: 1,        // Shield back per turn you don't Shield
   PARRY: 1 / 8,           // chance a Shielded Strike/Projectile is Parried (rolled first, never changes)
-  // Shield Poke chance by Shield level going into the turn (rolled if there was no Parry): 6-5 → 1/10, 4-3 → 1/8, 2-0 → 1/6
-  POKE: [[5, 1 / 10], [3, 1 / 8], [0, 1 / 6]],
+  // Shield Poke chance by Shield level going into the turn (rolled if there was no Parry): full (6) → never, 5 → 1/10, 4-3 → 1/8, 2-0 → 1/6
+  POKE: [[6, 0], [5, 1 / 10], [3, 1 / 8], [0, 1 / 6]],
   STALE_WINDOW: 5,        // move staling: look at your last 5 picks...
   STALE_AT: 3,            // ...a move already picked 3+ times in them is stale next time...
   STALE_STEP: 0.15,       // ...and deals 15% less per pick from the 3rd (3 already: -15%, 4: -30%, 5: -45%)
