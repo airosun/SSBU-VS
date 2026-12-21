@@ -830,3 +830,6 @@ img.ico.statusImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,
 .statusImg[src*='pickaxe'], .statusImg[src*='empty.png'], .statusImg[src*='wood.webp'], .statusImg[src*='stone.webp'], .statusImg[src*='iron.webp'], .statusImg[src*='gold.webp'], .statusImg[src*='diamond.webp'], .statusImg[src*='crafting'] { image-rendering: pixelated; }
 .goNote .statusImg { width: 22px; height: 19px; }
 .feathers { display: inline-flex; align-items: center; gap: 2px; } .feather { width: 18px; height: 18px; object-fit: contain; opacity: .22; filter: grayscale(1); } .feather.on { opacity: 1; filter: drop-shadow(0 0 3px #ffd23f88); }
+/* dark uploaded icons get a glow so they read on the dark UI */
+img.ico.statusImg[alt='rage'] { object-fit: contain; filter: drop-shadow(0 0 1.5px #ff2a2a) drop-shadow(0 0 3.5px #ff2a2acc); }
+img.ico.statusImg[alt='winged'] { object-fit: contain; filter: drop-shadow(0 0 1.5px #e9ecf2) drop-shadow(0 0 3.5px #c9ced8cc); }

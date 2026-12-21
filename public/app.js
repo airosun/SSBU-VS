@@ -282,7 +282,7 @@ const STATUS_FILE = { burn: 'Burn', poison: 'Poison', frozen: 'Frozen', bomb: 'R
   slowed: 'Slowed', buried: 'Buried', inkorange: 'Ink (Orange)', inkblue: 'Ink (Blue)', artbuster: 'Buster Monado', artshield: 'Shield Monado', artspeed: 'Speed Monado', powered: 'Powered' };
 for (const [k, f] of Object.entries(STATUS_FILE)) ICON[k] = `<img class="ico statusImg" src="/images/icons/${encodeURIComponent(f)}.png" alt="${f}" draggable="false">`;
 // uploads named with their own file extension
-const STATUS_IMG = { mat_wood: 'wood.webp', mat_stone: 'stone.webp', mat_iron: 'iron.webp', mat_gold: 'gold.webp', mat_diamond: 'diamond.webp', build: 'crafting table.png', go: 'go mode.png',
+const STATUS_IMG = { winged: 'wing form.png', rage: 'rage drive.png', mat_wood: 'wood.webp', mat_stone: 'stone.webp', mat_iron: 'iron.webp', mat_gold: 'gold.webp', mat_diamond: 'diamond.webp', build: 'crafting table.png', go: 'go mode.png',
   pick_wood: 'wood pickaxe.webp', pick_stone: 'stone pickaxe.webp', pick_iron: 'iron pickaxe.webp', pick_gold: 'gold pickaxe.webp', pick_diamond: 'diamond pickaxe.webp', pick_none: 'empty.png', arsene: 'arsene.webp', invincible: 'invincible.webp', invisible: 'invisible.webp', mega: 'mega-mushroom.webp', mini: 'mini-mushroom.webp', oomph: 'oomph.png', psyche: 'psyche_up.png', bounce: 'bounce.png' };
 for (const [k, f] of Object.entries(STATUS_IMG)) ICON[k] = `<img class="ico statusImg" src="/images/icons/${encodeURIComponent(f)}" alt="${k}" draggable="false">`;
 const bombIcon = name => name === 'C4' ? ICON.c4 : ICON.bomb;
