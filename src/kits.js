@@ -146,7 +146,11 @@ Object.assign(HOOKS, {
   tetrakarn: { dual: true },
   // Hero's spells
   flameslash: { onWin: c => { if (c.landed) E.addDot(c.g, c.opp, c.me, 'Burn', 2, 3); } },
-  kacrackle: { onWin: c => { if (E.stun(c.g, c.opp, 'Frozen')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} is frozen solid!`); } },
+  // freezes a fighter who's dizzy this turn too (Shield break, Parry...) so they stay stuck next turn; never freezes twice in a row
+  kacrackle: { onWin: c => { const o = c.opp, T = c.g.T;
+    if (o.stunT === T && o.stunWhy === 'Frozen') return E.emit(c.g, `${E.nameOf(o)} was just Frozen: Kacrackle Slash only deals damage.`);
+    if (o.stunT === T) { o.stunT = T + 1; o.stunWhy = 'Frozen'; E.emit(c.g, `${E.nameOf(o)} can't act next turn (Frozen).`); return E.announce(c.g, c.me, `${E.nameOf(o)} is frozen solid!`); }
+    if (E.stun(c.g, o, 'Frozen')) E.announce(c.g, c.me, `${E.nameOf(o)} is frozen solid!`); } },
   hatchetman: { onWin: c => { if (c.oppType === E.U && !E.dizzy(c.g, c.opp)) { E.announce(c.g, c.me, `Hatchet Man shatters the Shield!`); c.opp.mem.breakAfter = false; E.breakShield(c.g, c.opp); } } },
   snooze: { onWin: c => sleepOpp(c) },
   whack: { onWin: c => instaKO(c, 30, 'Whack') },

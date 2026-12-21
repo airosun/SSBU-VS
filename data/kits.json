@@ -1911,7 +1911,7 @@
      "mp": 11,
      "odds": 18,
      "dmg": 17,
-     "text": "17 DMG. Freezes the opponent on a win (can't act next turn)."
+     "text": "17 DMG. Freezes the opponent on a win (can't act next turn), even one who's dizzy this turn (Shield break, Parry). Can't freeze the same fighter twice in a row."
     },
     {
      "id": "hatchetman",
