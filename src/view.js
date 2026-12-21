@@ -34,6 +34,8 @@ function effectList(p, g) {
   if (p.oomphT >= Tn) out.push({ id: 'oomph', n: p.oomphT - Math.max(Tn, p.oomphFrom) + 1, tip: 'Oomph: 1.1x damage and +1 Shield damage.' });
   if (p.bounceT >= Tn) out.push({ id: 'bounce', n: p.bounceT - Math.max(Tn, p.bounceFrom) + 1, tip: 'Bounce: a Projectile that beats you is reflected back (1.5x).' });
   if (p.psyche) out.push({ id: 'psyche', tip: 'Psyche Up: the next Strike win does 1.5x damage; +1 Shield damage until then.' });
+  if (p.winged) out.push({ id: 'winged', n: Math.max(0, E.RULES.WINGED_DEALT - p.wingedDealt), tip: `Winged Form: 1.2x damage and wins every Strike clash. Ends after ${Math.max(0, E.RULES.WINGED_DEALT - p.wingedDealt)} more damage dealt.` });
+  if (p.rage) out.push({ id: 'rage', tip: "Rage Drive: Double Face Kick is now Heaven's Door (2x damage, beats regular Grabs)." });
   if (p.goMode) out.push({ id: 'go', tip: 'GO! Mode: Power Dunk is now Buster Wolf.' });
   if (p.dragonUp) out.push({ id: 'powered', tip: `Powered-up Dragon: the next Dragon Punch win does +4 and Burns. ${3 - p.dragonLosses} loss${3 - p.dragonLosses === 1 ? '' : 'es'} left before it fades.` });
   if (p.failBoost) out.push({ id: 'powered', tip: 'Failnaught is Powered Up: +4 DMG and +2 Shield DMG next use.' });

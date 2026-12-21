@@ -2221,5 +2221,152 @@
   },
   "craft": true,
   "strikeNoTool": "Punch"
+ },
+ {
+  "id": "seph",
+  "name": "Sephiroth",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Masamune Thrust",
+  "grab": {
+   "name": "Upper Slash",
+   "type": "Grab"
+  },
+  "ability": {
+   "name": "Winged Form",
+   "text": "Once his HP drops to 35 or lower, Sephiroth enters [[Winged Form]] until he has dealt 50 DMG in it. It only happens once a match."
+  },
+  "special": {
+   "id": "scintilla",
+   "name": "Scintilla",
+   "type": "Counter",
+   "beatsVs": [
+    "Tether"
+   ],
+   "whiffVs": [
+    "Projectile"
+   ],
+   "text": "Counter. Beats Strikes and Tethers for 1.5x ATK (15). Blocks Projectiles: no reflect, but he takes no DMG. Loses to Grabs."
+  },
+  "winged": true
+ },
+ {
+  "id": "pyra",
+  "name": "Pyra / Mythra",
+  "hp": 100,
+  "ability": {
+   "name": "Switch",
+   "text": "Pick Switch together with an action: after the turn the other one comes out (Pyra > Mythra > Pyra). Can start as either. One shared HP bar. Mythra's Foresight: when she Shields a Strike or Projectile, 1 in 6 chance the opponent is [[Weakened]] (+2 next turn)."
+  },
+  "forms": [
+   {
+    "formName": "Pyra",
+    "artKey": "pyra#pyra",
+    "atk": 11,
+    "strike": "Flare Smash",
+    "grab": {
+     "name": "Flame Toss",
+     "type": "Grab"
+    },
+    "special": {
+     "id": "flamenova",
+     "name": "Flame Nova",
+     "type": "Strike",
+     "dmg": 18,
+     "shieldDmg": 2,
+     "text": "Strike (18 DMG). +2 [[Shield DMG]]. On a win, the opponent gets [[Burn]] (2 a turn for 2 turns)."
+    }
+   },
+   {
+    "formName": "Mythra",
+    "artKey": "pyra#mythra",
+    "atk": 11,
+    "strike": "Aegis Slash",
+    "grab": {
+     "name": "Chroma Toss",
+     "type": "Grab"
+    },
+    "foresight": true,
+    "special": {
+     "id": "chromadust",
+     "name": "Chroma Dust",
+     "type": "Projectile",
+     "dmg": 12,
+     "hits": 4,
+     "multiClash": true,
+     "text": "Projectile (4 hits of 3, 12 DMG). Against another Projectile, the first 2 hits cancel it and the last 2 land (6). A Reflector or [[Parry]] only sends back the first hit; the rest never come out."
+    }
+   }
+  ]
+ },
+ {
+  "id": "kazuya",
+  "name": "Kazuya",
+  "hp": 100,
+  "atk": 12,
+  "strike": "Flash Punch Combo",
+  "grab": {
+   "name": "Double Face Kick",
+   "type": "Grab"
+  },
+  "ability": {
+   "name": "Rage",
+   "text": "Once his HP drops to 35 or lower, Kazuya enters [[Rage Drive]] for the rest of the match: Double Face Kick becomes Heaven's Door."
+  },
+  "special": {
+   "id": "ewgf",
+   "name": "Electric Wind God Fist",
+   "type": "Strike",
+   "dmg": 12,
+   "winDmg": 6,
+   "text": "Strike (12 DMG in a [[Clash]], 6 on a win). On a win, the opponent is [[Paralyzed]]."
+  },
+  "rage": true,
+  "rageGrab": "Heaven's Door"
+ },
+ {
+  "id": "sora",
+  "name": "Sora",
+  "hp": 100,
+  "atk": 10,
+  "strike": "Keyblade Strike",
+  "grab": {
+   "name": "Whirlwind Toss",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "magic",
+   "name": "Magic",
+   "type": "Projectile",
+   "cycleSys": true,
+   "text": "Projectile. Casts the current spell, then moves to the next one after every use: Firaga > Thundaga > Blizzaga > Firaga.",
+   "arms": [
+    {
+     "id": "firaga",
+     "name": "Firaga",
+     "type": "Projectile",
+     "dmg": 9,
+     "cycleNext": true,
+     "text": "Projectile (9 DMG). On a win, the opponent gets [[Burn]] (2 a turn for 2 turns)."
+    },
+    {
+     "id": "thundaga",
+     "name": "Thundaga",
+     "type": "Projectile",
+     "dmg": 10,
+     "cycleNext": true,
+     "text": "Projectile (10 DMG). On a win, the opponent is [[Weakened]] (+3 next turn)."
+    },
+    {
+     "id": "blizzaga",
+     "name": "Blizzaga",
+     "type": "Projectile",
+     "dmg": 7,
+     "cycleNext": true,
+     "text": "Projectile (7 DMG). On a win, the opponent is [[Frozen]]."
+    }
+   ]
+  }
  }
 ]

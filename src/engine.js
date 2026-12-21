@@ -41,7 +41,8 @@ const RULES = {
   MAT_RANK: ['diamond', 'iron', 'stone', 'gold', 'wood'],   // "best material" for Build
   NO_TOOL_MULT: 0.8, MINE_MAX: 10, MINE_MAX_FIST: 5, MINE_WEAR: 0.5, STRIKE_WEAR: 1, INV_MAX: 5,
   MINE_ORDER: 'wood stone iron wood iron stone iron wood stone wood stone iron gold wood iron iron iron wood stone diamond wood iron iron stone iron stone gold wood iron iron stone iron stone wood iron wood stone gold wood iron stone diamond stone wood stone iron wood iron wood iron gold wood iron iron wood iron iron stone gold iron stone diamond wood iron iron stone gold iron stone gold'.split(' '),
-  GO_HP: 35,              // Terry's GO! Mode
+  GO_HP: 35,              // Terry's GO! Mode (also Sephiroth's Winged Form and Kazuya's Rage)
+  WINGED_MULT: 1.2, WINGED_DEALT: 50, RAGE_GRAB: 2, FORESIGHT: 1 / 6,
   DRAGON_BONUS: 4, DRAGON_LOSSES: 3,   // Min Min's Powered-up Dragon
   TURN_LIMIT: 60,         // then more HP wins; equal HP goes to Sudden Death
   SD_LIMIT: 300,          // safety stop for Sudden Death
@@ -122,6 +123,8 @@ function makePlayer(f, skin, start = 0) {
     oppFrac: 1,                                 // the opponent's HP share (Ridley's Space Pirate Rush)
     tool: f.craft ? 'wood' : null, toolDur: f.craft ? RULES.MATS.wood.dur : 0, inv: [], mineI: 0, minedT: 0, minedN: 0,   // Steve
     goMode: false,                              // Terry
+    winged: false, wingedUsed: false, wingedDealt: 0,   // Sephiroth
+    rage: false,                                // Kazuya
     arm: 0, dragonUp: false, dragonLosses: 0,   // Min Min
     failBoost: false,                           // Byleth's Failnaught
     recent: [], hist: [], dmgTurn: 0, healTurn: 0, hitTurn: false, mem: {} };
@@ -241,6 +244,7 @@ function actOf(p, a) {
     if (p.f.craft) return p.tool ? { type: S, pow: atkOf(p) * RULES.MATS[p.tool].mult, name: `${RULES.MATS[p.tool].name} ${p.f.strike}` } : { type: S, pow: atkOf(p) * RULES.NO_TOOL_MULT, name: p.f.strikeNoTool };
     return { type: S, pow: atkOf(p), name: (p.f.strikes && p.f.strikes[p.skin]) || p.f.strike }; }
   const mult = p.f.grabMult || 1;
+  if (p.f.rage && p.rage) return { type: p.f.grab.type, pow: Math.round(atkOf(p) * mult) * RULES.RAGE_GRAB, name: p.f.rageGrab };   // Kazuya's Heaven's Door
   return { type: p.f.grab.type, pow: Math.round(atkOf(p) * mult) - inkLess, name: p.f.grab.name, pockets: !!p.f.grabPockets };
 }
 
@@ -268,6 +272,7 @@ const actName = (p, a) => actOf(p, a).name;
 // ---------- damage ----------
 function hit(g, att, def, n, label, opts) {
   let d = Math.max(0, Math.round(n)); const parts = [];
+  if (att && att.winged && att !== def && !(opts && opts.dot) && d > 0) { const b = d; d = Math.round(d * RULES.WINGED_MULT); parts.push(`+${d - b} Winged Form`); }
   if (opts && opts.loss && def.invincT >= g.T && def.invincFrom <= g.T && d > 0) { parts.push(`-${d} Invincible`); d = 0; def.invincT = 0; emit(g, `${nameOf(def)} is Invincible: the hit does nothing (used up).`); }
   if (opts && opts.loss && def.artNow === 'shield' && d > 0) { const b = d; d = Math.max(0, d - 4); parts.push(`-${b - d} Monado Shield`); }
   if (opts && opts.loss && def.f.clownCar && d > 0 && g.rng() < RULES.CLOWN_CAR) { const b = d; d = Math.round(d / 2); parts.push(`-${b - d} Clown Car`); }
@@ -283,6 +288,7 @@ function hit(g, att, def, n, label, opts) {
   // King K. Rool's Belly Armor: while it's up (he Strikes, or Gut Check loses to a Projectile) it takes half of each hit
   if (def.mem.bellyOn && def.belly > 0 && att !== def && !(opts && opts.dot) && d > 0) { const a = Math.min(def.belly, Math.round(d / 2)); def.belly -= a; d -= a; parts.push(`Belly Armor takes ${a}`); if (def.belly <= 0) def.mem.bellyBreak = true; }
   def.hp -= d; def.dmgTurn += d; if (d > 0) def.hitTurn = true;
+  if (att && att.winged && att !== def) att.wingedDealt += d;
   // Cloud's Limit fills on damage dealt and taken
   for (const [q, per] of [[att, RULES.LIMIT_DEALT], [def, RULES.LIMIT_TAKEN]]) if (q.f.limit && d > 0 && att !== def && q.limit < 100) { q.limit = Math.min(100, q.limit + per * d); if (q.limit >= 100) { q.limitFullT = g.T; announce(g, q, 'Limit Break! Limit Cross Slash is ready!'); } }
   // Joker's Rebellion fills on damage taken; while Arsène is out it drains instead
@@ -309,6 +315,7 @@ function winDmg(A, B) {
   if (A.sp && A.sp.beatsProj && B.type === P) return firstShot(B) * (A.sp.reflectMult || RULES.REFLECT_MULT) * A.k;
   if (A.sp && A.sp.winDmg !== undefined) return A.sp.winDmg;
   if (A.sp && A.sp.breakOnly && B.type === U) return 0;   // Hatchet Man only breaks the Shield
+  if (A.sp && A.sp.multiClash && B.type === P) return A.pow * A.k * (A.sp.hits - 2) / A.sp.hits;   // Chroma Dust's last 2 hits
   if ((A.pockets || (A.sp && A.sp.absorbs)) && B.type === P) return 0;   // only a pocketed Projectile does no damage
   if (A.type === U) return atkOf(A.p) * RULES.SHIELD_MULT * A.k;
   const karn = A.sp && A.sp.karn ? A.sp.karn : 1;   // Tetrakarn / Makarakarn: 1.2x
@@ -353,13 +360,19 @@ function relate(A, B) {
   if (sentBack(B, A)) return 'W';
   // Warlock Punch wins any clash with another Strike; Falcon Punch loses any
   if (A.type === S && B.type === S) {
-    const tw = d => !d.sp && d.p.f.craft && d.p.tool && RULES.MATS[d.p.tool].winClash, tl = d => !d.sp && d.p.f.craft && !d.p.tool;   // Steve: Gold tool / no tool
+    const tw = d => (!d.sp && d.p.f.craft && d.p.tool && RULES.MATS[d.p.tool].winClash) || d.p.winged, tl = d => !d.sp && d.p.f.craft && !d.p.tool;   // Steve: Gold tool / no tool
     const wa = (A.sp && (A.sp.winClash || A.sp.cleanClash)) || tw(A), wb = (B.sp && (B.sp.winClash || B.sp.cleanClash)) || tw(B); if (wa && !wb) return 'W'; if (wb && !wa) return 'L';
     const la = (A.sp && A.sp.loseClash) || tl(A), lb = (B.sp && B.sp.loseClash) || tl(B); if (la && !lb) return 'L'; if (lb && !la) return 'W';
   }
   // Flying Slam wins what would be a whiff against a Grab
   if (A.sp && A.sp.winsVs && A.sp.winsVs.includes(B.type) && CHART[A.type][B.type] === 'Z' && !(B.sp && B.sp.winsVs && B.sp.winsVs.includes(A.type))) return 'W';
   if (B.sp && B.sp.winsVs && B.sp.winsVs.includes(A.type) && CHART[B.type][A.type] === 'Z' && !(A.sp && A.sp.winsVs && A.sp.winsVs.includes(B.type))) return 'L';
+  // Kazuya's Heaven's Door beats regular Grabs instead of whiffing
+  const rg = d => !d.sp && d.p.rage && d.type === T;
+  if (rg(A) && B.type === T && !rg(B)) return 'W'; if (rg(B) && A.type === T && !rg(A)) return 'L';
+  // Chroma Dust: its first 2 hits cancel another Projectile and the last 2 land
+  const mc = d => d.sp && d.sp.multiClash && d.type === P;
+  if (mc(A) && B.type === P && !mc(B)) return 'W'; if (mc(B) && A.type === P && !mc(A)) return 'L';
   // Ptooie clashes with Strikes (both take full damage)
   if ((A.sp && A.sp.clashStrike && A.type === P && B.type === S) || (B.sp && B.sp.clashStrike && B.type === P && A.type === S)) return 'K';
   const r = CHART[A.type][B.type];
@@ -507,6 +520,7 @@ function resolve(g, acts) {
         const rh = W.p.roll && W.p.roll.sp === W.sp ? W.p.roll.hits : 0;
         if (rh > 1) for (let h = 0; h < rh; h++) hit(g, W.p, L.p, dm / rh, `${label} (shot ${h + 1})`, { loss: true });
         else if (W.sp && W.sp.hitList && W.type === P) W.sp.hitList.forEach((n, h) => hit(g, W.p, L.p, dm * n / W.sp.dmg, `${label} (hit ${h + 1})`, { loss: true }));
+        else if (W.sp && W.sp.multiClash && L.type === P) for (let h = 2; h < W.sp.hits; h++) hit(g, W.p, L.p, dm / (W.sp.hits - 2), `${label} (hit ${h + 1})`, { loss: true });   // Chroma Dust: hits 1-2 cancelled the Projectile
         else if (W.sp && W.sp.hits > 1 && W.type === P) for (let h = 0; h < W.sp.hits; h++) hit(g, W.p, L.p, dm / W.sp.hits, `${label} (hit ${h + 1})`, { loss: true });
         else hit(g, W.p, L.p, dm, label, { grab: FAMILY[W.type] === T, loss: !(W.sp && W.sp.unblockable) });
       }
@@ -680,6 +694,10 @@ function resolve(g, acts) {
     p.mem.bellyOn = false; }
   // Incineroar loses his Revenge Power Up to a Grab / Tether
   for (let i = 0; i < 2; i++) if (PL[i].revenge && winner === 1 - i && FAMILY[D[1 - i].type] === T && !(D[i].sp && D[i].sp.revengeSet && winner === i)) { PL[i].revenge = false; emit(g, `${nameOf(PL[i])}'s Revenge Power Up is lost.`); }
+  // Sora: Magic moves to the next spell after every use
+  for (const d of D) if (d.sp && d.sp.cycleNext) { const base = d.p.copied || d.p.f.sp; if (base.arms) { d.p.arm = (d.p.arm + 1) % base.arms.length; emit(g, `${nameOf(d.p)}'s Magic is now ${base.arms[d.p.arm].name}.`); } }
+  // Mythra's Foresight: Shielding a Strike or Projectile has a 1 in 6 chance to leave the opponent Weakened
+  for (const d of D) if (d.p.f.foresight && d.a.kind === 'basic' && d.type === U && FAMILY[D[1 - d.i].type] === S && g.rng() < RULES.FORESIGHT) { announce(g, d.p, 'Foresight!'); makeVuln(g, d.o, 'Weakened', 1, 2, Tn + 1, 1); }
   // Steve: every Strike wears his tool by 1
   for (const d of D) if (d.p.f.craft && d.a.kind === 'basic' && d.type === S && d.p.tool) wearTool(g, d.p, RULES.STRIKE_WEAR);
   // Min Min: a Grab / Tether win with the Dragon ARM powers up her next Dragon Punch win; 3 losses first and it's gone
@@ -722,7 +740,7 @@ function resolve(g, acts) {
     if (!acts[i].swap || !p.forms || p.hp <= 0) continue;
     const prev = p.f; p.formI = (p.formI + 1) % p.forms.length; p.f = p.forms[p.formI]; p.form = { name: p.f.formName };
     p.charge = 0; p.mem.returnHit = null;
-    announce(g, p, `${prev.formName}, return! Go, ${p.f.formName}!`); ustat(g, p, 'Switches');
+    announce(g, p, p.f.id === 'pt' ? `${prev.formName}, return! Go, ${p.f.formName}!` : `${prev.formName} switches out: ${p.f.formName} takes over!`); ustat(g, p, 'Switches');
   }
   const ko0 = PL[0].hp <= 0, ko1 = PL[1].hp <= 0;
   let tie = false;
@@ -730,6 +748,11 @@ function resolve(g, acts) {
   if (g.kami && g.kami.length === 1) { g.over = true; g.winner = 1 - g.kami[0]; }
   else if (ko0 || ko1) { if (ko0 && ko1) tie = true; else { g.over = true; g.winner = ko0 ? 1 : 0; } }
   g.kami = null;
+  // Sephiroth: Winged Form once at 35 HP or less, until he deals 50 in it; Kazuya: Rage Drive at 35 HP or less
+  for (const p of PL) { if (p.hp <= 0) continue;
+    if (p.winged && p.wingedDealt >= RULES.WINGED_DEALT) { p.winged = false; announce(g, p, 'Winged Form fades.'); }
+    if (p.f.winged && !p.wingedUsed && p.hp <= RULES.GO_HP) { p.winged = true; p.wingedUsed = true; p.wingedDealt = 0; announce(g, p, 'Winged Form! 1.2x damage until he deals 50.'); }
+    if (p.f.rage && !p.rage && p.hp <= RULES.GO_HP) { p.rage = true; announce(g, p, "Rage Drive! Double Face Kick becomes Heaven's Door!"); } }
   // Terry: GO! Mode at 35 HP or less, for the rest of the match
   for (const p of PL) if (p.f.sp.alt && p.f.sp.alt.id === 'busterwolf' && !p.goMode && p.hp > 0 && p.hp <= RULES.GO_HP) { p.goMode = true; announce(g, p, 'GO! Power Dunk becomes Buster Wolf!'); }
   // Joker: the Rebellion Gauge fills 1% a turn; when full Arsène comes out, and the gauge drains 25% a turn (and 1% per point taken) until he leaves

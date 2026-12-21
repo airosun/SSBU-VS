@@ -175,6 +175,11 @@
   "def": "The next Strike win deals 1.5x damage. Until then, Strikes deal 1 extra Shield damage. Doesn't stack with another Psyche Up."
  },
  {
+  "term": "Rage Drive",
+  "kind": "Status",
+  "def": "Kazuya at 35 HP or less: Double Face Kick becomes Heaven's Door (2x damage, and it beats regular Grabs instead of whiffing) for the rest of the match."
+ },
+ {
   "term": "Recoil",
   "kind": "Rule",
   "def": "Damage a fighter deals to themselves by using a move."
@@ -256,5 +261,10 @@
    "whiffing"
   ],
   "def": "Neither move lands and nothing happens, unless a move says otherwise."
+ },
+ {
+  "term": "Winged Form",
+  "kind": "Status",
+  "def": "Sephiroth at 35 HP or less: 1.2x damage and he wins every Strike clash, until he has dealt 50 damage in this form. Once a match."
  }
 ]

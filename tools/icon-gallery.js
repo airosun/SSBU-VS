@@ -34,6 +34,8 @@ const INFO = {
   mat_iron: ['Iron (old)', 'type', 'Replaced by your uploaded iron icon'],
   mat_gold: ['Gold (old)', 'type', 'Replaced by your uploaded gold icon'],
   mat_diamond: ['Diamond (old)', 'type', 'Replaced by your uploaded diamond icon'],
+  winged: ['Winged Form', 'use', "Sephiroth's Winged Form (Placeholder: needs your icon)"],
+  rage: ['Rage Drive', 'use', "Kazuya's Rage Drive (Placeholder: needs your icon)"],
   go: ['GO! Mode (old)', 'type', 'Replaced by your uploaded go mode icon'],
   cmd: ['Command Selection', 'use', 'Hero: the Command Selection button and its spell window (Placeholder: needs your icon)'],
   invisible: ['Invisible (old)', 'type', 'Replaced by your uploaded invisible icon'],

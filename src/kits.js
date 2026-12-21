@@ -142,6 +142,11 @@ const HOCUS = [ // Hocus Pocus rolls: [id, name, chance %, good/bad]
   ['timer', 'Timer', 6.1], ['mpdrain', 'MP Drain', 6.1], ['poison', 'Poison', 6.1], ['sleep', 'Sleep', 6.1], ['mini', 'Mini Mushroom', 5.49], ['flower', 'Flower', 6.1],
   ['invisible', 'Invisible', 6.1], ['spell', 'a spell', 47.85]];
 Object.assign(HOOKS, {
+  flamenova: { onWin: c => { if (c.landed) E.addDot(c.g, c.opp, c.me, 'Burn', 2, 2); } },
+  ewgf: { onWin: c => { if (E.stun(c.g, c.opp, 'Paralyzed')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} is paralyzed!`); } },
+  firaga: { onWin: c => { if (c.landed) E.addDot(c.g, c.opp, c.me, 'Burn', 2, 2); } },
+  thundaga: { onWin: c => E.makeVuln(c.g, c.opp, 'Weakened', 1, 3, c.g.T + 1, 1) },
+  blizzaga: { onWin: c => { if (E.stun(c.g, c.opp, 'Frozen')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} is frozen solid!`); } },
   minecart: { altWhen: p => (p.inv || []).includes('iron') && (p.inv || []).includes('gold'), onWin: c => buryOpp(c) },
   // Redstone-Powered Minecart uses up 1 Iron and 1 Gold whatever happens
   redstonecart: { onUse: c => { for (const m of ['iron', 'gold']) { const k = c.me.inv.lastIndexOf(m); if (k >= 0) c.me.inv.splice(k, 1); } E.emit(c.g, `${E.nameOf(c.me)} uses 1 Iron and 1 Gold.`); } },
@@ -218,7 +223,7 @@ function fighter(d, k, base = d) {
   return {
   id: base.id, no: k + 1, name: base.name, hp: base.hp, atk: d.atk, strike: d.strike, formName: d.formName || null, artKey: d.artKey || null, pikminSys: d.pikminSys || null,
   grab: { name: d.grab.name, type: E.CODE[d.grab.type] }, grabMult: d.grabMult || (E.CODE[d.grab.type] === E.H ? E.RULES.TETHER_MULT : 1), noPoke: !!d.noPoke,
-  ability: d.ability, sp: special(d.special), float: !!d.float, toughGuy: !!d.toughGuy, nana: !!d.nana, tipper: d.tipper || 0, strikeRecoil: d.strikeRecoil || 0, grabRecoil: d.grabRecoil || 0, aura: !!d.aura, grabPockets: !!d.grabPockets, luma: !!d.luma, powerMeter: !!d.powerMeter, strikeShieldDmg: d.strikeShieldDmg || 0, levin: d.levin || null, arts: !!d.arts, clownCar: !!d.clownCar, limit: !!d.limit, bulletArts: !!d.bulletArts, inkTank: !!d.inkTank, belly: !!d.belly, rebel: !!d.rebel, arseneStrike: d.arseneStrike || null, mpSys: !!d.mpSys, strikes: d.strikes || null, armSys: !!d.armSys, craft: !!d.craft, strikeNoTool: d.strikeNoTool || null,
+  ability: d.ability, sp: special(d.special), float: !!d.float, toughGuy: !!d.toughGuy, nana: !!d.nana, tipper: d.tipper || 0, strikeRecoil: d.strikeRecoil || 0, grabRecoil: d.grabRecoil || 0, aura: !!d.aura, grabPockets: !!d.grabPockets, luma: !!d.luma, powerMeter: !!d.powerMeter, strikeShieldDmg: d.strikeShieldDmg || 0, levin: d.levin || null, arts: !!d.arts, clownCar: !!d.clownCar, limit: !!d.limit, bulletArts: !!d.bulletArts, inkTank: !!d.inkTank, belly: !!d.belly, rebel: !!d.rebel, arseneStrike: d.arseneStrike || null, mpSys: !!d.mpSys, strikes: d.strikes || null, armSys: !!d.armSys, craft: !!d.craft, winged: !!d.winged, rage: !!d.rage, rageGrab: d.rageGrab || null, foresight: !!d.foresight, strikeNoTool: d.strikeNoTool || null,
   skins: (SKINS[base.id] || []).map(x => ({ id: x.id, name: x.name, display: x.display || null, key: `${base.id}@${x.id}` })), defaultSkin: (SKINS._defaults || {})[base.id] || 'Default',
   };
 }
@@ -255,7 +260,7 @@ const SMASH_NO = { mario: '1', dk: '2', link: '3', samus: '4', dsamus: '4ϵ', yo
   mewtwo: '24', roy: '25', chrom: '25ϵ', gnw: '26', mk: '27', pit: '28', dpit: '28ϵ', zss: '29', wario: '30', snake: '31', ike: '32', pt: '33–35', diddy: '36', lucas: '37',
   sonic: '38', dedede: '39', olimar: '40', lucario: '41', rob: '42', tlink: '43', wolf: '44', villager: '45', megaman: '46', wft: '47', rosa: '48', mac: '49', greninja: '50',
   palutena: '54', pacman: '55', robin: '56', shulk: '57', bjr: '58', duckhunt: '59', ryu: '60', ken: '60ϵ', cloud: '61', corrin: '62', bayo: '63', inkling: '64',
-  ridley: '65', simon: '66', richter: '66ϵ', krool: '67', isabelle: '68', incin: '69', plant: '70', joker: '71', hero: '72', banjo: '73', terry: '74', byleth: '75', minmin: '76', steve: '77' };
+  ridley: '65', simon: '66', richter: '66ϵ', krool: '67', isabelle: '68', incin: '69', plant: '70', joker: '71', hero: '72', banjo: '73', terry: '74', byleth: '75', minmin: '76', steve: '77', seph: '78', pyra: '79–80', kazuya: '81', sora: '82' };
 const PUBLIC = ROSTER.map(f => ({
   id: f.id, no: f.no, smashNo: SMASH_NO[f.id] || String(f.no), name: f.name, hp: f.hp, skins: f.skins, defaultSkin: f.defaultSkin, battleArt: battleArt(f), ability: f.ability,
   forms: f.forms ? f.forms.map(x => ({ name: x.formName, key: x.artKey })) : null,
