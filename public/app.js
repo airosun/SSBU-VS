@@ -279,6 +279,8 @@ const fxBody = e => (e.id === 'lock' ? `<span class="lockPair">${ICON[e.type] ||
   + (e.t ? `<span class="fxT" title="turns left">${esc(e.t)}t</span>` : '');
 const shieldBar = s => `<div class="shieldBar ${s.shield <= 2 ? 'lowSh' : ''}" title="Shield ${s.shield}/${s.maxShield}">${Array.from({ length: s.maxShield }, (_, i) => `<i class="${i < s.shield ? 'on' : ''}"></i>`).join('')}</div>`;
 // the Special's live state: charge stages (Giant Punch, Charge Shot), where the Remote Bomb is, what Kirby copied
+// Little Mac's KO pip: a left-pointing arrowhead traced from your drawing
+const KO_PIP = on => `<svg class="koPip ${on ? 'on' : ''}" viewBox="-12 -12 297 494" aria-hidden="true"><path d="M224 0 L0 249 L273 470 L149 247 Z"/></svg>`;
 function spPanel(sp) {
   const bits = [];
   if (sp.stages) bits.push(`<span class="spCharge ch-${esc(sp.owner || '')} ${sp.maxed ? 'max' : ''}" title="Charge stage ${sp.charge}/${sp.stages}">${Array.from({ length: sp.stages }, (_, i) => `<i class="${i < sp.charge ? 'on' : ''}"></i>`).join('')}</span>`);
@@ -287,7 +289,7 @@ function spPanel(sp) {
   if (sp.aura) bits.push(`<span class="spNote" title="Aura: damage multiplier from HP lost">Aura ×${sp.aura.toFixed(2)}</span>`);
   if (sp.luma) bits.push(sp.luma.hp > 0 ? `<span class="spNote" title="Luma's HP">Luma <span class="lumaBar"><i style="width:${100 * sp.luma.hp / sp.luma.max}%"></i></span> ${sp.luma.hp}/${sp.luma.max}</span>` : `<span class="spNote bad">Luma back in ${sp.luma.back} turn${sp.luma.back === 1 ? '' : 's'}</span>`);
   if (sp.leaves) bits.push(`<span class="spNote leaves" title="Leaf Shield leaves">${ICON.leaf.repeat(sp.leaves)} ${sp.leaves} leaves</span>`);
-  if (sp.power !== null && sp.power !== undefined) bits.push(`<span class="spCharge power ${sp.power >= sp.powerMax ? 'max' : ''}" title="Power Meter ${sp.power}/${sp.powerMax}">${Array.from({ length: sp.powerMax }, (_, i) => `<i class="${i < sp.power ? 'on' : ''}"></i>`).join('')}</span>`);
+  if (sp.power !== null && sp.power !== undefined) bits.push(`<span class="spCharge power ${sp.power >= sp.powerMax ? 'max' : ''}" title="Power Meter ${sp.power}/${sp.powerMax}">${Array.from({ length: sp.powerMax }, (_, i) => KO_PIP(i < sp.power)).join('')}</span>`);
   if (sp.dur) bits.push(`<span class="spCharge dur ${esc(sp.dur.id || '')}" title="${sp.dur.left} of ${sp.dur.max} uses left">${Array.from({ length: sp.dur.max }, (_, i) => `<i class="${i < sp.dur.left ? 'on' : ''}"></i>`).join('')}${sp.dur.left <= 0 ? ' <small>recharging</small>' : ''}</span>`);
   if (sp.levin) bits.push(`<span class="spNote ${sp.levin.left ? '' : 'bad'}" title="Levin Sword uses left">${sp.levin.left ? `Levin Sword ${sp.levin.left}/${sp.levin.max}` : 'Bronze Sword'}</span>`);
   if (sp.limit !== null && sp.limit !== undefined) bits.push(`<span class="spNote" title="Limit gauge">Limit <span class="limitBar ${sp.limit >= 100 ? 'full' : ''}"><i style="width:${sp.limit}%"></i></span> ${sp.limit}%</span>`);

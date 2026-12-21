@@ -801,3 +801,8 @@ img.ico.statusImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,
 .spCharge.ch-marth i.on, .spCharge.ch-lucina i.on { --pc: #cfd0d2; } .spCharge.ch-mewtwo i.on { --pc: #5717fa; }
 .spCharge.ch-roy i.on, .spCharge.ch-chrom i.on { --pc: #ffc12e; } .spCharge.ch-sheik i.on { --pc: #3a5261; }
 .spCharge[class*="ch-"] i.on { background: var(--pc, #ffd23f); border-color: var(--pc, #ffd23f); box-shadow: 0 0 6px var(--pc, #ffd23f); }
+.spCharge.power { gap: 1px; align-items: center; }
+.koPip { width: 9px; height: 15px; overflow: visible; }
+.koPip path { fill: #0a0d15; stroke: #5b6a88; stroke-width: 22; stroke-linejoin: round; }
+.koPip.on path { fill: #ff7f2b; stroke: #ff7f2b; } .koPip.on { filter: drop-shadow(0 0 3px #ff7f2b); }
+.spCharge.power.max .koPip.on { animation: fullPulse 1s infinite; }
