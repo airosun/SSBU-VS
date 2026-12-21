@@ -233,8 +233,15 @@ const battleArt = f => { const out = [];
   for (const k of Object.keys(ART)) { const m = k.match(/^([^@#]+)(?:@([^#]+))?#(.+)$/); if (!m || m[1] !== f.id || !TAGS[m[3]]) continue;
     const sk = m[2] && f.skins.find(x => x.id === m[2]); out.push({ key: k, name: `${sk ? sk.name : f.defaultSkin || 'Default'} ${TAGS[m[3]] || m[3]}` }); }
   return out.length ? out : null; };
+// official Super Smash Bros. Ultimate fighter numbers; echo fighters share their original's number with ϵ
+const SMASH_NO = { mario: '1', dk: '2', link: '3', samus: '4', dsamus: '4ϵ', yoshi: '5', kirby: '6', fox: '7', pikachu: '8', luigi: '9', ness: '10', falcon: '11', jiggly: '12',
+  peach: '13', daisy: '13ϵ', bowser: '14', ics: '15', sheik: '16', zelda: '17', doc: '18', pichu: '19', falco: '20', marth: '21', lucina: '21ϵ', ylink: '22', ganon: '23',
+  mewtwo: '24', roy: '25', chrom: '25ϵ', gnw: '26', mk: '27', pit: '28', dpit: '28ϵ', zss: '29', wario: '30', snake: '31', ike: '32', pt: '33–35', diddy: '36', lucas: '37',
+  sonic: '38', dedede: '39', olimar: '40', lucario: '41', rob: '42', tlink: '43', wolf: '44', villager: '45', megaman: '46', wft: '47', rosa: '48', mac: '49', greninja: '50',
+  palutena: '54', pacman: '55', robin: '56', shulk: '57', bjr: '58', duckhunt: '59', ryu: '60', ken: '60ϵ', cloud: '61', corrin: '62', bayo: '63', inkling: '64',
+  ridley: '65', simon: '66', richter: '66ϵ', krool: '67', isabelle: '68', incin: '69', plant: '70', joker: '71', hero: '72' };
 const PUBLIC = ROSTER.map(f => ({
-  id: f.id, no: f.no, name: f.name, hp: f.hp, skins: f.skins, defaultSkin: f.defaultSkin, battleArt: battleArt(f), ability: f.ability,
+  id: f.id, no: f.no, smashNo: SMASH_NO[f.id] || String(f.no), name: f.name, hp: f.hp, skins: f.skins, defaultSkin: f.defaultSkin, battleArt: battleArt(f), ability: f.ability,
   forms: f.forms ? f.forms.map(x => ({ name: x.formName, key: x.artKey })) : null,
   formKits: f.forms ? f.forms.map(x => ({ name: x.formName, ...kitText(x) })) : null,
   ...kitText(f),

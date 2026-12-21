@@ -15,8 +15,8 @@
   .dexGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
   .dexCard { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 8px; cursor: pointer; text-align: center; transition: transform .15s, border-color .15s; }
   .dexCard:hover { transform: translateY(-2px); border-color: var(--accent); }
-  .dexCard .pic { height: 150px; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; border-radius: 8px; background: radial-gradient(circle at 50% 70%, #2a3756, #0c1120); }
-  .dexCard .pic img { max-height: 145px; max-width: 100%; object-fit: contain; }
+  .dexCard .pic { height: 150px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 8px; padding: 6px; background: radial-gradient(circle at 50% 50%, #2a3756, #0c1120); }
+  .dexCard .pic img { width: 100%; height: 100%; object-fit: contain; }
   .dexCard h3 { margin: 8px 0 2px; font-size: 14px; }
   .dexCard .mini { font-size: 11px; color: var(--muted); }
   #detail { position: fixed; inset: 0; background: #000a; display: none; align-items: center; justify-content: center; z-index: 50; padding: 12px; }
@@ -25,8 +25,8 @@
   .dHead { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .dHead h2 { margin: 0; font-family: var(--display); font-weight: 400; }
   .dBody { display: grid; grid-template-columns: 220px 1fr; gap: 16px; margin-top: 10px; }
-  .dPic { height: 300px; display: flex; align-items: flex-end; justify-content: center; border-radius: 10px; background: radial-gradient(circle at 50% 70%, #2a3756, #0c1120); overflow: hidden; }
-  .dPic img { max-height: 290px; max-width: 100%; object-fit: contain; }
+  .dPic { height: 300px; padding: 10px; display: flex; align-items: center; justify-content: center; border-radius: 10px; background: radial-gradient(circle at 50% 70%, #2a3756, #0c1120); overflow: hidden; }
+  .dPic img { width: 100%; height: 100%; object-fit: contain; }
   .dRow { margin: 8px 0; line-height: 1.4; }
   .dRow b { margin-right: 4px; }
   .kt { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
@@ -35,7 +35,7 @@
   .dCost { margin-top: 8px; text-align: center; font-size: 13px; } .dCost .skinRow { margin-top: 6px; }
   .skinT .faceWrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .dNav { display: flex; justify-content: space-between; margin-top: 14px; }
-  @media (max-width: 600px) { .dBody { grid-template-columns: 1fr; } .dPic { height: 220px; } .dPic img { max-height: 210px; } }
+  @media (max-width: 600px) { .dBody { grid-template-columns: 1fr; } .dPic { height: 220px; } }
 .formHead { font-weight: 800; color: #ffe08a; margin-top: 8px; }
 </style>
 </head>
@@ -74,7 +74,7 @@ function draw() {
   const key = { name: k => k.name, hp: k => -k.hp, atk: k => -k.atk }[so];
   if (key) shown.sort((x, y) => { const a = key(x), c = key(y); return typeof a === 'string' ? a.localeCompare(c) : a - c; });
   $('#count').textContent = `${shown.length} of ${KITS.length} fighters`;
-  $('#grid').innerHTML = shown.map((k, i) => `<div class="dexCard" data-i="${i}"><div class="pic">${img(k.id)}</div><div class="dexNo">#${String(k.no).padStart(3, '0')}</div><h3>${esc(k.name)}</h3>
+  $('#grid').innerHTML = shown.map((k, i) => `<div class="dexCard" data-i="${i}"><div class="pic">${img(k.id)}</div><div class="dexNo">#${esc(k.smashNo)}</div><h3>${esc(k.name)}</h3>
     <div class="mini">${k.hp} HP · ${k.atk} ATK</div><div class="mini">${esc(k.special.name)} ${typeTag(k.special.type)}</div></div>`).join('');
   document.querySelectorAll('.dexCard').forEach(c => c.onclick = () => open(+c.dataset.i));
 }
@@ -82,7 +82,7 @@ function open(i, skin = null) {
   const k = shown[i]; if (!k) return;
   const cs = costumes(k), cur = cs.find(c => c.id === skin) || cs[0];
   location.hash = k.id;
-  $('#dPanel').innerHTML = `<div class="dHead"><h2><span class="dexNo">#${String(k.no).padStart(3, '0')}</span> ${esc(k.name)}</h2><button class="ghost" id="dClose">✕</button></div>
+  $('#dPanel').innerHTML = `<div class="dHead"><h2><span class="dexNo">#${esc(k.smashNo)}</span> ${esc(k.name)}</h2><button class="ghost" id="dClose">✕</button></div>
     <div class="dBody"><div><div class="dPic">${img(ck(k.id, cur.id))}</div>${cs.length > 1 ? `<div class="dCost"><span class="kt">Costume</span> ${esc(cur.name)}<div class="skinRow">${cs.map(c => `<button class="skinT ${c === cur ? 'on' : ''}" data-skin="${c.id || ''}" title="${esc(c.name)}"><span class="faceWrap">${img(ck(k.id, c.id), 'pimg')}</span></button>`).join('')}</div></div>` : ''}</div><div>
       <div class="statline big"><span><b>${k.hp}</b> HP</span>${k.formKits ? '' : `<span><b>${k.atk}</b> ATK</span>`}</div>
       ${(k.formKits || [k]).map(fk => `${k.formKits ? `<div class="dRow formHead">${esc(fk.name)} · ${fk.atk} ATK</div>` : ''}
