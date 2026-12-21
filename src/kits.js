@@ -42,7 +42,7 @@ Object.assign(HOOKS, {
     if (c.opp.stunT === c.g.T) { c.opp.stunT = c.g.T + 1; c.opp.stunWhy = 'Asleep'; E.emit(c.g, `${E.nameOf(c.opp)} can't act next turn (Asleep).`); E.announce(c.g, c.me, `${E.nameOf(c.opp)} falls asleep!`); }
     else if (E.stun(c.g, c.opp, 'Asleep')) E.announce(c.g, c.me, `${E.nameOf(c.opp)} falls asleep!`);
   } },
-  rest: { onLand: c => { E.addDot(c.g, c.opp, c.me, 'Flower', 2, 3); E.makeVuln(c.g, c.me, 'drowsy after Rest'); E.announce(c.g, c.me, `REST! A flower sprouts on ${E.nameOf(c.opp)}!`); } },
+  rest: { onLand: c => { E.addDot(c.g, c.opp, c.me, 'Flower', 2, 3); E.makeVuln(c.g, c.me, 'Drowsy'); E.announce(c.g, c.me, `REST! A flower sprouts on ${E.nameOf(c.opp)}!`); } },
   vegetable: { roll: (g, p) => {
     let r = g.rng() * 100;
     const v = VEGGIES.find(x => (r -= x[1]) < 0) || VEGGIES[0];
@@ -220,7 +220,8 @@ const BY_ID = Object.fromEntries(ROSTER.map(f => [f.id, f]));
 const kitText = f => ({
   atk: f.atk, strike: f.strike, grab: { name: f.grab.name, type: E.TYPE[f.grab.type], dmg: Math.round(f.atk * f.grabMult) },
   special: { name: f.sp.name, type: f.sp.menuSys ? '???' : E.TYPE[f.sp.type], dmg: f.sp.dmg ?? null, stages: f.sp.stages || null, text: f.sp.text,
-    alt: f.sp.alt ? { name: f.sp.alt.name, type: E.TYPE[f.sp.alt.type], dmg: f.sp.alt.dmg ?? null } : null,
+    alt: f.sp.alt ? { name: f.sp.alt.name, type: E.TYPE[f.sp.alt.type], dmg: f.sp.alt.dmg ?? null, text: f.sp.alt.text } : null,
+    kirby: f.sp.kirbyCopy ? { name: f.sp.kirbyCopy.name, type: E.TYPE[f.sp.kirbyCopy.type], dmg: f.sp.kirbyCopy.dmg ?? null, text: f.sp.kirbyCopy.text } : null,
     variants: f.sp.variants ? f.sp.variants.map(v => ({ name: v.name, type: E.TYPE[v.type], dmg: v.dmg ?? null })) : null,
     fruitSets: f.sp.fruitSets ? f.sp.fruitSets.map(set => set.map(v => ({ name: v.name, dmg: v.dmg }))) : null,
     spells: f.sp.spells ? f.sp.spells.map(v => ({ name: v.name, type: E.TYPE[E.CODE[v.type]], dmg: v.dmg ?? null, mp: v.mp, odds: v.odds, text: v.text })) : null },

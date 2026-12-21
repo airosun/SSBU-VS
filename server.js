@@ -20,6 +20,8 @@ app.get('/api/kits', (_, res) => res.json({ kits: KITS, art: ART, rules: E.RULES
 const studioStore = require('./src/studio').mountStudio(app, new Set(Object.keys(ART)));
 if (studioStore.kind === 'memory' && process.env.NODE_ENV === 'production') console.warn('DATABASE_URL is not set: portrait framing is kept in memory and lost on restart.');
 app.get('/studio', (_, res) => res.sendFile(path.join(__dirname, 'public', 'studio.html')));
+app.get('/api/glossary', (_, res) => res.json(require('./data/glossary.json').slice().sort((a, b) => a.term.localeCompare(b.term))));
+app.get('/glossary', (_, res) => res.sendFile(path.join(__dirname, 'public', 'glossary.html')));
 app.get('/dex', (_, res) => res.sendFile(path.join(__dirname, 'public', 'dex.html')));
 
 const rooms = new Map();

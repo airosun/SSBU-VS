@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary · SSBU VS!</title>
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="style.css">
+<style>
+  body { overflow-y: auto; }
+  .gWrap { max-width: 820px; margin: 0 auto; padding: 20px 18px 60px; }
+  .gHead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .gHead h1 { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 28px; } .gHead h1 span { opacity: .7; font-weight: 700; }
+  .gHead .logo { width: 34px; height: 34px; } .gHead nav { margin-left: auto; display: flex; gap: 8px; }
+  .gIntro { color: #aab3c7; margin: 0 0 14px; }
+  .gTools { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .gTools input { flex: 1; min-width: 200px; padding: 9px 12px; border-radius: 10px; border: 1px solid #2b3550; background: #121828; color: #e8ecf5; font-size: 15px; }
+  .gTools button { padding: 8px 12px; border-radius: 10px; border: 1px solid #2b3550; background: #121828; color: #c9d1e3; cursor: pointer; }
+  .gTools button.on { border-color: #ffe08a; color: #ffe08a; }
+  .gJump { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 16px; } .gJump a { padding: 2px 7px; border-radius: 6px; background: #121828; color: #c9d1e3; text-decoration: none; font-weight: 700; font-size: 13px; }
+  .gLetter { margin: 22px 0 8px; font-size: 20px; color: #ffe08a; border-bottom: 1px solid #222c44; padding-bottom: 4px; }
+  .gItem { background: #121828; border: 1px solid #222c44; border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; scroll-margin-top: 16px; }
+  .gItem:target { border-color: #ffe08a; box-shadow: 0 0 0 2px #ffe08a44; }
+  .gItem h3 { margin: 0 0 4px; font-size: 17px; display: flex; align-items: baseline; gap: 8px; }
+  .gKind { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; padding: 1px 7px; border-radius: 8px; background: #2a3350; color: #c9d1e3; font-weight: 700; }
+  .gKind.Status { background: #4a3a10; color: #ffe08a; }
+  .gAka { color: #8f9ab3; font-size: 12.5px; margin-top: 4px; }
+  .gUsed { color: #8f9ab3; font-size: 12.5px; margin-top: 6px; }
+  .gEmpty { color: #8f9ab3; padding: 20px 0; }
+</style>
+</head>
+<body>
+<div class="gWrap">
+  <div class="gHead">
+    <h1><a href="/" style="color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px"><img class="logo" src="img/smash-ball.png" alt="">SSBU VS! <span>Glossary</span></a></h1>
+    <nav><a class="ghost navLink" href="/dex">Fighters</a><a class="ghost navLink" href="/">⟵ Back to game</a></nav>
+  </div>
+  <p class="gIntro">Every status and rule that kits mention, A to Z. In kits, these words are highlighted with a dashed underline: hover or tap one to see its definition.</p>
+  <div class="gTools"><input id="q" type="search" placeholder="Search terms…" aria-label="Search terms"><button data-k="" class="on">All</button><button data-k="Status">Statuses</button><button data-k="Rule">Rules</button></div>
+  <div class="gJump" id="jump"></div>
+  <div id="list"></div>
+</div>
+<script src="terms.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+let ALL = [], USED = {}, kind = '';
+function draw() {
+  const q = $('#q').value.trim().toLowerCase();
+  const list = ALL.filter(x => (!kind || x.kind === kind) && (!q || [x.term, x.def, ...(x.aliases || [])].join(' ').toLowerCase().includes(q)));
+  const groups = {}; for (const x of list) { const L = x.term.normalize('NFD')[0].toUpperCase(); (groups[L] = groups[L] || []).push(x); }
+  const letters = Object.keys(groups).sort();
+  $('#jump').innerHTML = letters.map(L => `<a href="#letter-${L}">${L}</a>`).join('');
+  $('#list').innerHTML = letters.map(L => `<h2 class="gLetter" id="letter-${L}">${L}</h2>` + groups[L].map(x => `<div class="gItem" id="${termSlug(x.term)}">
+    <h3>${esc(x.term)} <span class="gKind ${esc(x.kind)}">${esc(x.kind)}</span></h3><div>${esc(x.def)}</div>
+    ${x.aliases && x.aliases.length ? `<div class="gAka">Also written: ${x.aliases.map(esc).join(', ')}</div>` : ''}
+    ${USED[x.term] ? `<div class="gUsed">Used by: ${[...USED[x.term]].sort().map(esc).join(', ')}</div>` : ''}</div>`).join('')).join('') || '<div class="gEmpty">No terms match.</div>';
+}
+Promise.all([GLOSSARY, fetch('/api/kits').then(r => r.json())]).then(([g, k]) => {
+  ALL = g.slice().sort((a, b) => a.term.localeCompare(b.term));
+  const key = {}; for (const x of ALL) for (const n of [x.term, ...(x.aliases || [])]) key[n.toLowerCase()] = x.term;
+  // which fighters' kits mention each term
+  for (const f of k.kits) for (const m of JSON.stringify(f).matchAll(/\[\[([^\]|]+)/g)) { const t = key[m[1].toLowerCase()]; if (t) (USED[t] = USED[t] || new Set()).add(f.name); }
+  draw(); if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
+});
+$('#q').oninput = draw;
+document.querySelectorAll('.gTools button').forEach(b => b.onclick = () => { kind = b.dataset.k; document.querySelectorAll('.gTools button').forEach(x => x.classList.toggle('on', x === b)); draw(); });
+</script>
+</body>
+</html>

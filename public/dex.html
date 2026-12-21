@@ -42,6 +42,7 @@
 <body>
 <header>
   <h1><a href="/" style="color:inherit;text-decoration:none;display:flex;align-items:center;gap:8px"><img class="logo" src="img/smash-ball.png" alt="">SSBU VS! <span>Fighters</span></a></h1>
+  <a class="ghost navLink" href="/glossary">Glossary</a>
   <a class="ghost navLink" href="/">⟵ Back to game</a>
 </header>
 <main class="dex">
@@ -55,6 +56,7 @@
   <div class="dexGrid" id="grid"></div>
 </main>
 <div id="detail"><div class="dPanel" id="dPanel"></div></div>
+<script src="terms.js"></script>
 <script>
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -86,8 +88,8 @@ function open(i, skin = null) {
       ${(k.formKits || [k]).map(fk => `${k.formKits ? `<div class="dRow formHead">${esc(fk.name)} · ${fk.atk} ATK</div>` : ''}
       <div class="dRow"><b>${esc(fk.strike)}</b>${typeTag('Strike')} <span class="kt">${fk.atk} DMG</span></div>
       <div class="dRow"><b>${esc(fk.grab.name)}</b>${typeTag(fk.grab.type)} <span class="kt">${fk.grab.dmg} DMG</span></div>
-      <div class="dRow"><b>${esc(fk.special.name)}</b>${typeTag(fk.special.type)}${(fk.special.variants || []).map(v => ` / <b>${esc(v.name)}</b>${typeTag(v.type)}`).join('')} <span class="kt">Special · ${spDmg(fk.special)}</span><div>${esc(fk.special.text)}</div>${fk.special.spells ? `<div class="spellList">${fk.special.spells.map(v => `<div><b>${esc(v.name)}</b>${typeTag(v.type)} <span class="kt">${v.dmg ? v.dmg + ' DMG · ' : ''}${v.mp === 'all' ? 'All' : v.mp} MP · ${v.odds}% odds</span><div>${esc(v.text)}</div></div>`).join('')}</div>` : ''}</div>`).join('')}
-      ${k.ability ? `<div class="dRow"><b>${esc(k.ability.name)}</b><span class="kt">Ability</span><div>${esc(k.ability.text)}</div></div>` : ''}
+      <div class="dRow"><b>${esc(fk.special.name)}</b>${typeTag(fk.special.type)}${(fk.special.variants || []).map(v => ` / <b>${esc(v.name)}</b>${typeTag(v.type)}`).join('')} <span class="kt">Special · ${spDmg(fk.special)}</span><div>${termText(fk.special.text)}</div>${fk.special.alt ? `<div class="altRow"><b>${esc(fk.special.alt.name)}</b> ${typeTag(fk.special.alt.type)} <span class="kt">Becomes${fk.special.alt.dmg ? ` · ${fk.special.alt.dmg} DMG` : ''}</span><div>${termText(fk.special.alt.text)}</div></div>` : ''}${fk.special.kirby ? `<div class="altRow"><b>${esc(fk.special.kirby.name)}</b> ${typeTag(fk.special.kirby.type)} <span class="kt">Kirby's copy</span><div>${termText(fk.special.kirby.text)}</div></div>` : ''}${fk.special.spells ? `<div class="spellList">${fk.special.spells.map(v => `<div><b>${esc(v.name)}</b>${typeTag(v.type)} <span class="kt">${v.dmg ? v.dmg + ' DMG · ' : ''}${v.mp === 'all' ? 'All' : v.mp} MP · ${v.odds}% odds</span><div>${termText(v.text)}</div></div>`).join('')}</div>` : ''}</div>`).join('')}
+      ${k.ability ? `<div class="dRow"><b>${esc(k.ability.name)}</b><span class="kt">Ability</span><div>${termText(k.ability.text)}</div></div>` : ''}
       <div class="dWr"><a href="/studio#${encodeURIComponent(ck(k.id, cur.id))}">Edit framing in the Studio</a></div>
     </div></div>
     <div class="dNav"><button class="ghost" id="dPrev" ${i ? '' : 'disabled'}>← Prev</button><button class="ghost" id="dNext" ${i < shown.length - 1 ? '' : 'disabled'}>Next →</button></div>`;

@@ -18,7 +18,7 @@
    "chipVs": [
     "Strike"
    ],
-   "text": "Reflector. Loses to Strike, but still deals its 4 to the Striker. Deals 4 when it clashes with a Grab/Tether and sends Projectiles back for 1.5x their DMG. Whenever Cape deals damage, the opponent is Turned Around: they take 25% more damage next turn."
+   "text": "Reflector (4 DMG). Reflects Projectiles for 1.5x their DMG. Loses to Strikes but still deals its 4 to the Striker. Deals 4 in a [[Clash]] with a Grab or Tether. Whenever Cape deals damage, the opponent is [[Turned Around]]."
   }
  },
  {
@@ -34,7 +34,7 @@
   "grabMult": 1.2,
   "ability": {
    "name": "Cargo Throws",
-   "text": "Grabs deal 1.2x ATK (16)."
+   "text": "His Grab (Cargo Throw) deals 1.2x ATK (16)."
   },
   "special": {
    "id": "giantpunch",
@@ -48,7 +48,7 @@
    ],
    "maxShieldDmg": 3,
    "maxNoPunish": true,
-   "text": "Strike. Every exchange DK wins charges it a stage (max 3): 10 / 14 / 18 / 24 DMG. Using it spends the charge. At max charge it deals 3 extra Shield damage to a Shield and DK takes no punish when it loses to Shield."
+   "text": "Strike. Charges a stage on every win (max 3): 10 / 14 / 18 / 24 DMG. Using it spends the charge. At max charge: +3 [[Shield DMG]], and no Shield punish if it loses to a Shield."
   }
  },
  {
@@ -68,7 +68,7 @@
    "type": "Projectile",
    "dmg": 4,
    "blast": 12,
-   "text": "Projectile (4 DMG). Once thrown, the bomb is out: on a win it sticks to the opponent; on a clash, whiff or block Link is still holding it; on a loss he's holding it and takes its 4 DMG hit. While it's out, whoever loses an exchange ends up holding it, and Link gets a Detonate toggle to use with any action: after the exchange, the bomb blows up for 12 on whoever holds it (even Link). One bomb at a time."
+   "text": "Projectile (4 DMG). Throws the [[Remote Bomb]]: on a win it sticks to the opponent; on a [[Clash]], [[Whiff]] or block Link keeps holding it; on a loss he holds it and takes its 4. While it's out, Link can pick Detonate with any action: after the exchange it blows up for 12 on whoever holds it (Link included). One bomb at a time."
   }
  },
  {
@@ -96,7 +96,7 @@
    "chargeOn": [
     "Strike"
    ],
-   "text": "Projectile. Every exchange Samus wins with a Strike charges it a stage (max 3): 5 / 9 / 14 / 20 DMG. Using it spends the charge. At max charge it deals 3 extra Shield damage to a Shield."
+   "text": "Projectile. Charges a stage on every Strike win (max 3): 5 / 9 / 14 / 20 DMG. Using it spends the charge. At max charge: +3 [[Shield DMG]]."
   }
  },
  {
@@ -124,7 +124,7 @@
    "chargeOn": [
     "Strike"
    ],
-   "text": "Projectile. Every exchange Dark Samus wins with a Strike charges it a stage (max 3): 5 / 9 / 14 / 20 DMG. Using it spends the charge. At max charge it deals 3 extra Shield damage to a Shield."
+   "text": "Projectile. Charges a stage on every Strike win (max 3): 5 / 9 / 14 / 20 DMG. Using it spends the charge. At max charge: +3 [[Shield DMG]]."
   }
  },
  {
@@ -140,14 +140,14 @@
   "noPoke": true,
   "ability": {
    "name": "Egg Shield",
-   "text": "His Shield can't be Shield Poked."
+   "text": "His Shield can't be [[Shield Poke|Shield Poked]]."
   },
   "special": {
    "id": "egglay",
    "name": "Egg Lay",
    "type": "Tether",
    "dmg": 7,
-   "text": "Tether (7 DMG). On a win the opponent is turned into an Egg: they take 25% more damage next turn."
+   "text": "Tether (7 DMG). On a win, the opponent becomes an [[Egg]]."
   }
  },
  {
@@ -162,7 +162,7 @@
   },
   "ability": {
    "name": "Copy Ability",
-   "text": "Can copy the opponent's Special."
+   "text": "Inhale [[Copied|copies]] the opponent's Special. He loses it after taking damage 4 times (DMG over time doesn't count)."
   },
   "special": {
    "id": "inhale",
@@ -172,7 +172,7 @@
    "copy": true,
    "copyHits": 4,
    "eats": 0.3,
-   "text": "Grab (10 DMG). Beats regular Grabs instead of whiffing (still loses to Tethers). On a win Kirby copies the opponent's Special and Inhale becomes it (same type, DMG and effects). After he takes damage 4 times (wins and clashes that hurt him), he loses it and it turns back into Inhale. Against a Projectile, Inhale eats it instead: the exchange whiffs and Kirby heals 30% of its DMG.",
+   "text": "Grab (10 DMG). Beats regular Grabs instead of [[Whiff|whiffing]] (still loses to Tethers). Against a Projectile it eats it: the exchange is a [[Whiff]] and Kirby heals 30% of the Projectile's DMG. On a win, Kirby [[Copied|copies]] the opponent's Special (same type, DMG and effects).",
    "winsVs": [
     "Grab"
    ]
@@ -197,7 +197,7 @@
    "chipVs": [
     "Strike"
    ],
-   "text": "Reflector. Loses to Strike, but still deals its 7 to the Striker. Deals 7 when it clashes with a Grab/Tether and sends Projectiles back for 1.5x their DMG."
+   "text": "Reflector (7 DMG). Reflects Projectiles for 1.5x their DMG. Loses to Strikes but still deals its 7 to the Striker. Deals 7 in a [[Clash]] with a Grab or Tether."
   }
  },
  {
@@ -216,7 +216,7 @@
    "name": "Thunder",
    "type": "Projectile",
    "dmg": 15,
-   "text": "Projectile (15 DMG). Big enough to beat most Strikes in the roster."
+   "text": "Projectile (15 DMG)."
   }
  },
  {
@@ -235,7 +235,7 @@
    "name": "Green Missile",
    "type": "Strike",
    "dmg": 13,
-   "text": "Strike (13 DMG). 1 in 8 chance to Misfire for double damage (26)."
+   "text": "Strike (13 DMG). 1 in 8 chance to Misfire for double DMG (26). The reveal card shows whether it misfired."
   }
  },
  {
@@ -254,7 +254,7 @@
    "name": "PK Fire",
    "type": "Projectile",
    "dmg": 8,
-   "text": "Projectile (8 DMG). On a win the opponent is Burned for 3 turns (3 damage a turn). If it's reflected or parried back, Ness gets the Burn instead."
+   "text": "Projectile (8 DMG). On a win, the opponent gets [[Burn]] (3 a turn for 3 turns). If it's reflected or [[Parry|parried]] back, Ness gets the [[Burn]] instead."
   }
  },
  {
@@ -275,7 +275,7 @@
    "dmg": 26,
    "shieldDmg": 2,
    "loseClash": true,
-   "text": "Strike (26 DMG). Deals 2 extra Shield damage when it hits a Shield. Loses any clash with another Strike."
+   "text": "Strike (26 DMG). +2 [[Shield DMG]]. Loses every [[Clash]] with another Strike."
   }
  },
  {
@@ -294,13 +294,13 @@
    "name": "Sing",
    "type": "Shield",
    "winDmg": 0,
-   "text": "Shield. On a win the opponent falls asleep (no damage, they can't act next turn). While the opponent is asleep, Sing becomes Rest.",
+   "text": "Shield. No DMG. On a win, the opponent falls [[Asleep]]. That works on an opponent who can't act this turn too. While the opponent is [[Asleep]], Sing becomes Rest.",
    "alt": {
     "id": "rest",
     "name": "Rest",
     "type": "Strike",
     "dmg": 24,
-    "text": "Strike (24 DMG). Plants a Flower on the opponent (2 damage a turn for 3 turns). Jigglypuff takes 25% more damage next turn."
+    "text": "Strike (24 DMG). The opponent gets a [[Flower]] (2 a turn for 3 turns). Afterward Jigglypuff is [[Drowsy]]."
    }
   }
  },
@@ -317,14 +317,14 @@
   "float": true,
   "ability": {
    "name": "Float",
-   "text": "Takes 15% less damage from Grabs."
+   "text": "Takes 15% less DMG from Grabs."
   },
   "special": {
    "id": "vegetable",
    "name": "Vegetable",
    "type": "Projectile",
    "dmg": 8,
-   "text": "Projectile. Pulls a random vegetable: a face (8 DMG, 95%), Dot-Eyes (13, 1.5%), Stitch Face (18, 1.5%), Mr. Saturn (3, 1%, breaks a Shield instantly) or a Bob-omb (24, 1%, breaks a Shield instantly)."
+   "text": "Projectile. Pulls a random vegetable, shown on the reveal card: a face (8 DMG, 95%), Dot-Eyes (13, 1.5%), Stitch Face (18, 1.5%), Mr. Saturn (3, 1%) or a Bob-omb (24, 1%). Mr. Saturn and the Bob-omb cause a [[Shield Break]] in one hit."
   }
  },
  {
@@ -340,14 +340,14 @@
   "float": true,
   "ability": {
    "name": "Float",
-   "text": "Takes 15% less damage from Grabs."
+   "text": "Takes 15% less DMG from Grabs."
   },
   "special": {
    "id": "vegetable",
    "name": "Vegetable",
    "type": "Projectile",
    "dmg": 8,
-   "text": "Projectile. Pulls a random vegetable: a face (8 DMG, 95%), Dot-Eyes (13, 1.5%), Stitch Face (18, 1.5%), Mr. Saturn (3, 1%, breaks a Shield instantly) or a Bob-omb (24, 1%, breaks a Shield instantly)."
+   "text": "Projectile. Pulls a random vegetable, shown on the reveal card: a face (8 DMG, 95%), Dot-Eyes (13, 1.5%), Stitch Face (18, 1.5%), Mr. Saturn (3, 1%) or a Bob-omb (24, 1%). Mr. Saturn and the Bob-omb cause a [[Shield Break]] in one hit."
   }
  },
  {
@@ -363,7 +363,7 @@
   "toughGuy": true,
   "ability": {
    "name": "Tough Guy",
-   "text": "Wins Strike clashes: still takes the half damage, but deals full damage."
+   "text": "Wins every [[Clash]] between Strikes: still takes the half DMG, but deals full DMG."
   },
   "special": {
    "id": "flyingslam",
@@ -373,7 +373,7 @@
    "winsVs": [
     "Grab"
    ],
-   "text": "Grab (14 DMG). Wins against Grabs instead of whiffing. Still loses to Tethers."
+   "text": "Grab (14 DMG). Beats regular Grabs instead of [[Whiff|whiffing]] (still loses to Tethers)."
   }
  },
  {
@@ -389,14 +389,14 @@
   "nana": true,
   "ability": {
    "name": "Nana",
-   "text": "Popo and Nana each hit for half, twice (normal damage in total). At 25% HP Nana is KO'd and everything deals half damage."
+   "text": "Popo and Nana each hit for half, twice (normal DMG in total). At 25% HP Nana is KO'd and everything deals half DMG."
   },
   "special": {
    "id": "blizzard",
    "name": "Blizzard",
    "type": "Strike",
    "dmg": 10,
-   "text": "Strike (10 DMG, two hits of half). On a win while Nana is still in, the opponent is Frozen: they can't act next turn. Once Nana is KO'd, a win Weakens them instead: they take 15% more damage next turn."
+   "text": "Strike (10 DMG, two hits of half). On a win while Nana is in, the opponent is [[Frozen]]. Once Nana is KO'd, a win leaves them [[Weakened]] (+15% next turn) instead."
   }
  },
  {
@@ -422,7 +422,7 @@
     13,
     16
    ],
-   "text": "Projectile. Every exchange Sheik wins adds a Needle (max 5): 4 / 6 / 8 / 11 / 13 / 16 DMG. Throwing it spends the Needles. Same Shield damage at every level."
+   "text": "Projectile. Adds a Needle on every win (max 5): 4 / 6 / 8 / 11 / 13 / 16 DMG. Throwing it spends the Needles."
   }
  },
  {
@@ -444,7 +444,7 @@
    "chipVs": [
     "Strike"
    ],
-   "text": "Reflector (5 DMG). Loses to Strike, but still deals its 5 to the Striker. Deals 5 when it clashes with a Grab/Tether and sends Projectiles back for 1.5x their DMG."
+   "text": "Reflector (5 DMG). Reflects Projectiles for 1.5x their DMG. Loses to Strikes but still deals its 5 to the Striker. Deals 5 in a [[Clash]] with a Grab or Tether."
   }
  },
  {
@@ -463,7 +463,7 @@
    "name": "Dr. Tornado",
    "type": "Strike",
    "dmg": 17,
-   "text": "Strike (17 DMG). After using it, Dr. Mario is Weakened: he takes 15% more damage next turn."
+   "text": "Strike (17 DMG). Using it leaves Dr. Mario [[Weakened]] (+15% next turn)."
   }
  },
  {
@@ -484,7 +484,7 @@
    "type": "Projectile",
    "dmg": 18,
    "recoil": 0.25,
-   "text": "Projectile (18 DMG). Pichu takes recoil every time he uses it, hit or miss: 25% of its DMG (5). His Strike also always costs recoil (20% of its DMG, 2), and his Grab costs 20% of the damage it deals, only when it wins."
+   "text": "Projectile (18 DMG). Pichu takes [[Recoil]] (5) every time he uses it, hit or miss. His Strike also costs [[Recoil]] (2) every time, and his Grab costs [[Recoil]] (20% of its DMG) when it wins."
   },
   "grabRecoil": 0.2
  },
@@ -505,7 +505,7 @@
    "type": "Projectile",
    "dmg": 10,
    "hits": 2,
-   "text": "Projectile (2 shots of 5, 10 total). If it's reflected or parried, only the first shot comes back and the second never fires."
+   "text": "Projectile (2 shots of 5, 10 DMG). If it's reflected or [[Parry|parried]], only the first shot comes back and the second never fires."
   }
  },
  {
@@ -521,7 +521,7 @@
   "tipper": 14,
   "ability": {
    "name": "Tipper",
-   "text": "Every Strike and Special win has a 1 in 6 chance to be a Tipper: Marth hits with 14 ATK instead of 10 (Shieldbreaker scales the same way)."
+   "text": "Every Strike and Special win has a 1 in 6 chance to be a Tipper: Marth hits with 14 ATK instead of 10."
   },
   "special": {
    "id": "shieldbreaker",
@@ -540,7 +540,7 @@
     99
    ],
    "maxNoPunish": true,
-   "text": "Strike (12 DMG at every stage). Every win charges it (max 3). It deals Shield damage by stage: 0 / 1 / 2, and at full charge it breaks a Shield in one hit (no Shield punish). Using it spends the charge."
+   "text": "Strike (12 DMG). Charges a stage on every win (max 3): [[Shield DMG]] 0 / 1 / 2, and at max charge it causes a [[Shield Break]] in one hit (no Shield punish). Using it spends the charge."
   }
  },
  {
@@ -571,7 +571,7 @@
     99
    ],
    "maxNoPunish": true,
-   "text": "Strike (12 DMG at every stage). Every win charges it (max 3). It deals Shield damage by stage: 0 / 1 / 2, and at full charge it breaks a Shield in one hit (no Shield punish). Using it spends the charge."
+   "text": "Strike (12 DMG). Charges a stage on every win (max 3): [[Shield DMG]] 0 / 1 / 2, and at max charge it causes a [[Shield Break]] in one hit (no Shield punish). Using it spends the charge."
   }
  },
  {
@@ -591,7 +591,7 @@
    "type": "Projectile",
    "dmg": 6,
    "returnDmg": 4,
-   "text": "Projectile (6 DMG). On a win it swings back next turn for another 4, whatever the opponent picks, unless they Shield."
+   "text": "Projectile (6 DMG). On a win, it swings back next turn for another 4 whatever the opponent picks, unless they Shield."
   }
  },
  {
@@ -612,7 +612,7 @@
    "dmg": 28,
    "shieldDmg": 3,
    "winClash": true,
-   "text": "Strike (28 DMG). Deals 3 extra Shield damage when it hits a Shield. Wins clashes against other Strikes but still takes their full damage. After using it, Ganondorf is Weakened: he takes 15% more damage next turn."
+   "text": "Strike (28 DMG). +3 [[Shield DMG]]. Wins every [[Clash]] with another Strike but still takes its full DMG. Using it leaves Ganondorf [[Weakened]] (+15% next turn)."
   }
  },
  {
@@ -640,7 +640,7 @@
    "chargeOn": [
     "Grab"
    ],
-   "text": "Projectile. Every Grab win charges it a stage (max 3): 5 / 9 / 14 / 20 DMG. Using it spends the charge. At max charge it deals 3 extra Shield damage to a Shield."
+   "text": "Projectile. Charges a stage on every Grab win (max 3): 5 / 9 / 14 / 20 DMG. Using it spends the charge. At max charge: +3 [[Shield DMG]]."
   }
  },
  {
@@ -672,7 +672,7 @@
     2,
     3
    ],
-   "text": "Strike. Every win charges it (max 3): 11 / 14 / 18 / 22 DMG. Using it spends the charge. At max charge it deals 3 extra Shield damage to a Shield. When it lands it Burns by charge: none at 0, then 1 / 2 / 3 turns (3 damage a turn)."
+   "text": "Strike. Charges a stage on every win (max 3): 11 / 14 / 18 / 22 DMG. Using it spends the charge. At max charge: +3 [[Shield DMG]]. When it lands, the opponent gets [[Burn]] by charge: 3 a turn for 0 / 1 / 2 / 3 turns."
   }
  },
  {
@@ -704,7 +704,7 @@
     4,
     6
    ],
-   "text": "Strike. Every win charges it (max 3): 12 / 15 / 19 / 23 DMG. Using it spends the charge. At max charge it deals 3 extra Shield damage to a Shield. Chrom takes recoil by charge whenever he uses it: none at 0, then 2 / 4 / 6."
+   "text": "Strike. Charges a stage on every win (max 3): 12 / 15 / 19 / 23 DMG. Using it spends the charge. At max charge: +3 [[Shield DMG]]. Chrom takes [[Recoil]] by charge whenever he uses it: 0 / 2 / 4 / 6."
   }
  },
  {
@@ -723,7 +723,7 @@
    "name": "Judge",
    "type": "Strike",
    "dmg": 10,
-   "text": "Strike. Rolls 1-9 (never the same number twice in a row): 1: 2 DMG and 12 recoil · 2: 4 · 3: 6 and 2 Shield damage · 4: 8 · 5: 10 · 6: 10 and Burn (1 a turn, 2 turns) · 7: 14 and heals 4 · 8: 13 and Freezes · 9: 32. Effects happen when it lands; the 1's recoil always happens."
+   "text": "Strike. Rolls 1–9, never the same number twice in a row, shown on the reveal card. 1: 2 DMG and 12 [[Recoil]] (always) · 2: 4 · 3: 6 and +2 [[Shield DMG]] · 4: 8 · 5: 10 · 6: 10 and [[Burn]] (1 a turn for 2 turns) · 7: 14 and heals 4 · 8: 13 and [[Frozen]] · 9: 32. Effects happen when it lands."
   }
  },
  {
@@ -741,7 +741,7 @@
    "id": "dimensionalcape",
    "name": "Dimensional Cape",
    "type": "Counter",
-   "text": "Counter. Beats Strikes for 1.5x ATK (15). Loses to Grabs, Projectiles and Tethers."
+   "text": "Counter. Beats Strikes for 1.5x ATK (15). Loses to Grabs, Tethers and Projectiles."
   }
  },
  {
@@ -761,7 +761,7 @@
    "type": "Strike",
    "dmg": 12,
    "beatsProj": true,
-   "text": "Strike (12 DMG). Beats Projectiles and sends them back like a Reflector (1.5x their DMG)."
+   "text": "Strike (12 DMG). Beats Projectiles and reflects them for 1.5x their DMG."
   }
  },
  {
@@ -781,7 +781,7 @@
    "type": "Strike",
    "dmg": 12,
    "beatsProj": true,
-   "text": "Strike (12 DMG). Beats Projectiles and sends them back like a Reflector (1.5x their DMG)."
+   "text": "Strike (12 DMG). Beats Projectiles and reflects them for 1.5x their DMG."
   }
  },
  {
@@ -800,7 +800,7 @@
    "name": "Paralyzer",
    "type": "Projectile",
    "dmg": 5,
-   "text": "Projectile (5 DMG). On a win the opponent is Paralyzed: they can't act next turn. If it's reflected or parried back, Zero Suit Samus is Paralyzed instead."
+   "text": "Projectile (5 DMG). On a win, the opponent is [[Paralyzed]]. If it's reflected or [[Parry|parried]] back, Zero Suit Samus is [[Paralyzed]] instead."
   }
  },
  {
@@ -819,14 +819,14 @@
    "name": "Chomp",
    "type": "Grab",
    "dmg": 10,
-   "text": "Grab (10 DMG). Heals 2 on a win. Waft charges every turn; after 10 turns Chomp turns into Waft until he uses it.",
+   "text": "Grab (10 DMG). Heals 2 on a win. Waft charges every turn; after 10 turns Chomp becomes Waft until he uses it.",
    "alt": {
     "id": "waft",
     "name": "Waft",
     "type": "Strike",
     "dmg": 30,
     "shieldDmg": 2,
-    "text": "Strike (30 DMG). Deals 2 extra Shield damage when it hits a Shield. Using it resets the Waft charge."
+    "text": "Strike (30 DMG). +2 [[Shield DMG]]. Using it resets the Waft charge."
    }
   }
  },
@@ -848,7 +848,7 @@
    "blast": 16,
    "autoT": 5,
    "bombName": "C4",
-   "text": "Bonus action: pick Plant C4 together with a regular action. The C4 sticks to the opponent before the turn plays out, then whoever loses an exchange ends up holding it (it doesn't move on a clash or whiff). Once planted, the toggle becomes Detonate: after the turn plays out, it blows up for 16 on whoever holds it (even Snake). It goes off on its own after 5 turns."
+   "text": "Bonus action: pick Plant C4 together with a regular action. The [[C4]] sticks to the opponent before the turn plays out; after that, whoever loses an exchange holds it (it doesn't move on a [[Clash]] or [[Whiff]]). Once planted, the toggle becomes Detonate: after the turn it blows up for 16 on whoever holds it (Snake included). It goes off on its own after 5 turns."
   }
  },
  {
@@ -866,7 +866,7 @@
    "id": "ikecounter",
    "name": "Counter",
    "type": "Counter",
-   "text": "Counter. Beats Strikes for 1.5x ATK (18) and Burns them (2 a turn, 2 turns). Loses to Grabs, Projectiles and Tethers."
+   "text": "Counter. Beats Strikes for 1.5x ATK (18). On a win, the opponent gets [[Burn]] (2 a turn for 2 turns). Loses to Grabs, Tethers and Projectiles."
   }
  },
  {
@@ -875,7 +875,7 @@
   "hp": 100,
   "ability": {
    "name": "Switch",
-   "text": "Pick Switch together with an action: after the turn, the next Pokémon comes out (always Squirtle > Ivysaur > Charizard > Squirtle). Can start as any of the three. One shared HP bar."
+   "text": "Pick Switch together with an action: after the turn the next Pokémon comes out (Squirtle > Ivysaur > Charizard > Squirtle). Can start as any of the three. One shared HP bar."
   },
   "forms": [
    {
@@ -891,7 +891,7 @@
      "id": "withdraw",
      "name": "Withdraw",
      "type": "Counter",
-     "text": "Counter. Beats Strikes for 1.5x ATK (14) and Weakens the opponent: they take 2 more damage from each hit next turn."
+     "text": "Counter. Beats Strikes for 1.5x ATK (14). On a win, the opponent is [[Weakened]] (+2 next turn). Loses to Grabs, Tethers and Projectiles."
     }
    },
    {
@@ -909,7 +909,7 @@
      "type": "Projectile",
      "dmg": 12,
      "hits": 3,
-     "text": "Projectile (3 leaves of 4, 12 total). If it's reflected or parried, only one leaf is thrown and sent back."
+     "text": "Projectile (3 leaves of 4, 12 DMG). If it's reflected or [[Parry|parried]], only one leaf is thrown and sent back."
     }
    },
    {
@@ -927,7 +927,7 @@
      "type": "Strike",
      "dmg": 24,
      "recoil": 0.2,
-     "text": "Strike (24 DMG). Charizard takes recoil every time it's used: 20% of its DMG (5)."
+     "text": "Strike (24 DMG). Charizard takes [[Recoil]] (5) every time it's used."
     }
    }
   ]
@@ -956,7 +956,7 @@
      "dmg": 12
     }
    ],
-   "text": "Two versions to pick from: Monkey Flip (Grab, 12 DMG) or Monkey Kick (Strike, 12 DMG). Both count as the same move for staling. A win with either Weakens the opponent: they take 2 more damage from each hit next turn."
+   "text": "Pick a version: Monkey Flip (Grab, 12 DMG) or Monkey Kick (Strike, 12 DMG). Both count as one move for [[Stale|staling]]. On a win with either, the opponent is [[Weakened]] (+2 next turn)."
   }
  },
  {
@@ -975,7 +975,7 @@
    "name": "PK Freeze",
    "type": "Projectile",
    "dmg": 5,
-   "text": "Projectile (5 DMG). On a win the opponent is Frozen: they can't act next turn. Using it Weakens Lucas: he takes 3 more damage from each hit that turn and the next."
+   "text": "Projectile (5 DMG). On a win, the opponent is [[Frozen]]. Using it leaves Lucas [[Weakened]] (+3 this turn and next)."
   }
  },
  {
@@ -996,7 +996,7 @@
    "dmg": 12,
    "cleanClash": true,
    "beatsWeakProj": true,
-   "text": "Strike (12 DMG). Wins clashes against any other Strike without taking damage. Also beats Projectiles that do less than 12."
+   "text": "Strike (12 DMG). Wins every [[Clash]] with another Strike without taking damage. Beats Projectiles under 12 DMG."
   }
  },
  {
@@ -1016,7 +1016,7 @@
    "type": "Projectile",
    "dmg": 12,
    "returnable": true,
-   "text": "Projectile (12 DMG). Beats Strikes of 10 or less. A Strike of 11 or more sends the Gordo back, and so does another Projectile close in DMG (within 2): King Dedede takes the Gordo's 12.",
+   "text": "Projectile (12 DMG). Beats Strikes of 10 DMG or less. A Strike of 11 or more sends the Gordo back, and so does a Projectile within 2 DMG of it: King Dedede takes its 12.",
    "returnAt": 11
   }
  },
@@ -1052,7 +1052,7 @@
   },
   "ability": {
    "name": "Pikmin",
-   "text": "Up to 3 Pikmin; the first is the lead. Every win plucks one (Red > Yellow > Blue > White > Purple > Red; he starts with Red, Yellow, Blue). Every loss KOs the lead. With Pikmin his Grab is a Tether (Launch); a Blue lead makes it Blast Off! for 2x DMG, a Purple lead doubles his Strike. With no Pikmin his Strike (Chop) and Grab (Toss Up, a normal Grab) deal half."
+   "text": "Up to 3 Pikmin; the first is the lead. Every win plucks one (Red > Yellow > Blue > White > Purple > Red; he starts with Red, Yellow, Blue). Every loss KOs the lead. With Pikmin his Grab is a Tether (Launch); a Blue lead makes it Blast Off! for 2x DMG, and a Purple lead doubles his Strike. With no Pikmin his Strike (Chop) and Grab (Toss Up, a regular Grab) deal half."
   },
   "special": {
    "id": "pikminthrow",
@@ -1066,7 +1066,7 @@
     "white": 6,
     "purple": 11
    },
-   "text": "Projectile. Throws the lead Pikmin (6 DMG, Purple 11); it's gone and the next one leads. When it lands: Red Burns (2 a turn, 2 turns), Yellow Weakens (+2 damage taken next turn), White Poisons (2 a turn, 4 turns). Needs at least one Pikmin. Kirby can copy it: he starts with no Pikmin and plucks them in the same order, without Olimar's other Pikmin effects.",
+   "text": "Projectile. Throws the lead Pikmin (6 DMG, Purple 11); it's gone and the next one leads. Needs at least one Pikmin. When it lands: Red gives [[Burn]] (2 a turn for 2 turns), Yellow leaves them [[Weakened]] (+2 next turn), White gives [[Poison]] (2 a turn for 4 turns). Kirby can copy it: he starts with no Pikmin, plucks them in the same order, and gets none of Olimar's other Pikmin effects.",
    "pikminSys": {
     "start": [
      "red",
@@ -1102,7 +1102,7 @@
   "aura": true,
   "ability": {
    "name": "Aura",
-   "text": "Lucario hits harder the more HP he's missing: 0.66x damage at full HP, rising with every point lost, up to 1.67x at 25 HP or less. Affects all his damage, Aura Sphere included."
+   "text": "Lucario hits harder the more HP he's missing: 0.66x DMG at full HP, rising with every point lost, up to 1.67x at 25 HP or less. Affects all his DMG."
   },
   "special": {
    "id": "aurasphere",
@@ -1131,7 +1131,7 @@
    "dmg": 12,
    "beatsProj": true,
    "reflectMult": 1,
-   "text": "Strike (12 DMG). Also beats Projectiles, sending them back for the Projectile's own DMG (not Arm Rotor's)."
+   "text": "Strike (12 DMG). Beats Projectiles and sends them back for the Projectile's own DMG."
   }
  },
  {
@@ -1151,7 +1151,7 @@
    "type": "Projectile",
    "dmg": 12,
    "hits": 3,
-   "text": "Projectile (3 arrows of 4, 12 total). If it's reflected or parried, only the first arrow comes out and is sent back."
+   "text": "Projectile (3 arrows of 4, 12 DMG). If it's reflected or [[Parry|parried]], only the first arrow comes out and is sent back."
   }
  },
  {
@@ -1186,13 +1186,13 @@
   "grabPockets": true,
   "ability": {
    "name": "Grab-Activated Pocket",
-   "text": "His Grab (Net) beats Projectiles: it catches them (no damage) and pockets them for Pocket."
+   "text": "His Grab (Net) beats Projectiles: it catches them (no DMG) into the [[Pocket]]."
   },
   "special": {
    "id": "pocket",
    "name": "Pocket",
    "type": "Reflector",
-   "text": "Reflector. Absorbs a Projectile instead of reflecting it (no damage). Once a Projectile is pocketed (by Pocket or Net), Pocket becomes it (Pocket: [name], 1.2x its DMG) and can be thrown at the opponent, then it's empty again. A new catch replaces what's in the Pocket."
+   "text": "Reflector. Catches a Projectile instead of reflecting it (no DMG) and puts it in the [[Pocket]]. With something in the Pocket, the Special becomes Pocket: [name], a Projectile that throws it for 1.2x its DMG."
   }
  },
  {
@@ -1210,7 +1210,7 @@
    "id": "leafshield",
    "name": "Leaf Shield",
    "type": "Shield",
-   "text": "Shield. Using it surrounds Mega Man with 4 leaves: on every loss they absorb 1 damage each and he loses a leaf. While leaves are out it becomes Leaf Shield Throw.",
+   "text": "Shield. Surrounds Mega Man with 4 leaves. Each loss, the leaves absorb 1 DMG apiece, then one leaf is gone. While leaves are out, it becomes Leaf Shield Throw.",
    "alt": {
     "id": "leafthrow",
     "name": "Leaf Shield Throw",
@@ -1236,7 +1236,7 @@
    "name": "Deep Breathing",
    "type": "Shield",
    "winDmg": 0,
-   "text": "Shield. On a win it does no damage, heals 4 and boosts all her damage by 25% for the next 3 turns. Can't be used while the boost is active."
+   "text": "Shield. No DMG. On a win, heals 4 and boosts all her DMG by 25% for the next 3 turns. Can't be used while the boost is active."
   }
  },
  {
@@ -1252,20 +1252,20 @@
   "luma": true,
   "ability": {
    "name": "Luma",
-   "text": "Luma has its own 15 HP. While Luma is out, damage from losing an exchange is split: Luma takes half (as much as it has left). When Luma is KO'd, a new one appears 3 turns later."
+   "text": "Luma has its own 15 HP. While Luma is out, DMG from a lost exchange is split: Luma takes half (as much as it has left). A KO'd Luma comes back 3 turns later."
   },
   "special": {
    "id": "lumashot",
    "name": "Luma Shot",
    "type": "Projectile",
    "dmg": 9,
-   "text": "Projectile (9 DMG). Needs Luma. If it loses, Rosalina takes the full damage (no split). In a Projectile clash, Luma takes half the other Projectile's DMG. Kirby copies it as Star Bits (same DMG, no Luma needed).",
+   "text": "Projectile (9 DMG). Needs Luma. If it loses, Rosalina takes the full DMG (no Luma split). In a Projectile [[Clash]], Luma takes half the other Projectile's DMG.",
    "kirbyCopy": {
     "id": "starbits",
     "name": "Star Bits",
     "type": "Projectile",
     "dmg": 9,
-    "text": "Projectile (9 DMG). Kirby's copy of Luma Shot: no Luma needed, and no Luma split."
+    "text": "Projectile (9 DMG). Kirby's copy of Luma Shot: no Luma needed and no Luma split."
    }
   }
  },
@@ -1284,21 +1284,21 @@
   "powerMeter": true,
   "ability": {
    "name": "Power Meter",
-   "text": "Charges to 10: +2 on a win, +1 on a loss or on a clash that hurts him, nothing on a whiff. When full, Straight Lunge turns into KO Uppercut. If a Grab or Tether beats him while it's full, before he uses KO Uppercut, the meter empties. His Haymaker does 2 extra Shield damage when it hits a Shield; his Pummel does 7."
+   "text": "Charges to 10: +2 on a win, +1 on a loss or a [[Clash]] that hurts him, nothing on a [[Whiff]]. When full, Straight Lunge becomes KO Uppercut. If a Grab or Tether beats him while it's full, the meter empties. His Haymaker has +2 [[Shield DMG]]; his Pummel deals 0.7x ATK (7)."
   },
   "special": {
    "id": "straightlunge",
    "name": "Straight Lunge",
    "type": "Strike",
    "dmg": 14,
-   "text": "Strike (14 DMG). Using it Weakens Little Mac: he takes 2 more damage from each hit next turn. Becomes KO Uppercut when the Power Meter is full.",
+   "text": "Strike (14 DMG). Using it leaves Little Mac [[Weakened]] (+2 next turn). Becomes KO Uppercut when the Power Meter is full.",
    "alt": {
     "id": "kouppercut",
     "name": "KO Uppercut",
     "type": "Strike",
     "dmg": 30,
     "shieldDmg": 3,
-    "text": "Strike (30 DMG). 3 extra Shield damage. Empties the Power Meter whether it wins or not."
+    "text": "Strike (30 DMG). +3 [[Shield DMG]]. Empties the Power Meter whether it wins or not."
    }
   }
  },
@@ -1317,7 +1317,7 @@
    "id": "substitute",
    "name": "Substitute",
    "type": "Counter",
-   "text": "Counter. Beats Strikes for 1.5x ATK (15). If it loses, Greninja takes only half the damage."
+   "text": "Counter. Beats Strikes for 1.5x ATK (15). If it loses, Greninja takes only half the DMG. Loses to Grabs, Tethers and Projectiles."
   }
  },
  {
@@ -1337,7 +1337,7 @@
    "type": "Counter",
    "dmg": 5,
    "durability": 3,
-   "text": "Counter or Reflector, whichever does better against the opponent's pick (Counter if it's a tie); the reveal card shows which. As a Counter it beats Strikes for 1.5x ATK (17); as a Reflector it sends Projectiles back for 1.5x. Loses to Grabs and Tethers. 3 uses, then it needs 1 turn to recharge."
+   "text": "Counter or Reflector, whichever does better against the opponent's pick (Counter on a tie), shown on the reveal card. As a Counter it beats Strikes for 1.5x ATK (17); as a Reflector it reflects Projectiles for 1.5x. Loses to Grabs and Tethers. 3 uses, then it recharges for 1 turn."
   }
  },
  {
@@ -1417,7 +1417,7 @@
      }
     ]
    ],
-   "text": "Projectile. Pick one of 4 fruits; the set alternates every turn. Set 1: Cherry (2 hits of 2), Strawberry (3 hits of 2), Orange (7), Apple (7 + 2). Set 2: Melon (12), Galaxian (2 hits of 4, Weakens +2 next turn), Bell (7, Stuns next turn), Key (16). All count as one move for staling."
+   "text": "Projectile. Pick one of 4 fruits; the set alternates every turn. Set 1: Cherry (2 hits of 2), Strawberry (3 hits of 2), Orange (7), Apple (7 + 2). Set 2: Melon (12), Galaxian (2 hits of 4, [[Weakened]] +2 next turn), Bell (7, [[Stunned]]), Key (16). All fruits count as one move for [[Stale|staling]]."
   }
  },
  {
@@ -1439,7 +1439,7 @@
   },
   "ability": {
    "name": "Weapon Durability",
-   "text": "Every Strike uses up the Levin Sword (3 uses). Levin Sword Strike does ATK +3 (14); once it's out, Strike becomes Bronze Sword Strike for ATK -3 (8). The Levin Sword recharges fully 1 turn after it runs out."
+   "text": "Every Strike uses the Levin Sword (3 uses): Levin Sword Strike deals ATK +3 (14). Once it's used up, Strike becomes Bronze Sword Strike for ATK −3 (8). The Levin Sword recharges 1 turn after it runs out."
   },
   "special": {
    "id": "nosferatu",
@@ -1447,7 +1447,7 @@
    "type": "Grab",
    "dmg": 10,
    "durability": 3,
-   "text": "Grab (10 DMG). On a win Robin heals half the damage it dealt. 3 uses, then it needs 1 turn to recharge."
+   "text": "Grab (10 DMG). On a win, Robin heals half the DMG it dealt. 3 uses, then it recharges for 1 turn."
   }
  },
  {
@@ -1463,13 +1463,13 @@
   "arts": true,
   "ability": {
    "name": "Monado Arts",
-   "text": "Pick an Art together with any action. Buster: wins +4 and Weaken the opponent (+4 damage taken next turn). Shield: losses take 4 less, wins deal 4 less. Speed: his Strikes win clashes and beat Projectiles, wins deal 2 less. An Art lasts 3 turns (counting the turn it's picked) and goes on a 5-turn cooldown. Picking another Art replaces the active one."
+   "text": "Pick an Art together with any action. Buster: wins +4 and the opponent is [[Weakened]] (+4 next turn). Shield: losses take 4 less, wins deal 4 less. Speed: his Strikes win [[Clash|clashes]] and beat Projectiles, wins deal 2 less. An Art lasts 3 turns (counting the turn it's picked), then has a 5-turn cooldown. Picking another Art replaces the active one."
   },
   "special": {
    "id": "vision",
    "name": "Vision",
    "type": "Counter",
-   "text": "Counter. Beats Strikes for 1.5x ATK (17). On a win there's a 1 in 3 chance of Reading the Future for 1.2x (20)."
+   "text": "Counter. Beats Strikes for 1.5x ATK (17). On a win, 1 in 3 chance to Read the Future for 1.2x (20). Loses to Grabs, Tethers and Projectiles."
   }
  },
  {
@@ -1485,7 +1485,7 @@
   "clownCar": true,
   "ability": {
    "name": "Clown Car",
-   "text": "The Clown Car protects him: every loss has a 1 in 6 chance to deal only half damage."
+   "text": "Every loss has a 1 in 6 chance to deal only half DMG."
   },
   "special": {
    "id": "clowncardash",
@@ -1493,7 +1493,7 @@
    "type": "Strike",
    "dmg": 13,
    "noClashDmg": true,
-   "text": "Strike (13 DMG). Takes no damage in a clash with another Strike."
+   "text": "Strike (13 DMG). Takes no damage in a [[Clash]] with another Strike."
   }
  },
  {
@@ -1512,7 +1512,7 @@
    "name": "Wild Gunman",
    "type": "Projectile",
    "dmg": 10,
-   "text": "Projectile. Summons 1 of 5 Gunmen at random (never the same one twice in a row): Leader 10, Black Suit 9, Sombrero 11 + Burn (1 a turn, 2 turns), Short 2 shots of 4, Tall 8 + Weaken (+2 damage taken next turn)."
+   "text": "Projectile. Summons 1 of 5 Gunmen at random (never the same one twice in a row), shown on the reveal card: Leader 10 · Black Suit 9 · Sombrero 11 and [[Burn]] (1 a turn for 2 turns) · Short 2 shots of 4 · Tall 8 and [[Weakened]] (+2 next turn)."
   }
  },
  {
@@ -1531,7 +1531,7 @@
    "name": "Hadoken",
    "type": "Projectile",
    "dmg": 9,
-   "text": "Projectile (9 DMG). Every Hadoken win powers up the next Hadoken: +5 (14) and Burns on a win (2 damage, 1 turn)."
+   "text": "Projectile (9 DMG). Every Hadoken win leaves the next Hadoken [[Powered Up]]: +5 (14) and [[Burn]] on a win (2 a turn for 1 turn)."
   }
  },
  {
@@ -1550,7 +1550,7 @@
    "name": "Shoryuken",
    "type": "Strike",
    "dmg": 12,
-   "text": "Strike (12 DMG). Every Shoryuken win powers up the next Shoryuken: +5 (17) and Burns on a win (2 damage, 1 turn)."
+   "text": "Strike (12 DMG). Every Shoryuken win leaves the next Shoryuken [[Powered Up]]: +5 (17) and [[Burn]] on a win (2 a turn for 1 turn)."
   }
  },
  {
@@ -1566,7 +1566,7 @@
   "limit": true,
   "ability": {
    "name": "Limit",
-   "text": "His Limit gauge fills 1.5% for every point of damage he deals and 2% for every point he takes. At 100% Cross Slash becomes Limit Cross Slash. The gauge empties when he uses it, or on its own 3 turns after filling."
+   "text": "The Limit gauge fills 1.5% per point of DMG he deals and 2% per point he takes. At 100% Cross Slash becomes Limit Cross Slash. It empties when he uses it, or on its own 3 turns after filling."
   },
   "special": {
    "id": "crossslash",
@@ -1574,14 +1574,14 @@
    "type": "Strike",
    "dmg": 13,
    "shieldDmg": 1,
-   "text": "Strike (13 DMG). 1 extra Shield damage. Becomes Limit Cross Slash at 100% Limit.",
+   "text": "Strike (13 DMG). +1 [[Shield DMG]]. Becomes Limit Cross Slash at 100% Limit.",
    "alt": {
     "id": "limitcrossslash",
     "name": "Limit Cross Slash",
     "type": "Strike",
     "dmg": 24,
     "shieldDmg": 2,
-    "text": "Strike (24 DMG). 2 extra Shield damage. Empties the Limit gauge."
+    "text": "Strike (24 DMG). +2 [[Shield DMG]]. Empties the Limit gauge."
    }
   }
  },
@@ -1600,7 +1600,7 @@
    "id": "countersurge",
    "name": "Counter Surge",
    "type": "Counter",
-   "text": "Counter. Beats Strikes for 1.5x ATK (17). Each Counter Surge win builds a streak for the next one: +0, then +2, then +4. Other moves in between keep the streak; only losing with Counter Surge resets it."
+   "text": "Counter. Beats Strikes for 1.5x ATK (17). Each Counter Surge win builds a streak for the next one: +0, then +2, then +4. Other moves keep the streak; only losing with Counter Surge resets it. Loses to Grabs, Tethers and Projectiles."
   }
  },
  {
@@ -1616,14 +1616,14 @@
   "bulletArts": true,
   "ability": {
    "name": "Bullet Arts",
-   "text": "Every Strike also fires 2 extra hits of 1 damage, win or lose."
+   "text": "Every Strike also fires 2 extra hits of 1 DMG, win or lose."
   },
   "special": {
    "id": "witchtime",
    "name": "Witch Time",
    "type": "Counter",
    "winDmg": 0,
-   "text": "Counter. On a win it does no damage, but the opponent is Slowed (can't act next turn) and Weakened (+3 damage taken next turn)."
+   "text": "Counter. No DMG. On a win, the opponent is [[Slowed]] and [[Weakened]] (+3 next turn). Loses to Grabs, Tethers and Projectiles."
   }
  },
  {
@@ -1639,14 +1639,14 @@
   "inkTank": true,
   "ability": {
    "name": "Ink Tank",
-   "text": "5 Ink. Every Strike and Grab uses 1; with the tank empty they do 2 less. Shielding refills 2. Every Strike or Grab win inks the opponent: each Ink adds 2 to the damage they take for 2 turns."
+   "text": "5 Ink. Every Strike and Grab uses 1; with the tank empty they deal 2 less. Shielding refills 2. Every Strike or Grab win leaves the opponent [[Inked]] (+1 stack)."
   },
   "special": {
    "id": "splatroller",
    "name": "Splat Roller",
    "type": "Grab",
    "dmg": 6,
-   "text": "Grab (6 DMG). On a win the opponent is Buried: they can't act next turn, and when they dig out all their Ink washes off. Works on a dizzy or paralyzed opponent too, but a fighter can't be Buried twice in a row (Splat Roller on a Buried opponent only deals damage)."
+   "text": "Grab (6 DMG). On a win, the opponent is [[Buried]], even if they're [[Dizzy]] or [[Paralyzed]] this turn. On an opponent who's already Buried, it only deals its DMG."
   }
  },
  {
@@ -1666,7 +1666,7 @@
    "type": "Grab",
    "dmg": 12,
    "pirateRush": true,
-   "text": "Grab. Hits harder the less HP the opponent has left: 12 + (1 - their HP / their max HP) x 8 (12 at full HP, 20 at 0)."
+   "text": "Grab. Hits harder the less HP the opponent has: 12 + (1 − their HP ÷ max HP) × 8, so 12 at full HP up to 20 at 0."
   }
  },
  {
@@ -1685,7 +1685,7 @@
    "name": "Holy Water",
    "type": "Projectile",
    "dmg": 9,
-   "text": "Projectile (9 DMG). On a win the opponent Burns: 3 damage a turn for 2 turns."
+   "text": "Projectile (9 DMG). On a win, the opponent gets [[Burn]] (3 a turn for 2 turns)."
   }
  },
  {
@@ -1704,7 +1704,7 @@
    "name": "Holy Water",
    "type": "Projectile",
    "dmg": 9,
-   "text": "Projectile (9 DMG). On a win the opponent Burns: 3 damage a turn for 2 turns."
+   "text": "Projectile (9 DMG). On a win, the opponent gets [[Burn]] (3 a turn for 2 turns)."
   }
  },
  {
@@ -1719,14 +1719,14 @@
   },
   "ability": {
    "name": "Belly Super Armor",
-   "text": "Belly Armor (15 HP). When he uses Strike and loses or clashes, half the damage he takes goes to the armor instead of his HP. Every win restores 3 armor. If the armor runs out he's dizzy (like a Shield break) and it refills when he recovers."
+   "text": "Belly Armor (15 HP). When he Strikes and loses or [[Clash|clashes]], half the DMG he takes goes to the armor. Every win restores 3. If it runs out he's [[Dizzy]], and it refills when he recovers."
   },
   "special": {
    "id": "gutcheck",
    "name": "Gut Check",
    "type": "Counter",
    "gutCheck": true,
-   "text": "Counter. Beats Strikes for 1.5x ATK (20). If it loses to a Projectile, Belly Armor kicks in (half the damage goes to the armor)."
+   "text": "Counter. Beats Strikes for 1.5x ATK (20). If it loses to a Projectile, Belly Armor takes half the DMG. Loses to Grabs, Tethers and Projectiles."
   },
   "belly": true
  },
@@ -1742,7 +1742,7 @@
   },
   "ability": {
    "name": "Grab-Activated Pocket",
-   "text": "Her Grab (Net Throw) beats Projectiles: it catches them (no damage) and pockets them."
+   "text": "Her Grab (Net Throw) beats Projectiles: it catches them (no DMG) into the [[Pocket]]."
   },
   "special": {
    "id": "fishingrod",
@@ -1753,7 +1753,7 @@
    "whiffVs": [
     "Shield"
    ],
-   "text": "Tether. Whiffs on Shield. Beats Projectiles and pockets them (no damage). Once a Projectile is pocketed (by Fishing Rod or Net Throw), Fishing Rod becomes Pocket: [name], a Projectile that throws it back for 1.2x its DMG."
+   "text": "Tether (8 DMG). [[Whiff|Whiffs]] on Shield. Beats Projectiles and catches them (no DMG) into the [[Pocket]]. With something in the Pocket, the Special becomes Pocket: [name], a Projectile that throws it for 1.2x its DMG."
   },
   "grabPockets": true
  },
@@ -1774,7 +1774,7 @@
    "type": "Counter",
    "winDmg": 6,
    "revengeSet": true,
-   "text": "Counter. On a win deals 6 and Powers Up his next win (1.8x DMG). The Power Up stays until he uses it or loses to a Grab or Tether."
+   "text": "Counter (6 DMG). On a win, Incineroar gets [[Revenge]]. Loses to Grabs, Tethers and Projectiles."
   }
  },
  {
@@ -1795,7 +1795,7 @@
    "dmg": 12,
    "shieldDmg": 1,
    "clashStrike": true,
-   "text": "Projectile (12 DMG). +1 Shield DMG. Clashes with Strikes: both take full damage."
+   "text": "Projectile (12 DMG). +1 [[Shield DMG]]. Against a Strike it's a [[Clash]] where both take full DMG."
   }
  },
  {
@@ -1810,7 +1810,7 @@
   },
   "ability": {
    "name": "Rebellion Gauge",
-   "text": "Fills 10% every turn, 1% per point of damage taken, 0.5% per point of damage dealt, and 2.5% per point absorbed by Rebel's Guard. When full, Arsène fights with him: Strike becomes Arsène Dagger Slash (1.2x DMG) and Rebel's Guard becomes Tetrakarn / Makarakarn. While Arsène is out the gauge drains 25% a turn and 1% per point of damage taken (4 turns at most); when it empties he leaves and the gauge starts over."
+   "text": "Fills 10% every turn, 1% per point of DMG taken, 0.5% per point of DMG dealt, and 2.5% per point absorbed by Rebel's Guard. When full, [[Arsène]] comes out for up to 4 turns, then the gauge starts over."
   },
   "special": {
    "id": "rebelsguard",
@@ -1818,7 +1818,7 @@
    "type": "Counter",
    "winDmg": 5,
    "rebelGuard": true,
-   "text": "Counter. On a win deals 5 and absorbs the attack it beat: +2.5% Rebellion per point of damage that attack would have done. Becomes Tetrakarn / Makarakarn while Arsène is out.",
+   "text": "Counter (5 DMG). On a win, absorbs the beaten attack: +2.5% Rebellion per point of DMG it would have done. Loses to Grabs, Tethers and Projectiles. Becomes Tetrakarn / Makarakarn while [[Arsène]] is out.",
    "alt": {
     "id": "tetrakarn",
     "name": "Tetrakarn / Makarakarn",
@@ -1829,7 +1829,7 @@
      "Counter": "Tetrakarn",
      "Reflector": "Makarakarn"
     },
-    "text": "Becomes whichever does better against the opponent's move: Tetrakarn (Counter) against Strikes, Makarakarn (Reflector) against Projectiles, and Tetrakarn when both would lose (Grabs, Tethers). Both do 1.2x the normal Counter / Reflector damage."
+    "text": "Counter or Reflector, whichever does better against the opponent's pick, shown on the reveal card: Tetrakarn (Counter) against Strikes, Makarakarn (Reflector) against Projectiles, and Tetrakarn when both would lose (Grabs, Tethers). Both deal 1.2x normal Counter / Reflector DMG."
    }
   },
   "rebel": true,
@@ -1847,7 +1847,7 @@
   },
   "ability": {
    "name": "MP Gauge",
-   "text": "Spells cost MP (100 max, starts full). Strike restores 1 MP per point of damage it deals, and he gains 0.5 MP per point of damage he takes."
+   "text": "Spells cost MP (100 max, starts full). Strike restores 1 MP per point of DMG it deals, and he gains 0.5 MP per point of DMG he takes."
   },
   "special": {
    "id": "commandselection",
@@ -1863,7 +1863,7 @@
      "odds": 10,
      "dmg": 14,
      "excl": "kaboom",
-     "text": "14 DMG."
+     "text": "Projectile (14 DMG)."
     },
     {
      "id": "kaboom",
@@ -1873,7 +1873,7 @@
      "odds": 10,
      "dmg": 26,
      "excl": "bang",
-     "text": "26 DMG."
+     "text": "Projectile (26 DMG)."
     },
     {
      "id": "sizz",
@@ -1883,7 +1883,7 @@
      "odds": 10,
      "dmg": 12,
      "excl": "sizzle",
-     "text": "12 DMG."
+     "text": "Projectile (12 DMG)."
     },
     {
      "id": "sizzle",
@@ -1893,7 +1893,7 @@
      "odds": 10,
      "dmg": 22,
      "excl": "sizz",
-     "text": "22 DMG."
+     "text": "Projectile (22 DMG)."
     },
     {
      "id": "flameslash",
@@ -1902,7 +1902,7 @@
      "mp": 12,
      "odds": 10,
      "dmg": 22,
-     "text": "22 DMG. Burns on a win (2 damage a turn for 3 turns)."
+     "text": "Strike (22 DMG). On a win, the opponent gets [[Burn]] (2 a turn for 3 turns)."
     },
     {
      "id": "kacrackle",
@@ -1911,7 +1911,7 @@
      "mp": 11,
      "odds": 10,
      "dmg": 17,
-     "text": "17 DMG. Freezes the opponent on a win (can't act next turn), even one who's dizzy this turn (Shield break, Parry). Can't freeze the same fighter twice in a row."
+     "text": "Strike (17 DMG). On a win, the opponent is [[Frozen]], even if they're [[Dizzy]] this turn. On an opponent who's already Frozen, it only deals its DMG."
     },
     {
      "id": "hatchetman",
@@ -1927,7 +1927,7 @@
       "Grab",
       "Tether"
      ],
-     "text": "35 DMG. Beats Shield: deals no damage but breaks it instantly, so Hero can follow up next turn. If it Shield Pokes it deals its 35 instead and the Shield isn't broken (a Parry still beats it). Loses to Grab."
+     "text": "Strike (35 DMG). Loses to Grabs. Beats Shields: no DMG, but it causes a [[Shield Break]] so Hero can follow up. A [[Shield Poke]] deals the 35 instead, with no Shield Break. A [[Parry]] still beats it."
     },
     {
      "id": "snooze",
@@ -1936,7 +1936,7 @@
      "mp": 16,
      "odds": 4,
      "dmg": 0,
-     "text": "No DMG. Puts the opponent to Sleep on a win, or when it meets a Strike (nothing lands, but they fall asleep). If it's reflected back (Reflector, Parry, Bounce), Hero falls asleep."
+     "text": "Projectile. No DMG. On a win, or when it meets a Strike, the opponent falls [[Asleep]]. If it's reflected back (Reflector, [[Parry]], [[Bounce]]), Hero falls Asleep instead."
     },
     {
      "id": "whack",
@@ -1945,7 +1945,7 @@
      "mp": 10,
      "odds": 5,
      "dmg": 1,
-     "text": "1 DMG. On a win against an opponent at 30 HP or less: 1 in 6 chance to KO instantly."
+     "text": "Projectile (1 DMG). On a win against an opponent at 30 HP or less, 1 in 6 chance to KO instantly."
     },
     {
      "id": "thwack",
@@ -1954,7 +1954,7 @@
      "mp": 30,
      "odds": 5,
      "dmg": 3,
-     "text": "3 DMG. On a win against an opponent at 40 HP or less: 1 in 6 chance to KO instantly."
+     "text": "Strike (3 DMG). On a win against an opponent at 40 HP or less, 1 in 6 chance to KO instantly."
     },
     {
      "id": "kamikazee",
@@ -1964,7 +1964,7 @@
      "odds": 5,
      "dmg": 50,
      "unblockable": true,
-     "text": "50 DMG and can't be defended against, but KOs Hero. Hero is KO'd first, so he loses even if it KOs the opponent."
+     "text": "Strike (50 DMG). Can't be defended against, but KOs Hero first, so he loses even if it KOs the opponent."
     },
     {
      "id": "magicburst",
@@ -1974,7 +1974,7 @@
      "odds": 2,
      "dmg": 0,
      "mpBurst": 0.4,
-     "text": "Uses all remaining MP: 0.4 DMG per MP."
+     "text": "Strike. Uses all remaining MP: 0.4 DMG per MP."
     },
     {
      "id": "oomph",
@@ -1983,7 +1983,7 @@
      "mp": 16,
      "odds": 3,
      "winDmg": 0,
-     "text": "No DMG. Win, lose or whiff: Powered Up for the next 3 turns (1.1x DMG, +1 Shield DMG). Doesn't stack with another Oomph."
+     "text": "Shield. No DMG. Win, lose or [[Whiff|whiff]], Hero gets [[Oomph]]."
     },
     {
      "id": "psycheup",
@@ -1992,7 +1992,7 @@
      "mp": 14,
      "odds": 3,
      "winDmg": 0,
-     "text": "No DMG. On a win: the next Strike win does 1.5x DMG, and Strikes do +1 Shield DMG until then. Stacks with Oomph, not with another Psyche Up."
+     "text": "Shield. No DMG. On a win, Hero gets [[Psyche Up]]."
     },
     {
      "id": "bounce",
@@ -2001,7 +2001,7 @@
      "mp": 14,
      "odds": 3,
      "dmg": 0,
-     "text": "Reflects Projectiles (1.5x). Loses to Strike with no chip damage. Win or lose, Hero is covered by Bounce for the next 2 turns: a Projectile that beats him is reflected back (1.5x)."
+     "text": "Reflector. Reflects Projectiles for 1.5x their DMG. Loses to Strikes with no chip DMG. Win or lose, Hero gets [[Bounce]]."
     },
     {
      "id": "heal",
@@ -2010,7 +2010,7 @@
      "mp": 7,
      "odds": 3,
      "winDmg": 0,
-     "text": "No DMG. Heals 11 on a win."
+     "text": "Shield. No DMG. On a win, Hero heals 11."
     },
     {
      "id": "hocuspocus",
@@ -2019,10 +2019,10 @@
      "mp": 4,
      "odds": 4,
      "winDmg": 0,
-     "text": "Rolls a random effect. Almost half the time it becomes another spell (never Hocus Pocus) and plays as that spell. Otherwise it plays as a Shield and the effect happens whether it wins or not: good (Mega Mushroom, Invincible, MP Charge), bad (Timer, MP Drain, Poison, Sleep, Mini Mushroom, Flower) or Invisible."
+     "text": "Rolls a random result, shown on the reveal card. About half the time it becomes another spell (never Hocus Pocus) and plays as that spell. Otherwise it plays as a Shield and its effect happens win or lose: good ([[Mega Mushroom]], [[Invincible]], MP Charge: full MP), bad (Timer: [[Weakened]] +3 for 2 turns, MP Drain: 0 MP, [[Poison]] 3 a turn for 2 turns, [[Asleep]], [[Mini Mushroom]], [[Flower]] 2 a turn for 2 turns) or [[Invisible]]."
     }
    ],
-   "text": "Opens a menu of 4 spells, re-rolled every turn using relative odds (Bang and Kaboom never appear together, nor Sizz and Sizzle). Pick one you have the MP for. Kirby's copy is Bang (14 DMG), with no MP cost.",
+   "text": "Opens a window of 4 spells, re-rolled every turn by each spell's odds (Bang and Kaboom never appear together, nor Sizz and Sizzle). Pick one you have the MP for. Each spell [[Stale|stales]] on its own.",
    "kirbyCopy": {
     "id": "bang",
     "key": "kirby:bang",

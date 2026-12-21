@@ -66,13 +66,13 @@ function resetBattle() { shown = null; queued = null; animating = false; lastAni
 // ---------- fighter select ----------
 const spDmgText = sp => sp.stages ? `${sp.stages.join(' / ')} DMG` : sp.dmg ? `${sp.dmg} DMG` : '';
 function kitRows(k) {
-  if (k.formKits) return k.formKits.map(fk => `<div class="formHead">${esc(fk.name)} · ${fk.atk} ATK</div>${kitRows({ ...fk, ability: null })}`).join('') + (k.ability ? `<div><b>${esc(k.ability.name)}</b> <span class="kt">Ability</span><div>${esc(k.ability.text)}</div></div>` : '');
+  if (k.formKits) return k.formKits.map(fk => `<div class="formHead">${esc(fk.name)} · ${fk.atk} ATK</div>${kitRows({ ...fk, ability: null })}`).join('') + (k.ability ? `<div><b>${esc(k.ability.name)}</b> <span class="kt">Ability</span><div>${termText(k.ability.text)}</div></div>` : '');
   const sp = k.special;
   return `<div><b>${esc(k.strike)}</b> ${typeTag('Strike')} <span class="kt">${k.atk} DMG</span></div>
     <div><b>${esc(k.grab.name)}</b> ${typeTag(k.grab.type)} <span class="kt">${k.grab.dmg} DMG</span></div>
     <div><b>Shield</b> ${typeTag('Shield')} <span class="kt">punishes for ${Math.round(k.atk * 1.2)}</span></div>
-    <div><b>${esc(sp.name)}</b> ${typeTag(sp.type)} <span class="kt">Special · ${spDmgText(sp)}</span><div>${esc(sp.text)}</div>${sp.spells ? `<div class="spellList">${sp.spells.map(v => `<div><b>${esc(v.name)}</b> ${typeTag(v.type)} <span class="kt">${v.mp === 'all' ? 'All' : v.mp} MP · ${v.odds}% odds</span><div>${esc(v.text)}</div></div>`).join('')}</div>` : ''}</div>
-    ${k.ability ? `<div><b>${esc(k.ability.name)}</b> <span class="kt">Ability</span><div>${esc(k.ability.text)}</div></div>` : ''}`;
+    <div><b>${esc(sp.name)}</b> ${typeTag(sp.type)} <span class="kt">Special · ${spDmgText(sp)}</span><div>${termText(sp.text)}</div>${sp.alt ? `<div class="altRow"><b>${esc(sp.alt.name)}</b> ${typeTag(sp.alt.type)} <span class="kt">Becomes${sp.alt.dmg ? ` · ${sp.alt.dmg} DMG` : ''}</span><div>${termText(sp.alt.text)}</div></div>` : ''}${sp.kirby ? `<div class="altRow"><b>${esc(sp.kirby.name)}</b> ${typeTag(sp.kirby.type)} <span class="kt">Kirby's copy</span><div>${termText(sp.kirby.text)}</div></div>` : ''}${sp.spells ? `<div class="spellList">${sp.spells.map(v => `<div><b>${esc(v.name)}</b> ${typeTag(v.type)} <span class="kt">${v.mp === 'all' ? 'All' : v.mp} MP · ${v.odds}% odds</span><div>${termText(v.text)}</div></div>`).join('')}</div>` : ''}</div>
+    ${k.ability ? `<div><b>${esc(k.ability.name)}</b> <span class="kt">Ability</span><div>${termText(k.ability.text)}</div></div>` : ''}`;
 }
 function kitBlock(k) { return `<div class="kit">${kitRows(k)}</div>`; }
 // Versions of the same fighter would share one card (none in SSBU VS! yet).
@@ -381,7 +381,7 @@ function commandMenu(a, st, send) {
   const mp = st.me.sp.mp ? st.me.sp.mp.n : 0;
   d.innerHTML = `<h3>${ICON.cmd} Command Selection</h3><div class="cmdMp"><span class="mpBar"><i style="width:${mp}%"></i></span> ${mp} MP</div>
     <div class="cmdGrid">${a.options.map((o, k) => `<button class="cmdOpt ${o.type} ${o.blocked ? 'blocked' : ''} ${o.stale ? 'stale' : ''}" data-k="${k}" ${o.blocked ? 'disabled' : ''}>
-      <span class="btnTitle">${actIcon(o.type)}${esc(o.title)}<span class="cmdCost">${esc(o.mp)} MP</span></span><small>${o.blocked ? `<span class="lockSmall">${ICON.lock}</span>${esc(o.blocked)}` : esc(o.sub)}</small><span class="cmdText">${esc(o.text)}</span></button>`).join('')}</div>
+      <span class="btnTitle">${actIcon(o.type)}${esc(o.title)}<span class="cmdCost">${esc(o.mp)} MP</span></span><small>${o.blocked ? `<span class="lockSmall">${ICON.lock}</span>${esc(o.blocked)}` : esc(o.sub)}</small><span class="cmdText">${termText(o.text)}</span></button>`).join('')}</div>
     <div class="cmdHint">Pick one of the four.</div>`;
   d.querySelectorAll('.cmdOpt').forEach(b => b.onclick = () => { const o = a.options[+b.dataset.k]; if (o.blocked) return; d.close(); send(o); });
   d.showModal();

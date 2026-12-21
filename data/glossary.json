@@ -1,0 +1,255 @@
+[
+ {
+  "term": "Arsène",
+  "kind": "Status",
+  "def": "Joker's Persona is out. His Strike becomes Arsène Dagger Slash (1.2x damage) and Rebel's Guard becomes Tetrakarn / Makarakarn. The Rebellion Gauge drains 25% a turn and 1% per point of damage he takes; when it empties, Arsène leaves."
+ },
+ {
+  "term": "Asleep",
+  "kind": "Status",
+  "aliases": [
+   "Sleep",
+   "falls asleep",
+   "fall asleep",
+   "put to Sleep"
+  ],
+  "def": "Can't act next turn."
+ },
+ {
+  "term": "Bounce",
+  "kind": "Status",
+  "def": "For 2 turns, a Projectile that beats this fighter is reflected back at the thrower for 1.5x its damage instead of hitting them."
+ },
+ {
+  "term": "Buried",
+  "kind": "Status",
+  "aliases": [
+   "Bury"
+  ],
+  "def": "Can't act next turn. When they dig out, all their Ink washes off. A fighter can't be Buried two turns in a row."
+ },
+ {
+  "term": "Burn",
+  "kind": "Status",
+  "aliases": [
+   "Burns",
+   "Burned"
+  ],
+  "def": "Takes damage at the end of each turn for a set number of turns. The move says how much and for how long. A new Burn replaces the old one."
+ },
+ {
+  "term": "C4",
+  "kind": "Status",
+  "def": "Snake's explosive, stuck to a fighter. Whoever loses an exchange ends up holding it. When Snake detonates it (or after 5 turns) it blows up on whoever is holding it."
+ },
+ {
+  "term": "Clash",
+  "kind": "Rule",
+  "aliases": [
+   "clashes",
+   "clashing"
+  ],
+  "def": "Both moves meet head-on and neither wins. Two Strikes hit each other for half damage. Other clashes (like a Reflector against a Grab) are explained in the move."
+ },
+ {
+  "term": "Copied",
+  "kind": "Status",
+  "aliases": [
+   "copies",
+   "copy"
+  ],
+  "def": "Kirby has the opponent's Special in place of Inhale. He loses it after taking damage 4 times, and it turns back into Inhale."
+ },
+ {
+  "term": "Dizzy",
+  "kind": "Status",
+  "def": "Can't act next turn. Happens after a Shield Break, a Parry, or King K. Rool's Belly Armor breaking. When a fighter recovers, their Shield refills."
+ },
+ {
+  "term": "Drowsy",
+  "kind": "Status",
+  "def": "Takes 25% more damage next turn (Jigglypuff after Rest)."
+ },
+ {
+  "term": "Egg",
+  "kind": "Status",
+  "def": "Trapped in an egg: takes 25% more damage next turn."
+ },
+ {
+  "term": "Flower",
+  "kind": "Status",
+  "def": "A flower on the head: takes damage at the end of each turn for a set number of turns. The move says how much and for how long."
+ },
+ {
+  "term": "Frozen",
+  "kind": "Status",
+  "aliases": [
+   "Freezes",
+   "Freeze"
+  ],
+  "def": "Can't act next turn."
+ },
+ {
+  "term": "Inked",
+  "kind": "Status",
+  "aliases": [
+   "Ink",
+   "inks"
+  ],
+  "def": "Each Ink stack adds 2 damage to every hit taken. Each stack lasts 2 turns; being Buried washes all of them off."
+ },
+ {
+  "term": "Invincible",
+  "kind": "Status",
+  "def": "For 3 turns, the next exchange this fighter loses does no damage to them. Used up after one loss."
+ },
+ {
+  "term": "Invisible",
+  "kind": "Status",
+  "def": "Next turn both fighters act at random: each gets a random Strike, Grab or Shield, whatever they pick."
+ },
+ {
+  "term": "Mega Mushroom",
+  "kind": "Status",
+  "def": "For 2 turns, every win deals 3 more damage."
+ },
+ {
+  "term": "Mini Mushroom",
+  "kind": "Status",
+  "def": "For 2 turns, every win deals 3 less damage."
+ },
+ {
+  "term": "Oomph",
+  "kind": "Status",
+  "def": "For 3 turns: 1.1x damage on wins, and Strikes and Projectiles deal 1 extra Shield damage. A new Oomph refreshes it instead of stacking."
+ },
+ {
+  "term": "Paralyzed",
+  "kind": "Status",
+  "def": "Can't act next turn."
+ },
+ {
+  "term": "Parry",
+  "kind": "Rule",
+  "aliases": [
+   "Parried",
+   "parries"
+  ],
+  "def": "When a Strike or Projectile hits a Shield, there's a 1 in 8 chance the Shield parries it (higher for a stale move). The Shield wins and punishes, and the attacker is Dizzy next turn. A parried Projectile goes back at its thrower."
+ },
+ {
+  "term": "Pocket",
+  "kind": "Status",
+  "aliases": [
+   "pockets",
+   "pocketed"
+  ],
+  "def": "A caught Projectile, held to be thrown back. Throwing it deals 1.2x its damage, then the Pocket is empty. A new catch replaces it."
+ },
+ {
+  "term": "Poison",
+  "kind": "Status",
+  "aliases": [
+   "Poisons",
+   "Poisoned"
+  ],
+  "def": "Takes damage at the end of each turn for a set number of turns. The move says how much and for how long."
+ },
+ {
+  "term": "Powered Up",
+  "kind": "Status",
+  "aliases": [
+   "powers up",
+   "Power Up"
+  ],
+  "def": "The fighter's next use of the boosted move is stronger. The move says by how much and how long it lasts."
+ },
+ {
+  "term": "Psyche Up",
+  "kind": "Status",
+  "def": "The next Strike win deals 1.5x damage. Until then, Strikes deal 1 extra Shield damage. Doesn't stack with another Psyche Up."
+ },
+ {
+  "term": "Recoil",
+  "kind": "Rule",
+  "def": "Damage a fighter deals to themselves by using a move."
+ },
+ {
+  "term": "Remote Bomb",
+  "kind": "Status",
+  "def": "Link's bomb, stuck to a fighter. Whoever loses an exchange ends up holding it. When Link detonates it, it blows up on whoever is holding it."
+ },
+ {
+  "term": "Revenge",
+  "kind": "Status",
+  "def": "Incineroar's next win deals 1.8x damage. Lost if a Grab or Tether beats him first."
+ },
+ {
+  "term": "Shield Break",
+  "kind": "Rule",
+  "aliases": [
+   "breaks a Shield",
+   "breaks the Shield",
+   "breaks it"
+  ],
+  "def": "When a fighter's Shield meter runs out, the Shield breaks: they're Dizzy next turn, then it refills."
+ },
+ {
+  "term": "Shield DMG",
+  "kind": "Rule",
+  "aliases": [
+   "Shield damage"
+  ],
+  "def": "Extra hits a move takes off the Shield meter when it hits a Shield. More Shield damage means a faster Shield Break."
+ },
+ {
+  "term": "Shield Poke",
+  "kind": "Rule",
+  "aliases": [
+   "Shield Pokes",
+   "Shield Poked"
+  ],
+  "def": "If there was no Parry, a Strike or Projectile may poke through a Shield and win with its full damage. Never at a full Shield; 1 in 10 at 5, 1 in 8 at 3–4, 1 in 6 at 2 or less."
+ },
+ {
+  "term": "Slowed",
+  "kind": "Status",
+  "def": "Can't act next turn."
+ },
+ {
+  "term": "Stale",
+  "kind": "Rule",
+  "aliases": [
+   "staling"
+  ],
+  "def": "A move picked 3 or more times in your last 5 picks is stale: it deals 15% less damage for each pick past 2 (−15%, −30%, −45%). Stale Strikes and Projectiles are also easier to Parry."
+ },
+ {
+  "term": "Stunned",
+  "kind": "Status",
+  "def": "Can't act next turn."
+ },
+ {
+  "term": "Turned Around",
+  "kind": "Status",
+  "def": "Facing the wrong way: takes 25% more damage next turn."
+ },
+ {
+  "term": "Weakened",
+  "kind": "Status",
+  "aliases": [
+   "Weakens",
+   "Weaken"
+  ],
+  "def": "Takes extra damage from every hit for a short time. The move says how much (a flat amount or a percentage) and for how long."
+ },
+ {
+  "term": "Whiff",
+  "kind": "Rule",
+  "aliases": [
+   "whiffs",
+   "whiffing"
+  ],
+  "def": "Neither move lands and nothing happens, unless a move says otherwise."
+ }
+]
