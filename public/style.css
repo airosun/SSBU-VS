@@ -773,7 +773,7 @@ img.ico.statusImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,
 .mpNote { color: #9cc7ff; font-weight: 700; }
 .bellyBar, .rebelBar { display: inline-block; width: 60px; height: 8px; border-radius: 4px; background: #0a0d15; border: 1px solid #5b6a88; vertical-align: middle; overflow: hidden; }
 .bellyBar i { display: block; height: 100%; background: linear-gradient(90deg, #c98a1d, #ffd34d); }
-.rebelBar i { display: block; height: 100%; background: linear-gradient(90deg, #8a0f1f, #ff2d4a); }
+.rebelBar i { display: block; height: 100%; background: #02ffc9; }
 .arseneNote { color: #ff5a6e; font-weight: 700; }
 #actions button.cmd { --tc: #8b5cf6; border-color: var(--tc); background: color-mix(in srgb, var(--tc) 22%, #0d111b); }
 .a-cmd .ico { color: #c4b5fd; }
@@ -795,4 +795,4 @@ img.ico.statusImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,
 .cmdText { font-size: .8em; opacity: .75; }
 .cmdHint { margin-top: 10px; font-size: .85em; opacity: .7; text-align: center; }
 .spellList { margin: 6px 0 0 10px; display: grid; gap: 4px; font-size: .92em; }
-.rebelBar.arsene i { background: linear-gradient(90deg, #ff2d4a, #ffd0d6); }
+.rebelBar.arsene i { background: #ee63e1; }

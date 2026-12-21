@@ -33,7 +33,7 @@ const RULES = {
   NANA_AT: 0.25,          // Ice Climbers lose Nana at 25% HP
   MP_MAX: 100, MP_PER_DMG: 1.5,   // Hero's MP: spells cost MP; Strike restores 1.5 per point dealt
   BELLY_MAX: 15, BELLY_REFILL: 3,  // King K. Rool's Belly Armor
-  REBEL_TURN: 1, REBEL_TAKEN: 1, REBEL_GUARD: 2.5, ARSENE_DRAIN: 25, ARSENE_TAKEN: 1, ARSENE_MULT: 1.2,   // Joker's Rebellion Gauge and Arsène
+  REBEL_TURN: 1, REBEL_TAKEN: 1, REBEL_DEALT: 0.5, REBEL_GUARD: 2.5, ARSENE_DRAIN: 25, ARSENE_TAKEN: 1, ARSENE_MULT: 1.2,   // Joker's Rebellion Gauge and Arsène
   REVENGE_MULT: 1.8,       // Incineroar's Revenge Power Up
   OOMPH_MULT: 1.1, OOMPH_TURNS: 3, PSYCHE_MULT: 1.5, SIZE_ADD: 3, SIZE_TURNS: 2, INVINC_TURNS: 3,   // Hero's buffs and Hocus Pocus
   TURN_LIMIT: 60,         // then more HP wins; equal HP goes to Sudden Death
@@ -270,6 +270,7 @@ function hit(g, att, def, n, label, opts) {
   // Cloud's Limit fills on damage dealt and taken
   for (const [q, per] of [[att, RULES.LIMIT_DEALT], [def, RULES.LIMIT_TAKEN]]) if (q.f.limit && d > 0 && att !== def && q.limit < 100) { q.limit = Math.min(100, q.limit + per * d); if (q.limit >= 100) { q.limitFullT = g.T; announce(g, q, 'Limit Break! Limit Cross Slash is ready!'); } }
   // Joker's Rebellion fills on damage taken; while Arsène is out it drains instead
+  if (att.f.rebel && !att.arsene && d > 0 && att !== def) att.rebel = Math.min(100, att.rebel + RULES.REBEL_DEALT * d);   // ...and half as much on damage dealt
   if (def.f.rebel && d > 0 && att !== def) def.rebel = def.arsene ? Math.max(0, def.rebel - RULES.ARSENE_TAKEN * d) : Math.min(100, def.rebel + RULES.REBEL_TAKEN * d);
   if (d > 0 && def.copied && !(opts && opts.dot)) def.copyHits++;   // damage over time doesn't wear down Kirby's copy
   if (att !== def && !(opts && opts.dot) && g.dealtX) g.dealtX[g.p.indexOf(att)] += d;

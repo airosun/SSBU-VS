@@ -1810,7 +1810,7 @@
   },
   "ability": {
    "name": "Rebellion Gauge",
-   "text": "Fills 1% every turn, 1% per point of damage taken, and 2.5% per point absorbed by Rebel's Guard. When full, Arsène fights with him: Strike becomes Arsène Dagger Slash (1.2x DMG) and Rebel's Guard becomes Tetrakarn / Makarakarn. While Arsène is out the gauge drains 25% a turn and 1% per point of damage taken (4 turns at most); when it empties he leaves and the gauge starts over."
+   "text": "Fills 1% every turn, 1% per point of damage taken, 0.5% per point of damage dealt, and 2.5% per point absorbed by Rebel's Guard. When full, Arsène fights with him: Strike becomes Arsène Dagger Slash (1.2x DMG) and Rebel's Guard becomes Tetrakarn / Makarakarn. While Arsène is out the gauge drains 25% a turn and 1% per point of damage taken (4 turns at most); when it empties he leaves and the gauge starts over."
   },
   "special": {
    "id": "rebelsguard",
