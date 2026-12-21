@@ -6,6 +6,12 @@ const DATA = require('../data/kits.json');
 const SKINS = require('../data/skins.json');   // alternate costumes (art in public/images/skins)
 
 // effects that run when a Special lands (deals damage) or wins its exchange; c = { g, me, opp, won, landed, kind }
+// Bury (Splat Roller, Minecart): lands on a fighter who can't act this turn too, but never two turns in a row
+function buryOpp(c) { const o = c.opp, T = c.g.T, name = c.name || 'It';
+  if (o.stunT === T && o.stunWhy === 'Buried') return E.emit(c.g, `${E.nameOf(o)} was just Buried: ${name} only deals damage.`);
+  if (o.stunT === T) { o.stunT = T + 1; o.stunWhy = 'Buried'; E.emit(c.g, `${E.nameOf(o)} can't act next turn (Buried).`); return E.announce(c.g, c.me, `${E.nameOf(o)} is Buried!`); }
+  if (E.stun(c.g, o, 'Buried')) E.announce(c.g, c.me, `${E.nameOf(o)} is Buried!`);
+}
 const HOOKS = {
   cape: { onLand: c => E.makeVuln(c.g, c.opp, 'Turned Around') },
   egglay: { onWin: c => E.makeVuln(c.g, c.opp, 'an Egg') },
@@ -93,10 +99,7 @@ Object.assign(HOOKS, {
   countersurge: { surge: true },
   witchtime: { onWin: c => { if (E.stun(c.g, c.opp, 'Slowed')) E.announce(c.g, c.me, 'WITCH TIME!'); E.makeVuln(c.g, c.opp, 'Weakened', 1, 3); } },
   // Bury can land on a fighter who is dizzy or paralyzed this turn (they stay stuck next turn), but never twice in a row
-  splatroller: { onWin: c => { const o = c.opp, T = c.g.T;
-    if (o.stunT === T && o.stunWhy === 'Buried') return E.emit(c.g, `${E.nameOf(o)} was just Buried: Splat Roller only deals damage.`);
-    if (o.stunT === T) { o.stunT = T + 1; o.stunWhy = 'Buried'; E.emit(c.g, `${E.nameOf(o)} can't act next turn (Buried).`); return E.announce(c.g, c.me, `${E.nameOf(o)} is Buried!`); }
-    if (E.stun(c.g, o, 'Buried')) E.announce(c.g, c.me, `${E.nameOf(o)} is Buried!`); } },
+  splatroller: { onWin: c => buryOpp(c) },
   straightlunge: { altWhen: p => p.power >= E.RULES.POWER_MAX, onUse: c => E.makeVuln(c.g, c.me, 'Weakened', 1, 2) },
   kouppercut: { onUse: c => { c.me.power = 0; c.me.mem.usedKO = true; E.announce(c.g, c.me, 'KO UPPERCUT!'); } },
   substitute: { onPick: c => { c.me.mem.halfLoss = 'Substitute'; } },
@@ -139,6 +142,15 @@ const HOCUS = [ // Hocus Pocus rolls: [id, name, chance %, good/bad]
   ['timer', 'Timer', 6.1], ['mpdrain', 'MP Drain', 6.1], ['poison', 'Poison', 6.1], ['sleep', 'Sleep', 6.1], ['mini', 'Mini Mushroom', 5.49], ['flower', 'Flower', 6.1],
   ['invisible', 'Invisible', 6.1], ['spell', 'a spell', 47.85]];
 Object.assign(HOOKS, {
+  minecart: { altWhen: p => (p.inv || []).includes('iron'), onWin: c => buryOpp(c) },
+  powerdunk: { altWhen: p => p.goMode },
+  failnaught: { failnaught: true, onUse: c => { c.me.mem.failWas = c.me.failBoost; c.me.failBoost = false; },
+    onWin: c => { if (!c.me.failBoost) { c.me.failBoost = true; E.emit(c.g, `${E.nameOf(c.me)}'s next Failnaught is Powered Up (+4, +2 Shield DMG).`); } } },
+  areadbhar: { roll: (g, p) => g.rng() < 1 / 5 ? { dmg: Math.round(13 * 1.2), sweet: true, name: 'Sweet Spot', text: 'SWEET SPOT! Areadbhar hits clean for 1.2x!' } : { dmg: 13 } },
+  aymr: { onUse: c => E.makeVuln(c.g, c.me, 'Weakened', 1, 4, c.g.T + 1, 1) },
+  megawattpunch: { onUse: c => E.makeVuln(c.g, c.me, 'Weakened', 1, 4, c.g.T + 1, 1) },
+  dragonpunch: { dragon: true, onUse: c => { c.me.mem.dragonUsed = c.me.dragonUp; },
+    onWin: c => { if (c.me.mem.dragonUsed && c.landed) { E.announce(c.g, c.me, 'Powered-up Dragon Punch!'); E.addDot(c.g, c.opp, c.me, 'Burn', 2, 2); } } },
   holywater: { onWin: c => { if (c.landed) E.addDot(c.g, c.opp, c.me, 'Burn', 3, 2); } },
   revenge: { onWin: c => { if (!c.me.revenge) { c.me.revenge = true; E.announce(c.g, c.me, `Revenge! ${E.nameOf(c.me)}'s next win is Powered Up (1.8x)!`); } } },
   rebelsguard: { altWhen: p => p.arsene, onWin: c => { if (!c.me.f.rebel || c.me.arsene) return; const n = c.oppPow * E.RULES.REBEL_GUARD; c.me.rebel = Math.min(100, c.me.rebel + n);
@@ -195,7 +207,7 @@ const POCKET_USE = c => { E.emit(c.g, `${E.nameOf(c.me)} empties the Pocket.`); 
 function special(d) {
   const key = d.key || d.id;
   if (SPECS[key]) return SPECS[key];   // Samus and Dark Samus share one Charge Shot
-  const sp = { ...d, fruitSets: d.fruitSets ? d.fruitSets.map((set, n) => set.map(v => special({ key: (d.key || d.id) + ':' + v.id, ...v }))) : null, kirbyCopy: d.kirbyCopy ? special(d.kirbyCopy) : null, alt: d.alt ? special(d.alt) : null, variants: d.variants ? d.variants.map(v => special({ key: (d.key || d.id) + ':' + v.id, ...v })) : null, spellById: d.spells ? Object.fromEntries(d.spells.map(v => [v.id, special(v)])) : null, beatsVs: (d.beatsVs || []).map(t => E.CODE[t]), losesVs: (d.losesVs || []).map(t => E.CODE[t]), whiffVs: (d.whiffVs || []).map(t => E.CODE[t]), winsVs: (d.winsVs || []).map(t => E.CODE[t]), type: E.CODE[d.type], chipVs: (d.chipVs || []).map(t => E.CODE[t]), chargeOn: d.chargeOn ? d.chargeOn.map(t => E.CODE[t]) : null, safeVs: (d.safeVs || []).map(t => E.CODE[t]), ...(HOOKS[d.id] || {}) };
+  const sp = { ...d, fruitSets: d.fruitSets ? d.fruitSets.map((set, n) => set.map(v => special({ key: (d.key || d.id) + ':' + v.id, ...v }))) : null, kirbyCopy: d.kirbyCopy ? special(d.kirbyCopy) : null, alt: d.alt ? special(d.alt) : null, variants: d.variants ? d.variants.map(v => special({ key: (d.key || d.id) + ':' + v.id, ...v })) : null, arms: d.arms ? d.arms.map(v => special(v)) : null, spellById: d.spells ? Object.fromEntries(d.spells.map(v => [v.id, special(v)])) : null, beatsVs: (d.beatsVs || []).map(t => E.CODE[t]), losesVs: (d.losesVs || []).map(t => E.CODE[t]), whiffVs: (d.whiffVs || []).map(t => E.CODE[t]), winsVs: (d.winsVs || []).map(t => E.CODE[t]), type: E.CODE[d.type], chipVs: (d.chipVs || []).map(t => E.CODE[t]), chargeOn: d.chargeOn ? d.chargeOn.map(t => E.CODE[t]) : null, safeVs: (d.safeVs || []).map(t => E.CODE[t]), ...(HOOKS[d.id] || {}) };
   if (!sp.type) throw new Error('Unknown Special type ' + d.type);
   return (SPECS[key] = sp);
 }
@@ -204,7 +216,7 @@ function fighter(d, k, base = d) {
   return {
   id: base.id, no: k + 1, name: base.name, hp: base.hp, atk: d.atk, strike: d.strike, formName: d.formName || null, artKey: d.artKey || null, pikminSys: d.pikminSys || null,
   grab: { name: d.grab.name, type: E.CODE[d.grab.type] }, grabMult: d.grabMult || (E.CODE[d.grab.type] === E.H ? E.RULES.TETHER_MULT : 1), noPoke: !!d.noPoke,
-  ability: d.ability, sp: special(d.special), float: !!d.float, toughGuy: !!d.toughGuy, nana: !!d.nana, tipper: d.tipper || 0, strikeRecoil: d.strikeRecoil || 0, grabRecoil: d.grabRecoil || 0, aura: !!d.aura, grabPockets: !!d.grabPockets, luma: !!d.luma, powerMeter: !!d.powerMeter, strikeShieldDmg: d.strikeShieldDmg || 0, levin: d.levin || null, arts: !!d.arts, clownCar: !!d.clownCar, limit: !!d.limit, bulletArts: !!d.bulletArts, inkTank: !!d.inkTank, belly: !!d.belly, rebel: !!d.rebel, arseneStrike: d.arseneStrike || null, mpSys: !!d.mpSys, strikes: d.strikes || null,
+  ability: d.ability, sp: special(d.special), float: !!d.float, toughGuy: !!d.toughGuy, nana: !!d.nana, tipper: d.tipper || 0, strikeRecoil: d.strikeRecoil || 0, grabRecoil: d.grabRecoil || 0, aura: !!d.aura, grabPockets: !!d.grabPockets, luma: !!d.luma, powerMeter: !!d.powerMeter, strikeShieldDmg: d.strikeShieldDmg || 0, levin: d.levin || null, arts: !!d.arts, clownCar: !!d.clownCar, limit: !!d.limit, bulletArts: !!d.bulletArts, inkTank: !!d.inkTank, belly: !!d.belly, rebel: !!d.rebel, arseneStrike: d.arseneStrike || null, mpSys: !!d.mpSys, strikes: d.strikes || null, armSys: !!d.armSys, craft: !!d.craft, strikeNoTool: d.strikeNoTool || null,
   skins: (SKINS[base.id] || []).map(x => ({ id: x.id, name: x.name, display: x.display || null, key: `${base.id}@${x.id}` })), defaultSkin: (SKINS._defaults || {})[base.id] || 'Default',
   };
 }
@@ -219,12 +231,14 @@ const BY_ID = Object.fromEntries(ROSTER.map(f => [f.id, f]));
 // what the client may see (text only, no hooks)
 const kitText = f => ({
   atk: f.atk, strike: f.strike, grab: { name: f.grab.name, type: E.TYPE[f.grab.type], dmg: Math.round(f.atk * f.grabMult) },
-  special: { name: f.sp.name, type: f.sp.menuSys ? '???' : E.TYPE[f.sp.type], dmg: f.sp.dmg ?? null, stages: f.sp.stages || null, text: f.sp.text,
+  special: { name: f.sp.name, type: f.sp.typeLabel || (f.sp.menuSys ? '???' : E.TYPE[f.sp.type]), dmg: f.sp.dmg ?? null, stages: f.sp.stages || null, text: f.sp.text,
     alt: f.sp.alt ? { name: f.sp.alt.name, type: E.TYPE[f.sp.alt.type], dmg: f.sp.alt.dmg ?? null, text: f.sp.alt.text } : null,
     kirby: f.sp.kirbyCopy ? { name: f.sp.kirbyCopy.name, type: E.TYPE[f.sp.kirbyCopy.type], dmg: f.sp.kirbyCopy.dmg ?? null, text: f.sp.kirbyCopy.text } : null,
     variants: f.sp.variants ? f.sp.variants.map(v => ({ name: v.name, type: E.TYPE[v.type], dmg: v.dmg ?? null })) : null,
     fruitSets: f.sp.fruitSets ? f.sp.fruitSets.map(set => set.map(v => ({ name: v.name, dmg: v.dmg }))) : null,
-    spells: f.sp.spells ? f.sp.spells.map(v => ({ name: v.name, type: E.TYPE[E.CODE[v.type]], dmg: v.dmg ?? null, mp: v.mp, odds: v.odds, text: v.text })) : null },
+    spells: f.sp.spells ? f.sp.spells.map(v => ({ name: v.name, type: E.TYPE[E.CODE[v.type]], dmg: v.dmg ?? null, mp: v.mp, odds: v.odds, text: v.text })) : null,
+    // versions with their own text: Byleth's weapons, Min Min's ARMs
+    versions: (f.sp.arms || (f.sp.variants && f.sp.variants.some(v => v.text) ? f.sp.variants : null) || []).map(v => ({ name: v.name, type: E.TYPE[v.type], dmg: v.dmg ?? null, text: v.text })) },
 });
 const ART = require('../data/art.json');
 // extra in-battle sprites the Studio can frame (Joker with Arsène, base and each costume): '<id>#<tag>' and '<id>@<skin>#<tag>'
@@ -239,7 +253,7 @@ const SMASH_NO = { mario: '1', dk: '2', link: '3', samus: '4', dsamus: '4ϵ', yo
   mewtwo: '24', roy: '25', chrom: '25ϵ', gnw: '26', mk: '27', pit: '28', dpit: '28ϵ', zss: '29', wario: '30', snake: '31', ike: '32', pt: '33–35', diddy: '36', lucas: '37',
   sonic: '38', dedede: '39', olimar: '40', lucario: '41', rob: '42', tlink: '43', wolf: '44', villager: '45', megaman: '46', wft: '47', rosa: '48', mac: '49', greninja: '50',
   palutena: '54', pacman: '55', robin: '56', shulk: '57', bjr: '58', duckhunt: '59', ryu: '60', ken: '60ϵ', cloud: '61', corrin: '62', bayo: '63', inkling: '64',
-  ridley: '65', simon: '66', richter: '66ϵ', krool: '67', isabelle: '68', incin: '69', plant: '70', joker: '71', hero: '72' };
+  ridley: '65', simon: '66', richter: '66ϵ', krool: '67', isabelle: '68', incin: '69', plant: '70', joker: '71', hero: '72', banjo: '73', terry: '74', byleth: '75', minmin: '76', steve: '77' };
 const PUBLIC = ROSTER.map(f => ({
   id: f.id, no: f.no, smashNo: SMASH_NO[f.id] || String(f.no), name: f.name, hp: f.hp, skins: f.skins, defaultSkin: f.defaultSkin, battleArt: battleArt(f), ability: f.ability,
   forms: f.forms ? f.forms.map(x => ({ name: x.formName, key: x.artKey })) : null,

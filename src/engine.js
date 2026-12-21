@@ -36,6 +36,13 @@ const RULES = {
   REBEL_TURN: 10, REBEL_TAKEN: 1, REBEL_DEALT: 0.5, REBEL_GUARD: 2.5, ARSENE_DRAIN: 25, ARSENE_TAKEN: 1, ARSENE_MULT: 1.2,   // Joker's Rebellion Gauge and Arsène
   REVENGE_MULT: 1.8,       // Incineroar's Revenge Power Up
   OOMPH_MULT: 1.1, OOMPH_TURNS: 3, PSYCHE_MULT: 1.5, SIZE_ADD: 3, SIZE_TURNS: 2, INVINC_TURNS: 3,   // Hero's buffs and Hocus Pocus
+  // Steve's Crafting: tools by material (durability, DMG multiplier); Mine Order loops after the last item
+  MATS: { wood: { name: 'Wood', dur: 5, mult: 1 }, stone: { name: 'Stone', dur: 6, mult: 1.1 }, iron: { name: 'Iron', dur: 8, mult: 1.2 }, gold: { name: 'Gold', dur: 5, mult: 1, winClash: true }, diamond: { name: 'Diamond', dur: 8, mult: 1.35 } },
+  MAT_RANK: ['diamond', 'iron', 'stone', 'gold', 'wood'],   // "best material" for Build
+  NO_TOOL_MULT: 0.8, MINE_MAX: 10, MINE_WEAR: 0.5, STRIKE_WEAR: 1, INV_MAX: 5,
+  MINE_ORDER: 'wood stone iron wood iron stone iron wood stone wood stone iron gold wood iron iron iron wood stone diamond wood iron iron stone iron stone gold wood iron iron stone iron stone wood iron wood stone gold wood iron stone diamond stone wood stone iron wood iron wood iron gold wood iron iron wood iron iron stone gold iron stone diamond wood iron iron stone gold iron stone gold'.split(' '),
+  GO_HP: 35,              // Terry's GO! Mode
+  DRAGON_BONUS: 4, DRAGON_LOSSES: 3,   // Min Min's Powered-up Dragon
   TURN_LIMIT: 60,         // then more HP wins; equal HP goes to Sudden Death
   SD_LIMIT: 300,          // safety stop for Sudden Death
 };
@@ -113,9 +120,13 @@ function makePlayer(f, skin, start = 0) {
     revenge: false,                             // Incineroar: next win is Powered Up
     oomphFrom: 0, oomphT: 0, psyche: false, bounceFrom: 0, bounceT: 0, size: null, invincFrom: 0, invincT: 0,   // Hero's buffs (Oomph, Psyche Up, Mega/Mini Mushroom, Invincible)
     oppFrac: 1,                                 // the opponent's HP share (Ridley's Space Pirate Rush)
+    tool: f.craft ? 'wood' : null, toolDur: f.craft ? RULES.MATS.wood.dur : 0, inv: [], mineI: 0, minedT: 0, minedN: 0,   // Steve
+    goMode: false,                              // Terry
+    arm: 0, dragonUp: false, dragonLosses: 0,   // Min Min
+    failBoost: false,                           // Byleth's Failnaught
     recent: [], hist: [], dmgTurn: 0, healTurn: 0, hitTurn: false, mem: {} };
 }
-function clonePlayer(p) { return { ...p, menu: p.menu.slice(), size: p.size ? { ...p.size } : null, artCd: { ...p.artCd }, inkStacks: p.inkStacks.slice(), pikmin: p.pikmin ? p.pikmin.slice() : null, form: p.form ? { ...p.form } : null, dots: p.dots.map(d => ({ ...d })), recent: p.recent.map(r => ({ ...r })), hist: p.hist.slice(-4), mem: { ...p.mem }, dmgTurn: 0, healTurn: 0, hitTurn: false }; }
+function clonePlayer(p) { return { ...p, inv: p.inv.slice(), menu: p.menu.slice(), size: p.size ? { ...p.size } : null, artCd: { ...p.artCd }, inkStacks: p.inkStacks.slice(), pikmin: p.pikmin ? p.pikmin.slice() : null, form: p.form ? { ...p.form } : null, dots: p.dots.map(d => ({ ...d })), recent: p.recent.map(r => ({ ...r })), hist: p.hist.slice(-4), mem: { ...p.mem }, dmgTurn: 0, healTurn: 0, hitTurn: false }; }
 function newGame(fA, fB, seed, skins = [], starts = []) {
   const g = { T: 1, p: [makePlayer(fA, skins[0], starts[0]), makePlayer(fB, skins[1], starts[1])], rng: makeRng(seed), over: false, winner: null, sd: false, invisT: 0 };
   for (const p of g.p) if (p.f.mpSys) rollMenu(g, p);
@@ -157,7 +168,7 @@ function shieldCost(p) { return 1 + p.shieldStreak; }
 function pokeChance(level) { for (const [min, c] of RULES.POKE) if (level >= min) return c; return RULES.POKE[RULES.POKE.length - 1][1]; }
 // move staling: the last STALE_WINDOW picks (Strike / Grab / Shield / Special) are remembered
 // each Special that can change into another (Sing → Rest, Kirby's copies) stales on its own
-const moveKey = (a, p) => a.kind === 'sp' ? 'sp:' + (p ? (specOf(p).menuSys && a.v ? chosenSp(p, a).id : specOf(p).id) : '') : a.kind === 'basic' ? a.type : null;
+const moveKey = (a, p) => a.kind === 'sp' ? 'sp:' + (p ? ((specOf(p).menuSys || specOf(p).ownStale) && a.v ? chosenSp(p, a).id : specOf(p).id) : '') : a.kind === 'basic' ? a.type : null;
 function staleCount(p, key) { return key ? p.recent.filter(r => r.k === key).length : 0; }
 // how much a move deals if picked now: stale only if it's ALREADY in STALE_AT of the last STALE_WINDOW picks (3 → -15%, 4 → -30%, 5 → -45%)
 function staleMult(p, key) { const n = staleCount(p, key); return n >= RULES.STALE_AT ? Math.max(0, 1 - RULES.STALE_STEP * (n - RULES.STALE_AT + 1)) : 1; }
@@ -188,13 +199,17 @@ const auraMult = p => Math.min(RULES.AURA_MAX, RULES.AURA_MIN + RULES.AURA_STEP 
 const atkOf = p => p.f.atk * (p.f.aura ? auraMult(p) : 1);
 // ---------- Specials ----------
 // a fighter's current Special: Kirby's is whatever he has inhaled, otherwise his Inhale
-function specOf(p) { const sp = p.copied || p.f.sp; if (sp.pocketSys && p.pocket) return p.pocket; return sp.alt && (sp.altWhen ? sp.altWhen(p) : p.restReady) ? sp.alt : sp; }
+function specOf(p) { const sp = p.copied || p.f.sp; if (sp.pocketSys && p.pocket) return p.pocket;
+  if (sp.arms) return sp.arms[p.arm % sp.arms.length];   // Min Min: the current ARM's Punch
+  return sp.alt && (sp.altWhen ? sp.altWhen(p) : p.restReady) ? sp.alt : sp; }
 // the Special's DMG right now (charge stages)
 function spDmg(p, sp = specOf(p)) { if (p.roll && p.roll.sp === sp) return p.roll.dmg;
   if (sp.pikminThrow) return p.pikmin && p.pikmin.length ? (sp.pikminDmg[p.pikmin[0]] || sp.dmg) : 0;
   if (sp.leafThrow) return sp.dmg + 2 * p.leaves;
   if (sp.pirateRush) return Math.round(12 + (1 - p.oppFrac) * 8);
   if (sp.mpBurst) return Math.round(sp.mpBurst * p.mp);
+  if (sp.failnaught && p.failBoost) return sp.dmg + 4;
+  if (sp.dragon && p.dragonUp) return sp.dmg + RULES.DRAGON_BONUS;
   if (sp.poweredBonus && p.powered) return sp.dmg + sp.poweredBonus; return sp.stages ? sp.stages[Math.min(p.charge, sp.stages.length - 1)] : sp.dmg || 0; }
 const maxed = (p, sp) => !!(sp.stages && p.charge >= sp.stages.length - 1);
 function spReady(g, p) {
@@ -204,7 +219,7 @@ function spReady(g, p) {
   if (sp.pikminThrow && !(p.pikmin && p.pikmin.length)) return 'No Pikmin';
   if (sp.needsLuma && p.luma <= 0) return 'No Luma';
   if (sp.buff && p.buffT >= g.T) return 'Still buffed';
-  if (sp.durability && durLeft(p, sp) <= 0) return 'Recharging';
+  if (sp.durability && durLeft(p, sp) <= 0) return sp.noRecharge ? 'Used up' : 'Recharging';
   return null;
 }
 // what an action actually is this turn: its type (Strike...Reflector) and how much it hits for
@@ -223,6 +238,7 @@ function actOf(p, a) {
   if (a.type === S && inkLess) return { type: S, pow: atkOf(p) - inkLess, name: p.f.strike };
   if (a.type === S) { if (p.f.levin) { const lv = p.levin > 0; return { type: S, pow: atkOf(p) + (lv ? p.f.levin.plus : -p.f.levin.minus), name: lv ? p.f.levin.name : p.f.levin.bronze }; }
     if (p.arsene) return { type: S, pow: atkOf(p) * RULES.ARSENE_MULT, name: p.f.arseneStrike };
+    if (p.f.craft) return p.tool ? { type: S, pow: atkOf(p) * RULES.MATS[p.tool].mult, name: `${RULES.MATS[p.tool].name} ${p.f.strike}` } : { type: S, pow: atkOf(p) * RULES.NO_TOOL_MULT, name: p.f.strikeNoTool };
     return { type: S, pow: atkOf(p), name: (p.f.strikes && p.f.strikes[p.skin]) || p.f.strike }; }
   const mult = p.f.grabMult || 1;
   return { type: p.f.grab.type, pow: Math.round(atkOf(p) * mult) - inkLess, name: p.f.grab.name, pockets: !!p.f.grabPockets };
@@ -236,14 +252,14 @@ function legalActions(g, i) {
   const acts = [S, T, U].map(t => ({ kind: 'basic', type: t }));
   if (g.invisT === g.T) return acts;   // Invisible: the action is picked at random from these three
   const sp = specOf(p);
-  if (!sp.bonus && !spReady(g, p)) { if (!sp.fruitSets && !sp.menuSys) acts.push({ kind: 'sp', type: sp.type }); variantsOf(p, sp).forEach((v, k) => { if (!sp.menuSys || canCast(p, v)) acts.push({ kind: 'sp', type: v.type, v: k + 1 }); }); }
+  if (!sp.bonus && !spReady(g, p)) { if (!sp.fruitSets && !sp.menuSys && !sp.noBase) acts.push({ kind: 'sp', type: sp.type }); variantsOf(p, sp).forEach((v, k) => { if (!sp.menuSys || canCast(p, v)) acts.push({ kind: 'sp', type: v.type, v: k + 1 }); }); }
   // Snake's C4 is a bonus action picked together with a regular action: Plant it, then Detonate it
   if (sp.bonus && !p.bomb && !g.sd) for (const a of acts.slice()) acts.push({ ...a, plant: true });
   if (p.bomb && !g.sd) for (const a of acts.slice()) if (!a.plant) acts.push({ ...a, det: true });
   // Shulk: a Monado Art can be picked together with any action (one at a time, each on its own cooldown)
   if (p.f.arts && !g.sd) for (const a of acts.slice()) for (const art of Object.keys(RULES.ARTS)) if ((p.artCd[art] || 0) <= g.T) acts.push({ ...a, art });
   // Pokémon Trainer: Switch is picked together with an action and happens after the turn
-  if (p.forms && !g.sd) for (const a of acts.slice()) acts.push({ ...a, swap: true });
+  if ((p.forms || p.f.armSys) && !g.sd) for (const a of acts.slice()) acts.push({ ...a, swap: true });   // Min Min: Switch ARM works the same way
   return acts;
 }
 function sameAct(a, b) { return a.kind === b.kind && a.type === b.type && !!a.det === !!b.det && !!a.plant === !!b.plant && !!a.swap === !!b.swap && (a.v || 0) === (b.v || 0) && (a.art || null) === (b.art || null); }
@@ -337,8 +353,9 @@ function relate(A, B) {
   if (sentBack(B, A)) return 'W';
   // Warlock Punch wins any clash with another Strike; Falcon Punch loses any
   if (A.type === S && B.type === S) {
-    const wa = A.sp && (A.sp.winClash || A.sp.cleanClash), wb = B.sp && (B.sp.winClash || B.sp.cleanClash); if (wa && !wb) return 'W'; if (wb && !wa) return 'L';
-    const la = A.sp && A.sp.loseClash, lb = B.sp && B.sp.loseClash; if (la && !lb) return 'L'; if (lb && !la) return 'W';
+    const tw = d => !d.sp && d.p.f.craft && d.p.tool && RULES.MATS[d.p.tool].winClash, tl = d => !d.sp && d.p.f.craft && !d.p.tool;   // Steve: Gold tool / no tool
+    const wa = (A.sp && (A.sp.winClash || A.sp.cleanClash)) || tw(A), wb = (B.sp && (B.sp.winClash || B.sp.cleanClash)) || tw(B); if (wa && !wb) return 'W'; if (wb && !wa) return 'L';
+    const la = (A.sp && A.sp.loseClash) || tl(A), lb = (B.sp && B.sp.loseClash) || tl(B); if (la && !lb) return 'L'; if (lb && !la) return 'W';
   }
   // Flying Slam wins what would be a whiff against a Grab
   if (A.sp && A.sp.winsVs && A.sp.winsVs.includes(B.type) && CHART[A.type][B.type] === 'Z' && !(B.sp && B.sp.winsVs && B.sp.winsVs.includes(A.type))) return 'W';
@@ -363,6 +380,28 @@ function bounceBack(g, W, L) {
   if (W.type !== P || !(L.p.bounceT >= g.T && L.p.bounceFrom <= g.T)) return false;
   announce(g, L.p, `Bounce! ${W.name} is reflected back!`);
   hit(g, L.p, W.p, firstShot(W) * RULES.REFLECT_MULT * W.k, `reflected ${W.name}`); return true;
+}
+// ---------- Steve: Mine and Build happen right away during the turn, before actions lock in ----------
+function wearTool(g, p, n) {
+  if (!p.tool) return; p.toolDur = Math.max(0, Math.round((p.toolDur - n) * 10) / 10);
+  if (p.toolDur <= 0) { announce(g, p, `${nameOf(p)}'s ${RULES.MATS[p.tool].name} Pick-Axe breaks!`); p.tool = null; }
+}
+function canCraft(g, i) { const p = g.p[i]; return p.f.craft && !g.over && !g.sd && p.stunT !== g.T && p.hp > 0; }
+function mine(g, i) {
+  const p = g.p[i]; if (!canCraft(g, i)) return { err: "Steve can't mine right now." };
+  if (p.minedT !== g.T) { p.minedT = g.T; p.minedN = 0; }
+  if (p.minedN >= RULES.MINE_MAX) return { err: `Already mined ${RULES.MINE_MAX} times this turn.` };
+  const item = RULES.MINE_ORDER[p.mineI % RULES.MINE_ORDER.length]; p.mineI++; p.minedN++;
+  p.inv.push(item); let dropped = null; if (p.inv.length > RULES.INV_MAX) dropped = p.inv.shift();
+  const had = p.tool; wearTool(g, p, RULES.MINE_WEAR);
+  return { msg: `Mined ${RULES.MATS[item].name}!${dropped ? ` (dropped the oldest: ${RULES.MATS[dropped].name})` : ''}${had && !p.tool ? ` Your ${RULES.MATS[had].name} Pick-Axe broke.` : ''}`, item, left: RULES.MINE_MAX - p.minedN };
+}
+function build(g, i) {
+  const p = g.p[i]; if (!canCraft(g, i)) return { err: "Steve can't build right now." };
+  if (!p.inv.length) return { err: 'Nothing to build with: mine first.' };
+  const best = RULES.MAT_RANK.find(m => p.inv.includes(m)); p.inv.splice(p.inv.lastIndexOf(best), 1);
+  p.tool = best; p.toolDur = RULES.MATS[best].dur;
+  return { msg: `Built ${/^[AEIOU]/.test(RULES.MATS[best].name) ? 'an' : 'a'} ${RULES.MATS[best].name} Pick-Axe (${p.toolDur} durability).`, item: best };
 }
 function resolve(g, acts) {
   const Tn = g.T, PL = g.p;
@@ -535,7 +574,7 @@ function resolve(g, acts) {
   if (shieldI !== undefined && !parried && !poked) {
     const at = D[1 - shieldI];
     if (at.sp && at.sp.maxShieldDmg && maxed(at.p, at.sp)) shieldDmg(g, D[shieldI].p, at.sp.maxShieldDmg, `full-charge ${at.name}`);
-    if (at.sp && at.sp.shieldDmg) shieldDmg(g, D[shieldI].p, at.sp.shieldDmg, at.name);
+    if (at.sp && at.sp.shieldDmg) shieldDmg(g, D[shieldI].p, at.sp.shieldDmg + (at.sp.failnaught && at.p.failBoost ? 2 : 0) + (at.p.roll && at.p.roll.sp === at.sp && at.p.roll.sweet ? 2 : 0), at.name);
     if (!at.sp && at.type === S && at.p.f.strikeShieldDmg) shieldDmg(g, D[shieldI].p, at.p.f.strikeShieldDmg, at.name);
     if (at.p.oomphT >= Tn && at.p.oomphFrom <= Tn) shieldDmg(g, D[shieldI].p, 1, 'Oomph');
     if (at.p.psyche) shieldDmg(g, D[shieldI].p, 1, 'Psyche Up');
@@ -603,7 +642,7 @@ function resolve(g, acts) {
   // Special durability (Palutena's barrier, Robin's Nosferatu) and Robin's Levin Sword wear down with use
   for (let i = 0; i < 2; i++) {
     const p = PL[i], d = D[i];
-    if (d.sp && d.sp.durability) { const left = durLeft(p, d.sp) - 1; p.dur = left; p.durFor = d.sp.id; emit(g, `${d.sp.name}: ${left} use${left === 1 ? '' : 's'} left.`); if (left <= 0) { p.durBack = Tn + 2; announce(g, p, `${d.sp.name} is worn out: back in 1 turn.`); } }
+    if (d.sp && d.sp.durability) { const left = durLeft(p, d.sp) - 1; p.dur = left; p.durFor = d.sp.id; emit(g, `${d.sp.name}: ${left} use${left === 1 ? '' : 's'} left.`); if (left <= 0) { if (d.sp.noRecharge) { p.durBack = Infinity; announce(g, p, `${d.sp.name} is used up for the match.`); } else { p.durBack = Tn + 2; announce(g, p, `${d.sp.name} is worn out: back in 1 turn.`); } } }
     if (p.f.levin && acts[i].kind === 'basic' && acts[i].type === S && p.levin > 0) { p.levin--; if (p.levin <= 0) { p.levinBack = Tn + 2; announce(g, p, `The Levin Sword is out: Bronze Sword next turn.`); } }
     p.mem.halfLoss = null;
   }
@@ -639,6 +678,14 @@ function resolve(g, acts) {
     p.mem.bellyOn = false; }
   // Incineroar loses his Revenge Power Up to a Grab / Tether
   for (let i = 0; i < 2; i++) if (PL[i].revenge && winner === 1 - i && FAMILY[D[1 - i].type] === T && !(D[i].sp && D[i].sp.revengeSet && winner === i)) { PL[i].revenge = false; emit(g, `${nameOf(PL[i])}'s Revenge Power Up is lost.`); }
+  // Steve: every Strike wears his tool by 1
+  for (const d of D) if (d.p.f.craft && d.a.kind === 'basic' && d.type === S && d.p.tool) wearTool(g, d.p, RULES.STRIKE_WEAR);
+  // Min Min: a Grab / Tether win with the Dragon ARM powers up her next Dragon Punch win; 3 losses first and it's gone
+  for (const d of D) { const p = d.p; if (!p.f.armSys) continue;
+    if (d.sp && d.sp.dragon && winner === d.i && p.mem.dragonUsed) { p.dragonUp = false; p.dragonLosses = 0; }
+    else if (winner === d.i && d.a.kind === 'basic' && FAMILY[d.type] === T && p.arm === 0 && !p.dragonUp) { p.dragonUp = true; p.dragonLosses = 0; announce(g, p, 'Powered-up Dragon! The next Dragon Punch win hits harder.'); }
+    else if (p.dragonUp && winner === 1 - d.i && ++p.dragonLosses >= RULES.DRAGON_LOSSES) { p.dragonUp = false; emit(g, `${nameOf(p)}'s Powered-up Dragon fades (${RULES.DRAGON_LOSSES} losses).`); }
+    p.mem.dragonUsed = false; }
   // Hero: Strike restores MP (1.5 per point dealt)
   for (const d of D) if (d.p.f.mpSys && d.a.kind === 'basic' && d.type === S && g.dealtX[d.i] > 0 && d.p.mp < RULES.MP_MAX) { const b = d.p.mp; d.p.mp = Math.min(RULES.MP_MAX, d.p.mp + Math.round(RULES.MP_PER_DMG * g.dealtX[d.i])); emit(g, `${nameOf(d.p)} restores ${d.p.mp - b} MP (${d.p.mp}).`); }
   // returning hits (Young Link's Boomerang): lands on its own unless the opponent Shields this turn
@@ -669,6 +716,7 @@ function resolve(g, acts) {
   // Pokémon Trainer: Switch happens after the turn, always Squirtle > Ivysaur > Charizard > Squirtle
   for (let i = 0; i < 2; i++) {
     const p = PL[i];
+    if (acts[i].swap && p.f.armSys && p.hp > 0) { const arms = p.f.sp.arms, prev = arms[p.arm].name; p.arm = (p.arm + 1) % arms.length; if (p.dragonUp) { p.dragonUp = false; emit(g, 'Powered-up Dragon is lost.'); } announce(g, p, `ARM switch: ${prev} → ${arms[p.arm].name}!`); ustat(g, p, 'ARM switches'); continue; }
     if (!acts[i].swap || !p.forms || p.hp <= 0) continue;
     const prev = p.f; p.formI = (p.formI + 1) % p.forms.length; p.f = p.forms[p.formI]; p.form = { name: p.f.formName };
     p.charge = 0; p.mem.returnHit = null;
@@ -680,6 +728,8 @@ function resolve(g, acts) {
   if (g.kami && g.kami.length === 1) { g.over = true; g.winner = 1 - g.kami[0]; }
   else if (ko0 || ko1) { if (ko0 && ko1) tie = true; else { g.over = true; g.winner = ko0 ? 1 : 0; } }
   g.kami = null;
+  // Terry: GO! Mode at 35 HP or less, for the rest of the match
+  for (const p of PL) if (p.f.sp.alt && p.f.sp.alt.id === 'busterwolf' && !p.goMode && p.hp > 0 && p.hp <= RULES.GO_HP) { p.goMode = true; announce(g, p, 'GO! Power Dunk becomes Buster Wolf!'); }
   // Joker: the Rebellion Gauge fills 1% a turn; when full Arsène comes out, and the gauge drains 25% a turn (and 1% per point taken) until he leaves
   for (const p of PL) if (p.f.rebel && p.hp > 0) {
     if (p.arsene) { p.rebel = Math.max(0, p.rebel - RULES.ARSENE_DRAIN); if (p.rebel <= 0) { p.arsene = false; p.rebel = 0; announce(g, p, 'Arsène fades away. The Rebellion Gauge starts over.'); } else emit(g, `Arsène: ${Math.ceil(p.rebel)}% left.`); }
@@ -716,4 +766,4 @@ function suddenDeath(g) {
 }
 
 module.exports = { durLeft, variantsOf, auraMult, atkOf, heal, addDot, FAMILY_OF: FAMILY, stockName, pokeChance, moveKey, staleCount, staleMult, RULES, S, T, U, P, H, C, R, X, TYPE, FAMILY, CODE, CHART, makeRng, emit, announce, nameOf, ustat, stun, dizzy, shieldDmg, breakShield,
-  shieldCost, makeVuln, invisActs, chosenSp, canCast, spellCost, rollMenu, specOf, spDmg, maxed, spReady, actOf, newGame, cloneGame, legalActions, sameAct, hit, actName, relate, resolve };
+  shieldCost, makeVuln, invisActs, mine, build, canCraft, wearTool, chosenSp, canCast, spellCost, rollMenu, specOf, spDmg, maxed, spReady, actOf, newGame, cloneGame, legalActions, sameAct, hit, actName, relate, resolve };

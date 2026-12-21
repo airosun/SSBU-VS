@@ -71,7 +71,7 @@ function kitRows(k) {
   return `<div><b>${esc(k.strike)}</b> ${typeTag('Strike')} <span class="kt">${k.atk} DMG</span></div>
     <div><b>${esc(k.grab.name)}</b> ${typeTag(k.grab.type)} <span class="kt">${k.grab.dmg} DMG</span></div>
     <div><b>Shield</b> ${typeTag('Shield')} <span class="kt">punishes for ${Math.round(k.atk * 1.2)}</span></div>
-    <div><b>${esc(sp.name)}</b> ${typeTag(sp.type)} <span class="kt">Special · ${spDmgText(sp)}</span><div>${termText(sp.text)}</div>${sp.alt ? `<div class="altRow"><b>${esc(sp.alt.name)}</b> ${typeTag(sp.alt.type)} <span class="kt">Becomes${sp.alt.dmg ? ` · ${sp.alt.dmg} DMG` : ''}</span><div>${termText(sp.alt.text)}</div></div>` : ''}${sp.kirby ? `<div class="altRow"><b>${esc(sp.kirby.name)}</b> ${typeTag(sp.kirby.type)} <span class="kt">Kirby's copy</span><div>${termText(sp.kirby.text)}</div></div>` : ''}${sp.spells ? `<div class="spellList">${sp.spells.map(v => `<div><b>${esc(v.name)}</b> ${typeTag(v.type)} <span class="kt">${v.mp === 'all' ? 'All' : v.mp} MP · ${v.odds}% odds</span><div>${termText(v.text)}</div></div>`).join('')}</div>` : ''}</div>
+    <div><b>${esc(sp.name)}</b> ${typeTag(sp.type)} <span class="kt">Special · ${spDmgText(sp)}</span><div>${termText(sp.text)}</div>${sp.alt ? `<div class="altRow"><b>${esc(sp.alt.name)}</b> ${typeTag(sp.alt.type)} <span class="kt">Becomes${sp.alt.dmg ? ` · ${sp.alt.dmg} DMG` : ''}</span><div>${termText(sp.alt.text)}</div></div>` : ''}${sp.kirby ? `<div class="altRow"><b>${esc(sp.kirby.name)}</b> ${typeTag(sp.kirby.type)} <span class="kt">Kirby's copy</span><div>${termText(sp.kirby.text)}</div></div>` : ''}${sp.versions && sp.versions.length ? `<div class="spellList">${sp.versions.map(v => `<div><b>${esc(v.name)}</b> ${typeTag(v.type)} <span class="kt">${v.dmg ? v.dmg + ' DMG' : ''}</span><div>${termText(v.text)}</div></div>`).join('')}</div>` : ''}${sp.spells ? `<div class="spellList">${sp.spells.map(v => `<div><b>${esc(v.name)}</b> ${typeTag(v.type)} <span class="kt">${v.mp === 'all' ? 'All' : v.mp} MP · ${v.odds}% odds</span><div>${termText(v.text)}</div></div>`).join('')}</div>` : ''}</div>
     ${k.ability ? `<div><b>${esc(k.ability.name)}</b> <span class="kt">Ability</span><div>${termText(k.ability.text)}</div></div>` : ''}`;
 }
 function kitBlock(k) { return `<div class="kit">${kitRows(k)}</div>`; }
@@ -150,6 +150,10 @@ function confirmPick(id, g, skin = null, start = 0) {
   document.addEventListener('keydown', key); m.classList.remove('hidden'); ($('#cForm') || $('#cOk')).focus();
 }
 socket.on('err', m => alert(m));
+// Steve: what each Mine / Build tap did, listed under the buttons for this turn
+let minedLog = { turn: 0, lines: [] }, lastState = null;
+socket.on('crafted', r => { const t = lastState && lastState.turn; if (minedLog.turn !== t) minedLog = { turn: t, lines: [] };
+  minedLog.lines.unshift(`${r.item ? `<span class="matChip">${ICON['mat_' + r.item] || ''}</span>` : ''}${esc(r.msg)}`); minedLog.lines = minedLog.lines.slice(0, 6); });
 // short message at the bottom of the screen (e.g. your opponent left)
 function toast(m) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 4200); }
 socket.on('notice', toast);
@@ -248,6 +252,12 @@ const ICON = {
   psyche: svg('<circle cx="12" cy="12" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2.5v3.5M12 18v3.5M2.5 12H6M18 12h3.5M5.3 5.3l2.4 2.4M16.3 16.3l2.4 2.4M5.3 18.7l2.4-2.4M16.3 7.7l2.4-2.4"/></g>'),
   revenge: svg('<path fill="currentColor" d="M12 2c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-1.6.7-2.7 1.6-3.6C9.8 9 11 9.6 11.6 8.5 12.6 6.5 11.5 4 12 2z"/><path fill="currentColor" opacity=".55" d="M6 13c-1.5 1.4-2 3-2 4.5C4 20 7.6 22 12 22s8-2 8-4.5c0-1.5-.5-3.1-2-4.5.2 3.3-2.6 6-6 6s-6.2-2.7-6-6z"/>'),
   arsene: svg('<path fill="currentColor" d="M12 2 9.5 6.5 4 5l2 5-3 2 3 2-2 5 5.5-1.5L12 22l2.5-4.5L20 19l-2-5 3-2-3-2 2-5-5.5 1.5z" opacity=".35"/><path fill="currentColor" d="M8.5 10.5c1.2-1 2.2-1 3.5 0 1.3-1 2.3-1 3.5 0-.5 2-1.8 3-3.5 3s-3-1-3.5-3z"/><path d="M12 13.5V17" stroke="currentColor" stroke-width="1.6"/>'),
+  // Steve (placeholders until you make real ones)
+  pickaxe: svg('<path fill="currentColor" d="M3.5 6.2C7.6 2.4 13.6 2 18.3 4.8l1 .6-1.7 1.7-.7-.4c-3.4-1.8-7.6-1.6-10.8.6z"/><path fill="currentColor" d="M17.8 4.2 19.8 6.2 7.5 18.5l-2.8 2.8a1.4 1.4 0 0 1-2-2l2.8-2.8z" opacity=".75"/>'),
+  build: svg('<rect x="3" y="3" width="18" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18" stroke="currentColor" stroke-width="1.4"/>'),
+  mat_wood: svg('<path fill="#8d6a3c" d="M12 2 21 7v10l-9 5-9-5V7z"/><path fill="#c8a06a" d="M12 2 21 7l-9 5-9-5z"/><path fill="#0003" d="M12 12v10l9-5V7z"/><path fill="#5e4423" d="M7 9.5h2v2H7zM14 5h2v2h-2zM15 14h2v2h-2zM6 15h2v2H6z"/>'), mat_stone: svg('<path fill="#7a7a7a" d="M12 2 21 7v10l-9 5-9-5V7z"/><path fill="#a5a5a5" d="M12 2 21 7l-9 5-9-5z"/><path fill="#0003" d="M12 12v10l9-5V7z"/><path fill="#555" d="M7 9.5h2v2H7zM14 5h2v2h-2zM15 14h2v2h-2zM6 15h2v2H6z"/>'), mat_iron: svg('<path fill="#b9b1a6" d="M12 2 21 7v10l-9 5-9-5V7z"/><path fill="#e8e2da" d="M12 2 21 7l-9 5-9-5z"/><path fill="#0003" d="M12 12v10l9-5V7z"/><path fill="#d8af93" d="M7 9.5h2v2H7zM14 5h2v2h-2zM15 14h2v2h-2zM6 15h2v2H6z"/>'),
+  mat_gold: svg('<path fill="#e3b22b" d="M12 2 21 7v10l-9 5-9-5V7z"/><path fill="#ffe766" d="M12 2 21 7l-9 5-9-5z"/><path fill="#0003" d="M12 12v10l9-5V7z"/><path fill="#fff7c2" d="M7 9.5h2v2H7zM14 5h2v2h-2zM15 14h2v2h-2zM6 15h2v2H6z"/>'), mat_diamond: svg('<path fill="#4fd3c6" d="M12 2 21 7v10l-9 5-9-5V7z"/><path fill="#9ff4ea" d="M12 2 21 7l-9 5-9-5z"/><path fill="#0003" d="M12 12v10l9-5V7z"/><path fill="#e8fffc" d="M7 9.5h2v2H7zM14 5h2v2h-2zM15 14h2v2h-2zM6 15h2v2H6z"/>'),
+  go: svg('<rect x="2" y="5" width="20" height="14" rx="3" fill="#e5001c"/><text x="12" y="16" text-anchor="middle" font-family="Impact, Arial Narrow, sans-serif" font-weight="900" font-size="10" fill="#ffe81a">GO!</text>'),
   // basic actions
   S: svg('<path fill="currentColor" d="M7.5 9.2V6.8a1.6 1.6 0 0 1 3.2 0v-.9a1.6 1.6 0 0 1 3.2 0v.6a1.6 1.6 0 0 1 3.2 0v1a1.6 1.6 0 0 1 3 .8v5.2c0 4.1-2.7 7-6.6 7h-1.3c-3 0-5.3-1.7-6.2-4.4L4.6 12a1.7 1.7 0 0 1 2.9-1.7z"/><path d="M10.7 7v3.4M13.9 6.5v3.9M17.1 7.5v3" stroke="#1b120c" stroke-width="1" opacity=".55"/>'),
   T: svg('<path fill="currentColor" d="M5.5 13.2V8.4a1.5 1.5 0 0 1 3 0v3.2h.4V5.8a1.5 1.5 0 0 1 3 0v5.8h.4V5a1.5 1.5 0 0 1 3 0v6.6h.4V7.2a1.5 1.5 0 0 1 3 0v7.4c0 4-2.8 6.9-6.6 6.9h-1c-2.6 0-4.4-1.2-5.6-3.4l-2-3.8a1.4 1.4 0 0 1 2.3-1.5z"/>'),
@@ -301,6 +311,12 @@ function spPanel(sp) {
   if (sp.belly) bits.push(`<span class="spNote ${sp.belly.n ? '' : 'bad'}" title="Belly Armor">Belly Armor <span class="bellyBar"><i style="width:${100 * sp.belly.n / sp.belly.max}%"></i></span> ${sp.belly.n}/${sp.belly.max}</span>`);
   if (sp.rebel) bits.push(`<span class="spNote ${sp.rebel.arsene ? 'arseneNote' : ''}" title="${sp.rebel.arsene ? 'Arsène: drains 25% a turn and 1% per point of damage taken' : 'Rebellion Gauge'}">${sp.rebel.arsene ? `${ICON.arsene} Arsène` : 'Rebellion'} <span class="rebelBar ${sp.rebel.arsene ? 'arsene' : ''}"><i style="width:${sp.rebel.n}%"></i></span> ${sp.rebel.n}%</span>`);
   if (sp.revenge) bits.push(`<span class="spNote">${ICON.revenge} Revenge ready (1.8x)</span>`);
+  if (sp.craft) { const c = sp.craft;
+    bits.push(`<span class="spNote toolNote" title="Durability ${c.dur}/${c.max}">${ICON.pickaxe} ${c.tool ? `${esc(c.tool)} Pick-Axe ${c.mult}x <span class="durBar"><i style="width:${c.max ? 100 * c.dur / c.max : 0}%"></i></span> ${c.dur}/${c.max}` : `No tool: Punch ${c.mult}x`}</span>`);
+    bits.push(`<span class="spNote invNote" title="Holds the 5 most recent materials">${c.inv.length ? c.inv.map(m => `<span class="matChip" title="${esc(m.name)}">${ICON['mat_' + m.id]}</span>`).join('') : '<small>No materials</small>'}${Array.from({ length: Math.max(0, 5 - c.inv.length) }, () => '<span class="matChip matEmpty"></span>').join('')}</span>`); }
+  if (sp.arm) bits.push(`<span class="spNote">ARM: <b>${esc(sp.arm.name.replace(' Punch', ''))}</b>${sp.arm.dragonUp ? ` · ${ICON.powered} Powered-up Dragon (${3 - sp.arm.losses} loss${3 - sp.arm.losses === 1 ? '' : 'es'} left)` : ''}</span>`);
+  if (sp.go) bits.push(`<span class="spNote goNote">${ICON.go} GO! Mode</span>`);
+  if (sp.failBoost) bits.push(`<span class="spNote">${ICON.powered} Failnaught Powered Up</span>`);
   if (sp.powered) bits.push(`<span class="spNote">${ICON.powered} Powered up</span>`);
   if (sp.art) bits.push(`<span class="spNote">${ICON['art' + sp.art.name]} Monado ${sp.art.name} · ${sp.art.left}</span>`);
   if (sp.fruitSet) bits.push(`<span class="spNote">Fruit set ${sp.fruitSet}</span>`);
@@ -404,9 +420,14 @@ function drawControls(st) {
     + (st.canDetonate ? `<button class="detBtn ${detOn ? 'on' : ''}" id="detBtn" ${st.waiting ? 'disabled' : ''}><span class="btnTitle">${bombIcon(st.bombName)}Detonate ${detOn ? 'ON' : 'OFF'}</span><small>Blows up the ${esc(st.bombName)} after this exchange</small></button>`
       : st.canPlant ? `<button class="detBtn ${detOn ? 'on' : ''}" id="detBtn" ${st.waiting ? 'disabled' : ''}><span class="btnTitle">${bombIcon(st.bombName)}Plant ${esc(st.bombName)} ${detOn ? 'ON' : 'OFF'}</span><small>Bonus action: sticks it on the opponent with your pick</small></button>` : '')
     + (st.arts ? st.arts.map(a => `<button class="detBtn artBtn art-${a.name} ${artOn === a.name ? 'on' : ''}" data-art="${a.name}" ${st.waiting || !a.ready ? 'disabled' : ''}><span class="btnTitle">${ICON['art' + a.name]}${a.name.charAt(0).toUpperCase() + a.name.slice(1)}${a.active ? ' (active)' : ''}</span><small>${a.ready ? (artOn === a.name ? 'Picked: goes with your action' : 'Monado Art') : `Cooldown: ${a.cd} turn${a.cd === 1 ? '' : 's'}`}</small></button>`).join('') : '')
-    + (st.canSwap ? `<button class="detBtn swapBtn ${swapOn ? 'on' : ''}" id="swapBtn" ${st.waiting ? 'disabled' : ''}><span class="btnTitle">Switch → ${esc(st.nextForm)} ${swapOn ? 'ON' : 'OFF'}</span><small>Happens after this turn, with your pick</small></button>` : '');
+    + (st.me.sp.craft && !st.over ? `<button class="detBtn craftBtn" id="mineBtn" ${!st.craft || !st.me.sp.craft.mineLeft ? 'disabled' : ''}><span class="btnTitle">${ICON.pickaxe}Mine</span><small>${st.me.sp.craft.mineLeft} left this turn · tap to dig</small></button>`
+      + `<button class="detBtn craftBtn" id="buildBtn" ${!st.craft || !st.me.sp.craft.inv.length ? 'disabled' : ''}><span class="btnTitle">${ICON.build}Build${st.me.sp.craft.best ? ` ${esc(st.me.sp.craft.best)}` : ''}</span><small>${st.me.sp.craft.best ? `Uses 1 ${esc(st.me.sp.craft.best)}` : 'Mine something first'}</small></button>`
+      + (minedLog.turn === st.turn && minedLog.lines.length ? `<div class="mineLog">${minedLog.lines.map(l => `<div>${l}</div>`).join('')}</div>` : '') : '')
+    + (st.canSwap ? `<button class="detBtn swapBtn ${swapOn ? 'on' : ''}" id="swapBtn" ${st.waiting ? 'disabled' : ''}><span class="btnTitle">${esc(st.swapLabel || 'Switch')} → ${esc(st.nextForm)} ${swapOn ? 'ON' : 'OFF'}</span><small>Happens after this turn, with your pick</small></button>` : '');
   const db = $('#detBtn'); if (db) db.onclick = () => { detOn = !detOn; drawControls(st); };
   const sb2 = $('#swapBtn'); if (sb2) sb2.onclick = () => { swapOn = !swapOn; drawControls(st); };
+  const mb = $('#mineBtn'); if (mb) mb.onclick = () => socket.emit('craft', 'mine');
+  const bb = $('#buildBtn'); if (bb) bb.onclick = () => socket.emit('craft', 'build');
   document.querySelectorAll('#actions .artBtn').forEach(b => b.onclick = () => { artOn = artOn === b.dataset.art ? null : b.dataset.art; drawControls(st); });
   const send = a => {
     socket.emit('act', { kind: a.kind, type: a.type, v: a.v || 0, det: detOn && st.canDetonate, plant: detOn && st.canPlant, swap: swapOn && st.canSwap, art: artOn, turn: st.turn }); detOn = false; swapOn = false; artOn = null;
@@ -508,7 +529,7 @@ function render(st) {
   shown = st; settle(st);
   if (!hajime && st.turn === 1 && !st.reveal) { hajime = true; burst('GO!', 'st'); }
 }
-socket.on('state', st => { if (!st.reveal && lastAnimTurn) resetBattle(); render(st); });
+socket.on('state', st => { lastState = st; if (!st.reveal && lastAnimTurn) resetBattle(); render(st); });
 
 // TIE! then SUDDEN DEATH, shown between the reveal and the next turn
 async function tieSequence() {

@@ -2038,5 +2038,188 @@
    "solo": "Zenithian Sword Slash",
    "eight": "Dragovian King Sword Slash"
   }
+ },
+ {
+  "id": "banjo",
+  "name": "Banjo & Kazooie",
+  "hp": 100,
+  "atk": 12,
+  "strike": "Bill Drill",
+  "grab": {
+   "name": "Spinning Toss",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "wonderwing",
+   "name": "Wonderwing",
+   "type": "Strike",
+   "dmg": 20,
+   "noClashDmg": true,
+   "durability": 5,
+   "noRecharge": true,
+   "text": "Strike (20 DMG). Takes no damage in a [[Clash]] with another Strike. Only 5 uses per match."
+  }
+ },
+ {
+  "id": "terry",
+  "name": "Terry",
+  "hp": 100,
+  "atk": 12,
+  "strike": "Power Charge",
+  "grab": {
+   "name": "Buster Throw",
+   "type": "Grab"
+  },
+  "ability": {
+   "name": "Super Special Moves",
+   "text": "Once his HP falls to 35 or lower, Terry enters [[GO! Mode]] for the rest of the match: Power Dunk becomes Buster Wolf."
+  },
+  "special": {
+   "id": "powerdunk",
+   "name": "Power Dunk",
+   "type": "Strike",
+   "dmg": 13,
+   "shieldDmg": 1,
+   "text": "Strike (13 DMG). +1 [[Shield DMG]]. Becomes Buster Wolf once Terry is in [[GO! Mode]].",
+   "alt": {
+    "id": "busterwolf",
+    "name": "Buster Wolf",
+    "type": "Grab",
+    "dmg": 26,
+    "winsVs": [
+     "Grab"
+    ],
+    "text": "Grab (26 DMG). Beats regular Grabs instead of [[Whiff|whiffing]] (still loses to Tethers)."
+   }
+  }
+ },
+ {
+  "id": "byleth",
+  "name": "Byleth",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Sword of the Creator Slash",
+  "grab": {
+   "name": "Sword of the Creator Whip",
+   "type": "Grab"
+  },
+  "ability": null,
+  "special": {
+   "id": "weapons",
+   "name": "Weapons",
+   "type": "Strike",
+   "typeLabel": "???",
+   "noBase": true,
+   "ownStale": true,
+   "text": "Pick one of three weapons. Each weapon [[Stale|stales]] on its own.",
+   "variants": [
+    {
+     "id": "failnaught",
+     "name": "Failnaught",
+     "type": "Projectile",
+     "dmg": 10,
+     "shieldDmg": 1,
+     "failnaught": true,
+     "text": "Projectile (10 DMG). +1 [[Shield DMG]]. After a Failnaught win, the next Failnaught is [[Powered Up]]: +4 DMG (14) and +2 more [[Shield DMG]]."
+    },
+    {
+     "id": "areadbhar",
+     "name": "Areadbhar",
+     "type": "Strike",
+     "dmg": 13,
+     "shieldDmg": 1,
+     "text": "Strike (13 DMG). +1 [[Shield DMG]]. 1 in 5 chance to Sweet Spot for 1.2x (16) and +2 more [[Shield DMG]], shown on the reveal card."
+    },
+    {
+     "id": "aymr",
+     "name": "Aymr",
+     "type": "Grab",
+     "dmg": 24,
+     "text": "Grab (24 DMG). Using it leaves Byleth [[Weakened]] (+4 next turn)."
+    }
+   ]
+  }
+ },
+ {
+  "id": "minmin",
+  "name": "Min Min",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Dragon Smash",
+  "grab": {
+   "name": "Somersault Kick",
+   "type": "Tether"
+  },
+  "ability": {
+   "name": "Powered-up Dragon",
+   "text": "After a Grab or Tether win with the Dragon ARM, her next Dragon Punch win is [[Powered Up]]: +4 DMG (16) and [[Burn]] (2 a turn for 2 turns). Lost if she switches ARM or loses 3 times before using it."
+  },
+  "special": {
+   "id": "punch",
+   "name": "Punch",
+   "type": "Strike",
+   "armSys": true,
+   "text": "Strike. Punches with her current ARM. Pick Switch ARM together with an action to change ARM after the turn (Dragon > Ramram > Megawatt > Dragon; she starts with Dragon).",
+   "arms": [
+    {
+     "id": "dragonpunch",
+     "name": "Dragon Punch",
+     "type": "Strike",
+     "dmg": 12,
+     "text": "Strike (12 DMG). Can be [[Powered Up]] by Powered-up Dragon."
+    },
+    {
+     "id": "ramrampunch",
+     "name": "Ramram Punch",
+     "type": "Strike",
+     "dmg": 14,
+     "text": "Strike (14 DMG in two hits: 10, then 40% of that for 4)."
+    },
+    {
+     "id": "megawattpunch",
+     "name": "Megawatt Punch",
+     "type": "Strike",
+     "dmg": 22,
+     "shieldDmg": 2,
+     "text": "Strike (22 DMG). +2 [[Shield DMG]]. Using it leaves Min Min [[Weakened]] (+4 next turn)."
+    }
+   ]
+  },
+  "armSys": true
+ },
+ {
+  "id": "steve",
+  "name": "Steve",
+  "hp": 100,
+  "atk": 11,
+  "strike": "Pick-Axe Strike",
+  "grab": {
+   "name": "Piston Thrust",
+   "type": "Tether"
+  },
+  "ability": {
+   "name": "Crafting / Materials",
+   "text": "Tap Mine up to 10 times a turn: each tap digs up the next material and wears his tool by 0.5. He holds the 5 most recent materials. Tap Build to make a tool from the best material he holds, using 1 of it. His Strike uses his tool, and every Strike wears it by 1. A tool breaks when its durability runs out. Tools: Wood (5 durability, 1x, his starting tool), Stone (6, 1.1x), Iron (8, 1.2x), Gold (5, 1x, wins Strike [[Clash|clashes]]), Diamond (8, 1.35x). With no tool he Punches for 0.8x and loses Strike clashes."
+  },
+  "special": {
+   "id": "minecart",
+   "name": "Minecart",
+   "type": "Grab",
+   "dmg": 6,
+   "text": "Grab (6 DMG). On a win, the opponent is [[Buried]], even if they're [[Dizzy]] or [[Paralyzed]] this turn. On an opponent who's already Buried, it only deals its DMG. With Iron in his inventory it becomes Redstone-Powered Minecart.",
+   "alt": {
+    "id": "redstonecart",
+    "name": "Redstone-Powered Minecart",
+    "type": "Projectile",
+    "dmg": 14,
+    "beatsVs": [
+     "Strike"
+    ],
+    "text": "Projectile (14 DMG). Beats Strikes. Needs Iron in his inventory (doesn't use it up)."
+   }
+  },
+  "craft": true,
+  "strikeNoTool": "Punch"
  }
 ]

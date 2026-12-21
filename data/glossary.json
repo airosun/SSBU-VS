@@ -90,6 +90,11 @@
   "def": "Can't act next turn."
  },
  {
+  "term": "GO! Mode",
+  "kind": "Status",
+  "def": "Terry at 35 HP or less: Power Dunk becomes Buster Wolf for the rest of the match."
+ },
+ {
   "term": "Inked",
   "kind": "Status",
   "aliases": [

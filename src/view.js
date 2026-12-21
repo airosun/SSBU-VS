@@ -34,6 +34,9 @@ function effectList(p, g) {
   if (p.oomphT >= Tn) out.push({ id: 'oomph', n: p.oomphT - Math.max(Tn, p.oomphFrom) + 1, tip: 'Oomph: 1.1x damage and +1 Shield damage.' });
   if (p.bounceT >= Tn) out.push({ id: 'bounce', n: p.bounceT - Math.max(Tn, p.bounceFrom) + 1, tip: 'Bounce: a Projectile that beats you is reflected back (1.5x).' });
   if (p.psyche) out.push({ id: 'psyche', tip: 'Psyche Up: the next Strike win does 1.5x damage; +1 Shield damage until then.' });
+  if (p.goMode) out.push({ id: 'go', tip: 'GO! Mode: Power Dunk is now Buster Wolf.' });
+  if (p.dragonUp) out.push({ id: 'powered', tip: `Powered-up Dragon: the next Dragon Punch win does +4 and Burns. ${3 - p.dragonLosses} loss${3 - p.dragonLosses === 1 ? '' : 'es'} left before it fades.` });
+  if (p.failBoost) out.push({ id: 'powered', tip: 'Failnaught is Powered Up: +4 DMG and +2 Shield DMG next use.' });
   if (p.revenge) out.push({ id: 'revenge', tip: 'Revenge: the next win does 1.8x damage. Lost to a Grab or Tether.' });
   if (p.arsene) out.push({ id: 'arsene', n: Math.ceil(p.rebel / E.RULES.ARSENE_DRAIN), tip: `Arsène is out: Arsène Dagger Slash (1.2x) and Tetrakarn / Makarakarn. Gauge ${Math.ceil(p.rebel)}%: drains 25% a turn and 1% per point of damage taken.` });
   if (p.copied) { const left = (p.f.sp.copyHits || 3) - p.copyHits; out.push({ id: 'copy', n: left, img: stockUrl(p.copiedFrom), tip: `Copy Ability: ${p.copied.name}. Lost after ${left} more hit${left === 1 ? '' : 's'}.` }); }
@@ -42,7 +45,10 @@ function effectList(p, g) {
 // the Special's live status for the side panel (charge stages, bomb, copy)
 function spView(p, g) {
   const sp = E.specOf(p);
-  return { owner: String(p.copied ? p.copiedFrom : p.f.id).split('#')[0], name: sp.name, type: sp.menuSys ? '???' : TYPE[sp.type], code: sp.menuSys ? 'cmd' : sp.type, dmg: E.spDmg(p, sp), copied: !!p.copied, copyLeft: p.copied ? (p.f.sp.copyHits || 3) - p.copyHits : null, copyStock: p.copied ? stockUrl(p.copiedFrom) : null, copyFrom: p.copied ? p.copiedFrom : null,
+  const M = E.RULES.MATS;
+  return { craft: p.f.craft ? { tool: p.tool ? M[p.tool].name : null, toolId: p.tool, dur: p.toolDur, max: p.tool ? M[p.tool].dur : 0, mult: p.tool ? M[p.tool].mult : E.RULES.NO_TOOL_MULT, inv: p.inv.map(k => ({ id: k, name: M[k].name })), mineLeft: E.RULES.MINE_MAX - (p.minedT === g.T ? p.minedN : 0), best: p.inv.length ? M[E.RULES.MAT_RANK.find(m => p.inv.includes(m))].name : null } : null,
+    go: p.f.sp.alt && p.f.sp.alt.id === 'busterwolf' ? p.goMode : null, arm: p.f.armSys ? { name: p.f.sp.arms[p.arm].name, dragonUp: p.dragonUp, losses: p.dragonLosses } : null, failBoost: p.failBoost || null,
+    owner: String(p.copied ? p.copiedFrom : p.f.id).split('#')[0], name: sp.name, type: sp.typeLabel || (sp.menuSys ? '???' : TYPE[sp.type]), code: sp.menuSys || sp.typeLabel ? 'cmd' : sp.type, dmg: E.spDmg(p, sp), copied: !!p.copied, copyLeft: p.copied ? (p.f.sp.copyHits || 3) - p.copyHits : null, copyStock: p.copied ? stockUrl(p.copiedFrom) : null, copyFrom: p.copied ? p.copiedFrom : null,
     stages: sp.stages ? sp.stages.length - 1 : 0, charge: sp.stages ? p.charge : 0, maxed: E.maxed(p, sp), pikmin: p.pikmin ? p.pikmin.slice() : null, aura: p.f.aura ? Math.round(E.auraMult(p) * 100) / 100 : null, luma: p.f.luma ? { hp: p.luma, max: E.RULES.LUMA_HP, back: p.luma > 0 ? 0 : Math.max(0, p.lumaBack - g.T) } : null, leaves: p.leaves || 0, power: p.f.powerMeter ? p.power : null, powerMax: E.RULES.POWER_MAX, dur: sp.durability ? { left: E.durLeft(p, sp), max: sp.durability, id: sp.id } : null, levin: p.f.levin ? { left: p.levin, max: p.f.levin.max } : null, limit: p.f.limit ? Math.floor(p.limit) : null, ink: p.f.inkTank ? { n: p.ink, max: E.RULES.INK_MAX, color: p.skin === 'boy' ? 'blue' : 'orange' } : null, surge: (p.f.sp.surge || sp.surge) ? p.surge : null, mp: p.f.mpSys ? { n: p.mp, max: E.RULES.MP_MAX } : null, belly: p.f.belly ? { n: p.belly, max: E.RULES.BELLY_MAX } : null, rebel: p.f.rebel ? { n: Math.ceil(p.rebel), arsene: p.arsene } : null, revenge: p.revenge || null, powered: sp.poweredBonus ? p.powered : null, art: p.art && p.art.to >= g.T ? { name: p.art.name, left: p.art.to - g.T + 1 } : null, fruitSet: sp.fruitSets ? (p.fruitSet % sp.fruitSets.length) + 1 : null, pocket: p.pocket ? p.pocket.from : (sp.pocketSys ? '' : null), buff: p.buffT >= g.T ? p.buffT - Math.max(g.T, p.buffFrom) + 1 : 0, form: p.form ? p.form.name : null, bomb: p.bomb, bombName: sp.bombName || null, bombLeft: p.bomb && sp.autoT ? sp.autoT - (g.T - p.bombT) : null, waft: p.f.sp.id === 'chomp' || (p.copied && p.copied.id === 'chomp') ? Math.min(10, p.waft) : null, nana: p.f.nana ? p.nana : null, alt: !!(p.restReady && sp !== (p.copied || p.f.sp) && !(p.copied || p.f.sp).altWhen) };   // only Sing → Rest (opponent asleep)
 }
 function side(g, i, mine) {
@@ -73,7 +79,7 @@ function actionList(g, i) {
     for (const o of options) { const m = E.staleMult(p, 'sp:' + E.variantsOf(p, sp)[o.v - 1].id); if (m < 1) { o.stale = Math.round((1 - m) * 100); o.sub += ` · STALE −${o.stale}%`; } }
     out.push({ kind: 'menu', type: 'sp', icon: 'cmd', title: sp.name, sub: `Choose 1 of 4 spells · ${p.mp} MP`, options, blocked: blockedAll || (options.some(o => !o.blocked) ? null : 'Not enough MP') });
   }
-  if (!sp.bonus && !sp.fruitSets && !sp.menuSys) out.push({ kind: 'sp', type: sp.type, title: sp.name, sub: `${p.copied ? 'Copied · ' : ''}${TYPE[sp.type]}${d ? ` · ${d} DMG` : ''}${sp.stages ? ` · stage ${p.charge}/${sp.stages.length - 1}` : ''}`,
+  if (!sp.bonus && !sp.fruitSets && !sp.menuSys && !sp.noBase) out.push({ kind: 'sp', type: sp.type, title: sp.name, sub: `${p.copied ? 'Copied · ' : ''}${TYPE[sp.type]}${d ? ` · ${d} DMG` : ''}${sp.stages ? ` · stage ${p.charge}/${sp.stages.length - 1}` : ''}`,
     blocked: has({ kind: 'sp', type: sp.type }) ? null : E.spReady(g, p) || 'Unavailable' });
   if (!sp.bonus && !sp.menuSys) E.variantsOf(p, sp).forEach((v, k) => out.push({ kind: 'sp', type: v.type, v: k + 1, title: v.name, sub: `${sp.fruitSets ? 'Bonus Fruit · ' : ''}${TYPE[v.type]} · ${v.dmg} DMG`,
     blocked: has({ kind: 'sp', type: v.type, v: k + 1 }) ? null : E.spReady(g, p) || 'Unavailable' }));
@@ -96,7 +102,9 @@ function view(g, seat, pending, reveal) {
     me: side(g, seat, true), opp: side(g, 1 - seat, false),
     actions: g.over ? [] : actionList(g, seat), canDetonate: !g.over && E.legalActions(g, seat).some(a => a.det), canPlant: !g.over && E.legalActions(g, seat).some(a => a.plant), canSwap: !g.over && E.legalActions(g, seat).some(a => a.swap),
     arts: g.p[seat].f.arts && !g.sd ? ['buster', 'shield', 'speed'].map(n => ({ name: n, ready: (g.p[seat].artCd[n] || 0) <= g.T, cd: Math.max(0, (g.p[seat].artCd[n] || 0) - g.T), active: !!(g.p[seat].art && g.p[seat].art.name === n && g.p[seat].art.to >= g.T) })) : null,
-    nextForm: g.p[seat].forms ? g.p[seat].forms[(g.p[seat].formI + 1) % g.p[seat].forms.length].formName : null,
+    nextForm: g.p[seat].forms ? g.p[seat].forms[(g.p[seat].formI + 1) % g.p[seat].forms.length].formName : g.p[seat].f.armSys ? g.p[seat].f.sp.arms[(g.p[seat].arm + 1) % 3].name : null,
+    swapLabel: g.p[seat].f.armSys ? 'Switch ARM' : 'Switch',
+    craft: E.canCraft(g, seat) && !pending[seat],
     bombName: E.specOf(g.p[seat]).bombName || (g.p[seat].f.sp.bombName) || 'Remote Bomb',
     invisible: g.invisT === g.T,
     waiting: !!pending[seat], oppReady: !!pending[1 - seat], reveal: rv,

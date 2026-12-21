@@ -12,7 +12,7 @@ for (const a of A) for (const b of ROSTER) for (let k = 0; k < N; k++) {
   try {
     let sd = false;
     while (!g.over) {
-      const acts = AI.chooseActions(g);
+      AI.craft(g, 0); AI.craft(g, 1); const acts = AI.chooseActions(g);
       acts.forEach(x => { if (x.det) dets++; if (x.kind === 'sp') sigs++; if (x.kind === 'basic' && x.type === 'U') shields++; });
       E.resolve(g, acts);
       if (g.sd) sd = true;

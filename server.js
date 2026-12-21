@@ -90,7 +90,7 @@ function start(r) {
 }
 function tryResolve(r) {
   const g = r.game;
-  if (r.cpu && !r.pending[1]) r.pending[1] = AI.chooseActions(g)[1];
+  if (r.cpu && !r.pending[1]) { AI.craft(g, 1); r.pending[1] = AI.chooseActions(g)[1]; }
   if (!r.pending[0] || !r.pending[1]) return push(r);
   const acts = E.invisActs(g, r.pending.map(a => ({ kind: a.kind, type: a.type, det: !!a.det, plant: !!a.plant, swap: !!a.swap, v: a.v | 0, art: a.art || null })));   // Invisible: random actions, rolled before the reveal
   const turn = g.T, names = r.seats.map(s => s.name);
@@ -215,6 +215,15 @@ io.on('connection', sock => {
     if (!legal) return sock.emit('err', 'You can’t do that this turn.');
     room.pending[i] = legal;
     tryResolve(room);
+  });
+  // Steve: Mine / Build happen right away while he's choosing; only he sees what came up
+  sock.on('craft', op => {
+    if (!room || !room.game || room.game.over || !['mine', 'build'].includes(op)) return;
+    const i = seat(); if (i < 0 || room.pending[i]) return;
+    const r = op === 'mine' ? E.mine(room.game, i) : E.build(room.game, i);
+    if (r.err) return sock.emit('err', r.err);
+    sock.emit('crafted', { op, msg: r.msg, item: r.item });
+    push(room);
   });
   sock.on('rematch', () => {
     if (!room || !room.game || !room.game.over) return;

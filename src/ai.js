@@ -40,4 +40,13 @@ function chooseActions(g) {
   const [p0, p1] = solve(M);
   return [A0[sample(p0, g.rng)], A1[sample(p1, g.rng)]];
 }
-module.exports = { chooseActions, evaluate, solve };
+// CPU Steve: mine a little while the tool can spare it, and build when the tool is gone or something better is on hand
+function craft(g, i) {
+  const p = g.p[i]; if (!E.canCraft(g, i)) return;
+  const M = E.RULES.MATS, rank = m => E.RULES.MAT_RANK.indexOf(m);
+  const better = () => p.inv.some(m => !p.tool || rank(m) < rank(p.tool));
+  if ((!p.tool || p.toolDur <= 1) && p.inv.length) E.build(g, i);
+  for (let k = 0; k < 4 && (!p.tool || p.toolDur > 2); k++) E.mine(g, i);
+  if (better() && (!p.tool || p.toolDur <= M[p.tool].dur / 2)) E.build(g, i);
+}
+module.exports = { craft, chooseActions, evaluate, solve };
