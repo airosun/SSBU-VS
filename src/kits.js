@@ -214,8 +214,15 @@ const kitText = f => ({
     fruitSets: f.sp.fruitSets ? f.sp.fruitSets.map(set => set.map(v => ({ name: v.name, dmg: v.dmg }))) : null,
     spells: f.sp.spells ? f.sp.spells.map(v => ({ name: v.name, type: E.TYPE[E.CODE[v.type]], dmg: v.dmg ?? null, mp: v.mp, odds: v.odds, text: v.text })) : null },
 });
+const ART = require('../data/art.json');
+// extra in-battle sprites the Studio can frame (Joker with Arsène, base and each costume): '<id>#<tag>' and '<id>@<skin>#<tag>'
+const TAGS = { arsene: 'with Arsène' };
+const battleArt = f => { const out = [];
+  for (const k of Object.keys(ART)) { const m = k.match(/^([^@#]+)(?:@([^#]+))?#(.+)$/); if (!m || m[1] !== f.id || !TAGS[m[3]]) continue;
+    const sk = m[2] && f.skins.find(x => x.id === m[2]); out.push({ key: k, name: `${sk ? sk.name : f.defaultSkin || 'Default'} ${TAGS[m[3]] || m[3]}` }); }
+  return out.length ? out : null; };
 const PUBLIC = ROSTER.map(f => ({
-  id: f.id, no: f.no, name: f.name, hp: f.hp, skins: f.skins, defaultSkin: f.defaultSkin, battleArt: null, ability: f.ability,
+  id: f.id, no: f.no, name: f.name, hp: f.hp, skins: f.skins, defaultSkin: f.defaultSkin, battleArt: battleArt(f), ability: f.ability,
   forms: f.forms ? f.forms.map(x => ({ name: x.formName, key: x.artKey })) : null,
   formKits: f.forms ? f.forms.map(x => ({ name: x.formName, ...kitText(x) })) : null,
   ...kitText(f),
