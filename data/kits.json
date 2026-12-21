@@ -2200,14 +2200,14 @@
   },
   "ability": {
    "name": "Crafting / Materials",
-   "text": "Tap Mine up to 10 times a turn: each tap digs up the next material and wears his tool by 0.5. He holds the 5 most recent materials. Tap Build to make a tool from the best material he holds, using 1 of it. His Strike uses his tool, and every Strike wears it by 1. A tool breaks when its durability runs out. Tools: Wood (5 durability, 1x, his starting tool), Stone (6, 1.1x), Iron (8, 1.2x), Gold (5, 1x, wins Strike [[Clash|clashes]]), Diamond (8, 1.35x). With no tool he Punches for 0.8x and loses Strike clashes."
+   "text": "Tap Mine up to 10 times a turn (5 with bare hands): each tap digs up the next material and wears his tool by 0.5. He holds the 5 most recent materials. Tap Build to make a tool from the best material he holds, using 1 of it. His Strike uses his tool, and every Strike wears it by 1. A tool breaks when its durability runs out. Tools: Wood (5 durability, 1x, his starting tool), Stone (6, 1.1x), Iron (8, 1.2x), Gold (5, 1x, wins Strike [[Clash|clashes]]), Diamond (8, 1.35x). With no tool he Punches for 0.8x and loses Strike clashes."
   },
   "special": {
    "id": "minecart",
    "name": "Minecart",
    "type": "Grab",
    "dmg": 6,
-   "text": "Grab (6 DMG). On a win, the opponent is [[Buried]], even if they're [[Dizzy]] or [[Paralyzed]] this turn. On an opponent who's already Buried, it only deals its DMG. With Iron in his inventory it becomes Redstone-Powered Minecart.",
+   "text": "Grab (6 DMG). On a win, the opponent is [[Buried]], even if they're [[Dizzy]] or [[Paralyzed]] this turn. On an opponent who's already Buried, it only deals its DMG. With Iron and Gold in his inventory it becomes Redstone-Powered Minecart.",
    "alt": {
     "id": "redstonecart",
     "name": "Redstone-Powered Minecart",
@@ -2216,7 +2216,7 @@
     "beatsVs": [
      "Strike"
     ],
-    "text": "Projectile (14 DMG). Beats Strikes. Needs Iron in his inventory (doesn't use it up)."
+    "text": "Projectile (14 DMG). Beats Strikes. Needs Iron and Gold in his inventory and uses up 1 of each."
    }
   },
   "craft": true,

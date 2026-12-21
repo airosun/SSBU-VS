@@ -142,7 +142,9 @@ const HOCUS = [ // Hocus Pocus rolls: [id, name, chance %, good/bad]
   ['timer', 'Timer', 6.1], ['mpdrain', 'MP Drain', 6.1], ['poison', 'Poison', 6.1], ['sleep', 'Sleep', 6.1], ['mini', 'Mini Mushroom', 5.49], ['flower', 'Flower', 6.1],
   ['invisible', 'Invisible', 6.1], ['spell', 'a spell', 47.85]];
 Object.assign(HOOKS, {
-  minecart: { altWhen: p => (p.inv || []).includes('iron'), onWin: c => buryOpp(c) },
+  minecart: { altWhen: p => (p.inv || []).includes('iron') && (p.inv || []).includes('gold'), onWin: c => buryOpp(c) },
+  // Redstone-Powered Minecart uses up 1 Iron and 1 Gold whatever happens
+  redstonecart: { onUse: c => { for (const m of ['iron', 'gold']) { const k = c.me.inv.lastIndexOf(m); if (k >= 0) c.me.inv.splice(k, 1); } E.emit(c.g, `${E.nameOf(c.me)} uses 1 Iron and 1 Gold.`); } },
   powerdunk: { altWhen: p => p.goMode },
   failnaught: { failnaught: true, onUse: c => { c.me.mem.failWas = c.me.failBoost; c.me.failBoost = false; },
     onWin: c => { if (!c.me.failBoost) { c.me.failBoost = true; E.emit(c.g, `${E.nameOf(c.me)}'s next Failnaught is Powered Up (+4, +2 Shield DMG).`); } } },

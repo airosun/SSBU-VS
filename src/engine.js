@@ -39,7 +39,7 @@ const RULES = {
   // Steve's Crafting: tools by material (durability, DMG multiplier); Mine Order loops after the last item
   MATS: { wood: { name: 'Wood', dur: 5, mult: 1 }, stone: { name: 'Stone', dur: 6, mult: 1.1 }, iron: { name: 'Iron', dur: 8, mult: 1.2 }, gold: { name: 'Gold', dur: 5, mult: 1, winClash: true }, diamond: { name: 'Diamond', dur: 8, mult: 1.35 } },
   MAT_RANK: ['diamond', 'iron', 'stone', 'gold', 'wood'],   // "best material" for Build
-  NO_TOOL_MULT: 0.8, MINE_MAX: 10, MINE_WEAR: 0.5, STRIKE_WEAR: 1, INV_MAX: 5,
+  NO_TOOL_MULT: 0.8, MINE_MAX: 10, MINE_MAX_FIST: 5, MINE_WEAR: 0.5, STRIKE_WEAR: 1, INV_MAX: 5,
   MINE_ORDER: 'wood stone iron wood iron stone iron wood stone wood stone iron gold wood iron iron iron wood stone diamond wood iron iron stone iron stone gold wood iron iron stone iron stone wood iron wood stone gold wood iron stone diamond stone wood stone iron wood iron wood iron gold wood iron iron wood iron iron stone gold iron stone diamond wood iron iron stone gold iron stone gold'.split(' '),
   GO_HP: 35,              // Terry's GO! Mode
   DRAGON_BONUS: 4, DRAGON_LOSSES: 3,   // Min Min's Powered-up Dragon
@@ -386,15 +386,17 @@ function wearTool(g, p, n) {
   if (!p.tool) return; p.toolDur = Math.max(0, Math.round((p.toolDur - n) * 10) / 10);
   if (p.toolDur <= 0) { announce(g, p, `${nameOf(p)}'s ${RULES.MATS[p.tool].name} Pick-Axe breaks!`); p.tool = null; }
 }
+// 10 mines a turn with a tool, 5 with bare hands (mines already made with a tool that broke still count)
+const mineCap = p => p.tool ? RULES.MINE_MAX : RULES.MINE_MAX_FIST;
 function canCraft(g, i) { const p = g.p[i]; return p.f.craft && !g.over && !g.sd && p.stunT !== g.T && p.hp > 0; }
 function mine(g, i) {
   const p = g.p[i]; if (!canCraft(g, i)) return { err: "Steve can't mine right now." };
   if (p.minedT !== g.T) { p.minedT = g.T; p.minedN = 0; }
-  if (p.minedN >= RULES.MINE_MAX) return { err: `Already mined ${RULES.MINE_MAX} times this turn.` };
+  const cap = mineCap(p); if (p.minedN >= cap) return { err: `Already mined ${p.minedN} time${p.minedN === 1 ? '' : 's'} this turn (the limit is ${cap}${p.tool ? '' : ' with bare hands'}).` };
   const item = RULES.MINE_ORDER[p.mineI % RULES.MINE_ORDER.length]; p.mineI++; p.minedN++;
   p.inv.push(item); let dropped = null; if (p.inv.length > RULES.INV_MAX) dropped = p.inv.shift();
   const had = p.tool; wearTool(g, p, RULES.MINE_WEAR);
-  return { msg: `Mined ${RULES.MATS[item].name}!${dropped ? ` (dropped the oldest: ${RULES.MATS[dropped].name})` : ''}${had && !p.tool ? ` Your ${RULES.MATS[had].name} Pick-Axe broke.` : ''}`, item, left: RULES.MINE_MAX - p.minedN };
+  return { msg: `Mined ${RULES.MATS[item].name}!${dropped ? ` (dropped the oldest: ${RULES.MATS[dropped].name})` : ''}${had && !p.tool ? ` Your ${RULES.MATS[had].name} Pick-Axe broke.` : ''}`, item, left: Math.max(0, mineCap(p) - p.minedN) };
 }
 function build(g, i) {
   const p = g.p[i]; if (!canCraft(g, i)) return { err: "Steve can't build right now." };
@@ -766,4 +768,4 @@ function suddenDeath(g) {
 }
 
 module.exports = { durLeft, variantsOf, auraMult, atkOf, heal, addDot, FAMILY_OF: FAMILY, stockName, pokeChance, moveKey, staleCount, staleMult, RULES, S, T, U, P, H, C, R, X, TYPE, FAMILY, CODE, CHART, makeRng, emit, announce, nameOf, ustat, stun, dizzy, shieldDmg, breakShield,
-  shieldCost, makeVuln, invisActs, mine, build, canCraft, wearTool, chosenSp, canCast, spellCost, rollMenu, specOf, spDmg, maxed, spReady, actOf, newGame, cloneGame, legalActions, sameAct, hit, actName, relate, resolve };
+  shieldCost, makeVuln, invisActs, mine, build, mineCap, canCraft, wearTool, chosenSp, canCast, spellCost, rollMenu, specOf, spDmg, maxed, spReady, actOf, newGame, cloneGame, legalActions, sameAct, hit, actName, relate, resolve };
