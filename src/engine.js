@@ -290,6 +290,7 @@ function winDmg(A, B) {
   if (B.sp && B.sp.returnable && B.type === P && (A.type === S || (A.type === P && Math.abs(A.pow - B.pow) <= RULES.PROJ_CLOSE))) return B.pow;   // the Gordo is sent back: Dedede takes the Gordo's DMG
   if (A.sp && A.sp.beatsProj && B.type === P) return firstShot(B) * (A.sp.reflectMult || RULES.REFLECT_MULT) * A.k;
   if (A.sp && A.sp.winDmg !== undefined) return A.sp.winDmg;
+  if (A.sp && A.sp.breakOnly && B.type === U) return 0;   // Hatchet Man only breaks the Shield
   if ((A.pockets || (A.sp && A.sp.absorbs)) && B.type === P) return 0;   // only a pocketed Projectile does no damage
   if (A.type === U) return atkOf(A.p) * RULES.SHIELD_MULT * A.k;
   const karn = A.sp && A.sp.karn ? A.sp.karn : 1;   // Tetrakarn / Makarakarn: 1.2x
@@ -433,6 +434,7 @@ function resolve(g, acts) {
       announce(g, at.p, `SHIELD POKE! ${at.name} gets through!`); ustat(g, at.p, 'Shield Pokes');
       winner = 1 - shieldI; kind = 'poke';
       if (bounceBack(g, at, sh)) returned[1 - shieldI] = true;
+      else if (at.sp && at.sp.breakOnly) emit(g, `${at.name} gets through the Shield: no damage, it breaks the Shield.`);
       else { hit(g, at.p, sh.p, at.pow * at.k, at.name, { loss: true }); if (at.sp) conn[1 - shieldI] = true; }
     }
   }

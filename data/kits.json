@@ -1927,7 +1927,7 @@
       "Grab",
       "Tether"
      ],
-     "text": "35 DMG. Beats Shield and breaks it instantly (Parry and Shield Poke still roll). Loses to Grab."
+     "text": "35 DMG. Beats Shield: deals no damage but breaks it instantly, so Hero can follow up next turn (Parry and Shield Poke still roll). Loses to Grab."
     },
     {
      "id": "snooze",
