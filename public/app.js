@@ -71,7 +71,7 @@ function kitRows(k) {
   return `<div><b>${esc(k.strike)}</b> ${typeTag('Strike')} <span class="kt">${k.atk} DMG</span></div>
     <div><b>${esc(k.grab.name)}</b> ${typeTag(k.grab.type)} <span class="kt">${k.grab.dmg} DMG</span></div>
     <div><b>Shield</b> ${typeTag('Shield')} <span class="kt">punishes for ${Math.round(k.atk * 1.2)}</span></div>
-    <div><b>${esc(sp.name)}</b> ${typeTag(sp.type)} <span class="kt">Special · ${spDmgText(sp)}</span><div>${esc(sp.text)}</div>${sp.spells ? `<div class="spellList">${sp.spells.map(v => `<div><b>${esc(v.name)}</b> ${typeTag(v.type)} <span class="kt">${v.mp === 'all' ? 'All' : v.mp} MP · odds ${v.odds}</span><div>${esc(v.text)}</div></div>`).join('')}</div>` : ''}</div>
+    <div><b>${esc(sp.name)}</b> ${typeTag(sp.type)} <span class="kt">Special · ${spDmgText(sp)}</span><div>${esc(sp.text)}</div>${sp.spells ? `<div class="spellList">${sp.spells.map(v => `<div><b>${esc(v.name)}</b> ${typeTag(v.type)} <span class="kt">${v.mp === 'all' ? 'All' : v.mp} MP · ${v.odds}% odds</span><div>${esc(v.text)}</div></div>`).join('')}</div>` : ''}</div>
     ${k.ability ? `<div><b>${esc(k.ability.name)}</b> <span class="kt">Ability</span><div>${esc(k.ability.text)}</div></div>` : ''}`;
 }
 function kitBlock(k) { return `<div class="kit">${kitRows(k)}</div>`; }

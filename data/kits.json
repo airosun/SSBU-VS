@@ -1860,7 +1860,7 @@
      "name": "Bang",
      "type": "Projectile",
      "mp": 9,
-     "odds": 16,
+     "odds": 10,
      "dmg": 14,
      "excl": "kaboom",
      "text": "14 DMG."
@@ -1870,7 +1870,7 @@
      "name": "Kaboom",
      "type": "Projectile",
      "mp": 37,
-     "odds": 20,
+     "odds": 10,
      "dmg": 26,
      "excl": "bang",
      "text": "26 DMG."
@@ -1880,7 +1880,7 @@
      "name": "Sizz",
      "type": "Projectile",
      "mp": 8,
-     "odds": 16,
+     "odds": 10,
      "dmg": 12,
      "excl": "sizzle",
      "text": "12 DMG."
@@ -1890,7 +1890,7 @@
      "name": "Sizzle",
      "type": "Projectile",
      "mp": 20,
-     "odds": 20,
+     "odds": 10,
      "dmg": 22,
      "excl": "sizz",
      "text": "22 DMG."
@@ -1900,7 +1900,7 @@
      "name": "Flame Slash",
      "type": "Strike",
      "mp": 12,
-     "odds": 18,
+     "odds": 10,
      "dmg": 22,
      "text": "22 DMG. Burns on a win (2 damage a turn for 3 turns)."
     },
@@ -1909,7 +1909,7 @@
      "name": "Kacrackle Slash",
      "type": "Strike",
      "mp": 11,
-     "odds": 18,
+     "odds": 10,
      "dmg": 17,
      "text": "17 DMG. Freezes the opponent on a win (can't act next turn), even one who's dizzy this turn (Shield break, Parry). Can't freeze the same fighter twice in a row."
     },
@@ -1918,7 +1918,7 @@
      "name": "Hatchet Man",
      "type": "Strike",
      "mp": 15,
-     "odds": 18,
+     "odds": 3,
      "dmg": 35,
      "beatsVs": [
       "Shield"
@@ -1934,7 +1934,7 @@
      "name": "Snooze",
      "type": "Projectile",
      "mp": 16,
-     "odds": 17,
+     "odds": 4,
      "dmg": 0,
      "text": "No DMG. Puts the opponent to Sleep on a win, or when it meets a Strike (nothing lands, but they fall asleep). If it's reflected back (Reflector, Parry, Bounce), Hero falls asleep."
     },
@@ -1943,7 +1943,7 @@
      "name": "Whack",
      "type": "Projectile",
      "mp": 10,
-     "odds": 8,
+     "odds": 5,
      "dmg": 1,
      "text": "1 DMG. On a win against an opponent at 30 HP or less: 1 in 6 chance to KO instantly."
     },
@@ -1952,7 +1952,7 @@
      "name": "Thwack",
      "type": "Strike",
      "mp": 30,
-     "odds": 12,
+     "odds": 5,
      "dmg": 3,
      "text": "3 DMG. On a win against an opponent at 40 HP or less: 1 in 6 chance to KO instantly."
     },
@@ -1971,7 +1971,7 @@
      "name": "Magic Burst",
      "type": "Strike",
      "mp": "all",
-     "odds": 5,
+     "odds": 2,
      "dmg": 0,
      "mpBurst": 0.4,
      "text": "Uses all remaining MP: 0.4 DMG per MP."
@@ -1981,7 +1981,7 @@
      "name": "Oomph",
      "type": "Shield",
      "mp": 16,
-     "odds": 16,
+     "odds": 3,
      "winDmg": 0,
      "text": "No DMG. Win, lose or whiff: Powered Up for the next 3 turns (1.1x DMG, +1 Shield DMG). Doesn't stack with another Oomph."
     },
@@ -1990,7 +1990,7 @@
      "name": "Psyche Up",
      "type": "Shield",
      "mp": 14,
-     "odds": 16,
+     "odds": 3,
      "winDmg": 0,
      "text": "No DMG. On a win: the next Strike win does 1.5x DMG, and Strikes do +1 Shield DMG until then. Stacks with Oomph, not with another Psyche Up."
     },
@@ -1999,7 +1999,7 @@
      "name": "Bounce",
      "type": "Reflector",
      "mp": 14,
-     "odds": 16,
+     "odds": 3,
      "dmg": 0,
      "text": "Reflects Projectiles (1.5x). Loses to Strike with no chip damage. Win or lose, Hero is covered by Bounce for the next 2 turns: a Projectile that beats him is reflected back (1.5x)."
     },
@@ -2008,7 +2008,7 @@
      "name": "Heal",
      "type": "Shield",
      "mp": 7,
-     "odds": 7,
+     "odds": 3,
      "winDmg": 0,
      "text": "No DMG. Heals 11 on a win."
     },
@@ -2017,7 +2017,7 @@
      "name": "Hocus Pocus",
      "type": "Shield",
      "mp": 4,
-     "odds": 3,
+     "odds": 4,
      "winDmg": 0,
      "text": "Rolls a random effect. Almost half the time it becomes another spell (never Hocus Pocus) and plays as that spell. Otherwise it plays as a Shield and the effect happens whether it wins or not: good (Mega Mushroom, Invincible, MP Charge), bad (Timer, MP Drain, Poison, Sleep, Mini Mushroom, Flower) or Invisible."
     }
