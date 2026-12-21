@@ -279,8 +279,8 @@ const fxBody = e => (e.id === 'lock' ? `<span class="lockPair">${ICON[e.type] ||
   + (e.t ? `<span class="fxT" title="turns left">${esc(e.t)}t</span>` : '');
 const shieldBar = s => `<div class="shieldBar ${s.shield <= 2 ? 'lowSh' : ''}" title="Shield ${s.shield}/${s.maxShield}">${Array.from({ length: s.maxShield }, (_, i) => `<i class="${i < s.shield ? 'on' : ''}"></i>`).join('')}</div>`;
 // the Special's live state: charge stages (Giant Punch, Charge Shot), where the Remote Bomb is, what Kirby copied
-// Little Mac's KO pip: a left-pointing arrowhead traced from your drawing
-const KO_PIP = on => `<svg class="koPip ${on ? 'on' : ''}" viewBox="-12 -12 297 494" aria-hidden="true"><path d="M224 0 L0 249 L273 470 L149 247 Z"/></svg>`;
+// Little Mac's KO pip: a right-pointing arrowhead traced (mirrored) from your drawing
+const KO_PIP = on => `<svg class="koPip ${on ? 'on' : ''}" viewBox="-12 -12 297 494" aria-hidden="true"><path d="M49 0 L273 249 L0 470 L124 247 Z"/></svg>`;
 function spPanel(sp) {
   const bits = [];
   if (sp.stages) bits.push(`<span class="spCharge ch-${esc(sp.owner || '')} ${sp.maxed ? 'max' : ''}" title="Charge stage ${sp.charge}/${sp.stages}">${Array.from({ length: sp.stages }, (_, i) => `<i class="${i < sp.charge ? 'on' : ''}"></i>`).join('')}</span>`);
