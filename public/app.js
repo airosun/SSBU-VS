@@ -292,7 +292,7 @@ function spPanel(sp) {
   if (sp.surge !== null && sp.surge !== undefined) bits.push(`<span class="spCharge surge" title="Counter Surge streak (+${2 * sp.surge} on the next win)">${[0, 1].map(i => `<i class="${i < sp.surge ? 'on' : ''}"></i>`).join('')} +${2 * sp.surge}</span>`);
   if (sp.mp) bits.push(`<span class="spNote mpNote" title="MP ${sp.mp.n}/${sp.mp.max}"><span class="mpBar"><i style="width:${100 * sp.mp.n / sp.mp.max}%"></i></span> ${sp.mp.n} MP</span>`);
   if (sp.belly) bits.push(`<span class="spNote ${sp.belly.n ? '' : 'bad'}" title="Belly Armor">Belly Armor <span class="bellyBar"><i style="width:${100 * sp.belly.n / sp.belly.max}%"></i></span> ${sp.belly.n}/${sp.belly.max}</span>`);
-  if (sp.rebel) bits.push(sp.rebel.arsene ? `<span class="spNote arseneNote">${ICON.arsene} Arsène · ${sp.rebel.arsene} turn${sp.rebel.arsene === 1 ? '' : 's'}</span>` : `<span class="spNote" title="Rebellion Gauge">Rebellion <span class="rebelBar"><i style="width:${sp.rebel.n}%"></i></span> ${sp.rebel.n}%</span>`);
+  if (sp.rebel) bits.push(`<span class="spNote ${sp.rebel.arsene ? 'arseneNote' : ''}" title="${sp.rebel.arsene ? 'Arsène: drains 25% a turn and 1% per point of damage taken' : 'Rebellion Gauge'}">${sp.rebel.arsene ? `${ICON.arsene} Arsène` : 'Rebellion'} <span class="rebelBar ${sp.rebel.arsene ? 'arsene' : ''}"><i style="width:${sp.rebel.n}%"></i></span> ${sp.rebel.n}%</span>`);
   if (sp.revenge) bits.push(`<span class="spNote">${ICON.revenge} Revenge ready (1.8x)</span>`);
   if (sp.powered) bits.push(`<span class="spNote">${ICON.powered} Powered up</span>`);
   if (sp.art) bits.push(`<span class="spNote">${ICON['art' + sp.art.name]} Monado ${sp.art.name} · ${sp.art.left}</span>`);

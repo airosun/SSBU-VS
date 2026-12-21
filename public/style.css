@@ -795,3 +795,4 @@ img.ico.statusImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,
 .cmdText { font-size: .8em; opacity: .75; }
 .cmdHint { margin-top: 10px; font-size: .85em; opacity: .7; text-align: center; }
 .spellList { margin: 6px 0 0 10px; display: grid; gap: 4px; font-size: .92em; }
+.rebelBar.arsene i { background: linear-gradient(90deg, #ff2d4a, #ffd0d6); }

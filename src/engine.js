@@ -33,7 +33,7 @@ const RULES = {
   NANA_AT: 0.25,          // Ice Climbers lose Nana at 25% HP
   MP_MAX: 100, MP_PER_DMG: 1.5,   // Hero's MP: spells cost MP; Strike restores 1.5 per point dealt
   BELLY_MAX: 15, BELLY_REFILL: 3,  // King K. Rool's Belly Armor
-  REBEL_TURN: 1, REBEL_TAKEN: 1, REBEL_GUARD: 2.5, ARSENE_TURNS: 4, ARSENE_MULT: 1.2,   // Joker's Rebellion Gauge and Arsène
+  REBEL_TURN: 1, REBEL_TAKEN: 1, REBEL_GUARD: 2.5, ARSENE_DRAIN: 25, ARSENE_TAKEN: 1, ARSENE_MULT: 1.2,   // Joker's Rebellion Gauge and Arsène
   REVENGE_MULT: 1.8,       // Incineroar's Revenge Power Up
   OOMPH_MULT: 1.1, OOMPH_TURNS: 3, PSYCHE_MULT: 1.5, SIZE_ADD: 3, SIZE_TURNS: 2, INVINC_TURNS: 3,   // Hero's buffs and Hocus Pocus
   TURN_LIMIT: 60,         // then more HP wins; equal HP goes to Sudden Death
@@ -109,7 +109,7 @@ function makePlayer(f, skin, start = 0) {
     pikmin: f.pikminSys ? f.pikminSys.start.slice() : null, pluckI: f.pikminSys ? f.pikminSys.start.length : 0,   // Olimar: lead Pikmin first
     mp: f.mpSys ? RULES.MP_MAX : 0, menu: [],   // Hero: MP and this turn's 4 spells
     belly: f.belly ? RULES.BELLY_MAX : 0,       // King K. Rool's Belly Armor
-    rebel: 0, arsene: false, arseneTo: 0,       // Joker's Rebellion Gauge and Arsène
+    rebel: 0, arsene: false,                    // Joker's Rebellion Gauge and Arsène
     revenge: false,                             // Incineroar: next win is Powered Up
     oomphFrom: 0, oomphT: 0, psyche: false, size: null, invincFrom: 0, invincT: 0,   // Hero's buffs (Oomph, Psyche Up, Mega/Mini Mushroom, Invincible)
     oppFrac: 1,                                 // the opponent's HP share (Ridley's Space Pirate Rush)
@@ -269,7 +269,8 @@ function hit(g, att, def, n, label, opts) {
   def.hp -= d; def.dmgTurn += d; if (d > 0) def.hitTurn = true;
   // Cloud's Limit fills on damage dealt and taken
   for (const [q, per] of [[att, RULES.LIMIT_DEALT], [def, RULES.LIMIT_TAKEN]]) if (q.f.limit && d > 0 && att !== def && q.limit < 100) { q.limit = Math.min(100, q.limit + per * d); if (q.limit >= 100) { q.limitFullT = g.T; announce(g, q, 'Limit Break! Limit Cross Slash is ready!'); } }
-  if (def.f.rebel && !def.arsene && d > 0 && att !== def) def.rebel = Math.min(100, def.rebel + RULES.REBEL_TAKEN * d);   // Joker's Rebellion fills on damage taken
+  // Joker's Rebellion fills on damage taken; while Arsène is out it drains instead
+  if (def.f.rebel && d > 0 && att !== def) def.rebel = def.arsene ? Math.max(0, def.rebel - RULES.ARSENE_TAKEN * d) : Math.min(100, def.rebel + RULES.REBEL_TAKEN * d);
   if (d > 0 && def.copied && !(opts && opts.dot)) def.copyHits++;   // damage over time doesn't wear down Kirby's copy
   if (att !== def && !(opts && opts.dot) && g.dealtX) g.dealtX[g.p.indexOf(att)] += d;
   if (g.stats) {
@@ -404,7 +405,7 @@ function resolve(g, acts) {
   const conn = [false, false];      // did this side's Special land (deal damage)?
   const returned = [false, false];  // was this side's Projectile sent back at them (Parry / Reflector)?
   // ---- Shield vs Strike / Projectile: Parry first, then Shield Poke ----
-  const pierce = d => d.sp && (d.sp.unblockable || (d.sp.beatsVs || []).includes(U));   // Kamikazee / Hatchet Man: no Parry or Shield Poke roll
+  const pierce = d => d.sp && d.sp.unblockable;   // Kamikazee: no Parry or Shield Poke roll (Hatchet Man still gets both)
   const shieldI = [0, 1].find(i => D[i].a.kind === 'basic' && D[i].type === U && (D[1 - i].type === S || D[1 - i].type === P) && !pierce(D[1 - i]));
   let parried = false, poked = false;
   if (shieldI !== undefined) {
@@ -666,8 +667,10 @@ function resolve(g, acts) {
   if (g.kami && g.kami.length === 1) { g.over = true; g.winner = 1 - g.kami[0]; }
   else if (ko0 || ko1) { if (ko0 && ko1) tie = true; else { g.over = true; g.winner = ko0 ? 1 : 0; } }
   g.kami = null;
-  // Joker: the Rebellion Gauge fills 1% a turn; when full, Arsène fights with him for 4 turns
-  for (const p of PL) if (p.f.rebel && !p.arsene && p.hp > 0) { p.rebel = Math.min(100, p.rebel + RULES.REBEL_TURN); if (p.rebel >= 100) { p.arsene = true; p.arseneTo = Tn + RULES.ARSENE_TURNS; announce(g, p, `Arsène! ${nameOf(p)}'s Persona answers the call!`); } }
+  // Joker: the Rebellion Gauge fills 1% a turn; when full Arsène comes out, and the gauge drains 25% a turn (and 1% per point taken) until he leaves
+  for (const p of PL) if (p.f.rebel && p.hp > 0) {
+    if (p.arsene) { p.rebel = Math.max(0, p.rebel - RULES.ARSENE_DRAIN); if (p.rebel <= 0) { p.arsene = false; p.rebel = 0; announce(g, p, 'Arsène fades away. The Rebellion Gauge starts over.'); } else emit(g, `Arsène: ${Math.ceil(p.rebel)}% left.`); }
+    else { p.rebel = Math.min(100, p.rebel + RULES.REBEL_TURN); if (p.rebel >= 100) { p.rebel = 100; p.arsene = true; announce(g, p, `Arsène! ${nameOf(p)}'s Persona answers the call!`); } } }
   g.T++;
   for (const p of PL) if (p.waft < 99) p.waft++;
   for (const p of PL) {
@@ -675,7 +678,6 @@ function resolve(g, acts) {
     if (p.stunT === Tn && p.stunWhy === 'Buried' && p.inkStacks.length) { p.inkStacks = []; emit(g, `${nameOf(p)} digs out: all Ink washed off.`); }
     p.inkStacks = p.inkStacks.filter(t => t >= g.T);
     if (p.art && p.art.to < g.T) p.art = null;
-    if (p.arsene && p.arseneTo < g.T) { p.arsene = false; p.rebel = 0; announce(g, p, 'Arsène fades away. The Rebellion Gauge starts over.'); }
     if (p.size && p.size.to < g.T) p.size = null;
     if (p.f.mpSys) rollMenu(g, p);   // Hero's next menu
   }
