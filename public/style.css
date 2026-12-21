@@ -806,3 +806,5 @@ img.ico.statusImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,
 .koPip path { fill: #0a0d15; stroke: #5b6a88; stroke-width: 22; stroke-linejoin: round; }
 .koPip.on path { fill: #ff7f2b; stroke: #ff7f2b; } .koPip.on { filter: drop-shadow(0 0 3px #ff7f2b); }
 .spCharge.power.max .koPip.on { animation: fullPulse 1s infinite; }
+.koBadge { width: 48px; height: 21px; display: block; filter: drop-shadow(0 0 4px #ff7f2b); animation: koPulse 1.1s ease-in-out infinite; }
+@keyframes koPulse { 50% { filter: drop-shadow(0 0 8px #ffb15c) brightness(1.15); transform: scale(1.06); } }
