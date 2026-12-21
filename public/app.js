@@ -281,7 +281,7 @@ const shieldBar = s => `<div class="shieldBar ${s.shield <= 2 ? 'lowSh' : ''}" t
 // the Special's live state: charge stages (Giant Punch, Charge Shot), where the Remote Bomb is, what Kirby copied
 function spPanel(sp) {
   const bits = [];
-  if (sp.stages) bits.push(`<span class="spCharge ${sp.maxed ? 'max' : ''}" title="Charge stage ${sp.charge}/${sp.stages}">${Array.from({ length: sp.stages }, (_, i) => `<i class="${i < sp.charge ? 'on' : ''}"></i>`).join('')}</span>`);
+  if (sp.stages) bits.push(`<span class="spCharge ch-${esc(sp.owner || '')} ${sp.maxed ? 'max' : ''}" title="Charge stage ${sp.charge}/${sp.stages}">${Array.from({ length: sp.stages }, (_, i) => `<i class="${i < sp.charge ? 'on' : ''}"></i>`).join('')}</span>`);
   if (sp.bomb) bits.push(`<span class="spNote ${sp.bomb === 'self' ? 'bad' : ''}">${bombIcon(sp.bombName)} ${esc(sp.bombName || 'Bomb')} ${sp.bomb === 'opp' ? 'on opponent' : 'on you!'}${sp.bombLeft ? ` · goes off in ${sp.bombLeft}` : ''}</span>`);
   if (sp.waft !== null && sp.waft !== undefined) bits.push(`<span class="spCharge waft ${sp.waft >= 10 ? 'max' : ''}" title="Waft ${sp.waft}/10">${Array.from({ length: 10 }, (_, i) => `<i class="${i < sp.waft ? 'on' : ''}"></i>`).join('')}</span>`);
   if (sp.aura) bits.push(`<span class="spNote" title="Aura: damage multiplier from HP lost">Aura ×${sp.aura.toFixed(2)}</span>`);
