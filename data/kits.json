@@ -1936,7 +1936,7 @@
      "mp": 16,
      "odds": 17,
      "dmg": 0,
-     "text": "No DMG. Puts the opponent to Sleep on a win."
+     "text": "No DMG. Puts the opponent to Sleep on a win, or when it meets a Strike (nothing lands, but they fall asleep). If it's reflected back (Reflector, Parry, Bounce), Hero falls asleep."
     },
     {
      "id": "whack",
@@ -1983,7 +1983,7 @@
      "mp": 16,
      "odds": 16,
      "winDmg": 0,
-     "text": "No DMG. On a win: Powered Up for the next 3 turns (1.1x DMG, +1 Shield DMG). Doesn't stack with another Oomph."
+     "text": "No DMG. Win, lose or whiff: Powered Up for the next 3 turns (1.1x DMG, +1 Shield DMG). Doesn't stack with another Oomph."
     },
     {
      "id": "psycheup",

@@ -152,11 +152,16 @@ Object.assign(HOOKS, {
     if (o.stunT === T) { o.stunT = T + 1; o.stunWhy = 'Frozen'; E.emit(c.g, `${E.nameOf(o)} can't act next turn (Frozen).`); return E.announce(c.g, c.me, `${E.nameOf(o)} is frozen solid!`); }
     if (E.stun(c.g, o, 'Frozen')) E.announce(c.g, c.me, `${E.nameOf(o)} is frozen solid!`); } },
   hatchetman: { onWin: c => { if (c.oppType === E.U && !E.dizzy(c.g, c.opp)) { E.announce(c.g, c.me, `Hatchet Man shatters the Shield!`); c.opp.mem.breakAfter = false; E.breakShield(c.g, c.opp); } } },
-  snooze: { onWin: c => sleepOpp(c) },
+  // Snooze: sleeps the opponent on a win, and in a clash with a Strike (nothing lands, but they fall asleep); reflected or Parried, it puts Hero to sleep
+  snooze: { onUse: c => {
+    if (c.won || (!c.lost && c.oppType === E.S)) return sleepOpp(c);
+    if (c.returned && E.stun(c.g, c.me, 'Asleep')) E.announce(c.g, c.opp, `Snooze bounces back! ${E.nameOf(c.me)} falls asleep!`);
+  } },
   whack: { onWin: c => instaKO(c, 30, 'Whack') },
   thwack: { onWin: c => instaKO(c, 40, 'Thwack') },
   kamikazee: { onUse: c => { E.announce(c.g, c.me, `KAMIKAZEE! ${E.nameOf(c.me)} goes down with it!`); c.me.hp = 0; (c.g.kami = c.g.kami || []).push(c.g.p.indexOf(c.me)); } },
-  oomph: { onWin: c => { c.me.oomphFrom = c.g.T + 1; c.me.oomphT = c.g.T + E.RULES.OOMPH_TURNS; E.announce(c.g, c.me, `Oomph! Powered Up for ${E.RULES.OOMPH_TURNS} turns.`); } },
+  oomph: { onUse: c => {   // the Power Up happens win, lose or whiff
+    c.me.oomphFrom = c.g.T + 1; c.me.oomphT = c.g.T + E.RULES.OOMPH_TURNS; E.announce(c.g, c.me, `Oomph! Powered Up for ${E.RULES.OOMPH_TURNS} turns.`); } },
   psycheup: { onWin: c => { if (c.me.psyche) return E.emit(c.g, 'Already Psyched Up: no extra effect.'); c.me.psyche = true; E.announce(c.g, c.me, 'Psyche Up! The next Strike win does 1.5x.'); } },
   bounce: { onUse: c => { c.me.bounceFrom = c.g.T + 1; c.me.bounceT = c.g.T + 2; E.emit(c.g, `${E.nameOf(c.me)} is covered by Bounce: Projectiles that beat him in the next 2 turns are reflected.`); } },
   heal: { onWin: c => E.heal(c.g, c.me, 11, 'Heal') },
