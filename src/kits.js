@@ -151,7 +151,7 @@ Object.assign(HOOKS, {
     if (o.stunT === T && o.stunWhy === 'Frozen') return E.emit(c.g, `${E.nameOf(o)} was just Frozen: Kacrackle Slash only deals damage.`);
     if (o.stunT === T) { o.stunT = T + 1; o.stunWhy = 'Frozen'; E.emit(c.g, `${E.nameOf(o)} can't act next turn (Frozen).`); return E.announce(c.g, c.me, `${E.nameOf(o)} is frozen solid!`); }
     if (E.stun(c.g, o, 'Frozen')) E.announce(c.g, c.me, `${E.nameOf(o)} is frozen solid!`); } },
-  hatchetman: { breakOnly: true, onWin: c => { if (c.oppType === E.U && !E.dizzy(c.g, c.opp)) { E.announce(c.g, c.me, `Hatchet Man shatters the Shield!`); c.opp.mem.breakAfter = false; E.breakShield(c.g, c.opp); } } },
+  hatchetman: { breakOnly: true, onWin: c => { if (c.kind !== 'poke' && c.oppType === E.U && !E.dizzy(c.g, c.opp)) { E.announce(c.g, c.me, `Hatchet Man shatters the Shield!`); c.opp.mem.breakAfter = false; E.breakShield(c.g, c.opp); } } },
   // Snooze: sleeps the opponent on a win, and in a clash with a Strike (nothing lands, but they fall asleep); reflected or Parried, it puts Hero to sleep
   snooze: { onUse: c => {
     if (c.won || (!c.lost && c.oppType === E.S)) return sleepOpp(c);

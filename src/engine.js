@@ -31,7 +31,7 @@ const RULES = {
   BUFF_MULT: 1.25,        // Wii Fit Trainer's Deep Breathing
   FLOAT_MULT: 0.85,       // Peach/Daisy Float: damage taken from Grabs
   NANA_AT: 0.25,          // Ice Climbers lose Nana at 25% HP
-  MP_MAX: 100, MP_PER_DMG: 1.5,   // Hero's MP: spells cost MP; Strike restores 1.5 per point dealt
+  MP_MAX: 100, MP_PER_DMG: 1.5, MP_TAKEN: 1,   // Hero's MP: spells cost MP; Strike restores 1.5 per point dealt
   BELLY_MAX: 15, BELLY_REFILL: 3,  // King K. Rool's Belly Armor
   REBEL_TURN: 10, REBEL_TAKEN: 1, REBEL_DEALT: 0.5, REBEL_GUARD: 2.5, ARSENE_DRAIN: 25, ARSENE_TAKEN: 1, ARSENE_MULT: 1.2,   // Joker's Rebellion Gauge and Arsène
   REVENGE_MULT: 1.8,       // Incineroar's Revenge Power Up
@@ -272,6 +272,7 @@ function hit(g, att, def, n, label, opts) {
   // Joker's Rebellion fills on damage taken; while Arsène is out it drains instead
   if (att.f.rebel && !att.arsene && d > 0 && att !== def) att.rebel = Math.min(100, att.rebel + RULES.REBEL_DEALT * d);   // ...and half as much on damage dealt
   if (def.f.rebel && d > 0 && att !== def) def.rebel = def.arsene ? Math.max(0, def.rebel - RULES.ARSENE_TAKEN * d) : Math.min(100, def.rebel + RULES.REBEL_TAKEN * d);
+  if (def.f.mpSys && d > 0 && att !== def && def.mp < RULES.MP_MAX) { const b = def.mp; def.mp = Math.min(RULES.MP_MAX, def.mp + Math.round(RULES.MP_TAKEN * d)); parts.push(`+${def.mp - b} MP`); }   // Hero gains 1 MP per point taken
   if (d > 0 && def.copied && !(opts && opts.dot)) def.copyHits++;   // damage over time doesn't wear down Kirby's copy
   if (att !== def && !(opts && opts.dot) && g.dealtX) g.dealtX[g.p.indexOf(att)] += d;
   if (g.stats) {
@@ -434,7 +435,6 @@ function resolve(g, acts) {
       announce(g, at.p, `SHIELD POKE! ${at.name} gets through!`); ustat(g, at.p, 'Shield Pokes');
       winner = 1 - shieldI; kind = 'poke';
       if (bounceBack(g, at, sh)) returned[1 - shieldI] = true;
-      else if (at.sp && at.sp.breakOnly) emit(g, `${at.name} gets through the Shield: no damage, it breaks the Shield.`);
       else { hit(g, at.p, sh.p, at.pow * at.k, at.name, { loss: true }); if (at.sp) conn[1 - shieldI] = true; }
     }
   }

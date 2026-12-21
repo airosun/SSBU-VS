@@ -1847,7 +1847,7 @@
   },
   "ability": {
    "name": "MP Gauge",
-   "text": "Spells cost MP (100 max, starts full). Strike restores 1.5 MP per point of damage it deals."
+   "text": "Spells cost MP (100 max, starts full). Strike restores 1.5 MP per point of damage it deals, and he gains 1 MP per point of damage he takes."
   },
   "special": {
    "id": "commandselection",
@@ -1927,7 +1927,7 @@
       "Grab",
       "Tether"
      ],
-     "text": "35 DMG. Beats Shield: deals no damage but breaks it instantly, so Hero can follow up next turn (Parry and Shield Poke still roll). Loses to Grab."
+     "text": "35 DMG. Beats Shield: deals no damage but breaks it instantly, so Hero can follow up next turn. If it Shield Pokes it deals its 35 instead and the Shield isn't broken (a Parry still beats it). Loses to Grab."
     },
     {
      "id": "snooze",
