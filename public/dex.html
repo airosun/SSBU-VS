@@ -17,6 +17,8 @@
   .dexCard:hover { transform: translateY(-2px); border-color: var(--accent); }
   .dexCard .pic { height: 150px; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: 8px; padding: 6px; background: radial-gradient(circle at 50% 50%, #2a3756, #0c1120); }
   .dexCard .pic img { width: 100%; height: 100%; object-fit: contain; }
+  .pic, .dPic { position: relative; }
+  .pic img.fitted, .dPic img.fitted { position: absolute; max-width: none; max-height: none; object-fit: fill; }
   .dexCard h3 { margin: 8px 0 2px; font-size: 14px; }
   .dexCard .mini { font-size: 11px; color: var(--muted); }
   #detail { position: fixed; inset: 0; background: #000a; display: none; align-items: center; justify-content: center; z-index: 50; padding: 12px; }
@@ -66,6 +68,32 @@ let KITS = [], ART = {}, shown = [];
 const costumes = k => [{ id: null, name: k.defaultSkin || 'Default' }, ...(k.skins || [])];
 const ck = (id, sk) => sk ? `${id}@${sk}` : id;
 const img = (id, cls = '') => { const a = ART[id]; return a ? `<img class="${cls}" src="${a.front}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : ''; };
+// Every render is scaled by the fighter itself, not the file: base renders are padded 500x500 squares while
+// costume renders are cropped tight, so fitting whole files made some costumes look bigger. Measure each image's
+// visible area once (same-origin, so a canvas can read it), then size and center that area in the box.
+const BOX = {}, FIT_MARGIN = 0.92;
+function boxOf(im) {
+  if (BOX[im.src]) return BOX[im.src];
+  const W = im.naturalWidth, H = im.naturalHeight, k = Math.min(1, 160 / Math.max(W, H)), w = Math.max(1, Math.round(W * k)), h = Math.max(1, Math.round(H * k));
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, w, h);
+  let d; try { d = x.getImageData(0, 0, w, h).data; } catch (e) { return null; }
+  let x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (let y = 0; y < h; y++) for (let i = 0; i < w; i++) if (d[(y * w + i) * 4 + 3] > 24) { if (i < x0) x0 = i; if (i > x1) x1 = i; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  return (BOX[im.src] = x1 < 0 ? null : { x: x0 / w, y: y0 / h, w: (x1 - x0 + 1) / w, h: (y1 - y0 + 1) / h });
+}
+function fitOne(im) {
+  const box = im.parentElement, b = im.naturalWidth && boxOf(im); if (!b) return;
+  const cs = getComputedStyle(box), BW = box.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight), BH = box.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  if (BW <= 0 || BH <= 0) return;
+  const cw = b.w * im.naturalWidth, ch = b.h * im.naturalHeight, s = Math.min(BW / cw, BH / ch) * FIT_MARGIN;
+  const iw = im.naturalWidth * s, ih = im.naturalHeight * s;
+  im.classList.add('fitted');
+  Object.assign(im.style, { width: iw + 'px', height: ih + 'px', left: (box.clientWidth / 2 - (b.x + b.w / 2) * iw) + 'px', top: (box.clientHeight / 2 - (b.y + b.h / 2) * ih) + 'px' });
+}
+function fitAll(root = document) {
+  root.querySelectorAll('.pic img, .dPic img').forEach(im => { if (im.complete && im.naturalWidth) fitOne(im); else im.addEventListener('load', () => fitOne(im), { once: true }); });
+}
+addEventListener('resize', () => fitAll());
 const spDmg = sp => sp.stages ? `${sp.stages.join(' / ')} DMG` : sp.dmg ? `${sp.dmg} DMG` : '';
 function draw() {
   const q = $('#q').value.trim().toLowerCase(), t = $('#type').value, b = $('#boost').value, so = $('#sort').value;
@@ -77,6 +105,7 @@ function draw() {
   $('#grid').innerHTML = shown.map((k, i) => `<div class="dexCard" data-i="${i}"><div class="pic">${img(k.id)}</div><div class="dexNo">#${esc(k.smashNo)}</div><h3>${esc(k.name)}</h3>
     <div class="mini">${k.hp} HP · ${k.atk} ATK</div><div class="mini">${esc(k.special.name)} ${typeTag(k.special.type)}</div></div>`).join('');
   document.querySelectorAll('.dexCard').forEach(c => c.onclick = () => open(+c.dataset.i));
+  fitAll($('#grid'));
 }
 function open(i, skin = null) {
   const k = shown[i]; if (!k) return;
@@ -96,6 +125,7 @@ function open(i, skin = null) {
   $('#detail').classList.add('on');
   document.querySelectorAll('#dPanel .skinT').forEach(b => b.onclick = () => open(i, b.dataset.skin || null));
   $('#dClose').onclick = close; $('#dPrev').onclick = () => open(i - 1); $('#dNext').onclick = () => open(i + 1);
+  requestAnimationFrame(() => fitAll($('#dPanel')));
 }
 function close() { $('#detail').classList.remove('on'); history.replaceState(null, '', location.pathname); }
 $('#detail').onclick = e => { if (e.target.id === 'detail') close(); };
