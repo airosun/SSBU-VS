@@ -829,3 +829,4 @@ img.ico.statusImg { object-fit: contain; filter: drop-shadow(0 1px 1px rgba(0,0,
 .goNote { color: #ffe81a; font-weight: 800; } .goNote .ico { width: 26px; height: 18px; vertical-align: -4px; }
 .statusImg[src*='pickaxe'], .statusImg[src*='empty.png'], .statusImg[src*='wood.webp'], .statusImg[src*='stone.webp'], .statusImg[src*='iron.webp'], .statusImg[src*='gold.webp'], .statusImg[src*='diamond.webp'], .statusImg[src*='crafting'] { image-rendering: pixelated; }
 .goNote .statusImg { width: 22px; height: 19px; }
+.feathers { display: inline-flex; align-items: center; gap: 2px; } .feather { width: 18px; height: 18px; object-fit: contain; opacity: .22; filter: grayscale(1); } .feather.on { opacity: 1; filter: drop-shadow(0 0 3px #ffd23f88); }
