@@ -30,7 +30,7 @@ const HOOKS = {
     // some Specials have their own Kirby version (Luma Shot → Star Bits)
     c.me.copied = sp.kirbyCopy || sp; c.me.copyHits = 0; c.me.charge = 0; c.me.waft = 0;
     // Pac-Man: Kirby gets the whole Bonus Fruit ladder, starting from Cherry
-    const base = c.opp.copied || c.opp.f.sp; if (base.ladder) { c.me.copied = base; c.me.arm = 0; }
+    const base = c.opp.copied || c.opp.f.sp; if (base.ladder) { c.me.copied = base; c.me.arm = 0; c.me.mem.ladderFresh = true; }   // no climb on the turn he copies
     if (sp.pikminThrow) { c.me.pikmin = []; c.me.pluckI = 0; E.emit(c.g, `${E.nameOf(c.me)} has no Pikmin yet: every win plucks one.`); }   // Kirby's own Pikmin, plucked from scratch
     // which stock icon to show: the exact fighter/form he inhaled (a copying Kirby passes on where his copy came from)
     c.me.copiedFrom = c.opp.copiedFrom && c.opp.copied ? c.opp.copiedFrom : E.stockName(c.opp);

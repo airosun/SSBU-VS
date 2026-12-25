@@ -698,6 +698,7 @@ function resolve(g, acts) {
   for (let i = 0; i < 2; i++) { const p = PL[i]; if (p.rage && winner === 1 - i && ++p.rageLosses >= RULES.RAGE_LOSSES) { p.rage = false; announce(g, p, `Rage Drive ends (${RULES.RAGE_LOSSES} losses).`); } }
   // Pac-Man: the Bonus Fruit climbs a step each turn he doesn't throw and drops back to Cherry when he does
   for (const d of D) { const base = d.p.copied || d.p.f.sp; if (!base.ladder || d.p.hp <= 0) continue;
+    if (d.p.mem.ladderFresh) { d.p.mem.ladderFresh = false; continue; }
     if (d.a.kind === 'sp' && base.arms.includes(d.sp)) { if (d.p.arm) emit(g, `${nameOf(d.p)}'s Bonus Fruit drops back to ${base.arms[0].name}.`); d.p.arm = 0; }
     else if (d.p.arm < base.arms.length - 1) d.p.arm++; }
   // Sora: Magic moves to the next spell after every use
