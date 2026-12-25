@@ -27,7 +27,10 @@ const HOOKS = {
   inhale: { onWin: c => {
     const sp = E.specOf(c.opp);
     if (sp.copy || sp.bonus || sp.nocopy) return E.emit(c.g, `${E.nameOf(c.me)} inhales ${E.nameOf(c.opp)}, but there's nothing to copy.`);
-    c.me.copied = sp.kirbyCopy || sp; c.me.copyHits = 0;   // some Specials have their own Kirby version (Luma Shot → Star Bits) c.me.charge = 0; c.me.waft = 0;
+    // some Specials have their own Kirby version (Luma Shot → Star Bits)
+    c.me.copied = sp.kirbyCopy || sp; c.me.copyHits = 0; c.me.charge = 0; c.me.waft = 0;
+    // Pac-Man: Kirby gets the whole Bonus Fruit ladder, starting from Cherry
+    const base = c.opp.copied || c.opp.f.sp; if (base.ladder) { c.me.copied = base; c.me.arm = 0; }
     if (sp.pikminThrow) { c.me.pikmin = []; c.me.pluckI = 0; E.emit(c.g, `${E.nameOf(c.me)} has no Pikmin yet: every win plucks one.`); }   // Kirby's own Pikmin, plucked from scratch
     // which stock icon to show: the exact fighter/form he inhaled (a copying Kirby passes on where his copy came from)
     c.me.copiedFrom = c.opp.copiedFrom && c.opp.copied ? c.opp.copiedFrom : E.stockName(c.opp);

@@ -1356,7 +1356,7 @@
    "name": "Bonus Fruit",
    "type": "Projectile",
    "dmg": 0,
-   "text": "Projectile. Throws the current fruit. The fruit climbs one step every turn he doesn't throw (Cherry > Strawberry > Orange > Apple > Melon > Galaxian > Bell > Key, where it stays), and throwing any fruit drops it back to Cherry. Both players can see the current fruit. All fruits count as one move for [[Stale|staling]].",
+   "text": "Projectile. Throws the current fruit. The fruit climbs one step every turn he doesn't throw (Cherry > Strawberry > Orange > Apple > Melon > Galaxian > Bell > Key, where it stays), and throwing any fruit drops it back to Cherry. Both players can see the current fruit. All fruits count as one move for [[Stale|staling]]. Kirby's copy gets the whole ladder, starting from Cherry.",
    "arms": [
     {
      "id": "cherry",
