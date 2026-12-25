@@ -328,6 +328,7 @@ function spPanel(sp) {
   if (sp.powered) bits.push(`<span class="spNote">${ICON.powered} Powered up</span>`);
   if (sp.art) bits.push(`<span class="spNote">${ICON['art' + sp.art.name]} Monado ${sp.art.name} · ${sp.art.left}</span>`);
   if (sp.fruitSet) bits.push(`<span class="spNote">Fruit set ${sp.fruitSet}</span>`);
+  if (sp.ladder) bits.push(`<span class="spNote" title="Climbs a step each turn he doesn't throw; throwing drops it back to Cherry">Fruit ${sp.ladder.i}/${sp.ladder.n}${sp.ladder.next ? ` · next: ${esc(sp.ladder.next)}` : ' · top'}</span>`);
   if (sp.pocket !== null && sp.pocket !== undefined) bits.push(`<span class="spNote">${sp.pocket ? `Pocket: ${esc(sp.pocket)}` : 'Pocket empty'}</span>`);
   if (sp.buff) bits.push(`<span class="spNote" title="Deep Breathing">+25% damage · ${sp.buff} turn${sp.buff === 1 ? '' : 's'}</span>`);
   if (sp.pikmin) bits.push(`<span class="pikmin" title="Pikmin (lead first)">${sp.pikmin.length ? sp.pikmin.map((k, n) => `<i class="pk ${k} ${n ? '' : 'lead'}" title="${k}${n ? '' : ' (lead)'}"></i>`).join('') : '<small>No Pikmin!</small>'}</span>`);

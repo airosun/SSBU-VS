@@ -1356,68 +1356,73 @@
    "name": "Bonus Fruit",
    "type": "Projectile",
    "dmg": 0,
-   "fruitSets": [
-    [
-     {
-      "id": "cherry",
-      "name": "Cherry",
-      "type": "Projectile",
-      "dmg": 4,
-      "hits": 2
-     },
-     {
-      "id": "strawberry",
-      "name": "Strawberry",
-      "type": "Projectile",
-      "dmg": 6,
-      "hits": 3
-     },
-     {
-      "id": "orange",
-      "name": "Orange",
-      "type": "Projectile",
-      "dmg": 7
-     },
-     {
-      "id": "apple",
-      "name": "Apple",
-      "type": "Projectile",
-      "dmg": 9,
-      "hitList": [
-       7,
-       2
-      ]
-     }
-    ],
-    [
-     {
-      "id": "melon",
-      "name": "Melon",
-      "type": "Projectile",
-      "dmg": 12
-     },
-     {
-      "id": "galaxian",
-      "name": "Galaxian",
-      "type": "Projectile",
-      "dmg": 8,
-      "hits": 2
-     },
-     {
-      "id": "bell",
-      "name": "Bell",
-      "type": "Projectile",
-      "dmg": 7
-     },
-     {
-      "id": "key",
-      "name": "Key",
-      "type": "Projectile",
-      "dmg": 16
-     }
-    ]
+   "text": "Projectile. Throws the current fruit. The fruit climbs one step every turn he doesn't throw (Cherry > Strawberry > Orange > Apple > Melon > Galaxian > Bell > Key, where it stays), and throwing any fruit drops it back to Cherry. Both players can see the current fruit. All fruits count as one move for [[Stale|staling]].",
+   "arms": [
+    {
+     "id": "cherry",
+     "name": "Cherry",
+     "type": "Projectile",
+     "dmg": 4,
+     "hits": 2,
+     "text": "Projectile (2 hits of 2, 4 DMG)."
+    },
+    {
+     "id": "strawberry",
+     "name": "Strawberry",
+     "type": "Projectile",
+     "dmg": 6,
+     "hits": 3,
+     "text": "Projectile (3 hits of 2, 6 DMG)."
+    },
+    {
+     "id": "orange",
+     "name": "Orange",
+     "type": "Projectile",
+     "dmg": 7,
+     "text": "Projectile (7 DMG)."
+    },
+    {
+     "id": "apple",
+     "name": "Apple",
+     "type": "Projectile",
+     "dmg": 9,
+     "hitList": [
+      7,
+      2
+     ],
+     "text": "Projectile (7 + 2, 9 DMG)."
+    },
+    {
+     "id": "melon",
+     "name": "Melon",
+     "type": "Projectile",
+     "dmg": 12,
+     "text": "Projectile (12 DMG)."
+    },
+    {
+     "id": "galaxian",
+     "name": "Galaxian",
+     "type": "Projectile",
+     "dmg": 8,
+     "hits": 2,
+     "text": "Projectile (2 hits of 4, 8 DMG). When it lands, the opponent is [[Weakened]] (+2 next turn)."
+    },
+    {
+     "id": "bell",
+     "name": "Bell",
+     "type": "Projectile",
+     "dmg": 7,
+     "text": "Projectile (7 DMG). When it lands, the opponent is [[Stunned]]."
+    },
+    {
+     "id": "key",
+     "name": "Key",
+     "type": "Projectile",
+     "dmg": 16,
+     "text": "Projectile (16 DMG)."
+    }
    ],
-   "text": "Projectile. Pick one of 4 fruits; the set alternates every turn. Set 1: Cherry (2 hits of 2), Strawberry (3 hits of 2), Orange (7), Apple (7 + 2). Set 2: Melon (12), Galaxian (2 hits of 4, [[Weakened]] +2 next turn), Bell (7, [[Stunned]]), Key (16). All fruits count as one move for [[Stale|staling]]."
+   "ladder": true
   }
  },
  {

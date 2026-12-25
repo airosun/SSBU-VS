@@ -171,7 +171,7 @@ function shieldCost(p) { return 1 + p.shieldStreak; }
 function pokeChance(level) { for (const [min, c] of RULES.POKE) if (level >= min) return c; return RULES.POKE[RULES.POKE.length - 1][1]; }
 // move staling: the last STALE_WINDOW picks (Strike / Grab / Shield / Special) are remembered
 // each Special that can change into another (Sing → Rest, Kirby's copies) stales on its own
-const moveKey = (a, p) => a.kind === 'sp' ? 'sp:' + (p ? ((specOf(p).menuSys || specOf(p).ownStale) && a.v ? chosenSp(p, a).id : specOf(p).id) : '') : a.kind === 'basic' ? a.type : null;
+const moveKey = (a, p) => a.kind === 'sp' ? 'sp:' + (p ? ((specOf(p).menuSys || specOf(p).ownStale) && a.v ? chosenSp(p, a).id : (p.copied || p.f.sp).ladder ? (p.copied || p.f.sp).id : specOf(p).id) : '') : a.kind === 'basic' ? a.type : null;
 function staleCount(p, key) { return key ? p.recent.filter(r => r.k === key).length : 0; }
 // how much a move deals if picked now: stale only if it's ALREADY in STALE_AT of the last STALE_WINDOW picks (3 → -15%, 4 → -30%, 5 → -45%)
 function staleMult(p, key) { const n = staleCount(p, key); return n >= RULES.STALE_AT ? Math.max(0, 1 - RULES.STALE_STEP * (n - RULES.STALE_AT + 1)) : 1; }
@@ -696,6 +696,10 @@ function resolve(g, acts) {
   for (let i = 0; i < 2; i++) if (PL[i].revenge && winner === 1 - i && FAMILY[D[1 - i].type] === T && !(D[i].sp && D[i].sp.revengeSet && winner === i)) { PL[i].revenge = false; emit(g, `${nameOf(PL[i])}'s Revenge Power Up is lost.`); }
   // Kazuya: Rage Drive ends after 5 losses (once a match)
   for (let i = 0; i < 2; i++) { const p = PL[i]; if (p.rage && winner === 1 - i && ++p.rageLosses >= RULES.RAGE_LOSSES) { p.rage = false; announce(g, p, `Rage Drive ends (${RULES.RAGE_LOSSES} losses).`); } }
+  // Pac-Man: the Bonus Fruit climbs a step each turn he doesn't throw and drops back to Cherry when he does
+  for (const d of D) { const base = d.p.copied || d.p.f.sp; if (!base.ladder || d.p.hp <= 0) continue;
+    if (d.a.kind === 'sp' && base.arms.includes(d.sp)) { if (d.p.arm) emit(g, `${nameOf(d.p)}'s Bonus Fruit drops back to ${base.arms[0].name}.`); d.p.arm = 0; }
+    else if (d.p.arm < base.arms.length - 1) d.p.arm++; }
   // Sora: Magic moves to the next spell after every use
   for (const d of D) if (d.sp && d.sp.cycleNext) { const base = d.p.copied || d.p.f.sp; if (base.arms) { d.p.arm = (d.p.arm + 1) % base.arms.length; emit(g, `${nameOf(d.p)}'s Magic is now ${base.arms[d.p.arm].name}.`); } }
   // Mythra's Foresight: Shielding a Strike or Projectile has a 1 in 6 chance to leave the opponent Weakened (rolled after the Parry roll; not on a Parry)
